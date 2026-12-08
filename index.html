@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Homio Stones | Homio</title>
+  <meta name="description" content="Homio Stones: tecnologia que coloca sua marmoraria à frente." />
+  <!-- O tema segue o do navegador/sistema do visitante (claro ou escuro). -->
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" content="#f9fafb" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0a0a12" media="(prefers-color-scheme: dark)" />
+  <link rel="icon" type="image/png" href="assets/simbolo-off.png" />
+
+  <!-- Marca a página como "com JS" antes de pintar, para o título animado não piscar. -->
+  <script>document.documentElement.classList.add('js');</script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <!-- Grand Hotel: equivalente gratuito da Billabong (fonte do antigo logo do Instagram). -->
+  <link href="https://fonts.googleapis.com/css2?family=Grand+Hotel&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!--
+    Landing page de produto: entra DENTRO do site da Homio, que já tem o
+    cabeçalho e o rodapé institucionais. Aqui fica só o conteúdo do produto,
+    com uma barra de navegação entre as seções desta mesma página.
+  -->
+
+  <canvas class="fundo-particulas" aria-hidden="true"></canvas>
+  <div class="fundo-brilho" aria-hidden="true"></div>
+
+  <!-- ═══ NAVEGAÇÃO DO PRODUTO (âncoras desta página) ═══ -->
+  <header class="header">
+    <div class="container header__inner">
+      <a href="#topo" class="logo" aria-label="Homio Stones, voltar ao topo">
+        <picture>
+          <source srcset="assets/simbolo-off.png" media="(prefers-color-scheme: dark)" />
+          <img src="assets/simbolo-grafite.png" alt="" width="30" height="30" />
+        </picture>
+        <span>Homio <strong>Stones</strong></span>
+      </a>
+
+      <button class="menu-toggle" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu">
+        <span></span><span></span><span></span>
+      </button>
+
+      <nav class="nav" id="menu" aria-label="Seções da página">
+        <a href="#desafio">Desafio</a>
+        <a href="#solucao">Solução</a>
+        <a href="#case-stonera">Case Stonera</a>
+        <a href="#beneficios">Benefícios</a>
+        <a href="#contato" class="btn btn--primary btn--sm">Fale com a Homio</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="topo">
+    <!-- ═══ HERO ═══ -->
+    <section class="hero">
+      <div class="container hero__inner">
+        <h1 class="titulo">
+          <!-- Texto real: lido por leitores de tela e buscadores, e visível se o JS falhar. -->
+          <span class="titulo__texto">Tecnologia que coloca sua marmoraria <em>à frente</em></span>
+          <!-- O JS desenha aqui a versão animada (escrita à mão). -->
+          <span class="titulo__arte" aria-hidden="true"></span>
+        </h1>
+      </div>
+    </section>
+
+    <!-- ═══ DESAFIO ═══ (conteúdo a definir) -->
+    <section class="secao" id="desafio" aria-labelledby="desafio-titulo">
+      <div class="container">
+        <h2 id="desafio-titulo">Desafio</h2>
+      </div>
+    </section>
+
+    <!-- ═══ SOLUÇÃO ═══ (conteúdo a definir) -->
+    <section class="secao" id="solucao" aria-labelledby="solucao-titulo">
+      <div class="container">
+        <h2 id="solucao-titulo">Solução</h2>
+      </div>
+    </section>
+
+    <!-- ═══ CASE STONERA ═══ (conteúdo a definir) -->
+    <section class="secao" id="case-stonera" aria-labelledby="case-titulo">
+      <div class="container">
+        <h2 id="case-titulo">Case Stonera</h2>
+      </div>
+    </section>
+
+    <!-- ═══ BENEFÍCIOS ═══ (conteúdo a definir) -->
+    <section class="secao" id="beneficios" aria-labelledby="beneficios-titulo">
+      <div class="container">
+        <h2 id="beneficios-titulo">Benefícios</h2>
+      </div>
+    </section>
+
+    <!-- ═══ CTA ═══ -->
+    <section class="cta" id="contato">
+      <div class="container cta__inner">
+        <h2>Pronto para levar sua operação ao próximo nível?</h2>
+        <p>Fale com o time da Homio e descubra como a Homio Stones se encaixa no seu negócio.</p>
+        <!-- Ação principal a definir com o Eduardo: demonstração, contato ou outra. -->
+        <a href="https://www.homio.com.br/" class="btn btn--primary">Falar com a Homio</a>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/main.js"></script>
+  <script src="js/particulas.js"></script>
+  <script src="js/titulo.js"></script>
+</body>
+</html>
