@@ -1,0 +1,280 @@
+/* ═══════════════════════════════════════════════════════
+   HOMIO STONES — Tema claro e escuro
+   O tema vem do atributo data-tema do <html> ("claro" ou "escuro"),
+   decidido pelo tema/tema.js antes de a página aparecer: segue o
+   sistema/navegador do visitante, a não ser que ele tenha escolhido
+   outro no seletor do cabeçalho. Claro é o padrão, como no site da Homio.
+
+   Toda cor nova da página entra aqui, nos DOIS temas.
+   ═══════════════════════════════════════════════════════ */
+
+/* Cores com tipo registrado: quando o tema muda com a página aberta (pelo
+   sistema ou por outra aba), elas passam de uma para a outra em transição,
+   em vez de trocar de uma vez. No seletor, a troca é um círculo (fim do arquivo). */
+@property --fundo          { syntax: "<color>"; inherits: true; initial-value: #f9fafb; }
+@property --superficie     { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --borda          { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --borda-forte    { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --texto          { syntax: "<color>"; inherits: true; initial-value: #191919; }
+@property --texto-suave    { syntax: "<color>"; inherits: true; initial-value: #191919; }
+@property --destaque       { syntax: "<color>"; inherits: true; initial-value: #5417b2; }
+@property --destaque-claro { syntax: "<color>"; inherits: true; initial-value: #b57dff; }
+@property --header-fundo   { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --menu-fundo     { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --brilho-1       { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --brilho-2       { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --cta-1          { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --cta-2          { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --cta-borda      { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --tema-trilho    { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --tema-botao     { syntax: "<color>"; inherits: true; initial-value: #fff; }
+@property --tema-icone     { syntax: "<color>"; inherits: true; initial-value: #5417b2; }
+/* 0 no claro, 1 no escuro: troca imagens (o símbolo do logo) junto com as cores */
+@property --escuro         { syntax: "<number>"; inherits: true; initial-value: 0; }
+
+/* ─── Tema claro (padrão): brand.off e brand.dark do site ─── */
+:root {
+  color-scheme: light;
+  --escuro: 0;
+
+  --fundo: #f9fafb;
+  --superficie: rgba(25, 25, 25, 0.03);
+  --borda: rgba(25, 25, 25, 0.08);
+  --borda-forte: rgba(25, 25, 25, 0.16);
+  --texto: #191919;
+  --texto-suave: rgba(25, 25, 25, 0.68);
+  --destaque: #5417b2;           /* roxo com contraste no fundo claro */
+  --destaque-claro: #b57dff;     /* reflexo que passa pelo "à frente" */
+
+  /* Cabeçalho ao descer: vidro fosco (translúcido + desfoque + grão) */
+  --header-fundo: rgba(249, 250, 251, 0.6);
+  --header-sombra: rgba(25, 25, 25, 0.1);
+  --header-reflexo: rgba(255, 255, 255, 0.55); /* fio de luz na borda de cima do vidro */
+  --menu-fundo: rgba(249, 250, 251, 0.82);     /* menu do celular, o mesmo vidro mais denso */
+  --grao-alfa: 0.07;
+
+  --aba-hover: rgba(25, 25, 25, 0.05);
+  --aba-sombra: rgba(25, 25, 25, 0.14);
+  --aba-borda: rgba(25, 25, 25, 0.06);
+  --brilho-1: rgba(165, 82, 251, 0.16);
+  --brilho-2: rgba(84, 23, 178, 0.10);
+  --luz: rgba(84, 23, 178, 0.07);          /* luz que segue o mouse nos cartões */
+  --anel: rgba(84, 23, 178, 0.14);         /* anel do passo ativo no trilho */
+  --aurora: rgba(165, 82, 251, 0.12);      /* brilho que gira dentro do CTA */
+  --cta-1: rgba(165, 82, 251, 0.14);
+  --cta-2: rgba(84, 23, 178, 0.06);
+  --cta-borda: rgba(84, 23, 178, 0.18);
+
+  /* Seletor de tema */
+  --tema-trilho: rgba(25, 25, 25, 0.05);
+  --tema-trilho-sombra: rgba(25, 25, 25, 0.08);
+  --tema-botao: #ffffff;
+  --tema-icone: #5417b2;
+  --tema-botao-sombra: 0 1px 3px rgba(25, 25, 25, 0.22), 0 0 0 0.5px rgba(25, 25, 25, 0.08);
+
+  /* Partículas do fundo (lidas pelo interface/particulas.js) */
+  --particula: 25, 25, 25;
+  --particula-alfa: 0.45;
+  --particula-linha-alfa: 0.14;
+
+  transition:
+    --fundo 0.6s ease, --superficie 0.6s ease, --borda 0.6s ease, --borda-forte 0.6s ease,
+    --texto 0.6s ease, --texto-suave 0.6s ease, --destaque 0.6s ease, --destaque-claro 0.6s ease,
+    --header-fundo 0.6s ease, --menu-fundo 0.6s ease, --brilho-1 0.6s ease, --brilho-2 0.6s ease,
+    --cta-1 0.6s ease, --cta-2 0.6s ease, --cta-borda 0.6s ease,
+    --tema-trilho 0.6s ease, --tema-botao 0.6s ease, --tema-icone 0.6s ease,
+    --escuro 0.6s ease;
+}
+
+/* ─── Tema escuro. Base igual à do hero de case do site (.mivita-hero) ─── */
+:root[data-tema="escuro"] {
+  color-scheme: dark;
+  --escuro: 1;
+
+  --fundo: #0a0a12;
+  --superficie: rgba(255, 255, 255, 0.04);
+  --borda: rgba(255, 255, 255, 0.08);
+  --borda-forte: rgba(255, 255, 255, 0.18);
+  --texto: #f9fafb;
+  --texto-suave: rgba(249, 250, 251, 0.65);
+  --destaque: #a552fb;
+  --destaque-claro: #ead9ff;
+
+  --header-fundo: rgba(12, 11, 22, 0.55);
+  --header-sombra: rgba(0, 0, 0, 0.55);
+  --header-reflexo: rgba(255, 255, 255, 0.06);
+  --menu-fundo: rgba(12, 11, 22, 0.8);
+  --grao-alfa: 0.09;
+
+  --aba-hover: rgba(255, 255, 255, 0.05);
+  --aba-sombra: rgba(0, 0, 0, 0.45);
+  --aba-borda: rgba(255, 255, 255, 0.06);
+  --brilho-1: rgba(54, 21, 119, 0.45);
+  --brilho-2: rgba(84, 23, 178, 0.28);
+  --luz: rgba(165, 82, 251, 0.13);
+  --anel: rgba(165, 82, 251, 0.2);
+  --aurora: rgba(165, 82, 251, 0.16);
+  --cta-1: rgba(54, 21, 119, 0.55);
+  --cta-2: rgba(84, 23, 178, 0.25);
+  --cta-borda: rgba(165, 82, 251, 0.25);
+
+  --tema-trilho: rgba(255, 255, 255, 0.06);
+  --tema-trilho-sombra: rgba(0, 0, 0, 0.35);
+  --tema-botao: #5417b2;
+  --tema-icone: #ffffff;
+  --tema-botao-sombra: 0 0 0 1px rgba(165, 82, 251, 0.5), 0 0 16px rgba(165, 82, 251, 0.55);
+
+  --particula: 255, 255, 255;
+  --particula-alfa: 0.75;
+  --particula-linha-alfa: 0.22;
+}
+
+/* ─── Símbolo do logo: as duas versões empilhadas, trocando junto com o tema ─── */
+.logo__simbolo {
+  position: relative;
+  display: block;
+  flex: none;
+  width: 30px;
+  height: 30px;
+}
+.logo__simbolo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.logo__simbolo img:first-child { opacity: calc(1 - var(--escuro)); } /* grafite, para o fundo claro */
+.logo__simbolo img:last-child  { opacity: var(--escuro); }           /* off, para o fundo escuro */
+
+/* ═══ SELETOR DE TEMA ═══
+   Um interruptor no cabeçalho: o trilho mostra as duas opções (sol e lua)
+   e o botão desliza até a escolhida, levando o astro, que se transforma:
+   os raios do sol giram e somem, e uma sombra "morde" o disco até virar lua. */
+.tema {
+  position: relative;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  /* área de toque maior que o desenho, sem ocupar mais espaço */
+  padding: 6px;
+  margin: -6px;
+  border: 0;
+  background: none;
+  color: var(--texto);
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.tema:focus-visible { outline: none; }
+.tema:focus-visible .tema__trilho { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+.tema__trilho {
+  position: relative;
+  display: block;
+  width: 56px;
+  height: 30px;
+  border-radius: 999px;
+  border: 1px solid var(--borda-forte);
+  background: var(--tema-trilho);
+  box-shadow: inset 0 1px 3px var(--tema-trilho-sombra);
+  transition: border-color 0.3s ease;
+}
+
+/* As duas opções, fixas no trilho (a do tema atual fica atrás do botão) */
+.tema__opcao {
+  position: absolute;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  margin-top: -7px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  color: var(--texto-suave);
+  opacity: 0.6;
+  transition: opacity 0.3s ease, transform 0.5s var(--ease-saida);
+}
+.tema__opcao--sol { left: 7px; }
+.tema__opcao--lua { right: 7px; }
+
+/* O botão que desliza */
+.tema__botao {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--tema-botao);
+  color: var(--tema-icone);
+  box-shadow: var(--tema-botao-sombra);
+  transition:
+    translate 0.6s var(--ease-mola),
+    width 0.3s var(--ease-saida),
+    box-shadow 0.4s ease;
+}
+:root[data-tema="escuro"] .tema__botao { translate: 26px 0; }
+
+/* O astro: sol no claro, lua no escuro */
+.tema__astro { width: 16px; height: 16px; overflow: visible; }
+.tema__disco,
+.tema__mordida,
+.tema__raios {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.tema__disco { transform: scale(0.55); transition: transform 0.6s var(--ease-mola); }
+.tema__mordida { transform: translate(9px, -9px); transition: transform 0.6s var(--ease-saida); }
+.tema__raios {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  transition: transform 0.6s var(--ease-saida), opacity 0.35s ease;
+}
+:root[data-tema="escuro"] .tema__disco { transform: none; }
+:root[data-tema="escuro"] .tema__mordida { transform: none; }
+:root[data-tema="escuro"] .tema__raios { transform: rotate(-70deg) scale(0.4); opacity: 0; }
+
+/* Mouse em cima: o botão "espia" o outro lado e a opção de lá acende */
+@media (hover: hover) {
+  .tema:hover .tema__trilho { border-color: var(--destaque); }
+  .tema:hover .tema__botao { translate: 3px 0; }
+  .tema:hover .tema__opcao { opacity: 0.95; }
+  .tema:hover .tema__opcao--lua { transform: rotate(-14deg); }
+  .tema:hover .tema__opcao--sol { transform: rotate(45deg); }
+  :root[data-tema="escuro"] .tema:hover .tema__botao { translate: 23px 0; }
+}
+/* Apertando: o botão estica, como um interruptor de verdade */
+.tema:active .tema__botao { width: 30px; }
+:root[data-tema="escuro"] .tema:active .tema__botao { translate: 20px 0; }
+
+/* ═══ TROCA COM CÍRCULO ═══
+   Onde o navegador tem View Transitions, o tema novo se abre num círculo
+   a partir do seletor (o tamanho e a curva estão no tema/tema.js).
+   Durante a troca, as transições de cor ficam desligadas: o círculo mostra
+   o tema novo já pronto. O seletor fica por cima, vivo, deslizando. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+.tema-trocando,
+.tema-trocando *:not(.tema, .tema *),
+.tema-trocando *:not(.tema, .tema *)::before,
+.tema-trocando *:not(.tema, .tema *)::after {
+  transition: none !important;
+}
+.tema-trocando .tema { view-transition-name: tema-seletor; }
+::view-transition-group(tema-seletor) { animation: none; }
+::view-transition-old(tema-seletor) { animation: none; opacity: 0; }
+::view-transition-new(tema-seletor) { animation: none; }
+
+/* Na impressão, o seletor não aparece */
+@media print {
+  .tema { display: none; }
+}

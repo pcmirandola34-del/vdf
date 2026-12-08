@@ -1,0 +1,46 @@
+/* ═══════════════════════════════════════════════════════
+   HOMIO STONES — Sistema de interface (estilos)
+   Comportamentos ligados por atributo no HTML:
+     data-revelar  aparece ao entrar na tela          (interface/revelar.js)
+     data-ima      segue um pouco o mouse, como ímã    (interface/toque.js)
+     data-adaptar  acompanha a janela mudando de tamanho (interface/adaptacao.js)
+   Curvas e durações iguais às do site da Homio (ver :root em css/style.css).
+   ═══════════════════════════════════════════════════════ */
+
+/* ─── Aparecer ao entrar na tela (data-revelar) ───
+   O revelar.js põe a classe "visivel" quando o elemento entra na tela, com um
+   pequeno atraso entre vizinhos (--atraso). Usa as propriedades translate,
+   scale e filter (e não transform), para não brigar com os efeitos de hover
+   nem com o deslize da adaptação, que usam transform. */
+.js [data-revelar] {
+  opacity: 0;
+  translate: 0 32px;
+  transition:
+    opacity 0.9s var(--ease-saida),
+    translate 0.9s var(--ease-saida),
+    scale 0.9s var(--ease-saida),
+    filter 0.9s var(--ease-saida);
+  transition-delay: var(--atraso, 0ms);
+}
+.js [data-revelar="esquerda"] { translate: -28px 0; }
+.js [data-revelar="zoom"] { translate: 0 24px; scale: 0.96; }
+.js [data-revelar="desfoque"] { translate: 0 20px; filter: blur(10px); }
+.js [data-revelar].visivel { opacity: 1; translate: none; scale: none; filter: none; }
+
+/* ─── Botão ímã (data-ima): o deslocamento vem do toque.js ─── */
+[data-ima] { translate: var(--ima-x, 0px) var(--ima-y, 0px); }
+
+/* ─── Redimensionando ───
+   Enquanto a janela muda de tamanho, o <html> tem a classe "redimensionando"
+   (posta pelo adaptacao.js). O fundo de partículas usa para não "andar" com as
+   correções de rolagem; fica disponível para qualquer ajuste de CSS. */
+
+/* ═══ MENOS MOVIMENTO ═══ */
+@media (prefers-reduced-motion: reduce) {
+  .js [data-revelar] { opacity: 1; translate: none; scale: none; filter: none; }
+}
+
+/* ═══ IMPRESSÃO ═══ */
+@media print {
+  .js [data-revelar] { opacity: 1 !important; translate: none !important; scale: none !important; filter: none !important; }
+}
