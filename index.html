@@ -64,8 +64,8 @@
 
     Pastas:
       tema/       tema claro e escuro (cores, seletor, troca com círculo)
-      interface/  sistema de interface: rolagem, navegação, entradas, adaptação
-                  ao tamanho da janela, fundo de partículas
+      interface/  sistema de interface: rolagem, navegação, entradas, física,
+                  adaptação ao tamanho da janela, fundo de partículas
       css/        layout e componentes da página
   -->
 
@@ -74,7 +74,9 @@
   <script src="interface/particulas.js"></script>
   <div class="fundo-brilho" aria-hidden="true"></div>
 
-  <!-- ═══ NAVEGAÇÃO DO PRODUTO (âncoras desta página) ═══ -->
+  <!-- ═══ NAVEGAÇÃO DO PRODUTO (âncoras desta página) ═══
+       Ao descer, o que passa por baixo fica embaçado, e o embaçado some em
+       degradê: nenhuma linha marca onde a barra termina (css/style.css). -->
   <header class="header">
     <!-- data-adaptar="moldura": referência para o que se mexe dentro da barra ao redimensionar -->
     <div class="container header__inner" data-adaptar="moldura">
@@ -130,8 +132,6 @@
         </button>
       </div>
     </div>
-    <!-- Quanto da página já foi lido -->
-    <div class="header__progresso" aria-hidden="true"></div>
   </header>
 
   <main id="topo">
@@ -142,6 +142,8 @@
           <span class="titulo__linha">Tecnologia que coloca</span>
           <span class="titulo__linha">sua marmoraria <em>à frente</em></span>
         </h1>
+        <!-- Uma linha só: o que é, sem precisar rolar -->
+        <p class="hero__linha">Atendimento, orçamento e <span class="sem-quebra">follow-up</span> da marmoraria num só lugar.</p>
       </div>
       <a href="#desafio" class="hero__rolar">
         <span>Role para conhecer</span>
@@ -150,77 +152,105 @@
     </section>
 
     <!--
-      TEXTO-BASE: escrito para dar forma à página, não é texto final.
-      Revisar com o time antes de publicar. Números do case: só com dado real.
+      TEXTO: curto de propósito (projeto de arte de 09/12/2026). Quem visita não
+      lê tudo, então cada bloco tem um título de até 6 palavras e, no máximo, uma
+      linha de apoio. O que explica é a arte e o movimento. Ainda é texto-base:
+      revisar com o time antes de publicar. Regra de texto do site da Homio: sem
+      travessão (vírgula ou ponto no lugar).
 
       data-revelar: o elemento aparece com animação ao entrar na tela (interface/revelar.js).
       Valores: (vazio) sobe; "esquerda" vem da esquerda; "zoom" cresce; "desfoque" sai do borrado.
       data-adaptar: o bloco desliza até o lugar novo quando a janela muda de tamanho e
       ele troca de lugar (interface/adaptacao.js). Todo data-revelar também faz isso.
+
+      Ícones com class="traco" se desenham ao aparecer: cada traço tem pathLength="1".
     -->
 
-    <!-- ═══ DESAFIO ═══ -->
+    <!-- ═══ DESAFIO ═══
+         As dores são peças "jogadas na mesa", um pouco tortas, que se assentam
+         conforme a leitura desce (interface/pecas.js). O ícone sai do cinza para
+         o roxo quando a peça se acerta. -->
     <section class="secao" id="desafio" aria-labelledby="desafio-titulo">
       <div class="container">
         <div class="secao__topo" data-adaptar>
           <p class="rotulo" data-revelar>O desafio</p>
-          <h2 id="desafio-titulo" data-revelar="desfoque">A venda da marmoraria ainda mora no WhatsApp e na cabeça do vendedor</h2>
-          <p class="secao__intro" data-revelar>A pedra é escolhida com cuidado, a medição é feita com precisão. Mas o caminho entre o primeiro contato e o pedido fechado costuma ficar espalhado em conversas, planilhas e anotações. E é nesse caminho que a venda escapa.</p>
+          <h2 id="desafio-titulo" data-revelar="desfoque">Onde a venda escapa</h2>
+          <p class="secao__intro" data-revelar>Conversa no WhatsApp, preço na planilha, retorno na memória.</p>
         </div>
 
         <ul class="dores" data-adaptar>
           <li data-revelar>
-            <span class="dores__num">01</span>
-            <h3>Orçamento que demora</h3>
-            <p>Medidas, material, acabamento e instalação montados à mão a cada pedido. Enquanto o orçamento não sai, o cliente pede outro na concorrência.</p>
+            <div class="peca">
+              <span class="peca__icone" aria-hidden="true">
+                <svg class="traco" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" pathLength="1" /><path d="M12 7v5l3.5 2" pathLength="1" /></svg>
+              </span>
+              <h3>Orçamento lento</h3>
+              <p>O cliente fecha com outro.</p>
+            </div>
           </li>
           <li data-revelar>
-            <span class="dores__num">02</span>
-            <h3>Cliente que esfria</h3>
-            <p>O orçamento é enviado e ninguém retoma a conversa. Sem lembrete, o retorno depende da memória de quem atendeu.</p>
+            <div class="peca">
+              <span class="peca__icone" aria-hidden="true">
+                <svg class="traco" viewBox="0 0 24 24"><path d="M12 3v18" pathLength="1" /><path d="M4.2 7.5l15.6 9" pathLength="1" /><path d="M4.2 16.5l15.6-9" pathLength="1" /><path d="M9.5 4.5L12 7l2.5-2.5" pathLength="1" /><path d="M9.5 19.5L12 17l2.5 2.5" pathLength="1" /></svg>
+              </span>
+              <h3>Cliente esfria</h3>
+              <p>Ninguém retoma a conversa.</p>
+            </div>
           </li>
           <li data-revelar>
-            <span class="dores__num">03</span>
-            <h3>Arquiteto sem acompanhamento</h3>
-            <p>Arquitetos e designers trazem as melhores obras, mas a relação com eles não é registrada. Quem indica muito e quem parou de indicar ficam iguais.</p>
+            <div class="peca">
+              <span class="peca__icone" aria-hidden="true">
+                <svg class="traco" viewBox="0 0 24 24"><path d="M4 20V4l16 16z" pathLength="1" /><path d="M8 16v-4.4l4.4 4.4z" pathLength="1" /></svg>
+              </span>
+              <h3>Arquiteto esquecido</h3>
+              <p>Quem indica fica sem retorno.</p>
+            </div>
           </li>
           <li data-revelar>
-            <span class="dores__num">04</span>
-            <h3>Gestor sem visão</h3>
-            <p>Quantos orçamentos estão abertos, quanto vale o funil, por que se perdeu? Sem esses números, a decisão vira palpite.</p>
+            <div class="peca">
+              <span class="peca__icone" aria-hidden="true">
+                <svg class="traco" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" pathLength="1" /><path d="M9.6 9.4a2.5 2.5 0 1 1 3.6 2.3c-.8.4-1.2 1-1.2 1.8v.5" pathLength="1" /><path d="M12 17h.01" pathLength="1" /></svg>
+              </span>
+              <h3>Gestão no palpite</h3>
+              <p>Sem número, sem decisão.</p>
+            </div>
           </li>
         </ul>
       </div>
     </section>
 
-    <!-- ═══ SOLUÇÃO ═══ -->
+    <!-- ═══ SOLUÇÃO ═══
+         Uma pedra desce pelo trilho conforme a leitura: a linha enche atrás dela
+         e cada passo acende quando ela chega (interface/cena.js). -->
     <section class="secao secao--alt" id="solucao" aria-labelledby="solucao-titulo">
       <div class="container solucao">
         <div class="secao__topo" data-adaptar>
           <p class="rotulo" data-revelar>A solução</p>
-          <h2 id="solucao-titulo" data-revelar="desfoque">Homio Stones: a venda inteira num só lugar, do primeiro contato à instalação</h2>
-          <p class="secao__intro" data-revelar>A plataforma da Homio, configurada para a rotina da marmoraria. Cada contato vira uma oportunidade, cada oportunidade tem um próximo passo, e nada depende de memória.</p>
+          <h2 id="solucao-titulo" data-revelar="desfoque">Do primeiro contato à instalação</h2>
+          <p class="secao__intro" data-revelar>A plataforma da Homio, no ritmo da marmoraria.</p>
         </div>
 
-        <!-- A linha do trilho enche conforme a leitura desce, e cada passo acende ao ser alcançado -->
-        <ol class="trilho" data-adaptar>
-          <li data-revelar="esquerda">
-            <h3>Atendimento centralizado</h3>
-            <p>WhatsApp, Instagram, site e telefone chegam no mesmo funil, com o histórico de cada cliente à vista de toda a equipe.</p>
-          </li>
-          <li data-revelar="esquerda">
-            <h3>Orçamento em minutos</h3>
-            <p>Modelos com material, medidas, acabamento e instalação. O vendedor monta, envia e acompanha sem sair da plataforma.</p>
-          </li>
-          <li data-revelar="esquerda">
-            <h3>Follow-up automático</h3>
-            <p>Lembretes e mensagens de retorno saem no momento certo. Orçamento enviado não fica mais sem resposta.</p>
-          </li>
-          <li data-revelar="esquerda">
-            <h3>Do pedido à instalação</h3>
-            <p>Medição, produção e instalação acompanhadas em etapas, para o cliente saber onde está o pedido sem precisar ligar.</p>
-          </li>
-        </ol>
+        <div class="trilho" data-adaptar>
+          <span class="trilho__pedra" aria-hidden="true"></span>
+          <ol class="trilho__passos">
+            <li data-revelar="esquerda">
+              <h3>Atendimento</h3>
+              <p>WhatsApp, Instagram e site num só funil.</p>
+            </li>
+            <li data-revelar="esquerda">
+              <h3>Orçamento</h3>
+              <p>Material, medidas e instalação em minutos.</p>
+            </li>
+            <li data-revelar="esquerda">
+              <h3>Follow-up</h3>
+              <p>Retorno automático, na hora certa.</p>
+            </li>
+            <li data-revelar="esquerda">
+              <h3>Instalação</h3>
+              <p>Cada etapa acompanhada até o fim.</p>
+            </li>
+          </ol>
+        </div>
       </div>
     </section>
 
@@ -229,21 +259,45 @@
       <div class="container">
         <div class="secao__topo" data-adaptar>
           <p class="rotulo" data-revelar>Case Stonera</p>
-          <h2 id="case-titulo" data-revelar="desfoque">Como a Stonera organizou a operação comercial com a Homio</h2>
-          <p class="secao__intro" data-revelar>[Resumo do case: quem é a Stonera, como era a operação antes e o que mudou depois da Homio. Preencher com o time e com a Stonera.]</p>
+          <h2 id="case-titulo" data-revelar="desfoque">O que mudou na Stonera</h2>
         </div>
 
         <div class="case" data-revelar="zoom" data-luz>
-          <!-- PREENCHER: números reais, aprovados pela Stonera. Não publicar com "XX".
-               Com número de verdade (ex.: 87%, +32%, 15 min), o valor conta do zero ao aparecer. -->
+          <!-- PROVISÓRIO: números inventados só para desenvolver. Trocar pelos reais,
+               aprovados pela Stonera, antes de publicar (o site da Homio só cita
+               cliente pelo nome com autorização). Cada número conta do zero ao
+               aparecer, e o desenho ao lado (anel, barras, relógio) se completa
+               junto, lendo o valor do próprio texto. -->
           <dl class="case__numeros">
-            <div data-revelar><dt>Orçamentos respondidos no mesmo dia</dt><dd data-contar>XX%</dd></div>
-            <div data-revelar><dt>Aumento na taxa de fechamento</dt><dd data-contar>+XX%</dd></div>
-            <div data-revelar><dt>Tempo médio para enviar um orçamento</dt><dd data-contar>XX min</dd></div>
+            <div class="metrica" data-revelar>
+              <dt>Orçamentos respondidos no mesmo dia</dt>
+              <dd>
+                <span class="arte" aria-hidden="true">
+                  <svg viewBox="0 0 52 52"><circle class="arte__fundo" cx="26" cy="26" r="21" /><circle class="arte__valor" cx="26" cy="26" r="21" pathLength="100" /></svg>
+                </span>
+                <span class="metrica__numero" data-contar>87%</span>
+              </dd>
+            </div>
+            <div class="metrica" data-revelar>
+              <dt>Aumento na taxa de fechamento</dt>
+              <dd>
+                <span class="arte arte--barras" aria-hidden="true"><span class="arte__barra"></span><span class="arte__barra arte__barra--depois"></span></span>
+                <span class="metrica__numero" data-contar>+32%</span>
+              </dd>
+            </div>
+            <div class="metrica" data-revelar>
+              <dt>Tempo médio por orçamento</dt>
+              <dd>
+                <span class="arte arte--relogio" aria-hidden="true">
+                  <svg viewBox="0 0 52 52"><circle class="arte__fundo" cx="26" cy="26" r="21" /><circle class="arte__valor" cx="26" cy="26" r="21" pathLength="100" /><line class="arte__ponteiro" x1="26" y1="26" x2="26" y2="14" /><circle class="arte__centro" cx="26" cy="26" r="2.5" /></svg>
+                </span>
+                <span class="metrica__numero" data-contar>15 min</span>
+              </dd>
+            </div>
           </dl>
           <figure class="case__depoimento" data-revelar>
             <blockquote>
-              <p>“[Depoimento de alguém da Stonera sobre o resultado com a Homio Stones.]”</p>
+              <p>“[Depoimento curto da Stonera, até 20 palavras.]”</p>
             </blockquote>
             <figcaption><strong>[Nome]</strong>, [cargo] na Stonera</figcaption>
           </figure>
@@ -262,34 +316,46 @@
         <!-- data-luz: no computador, uma luz suave segue o mouse dentro do item -->
         <ul class="beneficios" data-adaptar>
           <li data-revelar data-luz>
-            <span class="beneficios__icone" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4L18 8.5" /></svg></span>
+            <span class="beneficios__icone" aria-hidden="true">
+              <svg class="traco" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8" pathLength="1" /><path d="M15 7h6v6" pathLength="1" /></svg>
+            </span>
             <h3>Mais orçamentos fechados</h3>
-            <p>Resposta rápida e retorno no tempo certo fazem o cliente fechar com quem atendeu melhor.</p>
+            <p>Resposta rápida vira venda.</p>
           </li>
           <li data-revelar data-luz>
-            <span class="beneficios__icone" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4L18 8.5" /></svg></span>
+            <span class="beneficios__icone" aria-hidden="true">
+              <svg class="traco" viewBox="0 0 24 24"><rect x="3.5" y="8" width="17" height="11.5" rx="2" pathLength="1" /><path d="M9 8V6a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 6v2" pathLength="1" /><path d="M3.5 13h17" pathLength="1" /></svg>
+            </span>
             <h3>Nenhum contato perdido</h3>
-            <p>Toda conversa vira registro. Se o vendedor sai de férias, a carteira continua com a empresa.</p>
+            <p>A carteira fica com a empresa.</p>
           </li>
           <li data-revelar data-luz>
-            <span class="beneficios__icone" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4L18 8.5" /></svg></span>
-            <h3>Parceiros mais próximos</h3>
-            <p>Arquitetos e designers com histórico de indicações, obras e retornos, para cuidar de quem traz negócio.</p>
+            <span class="beneficios__icone" aria-hidden="true">
+              <svg class="traco" viewBox="0 0 24 24"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2" pathLength="1" /><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2" pathLength="1" /></svg>
+            </span>
+            <h3>Parceiros por perto</h3>
+            <p>Indicações de arquitetos registradas.</p>
           </li>
           <li data-revelar data-luz>
-            <span class="beneficios__icone" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4L18 8.5" /></svg></span>
+            <span class="beneficios__icone" aria-hidden="true">
+              <svg class="traco" viewBox="0 0 24 24"><path d="M3 20h18" pathLength="1" /><path d="M7 16v-4" pathLength="1" /><path d="M12 16V7" pathLength="1" /><path d="M17 16v-6" pathLength="1" /></svg>
+            </span>
             <h3>Gestão com números</h3>
-            <p>Funil, taxa de conversão e motivos de perda em um painel, sem montar planilha no fim do mês.</p>
+            <p>Funil e conversão num painel.</p>
           </li>
           <li data-revelar data-luz>
-            <span class="beneficios__icone" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4L18 8.5" /></svg></span>
+            <span class="beneficios__icone" aria-hidden="true">
+              <svg class="traco" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2" pathLength="1" /><path d="M3 19.5c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5" pathLength="1" /><path d="M16 5a3.2 3.2 0 0 1 0 6.2" pathLength="1" /><path d="M17.5 14.2c2.1.6 3.5 2.6 3.5 5.3" pathLength="1" /></svg>
+            </span>
             <h3>Equipe no mesmo ritmo</h3>
-            <p>Cada vendedor sabe o que fazer hoje. O gestor vê quem está sobrecarregado e quem tem espaço.</p>
+            <p>Cada um sabe o que fazer hoje.</p>
           </li>
           <li data-revelar data-luz>
-            <span class="beneficios__icone" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4L18 8.5" /></svg></span>
+            <span class="beneficios__icone" aria-hidden="true">
+              <svg class="traco" viewBox="0 0 24 24"><path d="M4 7h9" pathLength="1" /><path d="M17 7h3" pathLength="1" /><circle cx="15" cy="7" r="2" pathLength="1" /><path d="M4 17h3" pathLength="1" /><path d="M11 17h9" pathLength="1" /><circle cx="9" cy="17" r="2" pathLength="1" /></svg>
+            </span>
             <h3>Implantação com a Homio</h3>
-            <p>O time da Homio configura a plataforma junto com você e acompanha os primeiros passos da equipe.</p>
+            <p>Configurada junto com você.</p>
           </li>
         </ul>
       </div>
@@ -299,9 +365,9 @@
     <section class="cta" id="contato">
       <div class="container">
         <div class="cta__inner" data-revelar="zoom" data-luz>
-          <h2 data-revelar>Pronto para levar sua operação ao próximo nível?</h2>
-          <p data-revelar>Fale com o time da Homio e descubra como a Homio Stones se encaixa no seu negócio.</p>
-          <!-- Ação principal a definir com o Eduardo: demonstração, contato ou outra. -->
+          <h2 data-revelar>Vamos colocar sua marmoraria à frente?</h2>
+          <!-- Ação principal a definir com o Eduardo: demonstração, contato ou outra.
+               (Na página de rocha ornamental do site da Homio, o botão é "Agendar demonstração".) -->
           <div class="cta__acao" data-revelar>
             <a href="https://www.homio.com.br/" class="btn btn--primary btn--grande" data-ima>
               Falar com a Homio
@@ -313,16 +379,19 @@
     </section>
   </main>
 
-  <!-- Aparece depois do hero -->
+  <!-- Aparece depois do hero. O anel em volta mostra quanto da página já foi lido -->
   <button type="button" class="topo" aria-label="Voltar ao topo">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" /></svg>
+    <svg class="topo__anel" viewBox="0 0 50 50" aria-hidden="true"><circle cx="25" cy="25" r="24" pathLength="1" /></svg>
+    <svg class="topo__seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" /></svg>
   </button>
 
   <!-- Sistema de interface (ordem importa: ver interface/nucleo.js) -->
   <script src="interface/nucleo.js"></script>
+  <script src="interface/fisica.js"></script>
   <script src="interface/rolagem.js"></script>
   <script src="interface/navegacao.js"></script>
   <script src="interface/cena.js"></script>
+  <script src="interface/pecas.js"></script>
   <script src="interface/adaptacao.js"></script>
   <script src="interface/toque.js"></script>
   <script src="interface/revelar.js"></script>

@@ -1,0 +1,31 @@
+# Homio Stones
+
+Landing page do produto da Homio para marmorarias. Ela entra dentro do site da
+Homio (homio.com.br), não é um site separado: aqui fica só o conteúdo do
+produto, numa página única.
+
+HTML, CSS e JavaScript puros, sem biblioteca e sem etapa de build.
+
+## Abrir
+
+- Pelo Live Server do VS Code ("Go Live"): abre em http://127.0.0.1:5500.
+- Ou direto do disco: abrir o `index.html` no navegador.
+
+## Onde está cada coisa
+
+| Pasta ou arquivo | O que tem |
+|---|---|
+| `index.html` | a página: seções, textos e a ordem dos scripts |
+| `css/style.css` | layout e componentes |
+| `tema/` | tema claro e escuro: cores, seletor e troca em círculo |
+| `interface/` | sistema de interface: rolagem, navegação, entradas, física, adaptação à janela e fundo de partículas |
+| `assets/` | só o que a página usa: símbolo da marca e a fonte Young Serif |
+| `scripts/` | ferramentas: fotos da página, contagem de palavras e o PDF do resumo do dia |
+| `decisoes/` | as decisões do projeto, uma por arquivo, com data e motivo |
+| `resumos/` | o resumo de cada dia de trabalho, em PDF |
+| `referencias/` | material de referência, como o vídeo de feedback gravado no OBS |
+
+## Para continuar
+
+- [ENTREGA.md](ENTREGA.md): o que existe, as regras, como testar e as armadilhas.
+- [TAREFAS.md](TAREFAS.md): o que falta, em ordem.

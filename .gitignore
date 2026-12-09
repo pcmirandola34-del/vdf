@@ -1,3 +1,6 @@
 # Arquivos da nova identidade visual da Homio (720 MB, com um .ai de 353 MB).
 # Ficam só no computador: o GitHub recusa arquivos acima de 100 MB e a página não usa esta pasta.
 assets/Homio - Nova Id Visual/
+
+# O que as ferramentas de scripts/ geram: fotos, cópia de teste da página, perfil do Chrome
+.tmp/

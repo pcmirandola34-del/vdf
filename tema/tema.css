@@ -19,8 +19,11 @@
 @property --texto-suave    { syntax: "<color>"; inherits: true; initial-value: #191919; }
 @property --destaque       { syntax: "<color>"; inherits: true; initial-value: #5417b2; }
 @property --destaque-claro { syntax: "<color>"; inherits: true; initial-value: #b57dff; }
-@property --header-fundo   { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --veu            { syntax: "<color>"; inherits: true; initial-value: transparent; }
 @property --menu-fundo     { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --topo-fundo     { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --peca-fundo     { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --icone-fundo    { syntax: "<color>"; inherits: true; initial-value: transparent; }
 @property --brilho-1       { syntax: "<color>"; inherits: true; initial-value: transparent; }
 @property --brilho-2       { syntax: "<color>"; inherits: true; initial-value: transparent; }
 @property --cta-1          { syntax: "<color>"; inherits: true; initial-value: transparent; }
@@ -46,12 +49,18 @@
   --destaque: #5417b2;           /* roxo com contraste no fundo claro */
   --destaque-claro: #b57dff;     /* reflexo que passa pelo "à frente" */
 
-  /* Cabeçalho ao descer: vidro fosco (translúcido + desfoque + grão) */
-  --header-fundo: rgba(249, 250, 251, 0.6);
-  --header-sombra: rgba(25, 25, 25, 0.1);
-  --header-reflexo: rgba(255, 255, 255, 0.55); /* fio de luz na borda de cima do vidro */
-  --menu-fundo: rgba(249, 250, 251, 0.82);     /* menu do celular, o mesmo vidro mais denso */
-  --grao-alfa: 0.07;
+  /* Cabeçalho ao descer: o que passa por baixo fica embaçado, tingido por este
+     véu da cor do fundo, que some em degradê (nenhuma linha marca o fim da barra) */
+  --veu: rgba(249, 250, 251, 0.74);
+  --menu-fundo: rgba(249, 250, 251, 0.86);     /* menu do celular, o mesmo embaçado mais denso */
+  /* Botão de voltar ao topo: vidro pequeno que flutua no canto */
+  --topo-fundo: rgba(249, 250, 251, 0.6);
+  --topo-sombra: rgba(25, 25, 25, 0.1);
+
+  /* Peças do Desafio: cartão claro, sombra que cresce na bagunça, fundo do ícone */
+  --peca-fundo: #ffffff;
+  --peca-sombra: rgba(54, 21, 119, 0.18);
+  --icone-fundo: rgba(84, 23, 178, 0.07);
 
   --aba-hover: rgba(25, 25, 25, 0.05);
   --aba-sombra: rgba(25, 25, 25, 0.14);
@@ -80,7 +89,8 @@
   transition:
     --fundo 0.6s ease, --superficie 0.6s ease, --borda 0.6s ease, --borda-forte 0.6s ease,
     --texto 0.6s ease, --texto-suave 0.6s ease, --destaque 0.6s ease, --destaque-claro 0.6s ease,
-    --header-fundo 0.6s ease, --menu-fundo 0.6s ease, --brilho-1 0.6s ease, --brilho-2 0.6s ease,
+    --veu 0.6s ease, --menu-fundo 0.6s ease, --topo-fundo 0.6s ease,
+    --peca-fundo 0.6s ease, --icone-fundo 0.6s ease, --brilho-1 0.6s ease, --brilho-2 0.6s ease,
     --cta-1 0.6s ease, --cta-2 0.6s ease, --cta-borda 0.6s ease,
     --tema-trilho 0.6s ease, --tema-botao 0.6s ease, --tema-icone 0.6s ease,
     --escuro 0.6s ease;
@@ -100,11 +110,14 @@
   --destaque: #a552fb;
   --destaque-claro: #ead9ff;
 
-  --header-fundo: rgba(12, 11, 22, 0.55);
-  --header-sombra: rgba(0, 0, 0, 0.55);
-  --header-reflexo: rgba(255, 255, 255, 0.06);
-  --menu-fundo: rgba(12, 11, 22, 0.8);
-  --grao-alfa: 0.09;
+  --veu: rgba(10, 10, 18, 0.7);
+  --menu-fundo: rgba(12, 11, 22, 0.86);
+  --topo-fundo: rgba(12, 11, 22, 0.55);
+  --topo-sombra: rgba(0, 0, 0, 0.55);
+
+  --peca-fundo: rgba(22, 18, 38, 0.82);
+  --peca-sombra: rgba(0, 0, 0, 0.6);
+  --icone-fundo: rgba(165, 82, 251, 0.12);
 
   --aba-hover: rgba(255, 255, 255, 0.05);
   --aba-sombra: rgba(0, 0, 0, 0.45);

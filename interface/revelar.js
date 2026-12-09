@@ -9,6 +9,9 @@
 //     esquerda para a direita. (Estilos em interface/interface.css.)
 //   - data-contar: o número do case conta do zero ao aparecer (só se o texto
 //     tiver número de verdade: "87%", "+32%", "15 min"; "XX" fica como está).
+//     O valor final também vai para --n na .metrica: é o que o desenho ao lado
+//     (anel, barras, relógio) usa para se completar junto com a contagem. Basta
+//     trocar o número no texto que o desenho acompanha.
 //
 // É o último arquivo do sistema: ao terminar, avisa o <head> que deu tudo
 // certo. Se algo falhar antes disso, a página mostra tudo parado e visível.
@@ -20,6 +23,14 @@
   const raiz = document.documentElement;
   const reduzir = H.midia.reduzir;
   const curvaContagem = (t) => (t >= 1 ? 1 : 1 - Math.pow(2, -10 * t));
+  const NUMERO = /^(\D*?)(\d+(?:[.,]\d+)?)(.*)$/; // "+32%" → "+", "32", "%"
+
+  // O desenho de cada número do case lê o valor final do próprio texto
+  document.querySelectorAll('[data-contar]').forEach((el) => {
+    const partes = el.textContent.trim().match(NUMERO);
+    const metrica = el.closest('.metrica');
+    if (partes && metrica) metrica.style.setProperty('--n', parseFloat(partes[2].replace(',', '.')));
+  });
 
   /* ── Entrada da página ───────────────────────────────────────────── */
 
@@ -72,7 +83,7 @@
   function contar(el) {
     if (el.dataset.contado) return;
     const texto = el.textContent.trim();
-    const partes = texto.match(/^(\D*?)(\d+(?:[.,]\d+)?)(.*)$/);
+    const partes = texto.match(NUMERO);
     if (!partes) return;
     el.dataset.contado = '1';
     const [, antes, numero, depois] = partes;

@@ -1,0 +1,29 @@
+# Página única, tema do navegador e sem rodapé (08/12/2026)
+
+**Decidido em 08/12/2026, às 14h26**, a partir do feedback do time sobre a
+primeira versão, que era escura, tinha cinco páginas e rodapé próprio.
+
+---
+
+## A regra
+
+- **Uma página só.** As seções são âncoras (`#desafio`, `#solucao`,
+  `#case-stonera`, `#beneficios`, `#contato`), nunca arquivos HTML separados.
+- **Sem cabeçalho e rodapé institucionais.** Eles vêm do site da Homio, onde
+  esta página vai entrar. Aqui só existe a barra do produto, com o menu das
+  seções.
+- **O tema segue o do navegador.** Claro por padrão, com as cores do site da
+  Homio (fundo `#f9fafb`, texto `#191919`), e escuro para quem usa modo escuro.
+- **O seletor guarda a escolha** (acrescentado às 17h49): a escolha fica salva
+  neste navegador, e escolher de novo o tema do sistema apaga a escolha, para
+  a página voltar a seguir o navegador.
+
+## Por quê
+
+A Homio Stones é uma extensão do homio.com.br, não um site separado. E o modo
+escuro fixo foi rejeitado: não combina com marmorarias.
+
+## Ainda aberto
+
+Como a barra de abas convive com o cabeçalho fixo do site da Homio, e como a
+página entra no site, que é React ([TAREFAS.md](../TAREFAS.md), 1.4 e 1.5).

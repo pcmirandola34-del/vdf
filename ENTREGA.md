@@ -1,0 +1,181 @@
+# Homio Stones, estado da entrega
+
+Documento para quem vai continuar o projeto. Descreve o que existe, as regras,
+o que mudou por último, como testar e onde estão as armadilhas. O que falta
+fazer está no [TAREFAS.md](TAREFAS.md).
+
+Última atualização: 09/12/2026.
+
+---
+
+## 1. O que é e como rodar
+
+Landing page do produto Homio Stones, para marmorarias. Vai entrar dentro do
+site da Homio: o cabeçalho e o rodapé institucionais vêm de lá, e esta página
+só tem a barra do produto.
+
+| | |
+|---|---|
+| Página | `index.html`, uma só, com as seções em âncoras: hero (`#topo`), `#desafio`, `#solucao`, `#case-stonera`, `#beneficios` e `#contato` |
+| Código | HTML, CSS e JavaScript puros, sem biblioteca e sem build |
+| Fontes | Montserrat (Google Fonts) e Young Serif (local, em `assets/fontes/`, licença OFL) |
+| Abrir | Live Server do VS Code (http://127.0.0.1:5500) ou o `index.html` direto do disco |
+| Repositório | github.com/pcmirandola34-del/vdf |
+| Site da Homio | código em `../sitenovo` (React + Vite); os textos dele ficam em `../sitenovo/i18n` |
+
+---
+
+## 2. Mapa de arquivos
+
+Cada assunto tem um lugar: conteúdo no `index.html`, cores em `tema/`,
+comportamento em `interface/`, visual em `css/style.css`. Todo arquivo começa
+com um comentário em português dizendo o que faz.
+
+| Arquivo | O que faz |
+|---|---|
+| `index.html` | seções, textos e a ordem dos scripts. Um script no `<head>` liga as animações, garante o início no topo e guarda o `#âncora` vindo de link |
+| `css/style.css` | layout e componentes. Pontos de quebra em 960 px (menu vira botão, peças em duas por fileira), 860 px (colunas viram uma) e 520 px (celular) |
+| `tema/tema.css` | as cores dos dois temas em variáveis, o seletor sol/lua e a troca em círculo |
+| `tema/tema.js` | escolhe o tema antes do primeiro quadro, guarda a escolha (`homio-stones:tema`) e avisa os outros arquivos (evento `homio:tema`) |
+| `interface/nucleo.js` | base comum: pontos de quebra, curvas, o quadro compartilhado e os avisos entre arquivos |
+| `interface/fisica.js` | molas (`H.mola`): movimento com impulso e balanço, medido por tempo |
+| `interface/rolagem.js` | recarregar começa do topo; rolagem suave até as seções |
+| `interface/navegacao.js` | menu do celular, aba da seção na tela e o traço roxo que desliza até ela |
+| `interface/cena.js` | o que segue a rolagem: cabeçalho, anel de leitura, brilho do fundo, hero e a pedra do trilho |
+| `interface/pecas.js` | as peças do Desafio, que se assentam conforme a leitura |
+| `interface/adaptacao.js` | janela mudando de tamanho: leitura no lugar, blocos que deslizam, troca de modo do cabeçalho |
+| `interface/toque.js` | só com mouse: luz que segue o cursor e botão ímã |
+| `interface/revelar.js` | entrada da página, elementos que aparecem ao entrar na tela e números que contam |
+| `interface/particulas.js` | fundo de partículas: continua de onde estava ao recarregar e muda de cor com o tema |
+| `interface/interface.css` | estilos das entradas e do ímã |
+
+A ordem dos scripts importa: `tema.js` no `<head>`, `particulas.js` logo depois
+do fundo e, no fim da página, `nucleo`, `fisica`, `rolagem`, `navegacao`,
+`cena`, `pecas`, `adaptacao`, `toque` e `revelar`, nesta ordem.
+
+Atributos que ligam comportamento direto no HTML:
+
+| Atributo | O que faz |
+|---|---|
+| `data-revelar` | aparece ao entrar na tela. Vazio sobe; `esquerda`, `zoom` e `desfoque` mudam o jeito |
+| `data-adaptar` | desliza até o lugar novo quando o layout muda; `data-adaptar="moldura"` só serve de referência |
+| `data-luz` | uma luz suave segue o cursor dentro do elemento |
+| `data-ima` | o botão segue um pouco o mouse e volta macio |
+| `data-contar` | o número conta do zero ao aparecer; o desenho da `.metrica` lê o valor em `--n` |
+| `data-tema-alternar` | transforma o botão em seletor de tema |
+| `class="traco"` | ícone que se desenha ao aparecer; cada traço leva `pathLength="1"` |
+
+---
+
+## 3. Regras do projeto
+
+Valem para qualquer mudança nova. As que têm mais contexto estão em
+`decisoes/`.
+
+| Regra | Por quê |
+|---|---|
+| Uma página só, seções em âncoras, sem cabeçalho e rodapé institucionais | É uma extensão do homio.com.br ([decisão](decisoes/pagina-e-tema.md)) |
+| O tema segue o do navegador, claro por padrão; o seletor guarda a escolha | Modo escuro fixo não combina com marmorarias ([decisão](decisoes/pagina-e-tema.md)) |
+| Toda cor nova ganha variável nos dois temas, em `tema/tema.css` | O tema troca a página inteira; cor solta quebra um dos dois |
+| Texto curto: título de até 6 palavras, no máximo uma linha de até 9, sem travessão | Ninguém lê tudo ([decisão](decisoes/texto-curto.md)) |
+| O cabeçalho embaça e some em degradê: sem borda, sombra, grão ou barra no pé | Correção do usuário em 09/12 ([decisão](decisoes/cabecalho-embacado.md)) |
+| Muita animação, sempre suave; o que imita objeto se mexe com mola | Pedido dos dois vídeos de 08/12 ([decisão](decisoes/movimento.md)) |
+| Recarregar volta ao topo; o fundo de partículas continua de onde estava | Defeitos do 1º vídeo |
+| Redimensionar não dá tranco: a leitura fica no lugar e os blocos deslizam | Defeito do 2º vídeo |
+| "Reduzir movimento" do sistema é respeitado: tudo aparece parado e visível | Acessibilidade |
+| Título principal em Young Serif Regular; o resto em Montserrat | Teste aprovado em 08/12; a Young Serif tem licença OFL |
+| Cada sistema numa pasta própria (`tema/`, `interface/`), sem build; a página abre direto do arquivo | Facilita entregar ao site da Homio |
+| Ferramentas ficam em `scripts/`, numa pasta própria quando têm mais de um arquivo; o que elas geram vai para `.tmp/`, fora do git | Os testes de 08/12 ficaram na pasta temporária do outro computador e se perderam |
+| O resumo de cada dia vai para `resumos/`, em Markdown (a fonte) e em PDF, gerado por `scripts/resumo/` | O histórico fica junto do código, e o Markdown se lê e se compara no git |
+| O case não vai ao ar com número inventado nem sem autorização da Stonera | O site da Homio só cita cliente pelo nome com autorização |
+
+---
+
+## 4. O que mudou por último
+
+**09/12/2026.** Projeto de arte, com a [página publicada](https://claude.ai/artifact/7dm2bjpsWJh5puqmXQWr6J)
+(privada: abre para quem tiver acesso).
+
+- O texto da página caiu de 519 para 207 palavras ([decisão](decisoes/texto-curto.md)).
+- O cabeçalho deixou de ser vidro fosco e passou a embaçar sem linha. A barra
+  de leitura virou um anel no botão de voltar ao topo ([decisão](decisoes/cabecalho-embacado.md)).
+- Física de mola ([decisão](decisoes/movimento.md)): as dores do Desafio são
+  peças tortas que se assentam com a leitura, e na Solução uma pedra desce o
+  trilho e acende cada passo.
+- Case: anel, barras e relógio que se completam enquanto o número conta. Os
+  números são provisórios (87%, +32% e 15 min), inventados para trabalhar.
+- Benefícios com um ícone próprio cada; o hero ganhou uma linha; a chamada
+  final perdeu o parágrafo; as faixas alternadas perderam a borda.
+- Repositório organizado: este documento, o `TAREFAS.md`, `decisoes/`,
+  `resumos/`, `scripts/` e `referencias/`. O projeto passou a ficar em
+  `c:\Users\paulo\vdf`, clonado do GitHub.
+- Tudo commitado e enviado ao GitHub no fim do dia, junto com o
+  [resumo do dia](<resumos/Homio Stones — resumo do dia 09 12 2026.md>).
+
+**08/12/2026.** A página virou uma só, com tema claro e escuro, sistema de
+interface e seletor de tema. Detalhe no
+[resumo do dia](<resumos/Homio Stones — resumo do dia 08 12 2026.pdf>).
+
+---
+
+## 5. Como testar
+
+No Opera, pelo Live Server, nos dois temas:
+
+- Recarregar no meio da página: volta ao topo e o fundo continua de onde estava.
+- Rolar devagar: o cabeçalho embaça sem linha, o anel do botão de topo enche e
+  a aba da seção acende.
+- Desafio: as peças chegam tortas e se assentam até a altura da leitura. Com o
+  mouse em cima, a peça se acerta na hora.
+- Solução: a pedra desce o trilho junto com a leitura, estica se a rolagem for
+  rápida e acende cada passo; no último, abre uma onda.
+- Case: cada número conta do zero e o desenho ao lado se completa junto.
+- Clicar numa aba: a rolagem é suave e o traço vai direto ao destino. Girar a
+  roda no meio interrompe.
+- Arrastar a borda da janela cruzando 960, 860 e 520 px: o trecho lido fica no
+  lugar e os blocos deslizam (as peças passam de 4 para 2 e 1 por fileira).
+- Trocar o tema no seletor: o tema novo abre em círculo e continua ao recarregar.
+- Celular: o menu abre, some em degradê embaixo, tocar num link fecha e Esc fecha.
+- Link direto para uma seção (ex.: `index.html#case-stonera`): rola até ela com animação.
+- "Reduzir movimento" ligado (Windows: Configurações > Acessibilidade > Efeitos
+  visuais > Efeitos de animação, desligado): tudo parado, peças alinhadas.
+- Abrir o `index.html` direto do disco, sem o Live Server: tudo funciona.
+
+Ferramentas, em `scripts/`:
+
+| Ferramenta | Para quê |
+|---|---|
+| `scripts/fotos/fotos.ps1` | fotos da página no Chrome sem janela, em qualquer largura, tema e rolagem. As fotos saem em `.tmp/fotos/` |
+| `scripts/contar-palavras.ps1` | palavras visíveis por seção, e a comparação com um commit |
+| `scripts/resumo/resumo-pdf.ps1` | transforma o resumo do dia em Markdown no PDF, pelo Chrome |
+
+Exemplos de uso estão no comentário do topo de cada uma.
+
+---
+
+## 6. Armadilhas
+
+- **Cada movimento mexe numa coisa só.** As entradas (`data-revelar`) usam as
+  propriedades `translate`, `scale` e `filter`; o deslize da adaptação usa
+  `transform` com `composite: 'add'`; as peças do Desafio usam `translate` e
+  `rotate` no `.peca`, que fica dentro do `li` com `data-revelar`. Pôr dois no
+  mesmo elemento e na mesma propriedade faz um apagar o outro.
+- **Medir sem a própria animação.** Onde a animação mexe no elemento, o JS mede
+  pela posição de layout (`offsetTop` somado), não por `getBoundingClientRect`;
+  senão a mola persegue a si mesma.
+- **`revelar.js` é o último.** Ele avisa o `<head>` que deu tudo certo
+  (`window.homioPronto`). Sem esse aviso 1 s depois do `DOMContentLoaded`, a
+  página tira a classe `js` e mostra tudo parado. Script novo entra antes dele.
+- **Fonte do título pelo `file://`.** O pré-carregamento da Young Serif só roda
+  por http; direto do disco o Chrome bloqueia, e a entrada espera a fonte no
+  máximo 1 s.
+- **Foto com o Chrome sem janela.** `chrome --screenshot` com
+  `--virtual-time-budget` fotografa antes das animações. Use
+  `scripts/fotos/fotos.ps1`, que espera em tempo real.
+- **Primeiro passo do trilho.** Antes do trilho, o alvo da pedra fica um pouco
+  abaixo de 0, para o passo 1 (marco 0) não acender ao carregar.
+- **Números do case.** 87%, +32% e 15 min são inventados. Trocar antes de
+  publicar ([TAREFAS.md](TAREFAS.md), fase 2).
+- **Identidade visual fora do git.** A pasta `assets/Homio - Nova Id Visual/`
+  (720 MB, com um .ai de 353 MB) está no `.gitignore` e só existe no computador
+  original. Não tirar essa linha: o GitHub recusa arquivo acima de 100 MB.

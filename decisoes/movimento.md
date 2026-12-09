@@ -1,0 +1,37 @@
+# Movimento: muito, sempre suave, com mola no que imita objeto (08 e 09/12/2026)
+
+**Decidido em 08/12/2026**, a partir de dois vídeos gravados no OBS, e
+**ampliado em 09/12/2026** no projeto de arte. O vídeo do segundo pedido está
+em `referencias/videos/`.
+
+---
+
+## A regra
+
+- Muita animação, sempre suave. Nada troca de uma vez: cor, tema, layout e
+  posição sempre passam de um estado para o outro.
+- Curvas e tempos do site da Homio: `cubic-bezier(.16, 1, .3, 1)`, entradas de
+  0,9 s subindo 32 px.
+- O que imita um objeto se mexe com mola (`interface/fisica.js`), não com curva
+  de tempo fixo. Se o alvo muda no meio, o movimento segue de onde está, com o
+  impulso que tinha.
+- Recarregar volta ao topo. O fundo de partículas nunca é sorteado de novo.
+- Redimensionar não dá tranco: o trecho lido fica no lugar e os blocos deslizam.
+- "Reduzir movimento" do sistema é respeitado: tudo aparece parado e visível.
+
+## As molas de hoje
+
+| Onde | Rigidez | Atrito | Como fica |
+|---|---|---|---|
+| Peças do Desafio (`interface/pecas.js`) | 110 | 11 | passam 14% do ponto e balançam, como peça pousando na mesa |
+| Pedra do trilho (`interface/cena.js`) | 120 | 17 | passa 2%, quase direto, para não confundir qual passo acendeu |
+
+Todas as molas andam num laço só, medido por tempo (igual em telas de 60 e
+144 Hz), que para quando todas chegam.
+
+## Por quê
+
+Nos dois vídeos o pedido foi o mesmo: "movimentação muito bruta". O primeiro
+mostrou recarregar sem voltar ao topo e o fundo trocando de repente; o
+segundo, trancos ao redimensionar a janela. Em 09/12, ao cortar o texto, o
+usuário pediu que a arte e a física da animação não ficassem para trás.

@@ -1,0 +1,55 @@
+/* Visual do resumo do dia em PDF (scripts/resumo/resumo-pdf.ps1).
+   A4, títulos em Young Serif (a fonte do título da página, local), texto em
+   Montserrat, roxo da Homio. O caminho da fonte é relativo ao HTML, que fica
+   em .tmp/resumo/. */
+
+@font-face {
+  font-family: "Young Serif";
+  src: url("../../assets/fontes/Young_Serif/YoungSerif-Regular.ttf") format("truetype");
+}
+
+@page {
+  size: A4;
+  margin: 18mm 16mm 20mm;
+  @bottom-left { font: 7.5pt Montserrat, "Segoe UI", Arial, sans-serif; color: #8a8794; }
+  @bottom-right { content: counter(page) " / " counter(pages); font: 7.5pt Montserrat, "Segoe UI", Arial, sans-serif; color: #8a8794; }
+}
+
+:root {
+  --tinta: #191919;
+  --suave: #5b5963;
+  --linha: #e3e0ea;
+  --roxo: #5417b2;
+  --codigo: #f1edf8;
+}
+
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; font: 9.6pt/1.55 Montserrat, "Segoe UI", Arial, sans-serif; color: var(--tinta); }
+
+h1 { font: 400 24pt/1.1 "Young Serif", Georgia, serif; letter-spacing: -0.01em; margin: 0 0 6pt; }
+h1 + p { color: var(--suave); font-size: 8.6pt; margin-bottom: 16pt; }
+h2 { font: 400 15pt/1.2 "Young Serif", Georgia, serif; color: var(--roxo); margin: 17pt 0 6pt; break-after: avoid-page; }
+h3 { font-size: 10.5pt; margin: 12pt 0 4pt; break-after: avoid-page; }
+p { margin: 0 0 7pt; }
+ul { margin: 0 0 9pt; padding-left: 13pt; }
+li { margin: 0 0 3pt; }
+li > ul { margin: 3pt 0 0; }
+strong { font-weight: 700; }
+a { color: var(--roxo); text-decoration: none; }
+code { font: 8.2pt Consolas, "Cascadia Mono", monospace; background: var(--codigo); padding: 0.5pt 2.5pt; border-radius: 2.5pt; }
+hr { border: 0; border-top: 0.75pt solid var(--linha); margin: 14pt 0; }
+blockquote { margin: 0 0 9pt; padding-left: 10pt; border-left: 2pt solid var(--roxo); color: var(--suave); }
+
+table { width: 100%; border-collapse: collapse; margin: 4pt 0 11pt; font-size: 8.3pt; line-height: 1.45; }
+thead { display: table-header-group; } /* o cabeçalho da tabela repete em cada página */
+th { text-align: left; font-weight: 700; border-bottom: 1.2pt solid var(--tinta); padding: 4pt 6pt; vertical-align: bottom; }
+td { border-bottom: 0.6pt solid var(--linha); padding: 4pt 6pt; vertical-align: top; }
+tr { break-inside: avoid; }
+/* A frase que apresenta uma tabela ou lista não fica sozinha no pé da página */
+p:has(+ table), p:has(+ ul) { break-after: avoid-page; }
+td:first-child { font-weight: 600; }
+
+/* Na tela (para conferir o HTML antes do PDF) */
+@media screen {
+  body { max-width: 180mm; margin: 24px auto; padding: 0 16px; }
+}

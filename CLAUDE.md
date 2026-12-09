@@ -1,0 +1,20 @@
+# Homio Stones: como trabalhar neste repositório
+
+Antes de mexer, leia o [ENTREGA.md](ENTREGA.md) (mapa, regras, como testar e
+armadilhas) e o [TAREFAS.md](TAREFAS.md) (o que falta). As decisões com
+contexto estão em `decisoes/`.
+
+- **Ferramentas em pasta.** Script de apoio (teste, foto, contagem, conversão)
+  fica em `scripts/`, com um comentário no topo dizendo como usar. Se a
+  ferramenta tem mais de um arquivo, ganha pasta própria, como
+  `scripts/fotos/`. O que ela gera vai para `.tmp/`, que fica fora do git.
+  Nada de deixar ferramenta só na pasta temporária da sessão: os testes de
+  08/12 se perderam assim.
+- **Resumo do dia** vai para `resumos/`, com o nome
+  `Homio Stones — resumo do dia DD MM AAAA`: o `.md` é a fonte e o `.pdf` sai
+  dele com `pwsh scripts/resumo/resumo-pdf.ps1 "resumos/<nome>.md"`. O roteiro
+  é o do resumo de 09/12.
+- **Documentos em dia.** Mudou algo que o ENTREGA.md ou o TAREFAS.md descrevem:
+  atualize junto. Decisão nova com contexto ganha um arquivo em `decisoes/`.
+- **Português** em textos, comentários e documentos. Na página, texto curto e
+  sem travessão ([decisoes/texto-curto.md](decisoes/texto-curto.md)).

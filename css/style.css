@@ -24,7 +24,7 @@
   font-display: swap;
 }
 
-/* Quanto do trilho da Solução já foi lido (0 a 1). O JS atualiza; o CSS suaviza. */
+/* Quanto do trilho da Solução a pedra já percorreu (0 a 1). Vem de uma mola, no interface/cena.js. */
 @property --progresso { syntax: "<number>"; inherits: true; initial-value: 0; }
 
 :root {
@@ -46,9 +46,6 @@
   --ease-saida: cubic-bezier(0.16, 1, 0.3, 1);    /* a do site da Homio: sai rápido, chega macio */
   --ease-mola: cubic-bezier(0.34, 1.56, 0.64, 1); /* passa um pouco do ponto e volta */
   --ease-suave: cubic-bezier(0.65, 0, 0.35, 1);   /* começa e termina devagar */
-
-  /* Grão do vidro fosco (ruído fino, desenhado uma vez pelo navegador) */
-  --grao: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='2 0 0 0 -0.5 2 0 0 0 -0.5 2 0 0 0 -0.5 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
 }
 
 *,
@@ -76,7 +73,7 @@ body {
 main { flex: 1; position: relative; z-index: 1; }
 img { max-width: 100%; display: block; }
 a { color: inherit; text-decoration: none; }
-h1, h2 { line-height: 1.15; margin: 0 0 16px; }
+h1, h2 { line-height: 1.15; margin: 0 0 16px; text-wrap: balance; } /* linhas de tamanho parecido, sem palavra sozinha embaixo */
 h2 { font-size: clamp(1.6rem, 3.5vw, 2.5rem); font-weight: 700; letter-spacing: -0.01em; }
 p  { margin: 0 0 16px; color: var(--texto-suave); }
 
@@ -84,6 +81,9 @@ p  { margin: 0 0 16px; color: var(--texto-suave); }
 [tabindex="-1"]:focus { outline: none; }
 
 .container { width: 100%; max-width: var(--container); margin: 0 auto; padding: 0 20px; }
+
+/* Palavra que não pode quebrar no hífen (ex.: "follow-up") */
+.sem-quebra { white-space: nowrap; }
 
 .visualmente-oculto {
   position: absolute !important;
@@ -224,11 +224,15 @@ p  { margin: 0 0 16px; color: var(--texto-suave); }
 }
 
 /* ─── Header ─── */
-/* No topo, a barra é transparente e some no fundo. Ao descer, vira vidro fosco:
-   o que passa por baixo aparece borrado e mais vivo, com um grão fino por cima.
-   O vidro (::before) e o grão (::after) acendem com opacidade, sem trocar o
-   filtro de uma vez. */
+/* No topo, a barra é transparente e some no fundo. Ao descer, o que passa por
+   baixo fica embaçado, e o embaçado vai sumindo para baixo até desaparecer:
+   não há borda, sombra nem fio marcando onde a barra termina.
+   São duas camadas de desfoque: a de cima (::before) embaça forte e tinge com
+   a cor do fundo, para as abas continuarem legíveis; a de baixo (::after)
+   embaça de leve e desce além da barra. Cada uma apaga num degradê (máscara),
+   e as duas acendem por opacidade, sem trocar o filtro de uma vez. */
 .header {
+  --embacado: 40px; /* quanto o embaçado desce além da barra antes de sumir */
   position: sticky;
   top: 0;
   z-index: 50;
@@ -237,24 +241,39 @@ p  { margin: 0 0 16px; color: var(--texto-suave); }
 .header::after {
   content: '';
   position: absolute;
-  inset: 0;
+  left: 0;
+  right: 0;
+  top: 0;
   z-index: -1;
   pointer-events: none;
   opacity: 0;
   transition: opacity 0.6s var(--ease-saida);
 }
 .header::before {
-  background-color: var(--header-fundo);
-  border-bottom: 1px solid var(--borda);
-  box-shadow: 0 16px 36px -24px var(--header-sombra), inset 0 1px 0 var(--header-reflexo);
-  -webkit-backdrop-filter: blur(22px) saturate(180%);
-  backdrop-filter: blur(22px) saturate(180%);
+  bottom: 0;
+  background: linear-gradient(var(--veu) 50%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  backdrop-filter: blur(16px) saturate(160%);
+  -webkit-mask-image: linear-gradient(#000 55%, transparent);
+  mask-image: linear-gradient(#000 55%, transparent);
 }
-.header::after { background: var(--grao) 0 0 / 160px 160px; }
+.header::after {
+  bottom: calc(var(--embacado) * -1);
+  -webkit-backdrop-filter: blur(6px) saturate(130%);
+  backdrop-filter: blur(6px) saturate(130%);
+  -webkit-mask-image: linear-gradient(#000 35%, transparent);
+  mask-image: linear-gradient(#000 35%, transparent);
+}
 .header.rolou::before,
-.header.menu-aberto::before { opacity: 1; }
-.header.rolou::after,
-.header.menu-aberto::after { opacity: var(--grao-alfa); }
+.header.rolou::after { opacity: 1; }
+/* Menu do celular aberto: a barra vira o topo do painel do menu, sem degradê */
+.header.menu-aberto::before {
+  opacity: 1;
+  background: var(--menu-fundo);
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+.header.menu-aberto::after { opacity: 0; }
 
 .header__inner { height: var(--header-h); display: flex; align-items: center; gap: 16px; }
 .logo { display: flex; align-items: center; gap: 10px; margin-right: auto; font-size: 1.05rem; white-space: nowrap; }
@@ -275,22 +294,6 @@ p  { margin: 0 0 16px; color: var(--texto-suave); }
   padding-left: 22px;
   border-left: 1px solid var(--borda);
 }
-
-/* Barra fina na base do cabeçalho: quanto da página já foi lido */
-.header__progresso {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -1px;
-  height: 2px;
-  background: linear-gradient(90deg, var(--system), var(--accent));
-  transform: scaleX(0);
-  transform-origin: left;
-  opacity: 0;
-  transition: opacity 0.4s ease;
-  pointer-events: none;
-}
-.header.rolou .header__progresso { opacity: 1; }
 
 /* Entrada: o cabeçalho desce ao abrir a página */
 .js:not(.pronto) .header { opacity: 0; }
@@ -453,6 +456,19 @@ p  { margin: 0 0 16px; color: var(--texto-suave); }
   to   { opacity: 1; transform: none; filter: blur(0); }
 }
 
+/* Uma linha só sob o título: o que é, sem precisar rolar. Entra depois dele. */
+.hero__linha {
+  max-width: 40ch;
+  margin: clamp(18px, 1.5vw + 8px, 28px) 0 0;
+  font-size: clamp(1rem, 0.55vw + 0.85rem, 1.25rem);
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--texto-suave);
+  text-wrap: balance;
+}
+.js:not(.pronto) .hero__linha { opacity: 0; }
+.pronto .hero__linha { animation: surgir 1.1s var(--ease-saida) 0.5s backwards; }
+
 /* Convite para rolar: uma gota de luz desce pela linha */
 .hero__rolar {
   position: absolute;
@@ -543,7 +559,7 @@ p  { margin: 0 0 16px; color: var(--texto-suave); }
   animation: girar 24s linear infinite;
 }
 @keyframes girar { to { transform: rotate(1turn); } }
-.cta p { margin-bottom: 32px; }
+.cta h2 { margin-bottom: clamp(24px, 2vw + 8px, 32px); }
 .cta__acao { display: flex; justify-content: center; }
 
 /* ─── Luz que segue o mouse (data-luz) ───
@@ -572,8 +588,10 @@ p  { margin: 0 0 16px; color: var(--texto-suave); }
   /* Ao clicar numa aba, a seção não fica escondida atrás da barra fixa */
   scroll-margin-top: var(--header-h);
 }
-/* Faixa alternada, para separar uma seção da outra sem linha */
-.secao--alt { background: var(--superficie); border-block: 1px solid var(--borda); }
+/* Faixa alternada: o tom entra e sai em degradê, sem linha separando as seções */
+.secao--alt {
+  background: linear-gradient(transparent, var(--superficie) 18%, var(--superficie) 82%, transparent);
+}
 
 .secao__topo { max-width: 760px; margin-bottom: clamp(40px, 3.8vw + 7px, 56px); }
 .secao h2 {
@@ -583,7 +601,7 @@ p  { margin: 0 0 16px; color: var(--texto-suave); }
   letter-spacing: -0.03em;
   color: var(--texto);
 }
-.secao h3 { margin: 0 0 8px; font-size: 1.05rem; font-weight: 700; line-height: 1.3; color: var(--texto); }
+.secao h3 { margin: 0 0 6px; font-size: 1.05rem; font-weight: 700; line-height: 1.3; color: var(--texto); }
 .secao li p, .secao dd { margin: 0; }
 .secao__intro { font-size: 1.125rem; font-weight: 500; }
 
@@ -611,45 +629,75 @@ p  { margin: 0 0 16px; color: var(--texto-suave); }
 }
 .js .rotulo:not(.visivel)::before { transform: scaleX(0); }
 
-/* Desafio: quatro dores em grade, separadas por régua (não cartões).
-   Ao aparecer, um traço roxo corre pela régua; no hover, ele vai até o fim. */
+/* Ícones que se desenham ao aparecer (Desafio e Benefícios). Cada traço tem
+   pathLength="1" no HTML, então o mesmo valor desenha qualquer forma. */
+.traco {
+  display: block;
+  width: 22px;
+  height: 22px;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.traco :is(path, circle, rect) {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 1s var(--ease-saida) calc(var(--atraso, 0ms) + 0.35s);
+}
+.js [data-revelar]:not(.visivel) .traco :is(path, circle, rect) { stroke-dashoffset: 1; }
+
+/* Desafio: as quatro dores são peças "jogadas na mesa", um pouco tortas e
+   fora do lugar. Conforme a leitura desce, elas se assentam (interface/pecas.js,
+   com mola) e o ícone, cinza na bagunça, ganha a cor da marca na ordem.
+   A pose vem em --peca-x, --peca-y e --peca-r; --caos vai de 1 (bagunça) a 0. */
 .dores {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 0 clamp(40px, 5.7vw - 9px, 64px);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(14px, 1.2vw + 6px, 24px);
 }
-.dores li { position: relative; padding: 28px 0; border-top: 1px solid var(--borda); }
-.dores li::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: -1px;
-  width: 100%;
-  height: 1px;
-  background: linear-gradient(90deg, var(--destaque), transparent);
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 1.2s var(--ease-saida) calc(var(--atraso, 0ms) + 0.3s);
+.peca {
+  --caos: 0;
+  position: relative;
+  height: 100%;
+  padding: clamp(20px, 1vw + 14px, 28px);
+  border-radius: var(--raio-xl);
+  border: 1px solid var(--borda);
+  background: var(--peca-fundo);
+  /* Na bagunça a peça "flutua" (sombra maior); assentada, encosta na mesa */
+  box-shadow: 0 calc(6px + 16px * var(--caos)) calc(18px + 22px * var(--caos)) -14px var(--peca-sombra);
+  translate: var(--peca-x, 0px) var(--peca-y, 0px);
+  rotate: var(--peca-r, 0deg);
+  transition: border-color 0.4s ease;
 }
-.dores li.visivel::before { transform: scaleX(0.45); }
-.dores__num {
-  display: block;
-  margin-bottom: 12px;
-  font-size: 0.8rem;
-  font-weight: 700;
+.peca__icone {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 18px;
+  border-radius: 12px;
+  background: var(--icone-fundo);
+  /* Cinza na bagunça, roxo no lugar (sem color-mix no navegador, fica roxo) */
   color: var(--destaque);
-  font-variant-numeric: tabular-nums;
-  transition: transform 0.5s var(--ease-saida);
+  color: color-mix(in srgb, var(--texto-suave) calc(var(--caos) * 100%), var(--destaque));
 }
+.peca p { font-size: 0.95rem; line-height: 1.5; }
 @media (hover: hover) {
-  .dores li:hover::before { transform: scaleX(1); transition-delay: 0s; }
-  .dores li:hover .dores__num { transform: translateX(6px); }
+  .peca:hover { border-color: var(--cta-borda); }
 }
 
-/* Solução: os passos são um caminho só, então viram um trilho vertical */
+/* Solução: os passos são um caminho só, então viram um trilho vertical.
+   Uma pedra desce pela linha conforme a leitura (interface/cena.js, com mola):
+   a linha enche atrás dela, ela estica quando a rolagem é rápida e cada passo
+   acende quando ela chega. A linha vai do centro do primeiro passo (14px) ao
+   centro do último: --curso é o comprimento dela, --progresso vai de 0 a 1 e
+   --estica diz quanto a pedra estica (0 = parada, redonda). */
 .solucao {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -658,35 +706,69 @@ p  { margin: 0 0 16px; color: var(--texto-suave); }
 }
 .solucao .secao__topo { margin-bottom: 0; position: sticky; top: calc(var(--header-h) + 32px); }
 .trilho {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  counter-reset: passo;
+  --curso: 0px;
+  --estica: 0;
   position: relative;
-  transition: --progresso 0.6s var(--ease-saida);
 }
-/* Linha de fundo do trilho (sem JS, mantém o degradê de antes) */
+.trilho__passos { list-style: none; margin: 0; padding: 0; counter-reset: passo; }
+/* Linha de fundo do trilho (sem JS, vai até perto do fim, em degradê) */
 .trilho::before {
   content: '';
   position: absolute;
-  left: 19px; top: 20px; bottom: 20px;
+  left: 19px; top: 14px; bottom: 20px;
   width: 1px;
   background: linear-gradient(var(--destaque), var(--borda));
 }
-.js .trilho::before { background: var(--borda-forte); }
-/* Linha roxa que enche conforme a leitura desce (--progresso) */
+.js .trilho::before { bottom: auto; height: var(--curso); background: var(--borda-forte); }
+/* Linha roxa que enche atrás da pedra (--progresso) */
 .trilho::after {
   content: '';
   position: absolute;
-  left: 18px; top: 20px; bottom: 20px;
+  left: 18px; top: 14px;
   width: 3px;
+  height: var(--curso);
   border-radius: 3px;
   background: linear-gradient(var(--accent), var(--system));
   box-shadow: 0 0 12px rgba(165, 82, 251, 0.5);
   transform: scaleY(var(--progresso));
   transform-origin: top;
 }
-html:not(.js) .trilho::after { display: none; }
+html:not(.js) .trilho::after,
+html:not(.js) .trilho__pedra { display: none; }
+
+/* A pedra: passa por baixo dos números dos passos, por cima da linha */
+.trilho__pedra {
+  position: absolute;
+  z-index: 1;
+  left: 19.5px;
+  top: 14px;
+  width: 16px;
+  height: 16px;
+  margin: -8px 0 0 -8px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff 0 10%, var(--accent) 42%, var(--system));
+  box-shadow: 0 0 0 4px var(--anel), 0 0 20px rgba(165, 82, 251, 0.75);
+  translate: 0 calc(var(--progresso) * var(--curso));
+  scale: calc(1 - var(--estica) * 0.3) calc(1 + var(--estica));
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  pointer-events: none;
+}
+.trilho.andando .trilho__pedra { opacity: 1; }
+/* Chegou ao último passo: uma onda se abre em volta, uma vez */
+.trilho__pedra::after {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+  border: 2px solid var(--accent);
+  opacity: 0;
+}
+.trilho.chegou .trilho__pedra::after { animation: onda 1.1s var(--ease-saida); }
+@keyframes onda {
+  from { opacity: 0.9; scale: 0.5; }
+  to   { opacity: 0; scale: 3.2; }
+}
 .trilho li { position: relative; z-index: 1; padding: 0 0 40px 64px; counter-increment: passo; }
 .trilho li:last-child { padding-bottom: 0; }
 .trilho li::before {
@@ -718,37 +800,82 @@ html:not(.js) .trilho::after { display: none; }
   box-shadow: 0 0 0 5px var(--anel), 0 8px 24px -8px rgba(84, 23, 178, 0.7);
 }
 
-/* Case: números em destaque + depoimento */
+/* Case: três números, cada um com um desenho que se completa enquanto o número
+   conta (anel, barras, relógio), e o depoimento embaixo. O valor final de cada
+   número vai em --n (interface/revelar.js lê do próprio texto). */
 .case {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  display: grid;
-  grid-template-columns: 1.1fr 0.9fr;
-  gap: clamp(36px, 2.9vw + 11px, 48px);
   padding: clamp(28px, 4vw, 48px);
   border-radius: var(--raio-xl);
   background: linear-gradient(135deg, var(--cta-1), var(--cta-2));
   border: 1px solid var(--cta-borda);
 }
-.case__numeros { margin: 0; display: grid; gap: 28px; }
-.case__numeros div { display: flex; flex-direction: column-reverse; gap: 4px; }
-.case__numeros dd {
+.case__numeros {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(28px, 3vw, 40px);
+}
+.metrica { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 12px; min-width: 0; }
+.metrica dd { display: flex; align-items: center; gap: 16px; }
+.metrica dt { max-width: 24ch; font-size: 0.95rem; font-weight: 500; line-height: 1.45; color: var(--texto-suave); }
+.metrica__numero {
   font-size: clamp(2.25rem, 4vw, 3.25rem);
   font-weight: 800;
   line-height: 1;
   letter-spacing: -0.03em;
+  white-space: nowrap;
   color: var(--destaque);
   font-variant-numeric: tabular-nums; /* o número contando não "pula" de largura */
 }
-.case__numeros dt { font-size: 0.95rem; font-weight: 500; color: var(--texto-suave); }
-.case__depoimento { margin: 0; align-self: center; padding-left: 40px; border-left: 1px solid var(--cta-borda); }
-.case__depoimento blockquote { margin: 0 0 20px; }
+
+/* Os desenhos: completos em repouso; antes de aparecer, vazios (.js sem .visivel) */
+.arte { flex: none; position: relative; width: 52px; height: 52px; }
+.arte svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.arte circle,
+.arte line { fill: none; stroke-width: 5; stroke-linecap: round; }
+.arte .arte__fundo { stroke: var(--borda-forte); }
+/* Anel: a parte cheia é a porcentagem (começa no alto, como relógio) */
+.arte .arte__valor {
+  stroke: var(--destaque);
+  stroke-dasharray: 100;
+  stroke-dashoffset: calc(100 - var(--n, 0));
+  transform: rotate(-90deg);
+  transform-origin: 26px 26px;
+  transition: stroke-dashoffset 1.6s var(--ease-saida) calc(var(--atraso, 0ms) + 0.25s);
+}
+/* Relógio: o arco e o ponteiro andam os minutos numa volta de 60 */
+.arte--relogio .arte__valor { stroke-dashoffset: calc(100 - var(--n, 0) * 100 / 60); }
+.arte .arte__ponteiro {
+  stroke: var(--texto);
+  stroke-width: 2.5;
+  transform-origin: 26px 26px;
+  rotate: calc(var(--n, 0) * 1turn / 60);
+  transition: rotate 1.6s var(--ease-saida) calc(var(--atraso, 0ms) + 0.25s);
+}
+.arte .arte__centro { fill: var(--texto); stroke: none; }
+/* Barras: antes e depois; a de depois cresce o aumento e passa um pouco do ponto */
+.arte--barras { display: flex; align-items: flex-end; justify-content: center; gap: 6px; padding: 6px 9px; }
+.arte__barra { flex: 1; height: 50%; border-radius: 4px; background: var(--borda-forte); }
+.arte__barra--depois {
+  height: min(100%, calc(50% * (1 + var(--n, 0) / 100)));
+  background: linear-gradient(var(--accent), var(--system));
+  transform-origin: 50% 100%;
+  transition: scale 1.2s var(--ease-mola) calc(var(--atraso, 0ms) + 0.3s);
+}
+.js .metrica:not(.visivel) .arte__valor { stroke-dashoffset: 100; }
+.js .metrica:not(.visivel) .arte__ponteiro { rotate: 0turn; }
+.js .metrica:not(.visivel) .arte__barra--depois { scale: 1 0.4; }
+
+.case__depoimento { margin: clamp(32px, 3vw + 12px, 48px) 0 0; max-width: 760px; }
+.case__depoimento blockquote { margin: 0 0 14px; }
 .case__depoimento blockquote p { font-size: 1.2rem; font-weight: 600; line-height: 1.5; color: var(--texto); margin: 0; }
 .case__depoimento figcaption { font-size: 0.9rem; color: var(--texto-suave); }
 .case__depoimento figcaption strong { color: var(--texto); }
 
-/* Benefícios: seis itens em grade, com um sinal de "ok".
+/* Benefícios: seis itens em grade, cada um com o seu ícone.
    Em repouso, sem cartão (o texto fica alinhado ao título); com o mouse em
    cima, surge um cartão com luz que segue o cursor. */
 .beneficios {
@@ -780,13 +907,14 @@ html:not(.js) .trilho::after { display: none; }
   transform: scale(0.97);
   transition: opacity 0.45s var(--ease-saida), transform 0.45s var(--ease-saida);
 }
+/* O quadradinho roxo cresce como mola e o ícone se desenha dentro dele (.traco) */
 .beneficios__icone {
   display: grid;
   place-items: center;
-  width: 28px;
-  height: 28px;
-  margin-bottom: 16px;
-  border-radius: 8px;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 18px;
+  border-radius: 12px;
   background: var(--destaque);
   color: #fff;
   transition:
@@ -794,23 +922,8 @@ html:not(.js) .trilho::after { display: none; }
     transform 0.5s var(--ease-mola),
     box-shadow 0.5s ease;
 }
-.beneficios__icone svg {
-  width: 16px;
-  height: 16px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-/* O "ok" se desenha depois que o quadradinho aparece */
-.beneficios__icone path {
-  stroke-dasharray: 20;
-  stroke-dashoffset: 0;
-  transition: stroke-dashoffset 0.6s var(--ease-saida) calc(var(--atraso, 0ms) + 0.4s);
-}
+.beneficios__icone .traco { stroke-width: 2; }
 .js .beneficios li:not(.visivel) .beneficios__icone { scale: 0.4; }
-.js .beneficios li:not(.visivel) .beneficios__icone path { stroke-dashoffset: 20; }
 @media (hover: hover) {
   .beneficios li:hover::before { opacity: 1; transform: none; }
   .beneficios li:hover .beneficios__icone {
@@ -832,11 +945,11 @@ html:not(.js) .trilho::after { display: none; }
   padding: 0;
   border-radius: 50%;
   border: 1px solid var(--borda);
-  background: var(--header-fundo);
+  background: var(--topo-fundo);
   color: var(--texto);
   -webkit-backdrop-filter: blur(14px) saturate(160%);
   backdrop-filter: blur(14px) saturate(160%);
-  box-shadow: 0 12px 30px -14px var(--header-sombra);
+  box-shadow: 0 12px 30px -14px var(--topo-sombra);
   cursor: pointer;
   opacity: 0;
   visibility: hidden;
@@ -857,7 +970,7 @@ html:not(.js) .trilho::after { display: none; }
     border-color 0.3s ease,
     visibility 0s;
 }
-.topo svg {
+.topo__seta {
   width: 20px;
   height: 20px;
   fill: none;
@@ -867,10 +980,28 @@ html:not(.js) .trilho::after { display: none; }
   stroke-linejoin: round;
   transition: transform 0.45s var(--ease-saida);
 }
+/* Anel por cima da borda: enche conforme a página é lida (--lido, do interface/cena.js).
+   Tomou o lugar da barra fina que ficava no pé do cabeçalho. */
+.topo__anel {
+  position: absolute;
+  inset: -1px;
+  width: calc(100% + 2px);
+  height: calc(100% + 2px);
+  overflow: visible;
+  rotate: -90deg;
+  pointer-events: none;
+}
+.topo__anel circle {
+  fill: none;
+  stroke: var(--destaque);
+  stroke-width: 2;
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - var(--lido, 0));
+}
 .topo:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 @media (hover: hover) {
   .topo:hover { border-color: var(--destaque); }
-  .topo:hover svg { transform: translateY(-3px); }
+  .topo:hover .topo__seta { transform: translateY(-3px); }
 }
 
 /* ═══ RESPONSIVO ═══
@@ -885,7 +1016,8 @@ html:not(.js) .trilho::after { display: none; }
   .header__acoes { height: auto; margin-left: 0; padding-left: 0; border-left: 0; }
 
   /* Menu: desce se desenhando de cima para baixo, com os links entrando um a um.
-     É do mesmo vidro fosco do cabeçalho, um pouco mais denso. */
+     É do mesmo embaçado do cabeçalho, mais denso, e também some em degradê
+     embaixo, sem borda nem sombra marcando o fim. */
   .nav {
     position: absolute;
     top: 100%;
@@ -893,12 +1025,12 @@ html:not(.js) .trilho::after { display: none; }
     flex-direction: column;
     align-items: stretch;
     gap: 4px;
-    padding: 10px 20px 20px;
+    padding: 10px 20px 44px;
     background-color: var(--menu-fundo);
     -webkit-backdrop-filter: blur(22px) saturate(180%);
     backdrop-filter: blur(22px) saturate(180%);
-    border-bottom: 1px solid var(--borda);
-    box-shadow: 0 24px 40px -28px var(--header-sombra);
+    -webkit-mask-image: linear-gradient(#000 calc(100% - 32px), transparent);
+    mask-image: linear-gradient(#000 calc(100% - 32px), transparent);
     visibility: hidden;
     opacity: 0;
     clip-path: inset(0 0 100% 0);
@@ -908,15 +1040,6 @@ html:not(.js) .trilho::after { display: none; }
       opacity 0.3s ease,
       transform 0.4s var(--ease-saida),
       visibility 0s linear 0.4s;
-  }
-  .nav::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    background: var(--grao) 0 0 / 160px 160px;
-    opacity: var(--grao-alfa);
   }
   .nav.aberto {
     visibility: visible;
@@ -951,21 +1074,23 @@ html:not(.js) .trilho::after { display: none; }
   .nav__indicador { display: none; }
   .nav a[aria-current]:not(.btn) { color: var(--destaque); }
   .nav .btn { margin-top: 16px; }
+
+  /* As quatro peças do Desafio não cabem lado a lado: duas por fileira */
+  .dores { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 /* Tablet retrato e celular: colunas viram linhas */
 @media (max-width: 860px) {
-  .dores { grid-template-columns: 1fr; }
   .solucao { grid-template-columns: 1fr; }
   .solucao .secao__topo { position: static; }
-  .case { grid-template-columns: 1fr; }
-  .case__depoimento { padding: 32px 0 0; border-left: 0; border-top: 1px solid var(--cta-borda); }
+  .case__numeros { grid-template-columns: 1fr; }
   .beneficios { grid-template-columns: 1fr 1fr; }
 }
 
 /* Celular */
 @media (max-width: 520px) {
   .cta .btn { width: 100%; }
+  .dores { grid-template-columns: 1fr; }
   .beneficios { grid-template-columns: 1fr; }
 }
 
@@ -992,7 +1117,8 @@ html:not(.js) .trilho::after { display: none; }
   }
   .js .rotulo::before { transform: none; }
   .js .beneficios__icone { scale: 1; }
-  .js .beneficios__icone path { stroke-dashoffset: 0; }
+  .js .traco :is(path, circle, rect) { stroke-dashoffset: 0; }
+  .peca { translate: none; rotate: none; }
   .nav a:not(.btn):hover,
   .nav a:not(.btn):active { transform: none; }
 }
@@ -1002,5 +1128,7 @@ html:not(.js) .trilho::after { display: none; }
   .fundo-particulas,
   .fundo-brilho,
   .hero__rolar,
+  .trilho__pedra,
   .topo { display: none; }
+  .peca { translate: none; rotate: none; }
 }
