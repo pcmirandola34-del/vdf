@@ -314,8 +314,14 @@
           <h2 id="beneficios-titulo" data-revelar="desfoque">O que muda na sua marmoraria</h2>
         </div>
 
-        <!-- data-luz: no computador, uma luz suave segue o mouse dentro do item -->
-        <ul class="beneficios" data-adaptar>
+        <!-- A moldura (.quadro) envolve os seis itens: o contorno se desenha em
+             volta ao aparecer. Clicar num item abre ele dentro da moldura
+             (interface/beneficios.js cria os botões e o painel; sem JS, a lista
+             fica parada). O painel ainda não tem os detalhes de cada benefício.
+             data-luz: no computador, uma luz suave segue o mouse dentro do item -->
+        <div class="quadro" data-revelar>
+        <svg class="quadro__borda" aria-hidden="true"><rect width="100%" height="100%" rx="24" pathLength="1" /></svg>
+        <ul class="beneficios">
           <li data-revelar data-luz>
             <span class="beneficios__icone" aria-hidden="true">
               <svg class="traco" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8" pathLength="1" /><path d="M15 7h6v6" pathLength="1" /></svg>
@@ -359,6 +365,7 @@
             <p>Configurada junto com você.</p>
           </li>
         </ul>
+        </div>
       </div>
     </section>
 
@@ -393,6 +400,7 @@
   <script src="interface/navegacao.js"></script>
   <script src="interface/cena.js"></script>
   <script src="interface/pecas.js"></script>
+  <script src="interface/beneficios.js"></script>
   <script src="interface/adaptacao.js"></script>
   <script src="interface/toque.js"></script>
   <script src="interface/revelar.js"></script>

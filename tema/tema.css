@@ -24,6 +24,7 @@
 @property --topo-fundo     { syntax: "<color>"; inherits: true; initial-value: transparent; }
 @property --peca-fundo     { syntax: "<color>"; inherits: true; initial-value: transparent; }
 @property --icone-fundo    { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --quadro-fundo   { syntax: "<color>"; inherits: true; initial-value: transparent; }
 @property --brilho-1       { syntax: "<color>"; inherits: true; initial-value: transparent; }
 @property --brilho-2       { syntax: "<color>"; inherits: true; initial-value: transparent; }
 @property --cta-1          { syntax: "<color>"; inherits: true; initial-value: transparent; }
@@ -61,6 +62,8 @@
   --peca-fundo: #ffffff;
   --peca-sombra: rgba(54, 21, 119, 0.18);
   --icone-fundo: rgba(84, 23, 178, 0.07);
+  /* Moldura dos Benefícios: um véu claro por dentro do contorno */
+  --quadro-fundo: rgba(255, 255, 255, 0.55);
 
   --aba-hover: rgba(25, 25, 25, 0.05);
   --aba-sombra: rgba(25, 25, 25, 0.14);
@@ -90,7 +93,7 @@
     --fundo 0.6s ease, --superficie 0.6s ease, --borda 0.6s ease, --borda-forte 0.6s ease,
     --texto 0.6s ease, --texto-suave 0.6s ease, --destaque 0.6s ease, --destaque-claro 0.6s ease,
     --veu 0.6s ease, --menu-fundo 0.6s ease, --topo-fundo 0.6s ease,
-    --peca-fundo 0.6s ease, --icone-fundo 0.6s ease, --brilho-1 0.6s ease, --brilho-2 0.6s ease,
+    --peca-fundo 0.6s ease, --icone-fundo 0.6s ease, --quadro-fundo 0.6s ease, --brilho-1 0.6s ease, --brilho-2 0.6s ease,
     --cta-1 0.6s ease, --cta-2 0.6s ease, --cta-borda 0.6s ease,
     --tema-trilho 0.6s ease, --tema-botao 0.6s ease, --tema-icone 0.6s ease,
     --escuro 0.6s ease;
@@ -118,6 +121,7 @@
   --peca-fundo: rgba(22, 18, 38, 0.82);
   --peca-sombra: rgba(0, 0, 0, 0.6);
   --icone-fundo: rgba(165, 82, 251, 0.12);
+  --quadro-fundo: rgba(150, 110, 255, 0.045);
 
   --aba-hover: rgba(255, 255, 255, 0.05);
   --aba-sombra: rgba(0, 0, 0, 0.45);

@@ -9,8 +9,9 @@
 #
 # Confere, nos temas claro e escuro: carregar e recarregar; cabeçalho
 # embaçado sem linha, anel de leitura e aba acesa; peças do Desafio e o mouse
-# em cima delas; linha do trilho; números e desenhos do case; clique nas abas
-# e a roda interrompendo. E ainda: janela mudando de tamanho (leitura no
+# em cima delas; linha do trilho; números e desenhos do case; a moldura dos
+# Benefícios, com um item abrindo e fechando; clique nas abas e a roda
+# interrompendo. E ainda: janela mudando de tamanho (leitura no
 # lugar, colunas, menu), troca de tema com memória e outra aba, menu do
 # celular, link direto para uma seção, "reduzir movimento" e abrir direto do
 # disco.
@@ -194,6 +195,7 @@ try {
     Add-Resultado 'Linha do trilho' $onde ($a.Js('__conferir.solucao()'))
     Add-Resultado 'Números e desenhos do case' $onde ($a.Js('__conferir.caso()'))
     $a.Foto((Join-Path $saida "case-$tema.png"))
+    Add-Resultado 'Moldura dos Benefícios' $onde ($a.Js('__conferir.beneficios()'))
     Add-Resultado 'Clique nas abas e roda' $onde ($a.Js('__conferir.abas()'))
     Add-Resultado 'Sem erro de JavaScript' $onde ($a.Js('__conferir.semErros()'))
   }
@@ -262,6 +264,7 @@ try {
   Add-Resultado 'Menu do celular' 'claro, 390 px' ($a.Js('__conferir.menuCelular()'))
   Add-Resultado 'Peças no celular' 'claro, 390 px' ($a.Js('__conferir.desafio()'))
   $a.Foto((Join-Path $saida 'celular-desafio.png'))
+  Add-Resultado 'Moldura dos Benefícios' 'claro, 390 px' ($a.Js('__conferir.beneficios()'))
   Add-Resultado 'Sem erro de JavaScript' 'claro, 390 px' ($a.Js('__conferir.semErros()'))
   $a.Tamanho(1440, 900, $false)
 

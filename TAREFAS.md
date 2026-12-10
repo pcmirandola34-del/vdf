@@ -19,13 +19,16 @@ navegador, `git` é versionar, `operação` é máquina ou conta.
 ## Fase 0. Conferir e guardar o que já existe
 
 A conferência automática (`pwsh scripts/conferir/conferir.ps1`) passou inteira
-no Chrome deste computador em 10/12/2026: 29 de 29 itens. Falta o olhar de
-gente no Opera.
+no Chrome deste computador em 10/12/2026: 32 de 32 itens, já com a moldura
+dos Benefícios. A varredura de defeitos (`pwsh scripts/varrer/varrer.ps1`)
+também. Falta o olhar de gente.
 
 | # | Tarefa | Onde | Tam. | Depende de |
 |---|---|---|---|---|
 | 0.2 | Olhar a página no Opera do outro computador, pelo Live Server, nos dois temas: a sensação do movimento das peças e da linha do trilho | conferência | P | livre |
 | 0.3 | Ajustar as molas das peças e da linha do trilho, se o olhar no Opera pedir (`interface/pecas.js` e `interface/cena.js`) | site | P | 0.2 |
+| 0.4 | Olhar a moldura dos Benefícios e decidir se o teste de movimento fica: o voo do ícone ao abrir e o desenho traçado ao fundo ([decisão](decisoes/moldura-beneficios.md), que diz como tirar) | conferência | P | livre |
+| 0.5 | No celular, decidir se a moldura aberta pode ficar alta e vazia embaixo até os detalhes chegarem, ou se deve encolher ao abrir | decisão | P | 0.4 |
 
 ## Fase 1. Decisões com o time
 
@@ -38,6 +41,27 @@ Nenhuma exige código. Todas travam a publicação.
 | 1.3 | Definir com o Eduardo o destino e o texto do botão final. Hoje vai para a home da Homio; a página de rocha ornamental do site usa "Agendar demonstração" | decisão | P | livre |
 | 1.4 | Decidir a barra de abas dentro do site da Homio: manter, tirar ou fixar logo abaixo do cabeçalho de lá (se as duas forem fixas, se sobrepõem) | decisão | P | livre |
 | 1.5 | Decidir como a página entra no site da Homio, que é React + Vite, enquanto esta é HTML puro | decisão | M | 1.4 |
+| 1.6 | Escrever os detalhes de cada um dos seis benefícios, que aparecem ao abrir o item na moldura (hoje o painel repete o título e a linha) | texto | M | 0.4 |
+| 1.7 | Colocar os detalhes no painel (`interface/beneficios.js` e `index.html`) | site | P | 1.6 |
+| 1.8 | Igualar o botão do cabeçalho ("Fale com a Homio") e o do fim da página ("Falar com a Homio") | texto | P | 1.3 |
+
+**O que o site da Homio já faz**, para apoiar as decisões 1.3 a 1.5. Lido em
+`../sitenovo` em 10/12/2026 (commit `ac18b99`, de 17/11/2026):
+
+- **Botão (1.3).** Na página de rocha ornamental (`/granito`), "Agendar
+  demonstração" não sai da página: rola até um calendário no fim dela
+  (`BookingCalendar tipo="granito"`), e o contato nasce com a etiqueta do
+  segmento. A agenda geral fica em `/agendar-demo`. O calendário tem quatro
+  etiquetas (demo, parceiros, granito e construtora); nenhuma é da Stones.
+- **Barra de abas (1.4).** O cabeçalho de lá é fixo e fica na frente
+  (`z-50`): 80 px transparente no topo e, depois de rolar, uma pílula
+  flutuante de 70 px a 16 px do topo, ou seja, os primeiros 86 px da tela.
+- **Entrada no site (1.5).** Lá cada página é um componente React em `pages/`,
+  com rota no `App.tsx`, registro em `scripts/rotas.js` (título, descrição e
+  sitemap) e HTML gerado no build (`scripts/prerender.js`). Cabeçalho e rodapé
+  são componentes que cada página chama, e os textos ficam em `i18n/`, em
+  português e inglês. O site não troca de tema com o navegador: cada página
+  escolhe se o cabeçalho é claro ou escuro.
 
 ## Fase 2. Dados da Stonera
 

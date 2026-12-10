@@ -18,9 +18,9 @@ HTML, CSS e JavaScript puros, sem biblioteca e sem etapa de build.
 | `index.html` | a página: seções, textos e a ordem dos scripts |
 | `css/style.css` | layout e componentes |
 | `tema/` | tema claro e escuro: cores, seletor e troca em círculo |
-| `interface/` | sistema de interface: rolagem, navegação, entradas, física, adaptação à janela e fundo de partículas |
+| `interface/` | sistema de interface: rolagem, navegação, entradas, física, moldura dos Benefícios, adaptação à janela e fundo de partículas |
 | `assets/` | só o que a página usa: símbolo da marca e a fonte Young Serif |
-| `scripts/` | ferramentas: conferência automática, fotos da página, contagem de palavras e o PDF do resumo do dia |
+| `scripts/` | ferramentas: conferência automática, varredura de defeitos, fotos da página, contagem de palavras e o PDF do resumo do dia |
 | `decisoes/` | as decisões do projeto, uma por arquivo, com data e motivo |
 | `resumos/` | o resumo de cada dia de trabalho, em PDF |
 | `referencias/` | material de referência, como o vídeo de feedback gravado no OBS |

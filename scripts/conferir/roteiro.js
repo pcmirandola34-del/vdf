@@ -201,6 +201,47 @@
       return r(ok, `números ${textos.join(', ')} (contagem terminada: ${contando ? 'NÃO' : 'sim'}); desenhos com --n ${ns.join(', ')}; anel com ${fmt(100 - vazioAnel, 1)}% cheio`);
     },
 
+    // Moldura dos Benefícios: o contorno desenhado, e um item abrindo e fechando dentro dela
+    async beneficios() {
+      await pronto();
+      const quadro = $('.quadro');
+      const lista = $('.beneficios');
+      await rolarAte(topo(quadro) - innerHeight * 0.3);
+      await esperar(2600);
+      const contorno = numero(getComputedStyle($('.quadro__borda rect')).strokeDashoffset);
+      const botoes = $$('.beneficios__abrir');
+      const painel = $('.quadro__painel');
+      if (botoes.length !== 6 || !painel) return r(false, `botões: ${botoes.length} de 6; painel: ${painel ? 'sim' : 'NÃO'}`);
+      const alturaAntes = quadro.offsetHeight;
+      const item = botoes[4];
+      item.click();
+      await esperar(1500);
+      const abriu = !painel.hidden && quadro.classList.contains('aberto') && item.getAttribute('aria-expanded') === 'true';
+      const titulo = $('.quadro__titulo').textContent === item.textContent.trim();
+      const gradeFora = getComputedStyle(lista).visibility === 'hidden' && lista.inert === true;
+      const pousou = !$('.quadro__icone').style.transform;
+      const focoNoPainel = document.activeElement === painel;
+      const alturaAberto = quadro.offsetHeight;
+      const naTela = painel.getBoundingClientRect().top >= alturaHeader() - 1 && $('.quadro__linha').getBoundingClientRect().bottom <= innerHeight;
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      // No meio do fechamento (o ícone ainda voando de volta), o painel não pode
+      // engolir o clique: no meio de outro item da grade, quem está por cima é a grade
+      await esperar(250);
+      const aindaFechando = quadro.classList.contains('fechando');
+      const outro = botoes
+        .filter((b) => b !== item)
+        .map((b) => b.closest('li').getBoundingClientRect())
+        .find((c) => c.top > alturaHeader() && c.bottom < innerHeight);
+      const porCima = outro ? document.elementFromPoint(outro.left + outro.width / 2, outro.top + outro.height / 2) : null;
+      const cliqueLivre = !outro || (!!porCima && lista.contains(porCima));
+      await esperar(1250);
+      const fechou = painel.hidden && !quadro.classList.contains('aberto') && !quadro.classList.contains('fechando') &&
+        !$('.beneficios li.voando') && getComputedStyle(lista).visibility === 'visible' && !lista.inert;
+      const focoVoltou = document.activeElement === item;
+      const ok = contorno === 0 && abriu && titulo && gradeFora && pousou && focoNoPainel && alturaAberto === alturaAntes && naTela && cliqueLivre && fechou && focoVoltou;
+      return r(ok, `contorno desenhado: ${contorno === 0 ? 'sim' : 'NÃO'}; clique em "${item.textContent.trim()}": abriu: ${abriu && titulo ? 'sim' : 'NÃO'}, grade fora de cena: ${gradeFora ? 'sim' : 'NÃO'}, ícone pousou: ${pousou ? 'sim' : 'NÃO'}, foco no painel: ${focoNoPainel ? 'sim' : 'NÃO'}, painel à vista: ${naTela ? 'sim' : 'NÃO'}; moldura com ${alturaAntes} px antes e ${alturaAberto} px aberta; Esc fechou: ${fechou ? 'sim' : 'NÃO'}, outro item clicável ${aindaFechando ? 'com o ícone ainda voltando' : 'logo depois'}: ${cliqueLivre ? 'sim' : 'NÃO'}, e o foco voltou ao item: ${focoVoltou ? 'sim' : 'NÃO'}`);
+    },
+
     async abas() {
       await pronto();
       if (getComputedStyle($('.menu-toggle')).display !== 'none') return r(true, 'menu compacto nesta largura: ver o item do celular');

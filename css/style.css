@@ -176,7 +176,10 @@ p  { margin: 0 0 16px; color: var(--texto-suave); }
 .btn:focus-visible,
 .nav a:focus-visible,
 .logo:focus-visible,
-.hero__rolar:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+.hero__rolar:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+/* Links de texto: a marca de foco ganha cantos (o botão já tem os dele) */
+.logo:focus-visible,
+.hero__rolar:focus-visible { border-radius: 6px; }
 
 .btn--primary {
   position: relative;
@@ -276,7 +279,8 @@ p  { margin: 0 0 16px; color: var(--texto-suave); }
 .header.menu-aberto::after { opacity: 0; }
 
 .header__inner { height: var(--header-h); display: flex; align-items: center; gap: 16px; }
-.logo { display: flex; align-items: center; gap: 10px; margin-right: auto; font-size: 1.05rem; white-space: nowrap; }
+/* O respiro em cima e embaixo dá 44 px de altura para o dedo, sem mudar o desenho */
+.logo { display: flex; align-items: center; gap: 10px; margin-right: auto; padding: 7px 0; font-size: 1.05rem; white-space: nowrap; }
 .logo strong { color: var(--destaque); }
 .logo__simbolo { transition: transform 0.6s var(--ease-mola); }
 @media (hover: hover) {
@@ -389,7 +393,8 @@ p  { margin: 0 0 16px; color: var(--texto-suave); }
   box-shadow: 0 0 0 4px rgba(165, 82, 251, 0.22), 0 0 26px rgba(165, 82, 251, 0.45);
 }
 
-.menu-toggle { display: none; flex: none; background: none; border: 0; padding: 8px; cursor: pointer; color: var(--texto); }
+/* 44 × 44 px: o tamanho mínimo confortável para o dedo (a margem devolve o que o respiro ocupou) */
+.menu-toggle { display: none; flex: none; background: none; border: 0; padding: 9px 11px; margin: -1px -3px; cursor: pointer; color: var(--texto); }
 .menu-toggle span {
   display: block;
   width: 22px;
@@ -863,17 +868,64 @@ html:not(.js) .trilho__linha { display: none; }
 .case__depoimento figcaption { font-size: 0.9rem; color: var(--texto-suave); }
 .case__depoimento figcaption strong { color: var(--texto); }
 
-/* Benefícios: seis itens em grade, cada um com o seu ícone.
-   Em repouso, sem cartão (o texto fica alinhado ao título); com o mouse em
-   cima, surge um cartão com luz que segue o cursor. */
-.beneficios {
+/* Benefícios: seis itens em grade, cada um com o seu ícone, dentro de uma
+   moldura discreta (.quadro). O contorno da moldura é um traço que se desenha
+   em volta dela ao aparecer: sai roxo e se acalma no cinza da borda.
+   Em repouso o item não tem cartão; com o mouse em cima, surge um cartão com
+   luz que segue o cursor. Clicar abre o item dentro da moldura, que não muda
+   de tamanho (interface/beneficios.js). */
+.quadro {
   --respiro: clamp(12px, 2.86vw - 12.6px, 24px);
+  --quadro-borda: clamp(8px, 1.4vw, 20px); /* do contorno até os itens */
+  position: relative;
+  isolation: isolate;
+  padding: var(--quadro-borda);
+  border-radius: 24px;
+  background: var(--quadro-fundo);
+}
+.quadro__borda {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  pointer-events: none;
+}
+.quadro__borda rect {
+  stroke: var(--borda-forte);
+  stroke-width: 1;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  transition:
+    stroke-dashoffset 1.8s var(--ease-suave) calc(var(--atraso, 0ms) + 0.2s),
+    stroke 0.5s ease;
+}
+/* Antes de aparecer, nada desenhado. Ao aparecer, o traço dá a volta em roxo
+   e, quando está fechando a volta, se acalma no cinza (só nessa primeira vez) */
+.js .quadro:not(.visivel) .quadro__borda rect { stroke-dashoffset: 1; }
+.js .quadro.visivel .quadro__borda rect { animation: acalmar 1.1s ease 1.6s backwards; }
+@keyframes acalmar {
+  from { stroke: var(--destaque); }
+}
+/* Com um item aberto, o contorno ganha a cor da marca */
+.quadro:is(.aberto, .fechando) .quadro__borda rect { stroke: var(--cta-borda); }
+
+.beneficios {
   list-style: none;
-  margin: 0 calc(var(--respiro) * -1);
+  margin: 0;
   padding: 0;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 8px 0;
+  transition: opacity 0.4s ease 0.1s, transform 0.5s var(--ease-saida) 0.1s, visibility 0s;
+}
+/* Item aberto: a grade sai de cena (continua ocupando o lugar, para a moldura não mudar de altura) */
+.quadro.aberto .beneficios {
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(0.985);
+  transition: opacity 0.28s ease, transform 0.45s var(--ease-saida), visibility 0s linear 0.28s;
 }
 .beneficios li {
   position: relative;
@@ -918,6 +970,148 @@ html:not(.js) .trilho__linha { display: none; }
     transform: translateY(-2px) rotate(-8deg);
     box-shadow: 0 10px 24px -8px rgba(84, 23, 178, 0.6);
   }
+  .beneficios li:hover .beneficios__mais { opacity: 1; color: var(--destaque); border-color: var(--cta-borda); rotate: 90deg; }
+}
+
+/* O botão que abre o item (criado pelo interface/beneficios.js): é o próprio
+   título, e a área de clique dele cobre o cartão inteiro */
+.beneficios__abrir {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  text-align: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.beneficios__abrir::after { content: ''; position: absolute; inset: 0; border-radius: var(--raio-xl); }
+.beneficios__abrir:focus-visible { outline: none; }
+.beneficios__abrir:focus-visible::after { outline: 2px solid var(--accent); outline-offset: -2px; }
+/* Pelo teclado ou no toque, o cartão aparece como no hover */
+.beneficios li:has(.beneficios__abrir:focus-visible)::before,
+.beneficios li:active::before { opacity: 1; transform: none; }
+/* Sinal discreto de que o item abre: um "+" no canto */
+.beneficios__mais {
+  position: absolute;
+  top: var(--respiro);
+  right: var(--respiro);
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid var(--borda);
+  color: var(--texto-suave);
+  opacity: 0.75;
+  pointer-events: none;
+  transition: opacity 0.3s ease, color 0.3s ease, border-color 0.3s ease, rotate 0.5s var(--ease-mola);
+}
+.beneficios__mais svg,
+.quadro__fechar svg {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+/* Enquanto o ícone voa até o painel (e de volta), o do item fica guardado */
+.beneficios li.voando .beneficios__icone { visibility: hidden; }
+
+/* O painel do item aberto: ocupa a moldura inteira, por cima da grade */
+.quadro__painel {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: calc(var(--quadro-borda) + var(--respiro));
+  border-radius: inherit;
+  overflow: hidden;
+}
+.quadro__painel[hidden] { display: none; }
+/* O ícone grande: quem o move é a mola do beneficios.js (transform), a partir do canto */
+.quadro .quadro__icone {
+  flex: none;
+  width: clamp(56px, 2.4vw + 42px, 76px);
+  height: clamp(56px, 2.4vw + 42px, 76px);
+  margin-bottom: clamp(18px, 1.6vw + 8px, 28px);
+  border-radius: 18px;
+  transform-origin: 0 0;
+  transition: none;
+  box-shadow: 0 16px 32px -14px rgba(84, 23, 178, 0.6);
+}
+.quadro__icone .traco { width: 50%; height: 50%; }
+.quadro .quadro__titulo {
+  max-width: 18ch;
+  margin: 0 0 10px;
+  font-size: clamp(1.5rem, 1.9vw + 0.9rem, 2.25rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.quadro__linha {
+  max-width: 34ch;
+  margin: 0;
+  font-size: clamp(1rem, 0.5vw + 0.9rem, 1.25rem);
+  font-weight: 500;
+}
+.quadro__fechar {
+  position: absolute;
+  top: calc(var(--quadro-borda) + var(--respiro));
+  right: calc(var(--quadro-borda) + var(--respiro));
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--borda);
+  background: var(--topo-fundo);
+  color: var(--texto);
+  cursor: pointer;
+  transition: border-color 0.3s ease, rotate 0.5s var(--ease-mola), scale 0.2s ease;
+}
+.quadro__fechar svg { width: 14px; height: 14px; }
+.quadro__fechar:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.quadro__fechar:active { scale: 0.94; }
+@media (hover: hover) {
+  .quadro__fechar:hover { border-color: var(--destaque); rotate: 90deg; }
+}
+/* Ao fundo, o mesmo desenho do ícone, grande e bem claro */
+.quadro__marca {
+  position: absolute;
+  z-index: -1;
+  top: 50%;
+  right: clamp(24px, 9%, 110px);
+  width: min(30%, 250px);
+  aspect-ratio: 1;
+  translate: 0 -50%;
+  color: var(--destaque);
+  opacity: 0.16;
+  pointer-events: none;
+}
+.quadro__marca .traco { width: 100%; height: 100%; stroke-width: 0.55; }
+
+/* Abrindo: o ícone se desenha de novo, o texto sobe e o desenho do fundo se
+   traça devagar. Fechando: o texto some enquanto o ícone voa de volta. */
+.quadro.aberto .quadro__icone .traco :is(path, circle, rect) { animation: tracar 0.9s var(--ease-saida) 0.18s backwards; }
+.quadro.aberto .quadro__marca .traco :is(path, circle, rect) { animation: tracar 2s var(--ease-suave) 0.3s backwards; }
+.quadro.aberto .quadro__titulo { animation: aparecer 0.7s var(--ease-saida) 0.14s backwards; }
+.quadro.aberto .quadro__linha { animation: aparecer 0.7s var(--ease-saida) 0.22s backwards; }
+.quadro.aberto .quadro__fechar { animation: aparecer 0.7s var(--ease-saida) 0.3s backwards; }
+.quadro.fechando .quadro__painel > :not(.quadro__icone) { opacity: 0; transition: opacity 0.2s ease; }
+/* Fechando, o painel ainda está por cima da grade até o ícone pousar: os
+   cliques passam por ele, para dar para abrir outro item sem esperar */
+.quadro.fechando .quadro__painel { pointer-events: none; }
+@keyframes tracar {
+  from { stroke-dashoffset: 1; }
+  to   { stroke-dashoffset: 0; }
 }
 
 /* ─── Voltar ao topo (aparece depois do hero) ─── */
@@ -1080,6 +1274,8 @@ html:not(.js) .trilho__linha { display: none; }
   .cta .btn { width: 100%; }
   .dores { grid-template-columns: 1fr; }
   .beneficios { grid-template-columns: 1fr; }
+  /* A moldura fica alta (seis itens empilhados): o desenho do fundo desce para baixo do texto */
+  .quadro__marca { top: 230px; right: 24px; width: 46%; translate: none; }
 }
 
 /* Tela muito baixa (celular deitado): o convite para rolar não cabe */

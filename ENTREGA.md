@@ -43,6 +43,7 @@ com um comentário em português dizendo o que faz.
 | `interface/navegacao.js` | menu do celular, aba da seção na tela e o traço roxo que desliza até ela |
 | `interface/cena.js` | o que segue a rolagem: cabeçalho, anel de leitura, brilho do fundo, hero e a linha do trilho |
 | `interface/pecas.js` | as peças do Desafio, que se assentam conforme a leitura |
+| `interface/beneficios.js` | a moldura dos Benefícios: cria o botão de cada item e o painel, e faz o ícone voar ao abrir e fechar |
 | `interface/adaptacao.js` | janela mudando de tamanho: leitura no lugar, blocos que deslizam, troca de modo do cabeçalho |
 | `interface/toque.js` | só com mouse: luz que segue o cursor e botão ímã |
 | `interface/revelar.js` | entrada da página, elementos que aparecem ao entrar na tela e números que contam |
@@ -51,7 +52,7 @@ com um comentário em português dizendo o que faz.
 
 A ordem dos scripts importa: `tema.js` no `<head>`, `particulas.js` logo depois
 do fundo e, no fim da página, `nucleo`, `fisica`, `rolagem`, `navegacao`,
-`cena`, `pecas`, `adaptacao`, `toque` e `revelar`, nesta ordem.
+`cena`, `pecas`, `beneficios`, `adaptacao`, `toque` e `revelar`, nesta ordem.
 
 Atributos que ligam comportamento direto no HTML:
 
@@ -86,7 +87,9 @@ Valem para qualquer mudança nova. As que têm mais contexto estão em
 | Título principal em Young Serif Regular; o resto em Montserrat | Teste aprovado em 08/12; a Young Serif tem licença OFL |
 | Cada sistema numa pasta própria (`tema/`, `interface/`), sem build; a página abre direto do arquivo | Facilita entregar ao site da Homio |
 | Ferramentas ficam em `scripts/`, numa pasta própria quando têm mais de um arquivo; o que elas geram vai para `.tmp/`, fora do git | Os testes de 08/12 ficaram na pasta temporária do outro computador e se perderam |
-| Mudou a página: rodar `pwsh scripts/conferir/conferir.ps1` antes de entregar (rodada longa em segundo plano) | 29 itens em cerca de dois minutos, com o que mediu |
+| Cuidar da interface em toda tarefa, sem estragar a estrutura: mesmo HTML, âncoras e pontos de quebra, discreto antes de chamativo | Pedido do usuário em 10/12 ([decisão](decisoes/moldura-beneficios.md)) |
+| Os benefícios abrem dentro da moldura, que não muda de tamanho | A página não pula ao abrir ([decisão](decisoes/moldura-beneficios.md)) |
+| Mudou a página: rodar `pwsh scripts/conferir/conferir.ps1` antes de entregar (rodada longa em segundo plano); mudou o layout, rodar também `pwsh scripts/varrer/varrer.ps1` | 32 itens em cerca de dois minutos e meio, com o que mediu; a varredura procura o que ninguém combinou |
 | Conversa com o usuário em português, inclusive nas mensagens curtas | Pedido do usuário em 10/12 |
 | O resumo de cada dia vai para `resumos/`, em Markdown (a fonte) e em PDF, gerado por `scripts/resumo/` | O histórico fica junto do código, e o Markdown se lê e se compara no git |
 | O case não vai ao ar com número inventado nem sem autorização da Stonera | O site da Homio só cita cliente pelo nome com autorização |
@@ -95,10 +98,24 @@ Valem para qualquer mudança nova. As que têm mais contexto estão em
 
 ## 4. O que mudou por último
 
+**10/12/2026, no fim da tarde.** Três coisas, a pedido do usuário
+([decisão](decisoes/moldura-beneficios.md)):
+
+- **Moldura dos Benefícios.** Os seis itens ficam dentro de um contorno que se
+  desenha em volta ao aparecer. Clicar num item abre ele dentro da moldura,
+  com o ícone voando até o alto (mola) e o desenho dele traçado ao fundo. O
+  painel ainda não tem os detalhes de cada benefício. O movimento é um teste:
+  o usuário decide se fica.
+- **Varredura de defeitos** (`scripts/varrer/`): nove larguras e dois temas,
+  sem transbordo, texto cortado, contraste baixo, foco invisível nem erro.
+  Achou e foram acertados: o logo e o botão do menu do celular tinham menos de
+  40 px para o dedo, e a marca de foco arredondava os cantos do botão roxo.
+- **Regra nova:** cuidar da interface sem estragar a estrutura (seção 3).
+
 **10/12/2026.** O roteiro da seção 5 virou uma conferência automática
-(`scripts/conferir/`). No Chrome deste computador passou inteira: 29 de 29
-itens, nos dois temas, no celular, com "reduzir movimento" e direto do
-arquivo. Falta o olhar no Opera ([TAREFAS.md](TAREFAS.md), fase 0).
+(`scripts/conferir/`). No Chrome deste computador passou inteira, nos dois
+temas, no celular, com "reduzir movimento" e direto do arquivo (hoje são 32
+itens, com a moldura). Falta o olhar no Opera ([TAREFAS.md](TAREFAS.md), fase 0).
 
 Também em 10/12, a pedido do usuário, a bolinha do trilho da Solução saiu. A
 linha roxa desce sozinha com a leitura, sem passar do ponto, com a ponta
@@ -143,6 +160,9 @@ No Opera, pelo Live Server, nos dois temas:
 - Solução: a linha roxa desce o trilho junto com a leitura, sem passar do
   ponto, e acende cada passo; de tempos em tempos uma gota de luz escorre por ela.
 - Case: cada número conta do zero e o desenho ao lado se completa junto.
+- Benefícios: o contorno da moldura se desenha em volta ao aparecer. Clicar num
+  item abre ele dentro da moldura, que não muda de tamanho: o ícone voa até o
+  alto e o desenho dele se traça ao fundo. O "×" ou Esc fecham, e o ícone volta.
 - Clicar numa aba: a rolagem é suave e o traço vai direto ao destino. Girar a
   roda no meio interrompe.
 - Arrastar a borda da janela cruzando 960, 860 e 520 px: o trecho lido fica no
@@ -161,7 +181,8 @@ Ferramentas, em `scripts/`:
 | `scripts/fotos/fotos.ps1` | fotos da página no Chrome sem janela, em qualquer largura, tema e rolagem. As fotos saem em `.tmp/fotos/` |
 | `scripts/contar-palavras.ps1` | palavras visíveis por seção, e a comparação com um commit |
 | `scripts/resumo/resumo-pdf.ps1` | transforma o resumo do dia em Markdown no PDF, pelo Chrome |
-| `scripts/conferir/conferir.ps1` | roda o roteiro desta seção sozinho, no Chrome sem janela: 29 itens nos dois temas, com o que mediu. Servidor local no lugar do Live Server; relatório e fotos em `.tmp/conferir/` |
+| `scripts/conferir/conferir.ps1` | roda o roteiro desta seção sozinho, no Chrome sem janela: 32 itens nos dois temas, com o que mediu. Servidor local no lugar do Live Server; relatório e fotos em `.tmp/conferir/` |
+| `scripts/varrer/varrer.ps1` | varredura de defeitos em nove larguras e dois temas: transbordo, texto cortado, elemento que não apareceu, contraste, alvo de toque, foco do teclado (com Tab de verdade), erros e estrutura. `-Fotos` guarda a página inteira; `-Js` roda algo antes (ex.: abrir um painel). Relatório em `.tmp/varrer/` |
 
 Exemplos de uso estão no comentário do topo de cada uma.
 
@@ -199,6 +220,24 @@ Exemplos de uso estão no comentário do topo de cada uma.
   abaixo de 0, para o passo 1 (marco 0) não acender ao carregar.
 - **A linha do trilho cresce, não estica.** Ela muda de altura em vez de usar
   `scaleY`: esticada, a ponta em degradê e a gota de luz se deformariam.
+- **O ícone dos Benefícios voa por `transform`, o resto do painel não.** A
+  mola do `interface/beneficios.js` escreve o `transform` do ícone grande a
+  cada quadro; as medidas do voo vêm do layout (`offsetLeft`/`offsetTop` até a
+  moldura), para não contar o hover do item. A grade some por `opacity` e
+  `transform` na `ul`, e não nos `li`, que já têm a entrada do `data-revelar`.
+- **A moldura não muda de altura.** O painel aberto fica por cima da grade
+  (`position: absolute`), que continua ocupando o lugar. No celular isso deixa
+  um vazio embaixo do painel enquanto não houver os detalhes.
+- **Foto da página inteira engana no cabeçalho.** Na captura além da tela
+  (`varrer.ps1 -Fotos`) o Chrome muda o tamanho da janela por um instante, e
+  as abas podem sair no meio da animação de entrada. Para o cabeçalho, vale a
+  foto normal do `scripts/fotos/`.
+- **Lista em parâmetro de script.** Com `pwsh -File`, `-Larguras 520,1440`
+  chega como um texto só. O `varrer.ps1` recebe texto e separa nas vírgulas.
+- **Elemento que não apareceu, uma vez só.** Numa rodada longa da varredura,
+  dois elementos ficaram sem aparecer em 520 px; em três repetições, nenhum.
+  Foi o Chrome sem janela atrasando um quadro durante a rolagem rápida. Rolar
+  de volta até eles faz aparecer.
 - **Números do case.** 87%, +32% e 15 min são inventados. Trocar antes de
   publicar ([TAREFAS.md](TAREFAS.md), fase 2).
 - **Identidade visual fora do git.** A pasta `assets/Homio - Nova Id Visual/`
