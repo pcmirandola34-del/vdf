@@ -4,7 +4,7 @@ Documento para quem vai continuar o projeto. Descreve o que existe, as regras,
 o que mudou por último, como testar e onde estão as armadilhas. O que falta
 fazer está no [TAREFAS.md](TAREFAS.md).
 
-Última atualização: 09/12/2026.
+Última atualização: 10/12/2026.
 
 ---
 
@@ -93,6 +93,10 @@ Valem para qualquer mudança nova. As que têm mais contexto estão em
 
 ## 4. O que mudou por último
 
+**10/12/2026.** O roteiro da seção 5 virou uma conferência automática
+(`scripts/conferir/`). No Chrome deste computador, 28 de 29 itens passaram nos
+dois temas; o que falta está no [TAREFAS.md](TAREFAS.md), fase 0.
+
 **09/12/2026.** Projeto de arte, com a [página publicada](https://claude.ai/artifact/7dm2bjpsWJh5puqmXQWr6J)
 (privada: abre para quem tiver acesso).
 
@@ -148,6 +152,7 @@ Ferramentas, em `scripts/`:
 | `scripts/fotos/fotos.ps1` | fotos da página no Chrome sem janela, em qualquer largura, tema e rolagem. As fotos saem em `.tmp/fotos/` |
 | `scripts/contar-palavras.ps1` | palavras visíveis por seção, e a comparação com um commit |
 | `scripts/resumo/resumo-pdf.ps1` | transforma o resumo do dia em Markdown no PDF, pelo Chrome |
+| `scripts/conferir/conferir.ps1` | roda o roteiro desta seção sozinho, no Chrome sem janela: 29 itens nos dois temas, com o que mediu. Servidor local no lugar do Live Server; relatório e fotos em `.tmp/conferir/` |
 
 Exemplos de uso estão no comentário do topo de cada uma.
 
@@ -172,6 +177,9 @@ Exemplos de uso estão no comentário do topo de cada uma.
 - **Foto com o Chrome sem janela.** `chrome --screenshot` com
   `--virtual-time-budget` fotografa antes das animações. Use
   `scripts/fotos/fotos.ps1`, que espera em tempo real.
+- **Rodadas longas no PowerShell do Claude.** A janela de PowerShell que o
+  Claude usa cortou a conferência no meio, sem erro do script. Rode pelo
+  terminal do VS Code ou em segundo plano.
 - **Primeiro passo do trilho.** Antes do trilho, o alvo da pedra fica um pouco
   abaixo de 0, para o passo 1 (marco 0) não acender ao carregar.
 - **Números do case.** 87%, +32% e 15 min são inventados. Trocar antes de

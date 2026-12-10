@@ -12,16 +12,24 @@ navegador, `git` é versionar, `operação` é máquina ou conta.
 
 **Depende de** trava o início. "livre" significa que pode começar hoje.
 
-Última atualização: 09/12/2026.
+Última atualização: 10/12/2026.
 
 ---
 
 ## Fase 0. Conferir e guardar o que já existe
 
+**Em andamento desde 10/12/2026.** O roteiro do ENTREGA.md (seção 5) virou uma
+conferência automática, `pwsh scripts/conferir/conferir.ps1`, que rodou no
+Chrome deste computador (mesmo motor do Opera): 28 de 29 itens passaram, nos
+dois temas. Ficou um ponto: ao arrastar a janela, a leitura saiu até 12 px do
+lugar no meio do caminho e voltou a 0 px no fim. O limite é 6 px, e na rodada
+anterior o mesmo teste deu 0 px o tempo todo; com "reduzir movimento", 0 px.
+
 | # | Tarefa | Onde | Tam. | Depende de |
 |---|---|---|---|---|
-| 0.1 | Conferir a página no Opera, pelo Live Server, nos dois temas, seguindo o roteiro do ENTREGA.md (seção 5) | conferência | P | livre |
-| 0.2 | Ajustar o balanço das peças e da pedra, se a conferência pedir (`interface/pecas.js` e `interface/cena.js`) | site | P | 0.1 |
+| 0.1 | Rodar a conferência automática de novo e ver se o desvio de 12 px ao redimensionar se repete. Se repetir, achar a largura em que acontece e corrigir em `interface/adaptacao.js` | conferência | P | livre |
+| 0.2 | Olhar a página no Opera do outro computador, pelo Live Server, nos dois temas: a sensação do movimento das peças e da pedra | conferência | P | livre |
+| 0.3 | Ajustar o balanço das peças e da pedra, se o olhar no Opera pedir (`interface/pecas.js` e `interface/cena.js`) | site | P | 0.2 |
 
 ## Fase 1. Decisões com o time
 
