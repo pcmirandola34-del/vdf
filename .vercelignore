@@ -1,0 +1,17 @@
+# O que não sobe para a Vercel. Lá fica só a página: index.html, css/, tema/,
+# interface/ e assets/. O resto continua no git e no GitHub.
+# Escrita igual à do .gitignore. Contexto em decisoes/vercel.md.
+# Para conferir o que sobe: pwsh scripts/conferir-vercel.ps1
+
+# Documentos do projeto
+*.md
+/decisoes/
+/resumos/
+
+# Ferramentas e o que elas geram
+/scripts/
+/.tmp/
+
+# Material de referência (um vídeo de 12 MB) e a identidade visual (720 MB, fora do git)
+/referencias/
+/assets/Homio - Nova Id Visual/

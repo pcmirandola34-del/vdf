@@ -29,6 +29,8 @@ também. Falta o olhar de gente.
 | 0.3 | Ajustar as molas das peças e da linha do trilho, se o olhar no Opera pedir (`interface/pecas.js` e `interface/cena.js`) | site | P | 0.2 |
 | 0.4 | Olhar a moldura dos Benefícios e decidir se o teste de movimento fica: o voo do ícone ao abrir e o desenho traçado ao fundo ([decisão](decisoes/moldura-beneficios.md), que diz como tirar) | conferência | P | livre |
 | 0.5 | No celular, decidir se a moldura aberta pode ficar alta e vazia embaixo até os detalhes chegarem, ou se deve encolher ao abrir | decisão | P | 0.4 |
+| 0.6 | Ligar o repositório à Vercel, uma vez: vercel.com/new, escolher `vdf`, "Other", "Deploy" ([passo a passo](decisoes/vercel.md)). Depois disso, cada envio à `main` publica sozinho | operação | P | livre |
+| 0.7 | Conferir o endereço da Vercel: a página abre, `/TAREFAS.md` dá "não encontrado" e a resposta traz `X-Robots-Tag: noindex` | conferência | P | 0.6 |
 
 ## Fase 1. Decisões com o time
 
@@ -71,6 +73,7 @@ Nenhuma exige código. Todas travam a publicação.
 | 2.2 | Trazer os três números reais do case (hoje 87%, +32% e 15 min, inventados) | Stonera | M | livre |
 | 2.3 | Trazer o depoimento, de até 20 palavras, com nome e cargo | Stonera | P | 2.1 |
 | 2.4 | Trocar números e depoimento no `index.html`. Os desenhos acompanham sozinhos | site | P | 2.2, 2.3 |
+| 2.5 | Apagar o bloco `headers` do `vercel.json`, para a página poder aparecer na busca ([decisão](decisoes/vercel.md)) | site | P | 2.4 e a fase 1 |
 
 ## Fase 3. Opcionais
 

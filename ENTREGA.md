@@ -21,6 +21,7 @@ só tem a barra do produto.
 | Fontes | Montserrat (Google Fonts) e Young Serif (local, em `assets/fontes/`, licença OFL) |
 | Abrir | Live Server do VS Code (http://127.0.0.1:5500) ou o `index.html` direto do disco |
 | Repositório | github.com/pcmirandola34-del/vdf |
+| Vercel | ainda não ligada ([TAREFAS.md](TAREFAS.md), 0.6). Quando estiver, cada envio à `main` publica só a página, fora da busca ([decisão](decisoes/vercel.md)) |
 | Site da Homio | código em `../sitenovo` (React + Vite); os textos dele ficam em `../sitenovo/i18n` |
 
 ---
@@ -49,6 +50,8 @@ com um comentário em português dizendo o que faz.
 | `interface/revelar.js` | entrada da página, elementos que aparecem ao entrar na tela e números que contam |
 | `interface/particulas.js` | fundo de partículas: continua de onde estava ao recarregar e muda de cor com o tema |
 | `interface/interface.css` | estilos das entradas e do ímã |
+| `vercel.json` | na Vercel, deixa a página fora da busca enquanto o case tiver número inventado |
+| `.vercelignore` | o que não sobe para a Vercel: documentos, ferramentas e referências |
 
 A ordem dos scripts importa: `tema.js` no `<head>`, `particulas.js` logo depois
 do fundo e, no fim da página, `nucleo`, `fisica`, `rolagem`, `navegacao`,
@@ -93,10 +96,24 @@ Valem para qualquer mudança nova. As que têm mais contexto estão em
 | Conversa com o usuário em português, inclusive nas mensagens curtas | Pedido do usuário em 10/12 |
 | O resumo de cada dia vai para `resumos/`, em Markdown (a fonte) e em PDF, gerado por `scripts/resumo/` | O histórico fica junto do código, e o Markdown se lê e se compara no git |
 | O case não vai ao ar com número inventado nem sem autorização da Stonera | O site da Homio só cita cliente pelo nome com autorização |
+| Na Vercel sobe só a página, fora da busca até a fase 2 fechar; até lá o link é só para o time. Entrou arquivo que a página usa: rodar `pwsh scripts/conferir-vercel.ps1` | O endereço abre para quem tem o link, e a Vercel diferencia maiúsculas no nome dos arquivos ([decisão](decisoes/vercel.md)) |
 
 ---
 
 ## 4. O que mudou por último
+
+**10/12/2026, à noite.** A moldura foi commitada e enviada ao GitHub
+(`6970d80`), e o usuário pediu para commitar também na Vercel. O repositório
+não estava ligado a ela e este computador não tem como publicar lá. Ficou
+pronto o que não depende da conta ([decisão](decisoes/vercel.md)):
+
+- `.vercelignore`: sobe só a página (20 arquivos, 367 KB).
+- `vercel.json`: a página fica fora da busca enquanto o case tiver número
+  inventado.
+- `scripts/conferir-vercel.ps1`: procura o que só quebra lá, como nome com
+  maiúscula trocada.
+
+Falta ligar o repositório no site da Vercel ([TAREFAS.md](TAREFAS.md), 0.6).
 
 **10/12/2026, no fim da tarde.** Três coisas, a pedido do usuário
 ([decisão](decisoes/moldura-beneficios.md)):
@@ -183,6 +200,7 @@ Ferramentas, em `scripts/`:
 | `scripts/resumo/resumo-pdf.ps1` | transforma o resumo do dia em Markdown no PDF, pelo Chrome |
 | `scripts/conferir/conferir.ps1` | roda o roteiro desta seção sozinho, no Chrome sem janela: 32 itens nos dois temas, com o que mediu. Servidor local no lugar do Live Server; relatório e fotos em `.tmp/conferir/` |
 | `scripts/varrer/varrer.ps1` | varredura de defeitos em nove larguras e dois temas: transbordo, texto cortado, elemento que não apareceu, contraste, alvo de toque, foco do teclado (com Tab de verdade), erros e estrutura. `-Fotos` guarda a página inteira; `-Js` roda algo antes (ex.: abrir um painel). Relatório em `.tmp/varrer/` |
+| `scripts/conferir-vercel.ps1` | o que vai para a Vercel, sem abrir navegador: confere se tudo que a página pede está no git com o nome exato e não foi barrado pelo `.vercelignore`, lista o que sobe e diz se a página está fora da busca |
 
 Exemplos de uso estão no comentário do topo de cada uma.
 
@@ -238,6 +256,12 @@ Exemplos de uso estão no comentário do topo de cada uma.
   dois elementos ficaram sem aparecer em 520 px; em três repetições, nenhum.
   Foi o Chrome sem janela atrasando um quadro durante a rolagem rápida. Rolar
   de volta até eles faz aparecer.
+- **Na Vercel, maiúscula conta, e só sobe o que está no GitHub.** O Windows
+  abre `Assets/Logo.png` e `assets/logo.png` como o mesmo arquivo; a Vercel
+  não. Arquivo fora do git, ou barrado pelo `.vercelignore`, não existe lá. O
+  `scripts/conferir-vercel.ps1` procura os dois casos.
+- **Pasta `public/` muda o que a Vercel serve.** Sem build, ela serve a raiz
+  do repositório; se existir uma pasta `public/`, passa a servir só ela.
 - **Números do case.** 87%, +32% e 15 min são inventados. Trocar antes de
   publicar ([TAREFAS.md](TAREFAS.md), fase 2).
 - **Identidade visual fora do git.** A pasta `assets/Homio - Nova Id Visual/`
