@@ -6,10 +6,10 @@
 //     que mostra quanto da página já foi lido (--lido, de 0 a 1);
 //   - as manchas de luz do fundo sobem devagar;
 //   - o título do hero sobe mais devagar que a página, encolhe um pouco e se apaga;
-//   - no trilho da Solução, uma pedra desce pela linha conforme a leitura,
-//     puxada por mola (interface/fisica.js): a linha enche atrás dela, ela
-//     estica quando a rolagem é rápida e balança um pouco ao parar. Cada passo
-//     acende quando a pedra chega nele; no último, um anel se abre.
+//   - no trilho da Solução, a linha roxa desce conforme a leitura, puxada por
+//     uma mola (interface/fisica.js) com atrito suficiente para não passar do
+//     ponto, e cada passo acende quando ela chega nele. A gota de luz que
+//     escorre por ela é só CSS (.trilho.andando, em css/style.css).
 
 (() => {
   'use strict';
@@ -27,36 +27,30 @@
 
   let ultimoHero = -1;
 
-  /* ── Trilho da Solução: a pedra, a linha e os passos seguem uma mola ── */
+  /* ── Trilho da Solução: a linha e os passos seguem uma mola ── */
 
   // A linha vai do centro do primeiro passo (14 px abaixo do topo dele) ao
   // centro do último. --curso é o comprimento dela; marcos, onde cada passo
   // fica nela (0 a 1).
   const CENTRO_DO_PASSO = 14;
   let marcos = passos.map(() => Infinity);
-  let chegou = false;
   let andando = false;
 
-  function pintarTrilho(v, velocidade) {
-    const p = H.limitar(v, 0, 1);
-    trilho.style.setProperty('--progresso', p.toFixed(4));
-    // Rápido estica a pedra no sentido do movimento; parada, ela volta a ser redonda
-    trilho.style.setProperty('--estica', H.limitar(Math.abs(velocidade || 0) * 0.35, 0, 0.9).toFixed(3));
+  function pintarTrilho(v) {
+    trilho.style.setProperty('--progresso', H.limitar(v, 0, 1).toFixed(4));
     passos.forEach((li, i) => li.classList.toggle('ativo', v >= marcos[i] - 0.001));
+    // Com linha para mostrar, a gota de luz escorre por ela
     const agoraAndando = v > 0.002;
     if (agoraAndando !== andando) {
       andando = agoraAndando;
       trilho.classList.toggle('andando', andando);
     }
-    const agoraChegou = v >= 0.995;
-    if (agoraChegou !== chegou) {
-      chegou = agoraChegou;
-      trilho.classList.toggle('chegou', chegou);
-    }
   }
 
+  // Atrito na medida para chegar sem passar do ponto (amortecimento crítico:
+  // 2 × raiz de 120 ≈ 22): a linha desce macia e para onde a leitura está
   const mola = trilho && H.mola
-    ? H.mola({ valor: -0.04, rigidez: 120, amortecimento: 17, precisao: 0.0004, aoMudar: pintarTrilho })
+    ? H.mola({ valor: -0.04, rigidez: 120, amortecimento: 22, precisao: 0.0004, aoMudar: pintarTrilho })
     : null;
 
   /* ── A cada quadro de rolagem ── */
@@ -75,8 +69,8 @@
       const inicio = trilho.getBoundingClientRect().top + CENTRO_DO_PASSO;
       m.curso = curso;
       m.marcos = passos.map((li) => li.offsetTop / curso);
-      // A pedra acompanha a altura de 62% da tela. Antes do trilho o alvo fica um
-      // pouco abaixo de 0: assim o primeiro passo (marco 0) só acende quando ela chega
+      // A ponta da linha acompanha a altura de 62% da tela. Antes do trilho o alvo
+      // fica um pouco abaixo de 0: assim o primeiro passo (marco 0) só acende quando ela chega
       m.trilhoAlvo = H.limitar((alturaTela * 0.62 - inicio) / curso, -0.04, 1);
     }
     return m;
@@ -108,7 +102,7 @@
       heroRolar.style.visibility = opacidade === 0 ? 'hidden' : '';
     }
 
-    // Trilho: a mola leva a pedra até a altura da leitura
+    // Trilho: a mola leva a ponta da linha até a altura da leitura
     if (trilho && m.marcos) {
       trilho.style.setProperty('--curso', m.curso + 'px');
       marcos = m.marcos;
@@ -116,9 +110,9 @@
         mola.ir(m.trilhoAlvo);
         // Parada (alvo igual, ou "reduzir movimento"): repinta, pois os marcos
         // podem ter mudado com a janela
-        if (mola.parada) pintarTrilho(mola.valor, 0);
+        if (mola.parada) pintarTrilho(mola.valor);
       } else {
-        pintarTrilho(m.trilhoAlvo, 0);
+        pintarTrilho(m.trilhoAlvo);
       }
     }
   }

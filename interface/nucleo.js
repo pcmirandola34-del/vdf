@@ -7,7 +7,7 @@
 //   fisica.js      molas: movimento que segue o alvo com impulso e balanço (H.mola)
 //   rolagem.js     começo da página e rolagem suave até as seções
 //   navegacao.js   menu do celular, aba da seção na tela e traço que desliza
-//   cena.js        o que acompanha a rolagem (cabeçalho, hero, pedra do trilho, fundo)
+//   cena.js        o que acompanha a rolagem (cabeçalho, hero, linha do trilho, fundo)
 //   pecas.js       as peças do Desafio, que se assentam conforme a leitura
 //   adaptacao.js   janela mudando de tamanho sem trancos
 //   toque.js       luz que segue o mouse e botão ímã

@@ -41,7 +41,7 @@ com um comentário em português dizendo o que faz.
 | `interface/fisica.js` | molas (`H.mola`): movimento com impulso e balanço, medido por tempo |
 | `interface/rolagem.js` | recarregar começa do topo; rolagem suave até as seções |
 | `interface/navegacao.js` | menu do celular, aba da seção na tela e o traço roxo que desliza até ela |
-| `interface/cena.js` | o que segue a rolagem: cabeçalho, anel de leitura, brilho do fundo, hero e a pedra do trilho |
+| `interface/cena.js` | o que segue a rolagem: cabeçalho, anel de leitura, brilho do fundo, hero e a linha do trilho |
 | `interface/pecas.js` | as peças do Desafio, que se assentam conforme a leitura |
 | `interface/adaptacao.js` | janela mudando de tamanho: leitura no lugar, blocos que deslizam, troca de modo do cabeçalho |
 | `interface/toque.js` | só com mouse: luz que segue o cursor e botão ímã |
@@ -86,6 +86,8 @@ Valem para qualquer mudança nova. As que têm mais contexto estão em
 | Título principal em Young Serif Regular; o resto em Montserrat | Teste aprovado em 08/12; a Young Serif tem licença OFL |
 | Cada sistema numa pasta própria (`tema/`, `interface/`), sem build; a página abre direto do arquivo | Facilita entregar ao site da Homio |
 | Ferramentas ficam em `scripts/`, numa pasta própria quando têm mais de um arquivo; o que elas geram vai para `.tmp/`, fora do git | Os testes de 08/12 ficaram na pasta temporária do outro computador e se perderam |
+| Mudou a página: rodar `pwsh scripts/conferir/conferir.ps1` antes de entregar (rodada longa em segundo plano) | 29 itens em cerca de dois minutos, com o que mediu |
+| Conversa com o usuário em português, inclusive nas mensagens curtas | Pedido do usuário em 10/12 |
 | O resumo de cada dia vai para `resumos/`, em Markdown (a fonte) e em PDF, gerado por `scripts/resumo/` | O histórico fica junto do código, e o Markdown se lê e se compara no git |
 | O case não vai ao ar com número inventado nem sem autorização da Stonera | O site da Homio só cita cliente pelo nome com autorização |
 
@@ -94,8 +96,15 @@ Valem para qualquer mudança nova. As que têm mais contexto estão em
 ## 4. O que mudou por último
 
 **10/12/2026.** O roteiro da seção 5 virou uma conferência automática
-(`scripts/conferir/`). No Chrome deste computador, 28 de 29 itens passaram nos
-dois temas; o que falta está no [TAREFAS.md](TAREFAS.md), fase 0.
+(`scripts/conferir/`). No Chrome deste computador passou inteira: 29 de 29
+itens, nos dois temas, no celular, com "reduzir movimento" e direto do
+arquivo. Falta o olhar no Opera ([TAREFAS.md](TAREFAS.md), fase 0).
+
+Também em 10/12, a pedido do usuário, a bolinha do trilho da Solução saiu. A
+linha roxa desce sozinha com a leitura, sem passar do ponto, com a ponta
+sumindo em degradê e uma gota de luz que escorre por ela de tempos em tempos
+([decisão](decisoes/movimento.md)). Tudo commitado e enviado ao GitHub junto
+com o [resumo do dia](<resumos/Homio Stones — resumo do dia 10 12 2026.md>).
 
 **09/12/2026.** Projeto de arte, com a [página publicada](https://claude.ai/artifact/7dm2bjpsWJh5puqmXQWr6J)
 (privada: abre para quem tiver acesso).
@@ -131,8 +140,8 @@ No Opera, pelo Live Server, nos dois temas:
   a aba da seção acende.
 - Desafio: as peças chegam tortas e se assentam até a altura da leitura. Com o
   mouse em cima, a peça se acerta na hora.
-- Solução: a pedra desce o trilho junto com a leitura, estica se a rolagem for
-  rápida e acende cada passo; no último, abre uma onda.
+- Solução: a linha roxa desce o trilho junto com a leitura, sem passar do
+  ponto, e acende cada passo; de tempos em tempos uma gota de luz escorre por ela.
 - Case: cada número conta do zero e o desenho ao lado se completa junto.
 - Clicar numa aba: a rolagem é suave e o traço vai direto ao destino. Girar a
   roda no meio interrompe.
@@ -180,8 +189,16 @@ Exemplos de uso estão no comentário do topo de cada uma.
 - **Rodadas longas no PowerShell do Claude.** A janela de PowerShell que o
   Claude usa cortou a conferência no meio, sem erro do script. Rode pelo
   terminal do VS Code ou em segundo plano.
-- **Primeiro passo do trilho.** Antes do trilho, o alvo da pedra fica um pouco
+- **Desvio raro ao redimensionar.** Em 1 de 3 rodadas da conferência, ao
+  arrastar a janela, a leitura saiu 12 px do lugar no meio do caminho e voltou
+  a 0 px no fim; nas outras duas, 0 px. Se voltar a aparecer, a primeira
+  suspeita é a âncora de rolagem do próprio Chrome (`overflow-anchor`), que
+  está ligada e pode brigar com o `interface/adaptacao.js`: testar com
+  `overflow-anchor: none` no `html`.
+- **Primeiro passo do trilho.** Antes do trilho, o alvo da linha fica um pouco
   abaixo de 0, para o passo 1 (marco 0) não acender ao carregar.
+- **A linha do trilho cresce, não estica.** Ela muda de altura em vez de usar
+  `scaleY`: esticada, a ponta em degradê e a gota de luz se deformariam.
 - **Números do case.** 87%, +32% e 15 min são inventados. Trocar antes de
   publicar ([TAREFAS.md](TAREFAS.md), fase 2).
 - **Identidade visual fora do git.** A pasta `assets/Homio - Nova Id Visual/`

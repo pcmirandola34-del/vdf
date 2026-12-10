@@ -9,7 +9,7 @@
 #
 # Confere, nos temas claro e escuro: carregar e recarregar; cabeçalho
 # embaçado sem linha, anel de leitura e aba acesa; peças do Desafio e o mouse
-# em cima delas; pedra do trilho; números e desenhos do case; clique nas abas
+# em cima delas; linha do trilho; números e desenhos do case; clique nas abas
 # e a roda interrompendo. E ainda: janela mudando de tamanho (leitura no
 # lugar, colunas, menu), troca de tema com memória e outra aba, menu do
 # celular, link direto para uma seção, "reduzir movimento" e abrir direto do
@@ -191,7 +191,7 @@ try {
     Add-Resultado 'Peças do Desafio' $onde ($a.Js('__conferir.desafio()'))
     $a.Foto((Join-Path $saida "desafio-$tema.png"))
     Add-Resultado 'Mouse em cima da peça' $onde ($a.Js('__conferir.mouseNaPeca()'))
-    Add-Resultado 'Pedra do trilho' $onde ($a.Js('__conferir.solucao()'))
+    Add-Resultado 'Linha do trilho' $onde ($a.Js('__conferir.solucao()'))
     Add-Resultado 'Números e desenhos do case' $onde ($a.Js('__conferir.caso()'))
     $a.Foto((Join-Path $saida "case-$tema.png"))
     Add-Resultado 'Clique nas abas e roda' $onde ($a.Js('__conferir.abas()'))

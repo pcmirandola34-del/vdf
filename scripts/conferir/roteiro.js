@@ -160,27 +160,31 @@
       const curso = num(trilho, '--curso');
       const linha = innerHeight * 0.62;
       const base = topo(trilho) + 14;
-      // No meio: a pedra na metade do trilho
+      const linhaRoxa = $('.trilho__linha');
+      // No meio: a ponta da linha na metade do trilho
       await rolarAte(base + curso * 0.5 - linha);
       await esperar(1700);
       const meio = num(trilho, '--progresso');
+      const altura = linhaRoxa.offsetHeight;
       const marcos = passos.map((li) => li.offsetTop / curso);
       const acesos = passos.filter((li) => li.classList.contains('ativo')).length;
       const esperados = marcos.filter((m) => m <= meio + 0.001).length;
-      // Rolagem rápida: salta para depois do fim e mede quanto a pedra estica no caminho
-      let estica = 0;
+      const gota = getComputedStyle(linhaRoxa, '::after').animationName;
+      // Rolagem rápida: salta para depois do fim e confere que a linha não passa do ponto
+      let maior = 0;
       scrollTo(0, base + curso + 60 - linha);
       const t0 = performance.now();
-      while (performance.now() - t0 < 500) {
-        estica = Math.max(estica, num(trilho, '--estica'));
+      while (performance.now() - t0 < 1500) {
+        maior = Math.max(maior, num(trilho, '--progresso'));
         await quadro();
       }
-      await esperar(1500);
+      await esperar(300);
       const fim = num(trilho, '--progresso');
       const todos = passos.every((li) => li.classList.contains('ativo'));
-      const onda = trilho.classList.contains('chegou');
-      const ok = Math.abs(meio - 0.5) < 0.05 && acesos === esperados && estica > 0.1 && fim > 0.995 && todos && onda;
-      return r(ok, `no meio, a pedra em ${fmt(meio * 100, 0)}% do trilho e ${acesos} de ${passos.length} passos acesos (esperado ${esperados}); no salto rápido, estica ${fmt(estica)}; no fim, ${fmt(fim * 100, 1)}%, todos acesos: ${todos ? 'sim' : 'NÃO'}, onda: ${onda ? 'sim' : 'NÃO'}`);
+      const semBola = !$('.trilho__pedra');
+      const ok = Math.abs(meio - 0.5) < 0.05 && Math.abs(altura - curso * meio) < 2 && acesos === esperados &&
+        gota === 'gota-no-trilho' && fim > 0.995 && maior <= 1 && todos && semBola;
+      return r(ok, `no meio, a linha desceu ${fmt(meio * 100, 0)}% (${altura} de ${curso} px) e ${acesos} de ${passos.length} passos acesos (esperado ${esperados}); gota de luz: ${gota === 'gota-no-trilho' ? 'escorrendo' : 'NÃO'}; no fim, ${fmt(fim * 100, 1)}% sem passar do ponto, todos acesos: ${todos ? 'sim' : 'NÃO'}; bolinha: ${semBola ? 'nenhuma' : 'AINDA ESTÁ'}`);
     },
 
     async caso() {
@@ -318,9 +322,8 @@
       scrollTo(0, topo(trilho) + 14 + curso * 0.5 - innerHeight * 0.62);
       await esperar(250);
       const p = num(trilho, '--progresso');
-      const estica = num(trilho, '--estica');
-      const ok = escondidos === 0 && giro === 0 && Math.abs(p - 0.5) < 0.05 && estica === 0;
-      return r(ok, `elementos esperando para aparecer: ${escondidos}; giro das peças: ${fmt(giro)}°; a pedra foi direto para ${fmt(p * 100, 0)}% (estica ${fmt(estica)})`);
+      const ok = escondidos === 0 && giro === 0 && Math.abs(p - 0.5) < 0.05;
+      return r(ok, `elementos esperando para aparecer: ${escondidos}; giro das peças: ${fmt(giro)}°; a linha foi direto para ${fmt(p * 100, 0)}%, sem animar`);
     },
 
     async arquivo() {

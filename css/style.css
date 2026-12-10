@@ -24,7 +24,7 @@
   font-display: swap;
 }
 
-/* Quanto do trilho da Solução a pedra já percorreu (0 a 1). Vem de uma mola, no interface/cena.js. */
+/* Quanto a linha do trilho da Solução já desceu (0 a 1). Vem de uma mola, no interface/cena.js. */
 @property --progresso { syntax: "<number>"; inherits: true; initial-value: 0; }
 
 :root {
@@ -693,11 +693,10 @@ p  { margin: 0 0 16px; color: var(--texto-suave); }
 }
 
 /* Solução: os passos são um caminho só, então viram um trilho vertical.
-   Uma pedra desce pela linha conforme a leitura (interface/cena.js, com mola):
-   a linha enche atrás dela, ela estica quando a rolagem é rápida e cada passo
-   acende quando ela chega. A linha vai do centro do primeiro passo (14px) ao
-   centro do último: --curso é o comprimento dela, --progresso vai de 0 a 1 e
-   --estica diz quanto a pedra estica (0 = parada, redonda). */
+   A linha roxa desce conforme a leitura (interface/cena.js, com mola, sem
+   passar do ponto) e cada passo acende quando ela chega nele. Ela vai do
+   centro do primeiro passo (14px) ao centro do último: --curso é o
+   comprimento total e --progresso, quanto já desceu (0 a 1). */
 .solucao {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -707,7 +706,6 @@ p  { margin: 0 0 16px; color: var(--texto-suave); }
 .solucao .secao__topo { margin-bottom: 0; position: sticky; top: calc(var(--header-h) + 32px); }
 .trilho {
   --curso: 0px;
-  --estica: 0;
   position: relative;
 }
 .trilho__passos { list-style: none; margin: 0; padding: 0; counter-reset: passo; }
@@ -720,55 +718,45 @@ p  { margin: 0 0 16px; color: var(--texto-suave); }
   background: linear-gradient(var(--destaque), var(--borda));
 }
 .js .trilho::before { bottom: auto; height: var(--curso); background: var(--borda-forte); }
-/* Linha roxa que enche atrás da pedra (--progresso) */
-.trilho::after {
-  content: '';
+/* A linha roxa. Cresce de verdade (altura) em vez de ser esticada, para a
+   ponta e a gota de luz não se deformarem. O brilho em volta é um
+   drop-shadow, que acompanha a ponta em degradê. Passa por baixo dos números. */
+.trilho__linha {
   position: absolute;
-  left: 18px; top: 14px;
-  width: 3px;
-  height: var(--curso);
-  border-radius: 3px;
-  background: linear-gradient(var(--accent), var(--system));
-  box-shadow: 0 0 12px rgba(165, 82, 251, 0.5);
-  transform: scaleY(var(--progresso));
-  transform-origin: top;
-}
-html:not(.js) .trilho::after,
-html:not(.js) .trilho__pedra { display: none; }
-
-/* A pedra: passa por baixo dos números dos passos, por cima da linha */
-.trilho__pedra {
-  position: absolute;
-  z-index: 1;
-  left: 19.5px;
+  left: 18px;
   top: 14px;
-  width: 16px;
-  height: 16px;
-  margin: -8px 0 0 -8px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #fff 0 10%, var(--accent) 42%, var(--system));
-  box-shadow: 0 0 0 4px var(--anel), 0 0 20px rgba(165, 82, 251, 0.75);
-  translate: 0 calc(var(--progresso) * var(--curso));
-  scale: calc(1 - var(--estica) * 0.3) calc(1 + var(--estica));
-  opacity: 0;
-  transition: opacity 0.4s ease;
+  width: 3px;
+  height: calc(var(--progresso) * var(--curso));
+  filter: drop-shadow(0 0 5px rgba(165, 82, 251, 0.6));
   pointer-events: none;
 }
-.trilho.andando .trilho__pedra { opacity: 1; }
-/* Chegou ao último passo: uma onda se abre em volta, uma vez */
-.trilho__pedra::after {
+.trilho__linha::before,
+.trilho__linha::after {
   content: '';
   position: absolute;
-  inset: -5px;
-  border-radius: 50%;
-  border: 2px solid var(--accent);
+  inset: 0;
+  border-radius: 3px;
+  /* A ponta some em degradê: sem corte seco e sem bolinha */
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 18px), transparent);
+  mask-image: linear-gradient(#000 calc(100% - 18px), transparent);
+}
+/* O corpo: mais escuro no alto e mais claro na frente, onde a leitura está */
+.trilho__linha::before { background: linear-gradient(var(--system), var(--accent)); }
+/* A gota de luz: de tempos em tempos escorre pela parte cheia e some na ponta
+   (o mesmo gesto do convite para rolar, no hero) */
+.trilho__linha::after {
+  background: linear-gradient(transparent, rgba(255, 255, 255, 0.95), transparent) 0 -48px / 100% 48px no-repeat;
   opacity: 0;
 }
-.trilho.chegou .trilho__pedra::after { animation: onda 1.1s var(--ease-saida); }
-@keyframes onda {
-  from { opacity: 0.9; scale: 0.5; }
-  to   { opacity: 0; scale: 3.2; }
+.trilho.andando .trilho__linha::after {
+  opacity: 1;
+  animation: gota-no-trilho 2.6s var(--ease-suave) 0.4s infinite;
 }
+@keyframes gota-no-trilho {
+  from    { background-position: 0 -48px; }
+  70%, to { background-position: 0 calc(100% + 48px); }
+}
+html:not(.js) .trilho__linha { display: none; }
 .trilho li { position: relative; z-index: 1; padding: 0 0 40px 64px; counter-increment: passo; }
 .trilho li:last-child { padding-bottom: 0; }
 .trilho li::before {
@@ -1128,7 +1116,6 @@ html:not(.js) .trilho__pedra { display: none; }
   .fundo-particulas,
   .fundo-brilho,
   .hero__rolar,
-  .trilho__pedra,
   .topo { display: none; }
   .peca { translate: none; rotate: none; }
 }

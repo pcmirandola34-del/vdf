@@ -16,5 +16,9 @@ contexto estão em `decisoes/`.
   é o do resumo de 09/12.
 - **Documentos em dia.** Mudou algo que o ENTREGA.md ou o TAREFAS.md descrevem:
   atualize junto. Decisão nova com contexto ganha um arquivo em `decisoes/`.
-- **Português** em textos, comentários e documentos. Na página, texto curto e
-  sem travessão ([decisoes/texto-curto.md](decisoes/texto-curto.md)).
+- **Português** em textos, comentários e documentos, e na conversa com o
+  usuário, inclusive nas mensagens curtas entre um passo e outro. Na página,
+  texto curto e sem travessão ([decisoes/texto-curto.md](decisoes/texto-curto.md)).
+- **Conferir antes de entregar.** Mudou a página: rodar
+  `pwsh scripts/conferir/conferir.ps1` (29 itens). Rodada longa vai em segundo
+  plano pelo Bash, porque a janela de PowerShell do Claude corta no meio.

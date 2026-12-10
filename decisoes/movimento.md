@@ -24,10 +24,24 @@ em `referencias/videos/`.
 | Onde | Rigidez | Atrito | Como fica |
 |---|---|---|---|
 | Peças do Desafio (`interface/pecas.js`) | 110 | 11 | passam 14% do ponto e balançam, como peça pousando na mesa |
-| Pedra do trilho (`interface/cena.js`) | 120 | 17 | passa 2%, quase direto, para não confundir qual passo acendeu |
+| Linha do trilho (`interface/cena.js`) | 120 | 22 | desce macia e para onde a leitura está, sem passar do ponto |
 
 Todas as molas andam num laço só, medido por tempo (igual em telas de 60 e
 144 Hz), que para quando todas chegam.
+
+## A linha do trilho (10/12/2026)
+
+Em 09/12 uma bolinha (a "pedra") descia o trilho da Solução, esticava na
+rolagem rápida e abria uma onda no último passo. Em 10/12 o usuário pediu para
+tirar a bola e deixar só a linha roxa descendo, com uma animação pequena. Ficou
+assim:
+
+- A linha cresce com a leitura, puxada pela mola com atrito crítico: não passa
+  do ponto nem balança.
+- A ponta some em degradê, com um brilho roxo em volta que acompanha a forma.
+- De tempos em tempos uma gota de luz escorre pela parte cheia e some na ponta,
+  o mesmo gesto do convite para rolar do hero.
+- Cada passo acende quando a linha chega nele.
 
 ## Por quê
 

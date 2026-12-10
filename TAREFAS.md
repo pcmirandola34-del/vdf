@@ -18,18 +18,14 @@ navegador, `git` é versionar, `operação` é máquina ou conta.
 
 ## Fase 0. Conferir e guardar o que já existe
 
-**Em andamento desde 10/12/2026.** O roteiro do ENTREGA.md (seção 5) virou uma
-conferência automática, `pwsh scripts/conferir/conferir.ps1`, que rodou no
-Chrome deste computador (mesmo motor do Opera): 28 de 29 itens passaram, nos
-dois temas. Ficou um ponto: ao arrastar a janela, a leitura saiu até 12 px do
-lugar no meio do caminho e voltou a 0 px no fim. O limite é 6 px, e na rodada
-anterior o mesmo teste deu 0 px o tempo todo; com "reduzir movimento", 0 px.
+A conferência automática (`pwsh scripts/conferir/conferir.ps1`) passou inteira
+no Chrome deste computador em 10/12/2026: 29 de 29 itens. Falta o olhar de
+gente no Opera.
 
 | # | Tarefa | Onde | Tam. | Depende de |
 |---|---|---|---|---|
-| 0.1 | Rodar a conferência automática de novo e ver se o desvio de 12 px ao redimensionar se repete. Se repetir, achar a largura em que acontece e corrigir em `interface/adaptacao.js` | conferência | P | livre |
-| 0.2 | Olhar a página no Opera do outro computador, pelo Live Server, nos dois temas: a sensação do movimento das peças e da pedra | conferência | P | livre |
-| 0.3 | Ajustar o balanço das peças e da pedra, se o olhar no Opera pedir (`interface/pecas.js` e `interface/cena.js`) | site | P | 0.2 |
+| 0.2 | Olhar a página no Opera do outro computador, pelo Live Server, nos dois temas: a sensação do movimento das peças e da linha do trilho | conferência | P | livre |
+| 0.3 | Ajustar as molas das peças e da linha do trilho, se o olhar no Opera pedir (`interface/pecas.js` e `interface/cena.js`) | site | P | 0.2 |
 
 ## Fase 1. Decisões com o time
 
