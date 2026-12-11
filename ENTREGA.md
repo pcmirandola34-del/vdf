@@ -4,7 +4,7 @@ Documento para quem vai continuar o projeto. Descreve o que existe, as regras,
 o que mudou por último, como testar e onde estão as armadilhas. O que falta
 fazer está no [TAREFAS.md](TAREFAS.md).
 
-Última atualização: 10/12/2026.
+Última atualização: 11/12/2026.
 
 ---
 
@@ -21,7 +21,7 @@ só tem a barra do produto.
 | Fontes | Montserrat (Google Fonts) e Young Serif (local, em `assets/fontes/`, licença OFL) |
 | Abrir | Live Server do VS Code (http://127.0.0.1:5500) ou o `index.html` direto do disco |
 | Repositório | github.com/pcmirandola34-del/vdf |
-| Vercel | ainda não ligada ([TAREFAS.md](TAREFAS.md), 0.6). Quando estiver, cada envio à `main` publica só a página, fora da busca ([decisão](decisoes/vercel.md)) |
+| Vercel | ligada: <https://homiostones.vercel.app/>. Cada envio à `main` publica só a página, fora da busca ([decisão](decisoes/vercel.md)) |
 | Site da Homio | código em `../sitenovo` (React + Vite); os textos dele ficam em `../sitenovo/i18n` |
 
 ---
@@ -101,6 +101,17 @@ Valem para qualquer mudança nova. As que têm mais contexto estão em
 ---
 
 ## 4. O que mudou por último
+
+**11/12/2026.** Varredura de defeitos, a pedido do usuário. A conferência
+(32 de 32) e a varredura de sempre passaram; três frentes novas acharam o que
+elas não viam: o Firefox (`scripts/varrer/varrer-firefox.ps1`), situações de
+uso (`scripts/varrer/casos.ps1`: teclado, celular deitado, números do case) e
+o endereço publicado. Nada foi corrigido: cada defeito virou tarefa
+([TAREFAS.md](TAREFAS.md), 0.8 a 0.18). Parte dos casos ficou por rodar (0.16).
+
+A Vercel foi ligada pelo usuário (antigas tarefas 0.6 e 0.7) e conferida:
+<https://homiostones.vercel.app/> abre igual ao GitHub, fora da busca, e
+documentos e ferramentas dão "não encontrado".
 
 **10/12/2026, à noite.** A moldura foi commitada e enviada ao GitHub
 (`6970d80`), e o usuário pediu para commitar também na Vercel. O repositório
@@ -199,7 +210,9 @@ Ferramentas, em `scripts/`:
 | `scripts/contar-palavras.ps1` | palavras visíveis por seção, e a comparação com um commit |
 | `scripts/resumo/resumo-pdf.ps1` | transforma o resumo do dia em Markdown no PDF, pelo Chrome |
 | `scripts/conferir/conferir.ps1` | roda o roteiro desta seção sozinho, no Chrome sem janela: 32 itens nos dois temas, com o que mediu. Servidor local no lugar do Live Server; relatório e fotos em `.tmp/conferir/` |
-| `scripts/varrer/varrer.ps1` | varredura de defeitos em nove larguras e dois temas: transbordo, texto cortado, elemento que não apareceu, contraste, alvo de toque, foco do teclado (com Tab de verdade), erros e estrutura. `-Fotos` guarda a página inteira; `-Js` roda algo antes (ex.: abrir um painel). Relatório em `.tmp/varrer/` |
+| `scripts/varrer/varrer.ps1` | varredura de defeitos em nove larguras e dois temas: transbordo, texto cortado, elemento que não apareceu, contraste, alvo de toque, foco do teclado (com Tab de verdade), erros e estrutura. `-Fotos` guarda a página inteira; `-Js` roda algo antes (ex.: abrir um painel); `-Altura 375` testa tela baixa. Relatório em `.tmp/varrer/` |
+| `scripts/varrer/varrer-firefox.ps1` | a mesma varredura no Firefox, por um servidor local. Não confere a marca de foco (sem janela, o Firefox nunca está em foco). `-Perguntar "expressão"` só mede algo em cada largura. Relatório e fotos em `.tmp/varrer-firefox/` |
+| `scripts/varrer/casos.ps1` | situações de uso no Chrome: menu pelo teclado, celular deitado, números do case, dois cliques no tema, impressão, voltar pelo navegador, sem JavaScript e outras. `-Lista` mostra os casos, `-So` escolhe, `-Site` usa o endereço publicado, `-Janela` abre o Chrome à vista. Relatório em `.tmp/varrer/casos.txt` |
 | `scripts/conferir-vercel.ps1` | o que vai para a Vercel, sem abrir navegador: confere se tudo que a página pede está no git com o nome exato e não foi barrado pelo `.vercelignore`, lista o que sobe e diz se a página está fora da busca |
 
 Exemplos de uso estão no comentário do topo de cada uma.
@@ -252,6 +265,11 @@ Exemplos de uso estão no comentário do topo de cada uma.
   foto normal do `scripts/fotos/`.
 - **Lista em parâmetro de script.** Com `pwsh -File`, `-Larguras 520,1440`
   chega como um texto só. O `varrer.ps1` recebe texto e separa nas vírgulas.
+- **Variável com o nome de um parâmetro.** No PowerShell, `$altura` e o
+  parâmetro `$Altura` são a mesma variável (`$site` e `$Site` também). Numa
+  ferramenta, não reaproveitar o nome de um parâmetro com outra caixa.
+- **Firefox sem janela não tem foco.** `document.hasFocus()` é sempre falso,
+  então `:focus-visible` não vale ali. A marca de foco se confere no Chrome.
 - **Elemento que não apareceu, uma vez só.** Numa rodada longa da varredura,
   dois elementos ficaram sem aparecer em 520 px; em três repetições, nenhum.
   Foi o Chrome sem janela atrasando um quadro durante a rolagem rápida. Rolar

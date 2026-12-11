@@ -1,0 +1,486 @@
+# Homio Stones — casos da varredura: situações de uso que as outras ferramentas não cobrem
+#
+# A conferência (scripts/conferir/) diz se o combinado funciona, e a varredura
+# por largura (varrer.ps1) mede cada tela parada. Esta roda situações: quem
+# navega pelo teclado, quem deita o celular, quem imprime, quem sai e volta
+# pelo navegador, quem clica duas vezes seguidas. Cada caso diz "DEFEITO" ou
+# "ok", com o que mediu. Os defeitos conhecidos estão no TAREFAS.md: acertou
+# um, o caso dele passa a dar "ok".
+#
+# Roda no Chrome sem janela, em tempo real, com um servidor local
+# (http://localhost:5597) no papel do Live Server.
+#
+# Uso (PowerShell 7, de qualquer pasta):
+#   pwsh scripts/varrer/casos.ps1                       todos os casos
+#   pwsh scripts/varrer/casos.ps1 -Lista                só mostra quais são
+#   pwsh scripts/varrer/casos.ps1 -So menu-teclado,imprimir
+#   pwsh scripts/varrer/casos.ps1 -Site https://homiostones.vercel.app/
+#                                                       no endereço publicado
+#   pwsh scripts/varrer/casos.ps1 -So tema-dois-cliques -Janela
+#                                                       com o Chrome à vista
+#
+# Página que fica -Prazo segundos sem responder (45, por padrão) conta como
+# defeito do caso, e o Chrome abre de novo para o caso seguinte.
+#
+# O relatório sai no terminal e em .tmp/varrer/casos.txt; o PDF da impressão e
+# a foto sem JavaScript, em .tmp/varrer/. Sai com código 1 se houver defeito.
+# O que roda dentro da página está em casos.js, nesta pasta.
+
+param(
+  [string]$So,
+  [switch]$Lista,
+  [string]$Site,
+  [switch]$Janela,
+  [int]$Prazo = 45,
+  [int]$PortaSite = 5597,
+  [int]$PortaChrome = 9337
+)
+$ErrorActionPreference = 'Stop'
+[Console]::OutputEncoding = [Text.Encoding]::UTF8
+
+$ferramenta = $PSScriptRoot
+$raiz = Split-Path (Split-Path $ferramenta)
+$saida = Join-Path $raiz '.tmp\varrer'
+New-Item -ItemType Directory -Force $saida | Out-Null
+$pagina = if ($Site) { $Site } else { "http://localhost:$PortaSite/index.html" }
+$roteiro = Get-Content (Join-Path $ferramenta 'casos.js') -Raw -Encoding utf8
+
+# ── Uma aba do Chrome, controlada pelo protocolo de depuração ──
+class Aba {
+  [System.Net.WebSockets.ClientWebSocket]$ws
+  [int]$id = 0
+  [int]$prazo = 45000       # ms sem resposta até dar a página por travada
+  [bool]$travou = $false
+
+  Aba([string]$endereco, [int]$prazo) {
+    $this.prazo = $prazo
+    $this.ws = [System.Net.WebSockets.ClientWebSocket]::new()
+    $this.ws.ConnectAsync([Uri]$endereco, [Threading.CancellationToken]::None).Wait()
+  }
+
+  # Manda um comando e espera a resposta dele (os avisos do meio são ignorados).
+  # Página que não responde no prazo travou: o caso para e o Chrome é aberto de novo.
+  [object] Enviar([string]$metodo, [hashtable]$params) {
+    $this.id++
+    $msg = @{ id = $this.id; method = $metodo; params = $params } | ConvertTo-Json -Depth 10 -Compress
+    $bytes = [Text.Encoding]::UTF8.GetBytes($msg)
+    $this.ws.SendAsync([ArraySegment[byte]]::new($bytes), [System.Net.WebSockets.WebSocketMessageType]::Text, $true, [Threading.CancellationToken]::None).Wait()
+    $limite = [DateTime]::UtcNow.AddMilliseconds($this.prazo)
+    while ($true) {
+      $buf = [byte[]]::new(65536)
+      $ms = [IO.MemoryStream]::new()
+      do {
+        $t = $this.ws.ReceiveAsync([ArraySegment[byte]]::new($buf), [Threading.CancellationToken]::None)
+        $resto = [int][Math]::Max(1, ($limite - [DateTime]::UtcNow).TotalMilliseconds)
+        if (-not $t.Wait($resto)) {
+          $this.travou = $true
+          throw "a página parou de responder ($([int]($this.prazo / 1000)) s sem resposta ao comando $metodo)"
+        }
+        $r = $t.Result
+        $ms.Write($buf, 0, $r.Count)
+      } while (-not $r.EndOfMessage)
+      $obj = [Text.Encoding]::UTF8.GetString($ms.ToArray()) | ConvertFrom-Json
+      if ($obj.id -eq $this.id) { return $obj }
+    }
+    return $null
+  }
+
+  # Roda JavaScript na página e devolve o valor (espera as funções que demoram)
+  [object] Js([string]$expressao) {
+    $r = $this.Enviar('Runtime.evaluate', @{ expression = $expressao; awaitPromise = $true; returnByValue = $true })
+    if ($r.result.exceptionDetails) { throw "Erro ao rodar '$expressao': $($r.result.exceptionDetails.exception.description)" }
+    return $r.result.result.value
+  }
+
+  # Espera uma condição da página ficar verdadeira (até 15 s)
+  [bool] Esperar([string]$condicao) {
+    for ($t = 0; $t -lt 100; $t++) {
+      Start-Sleep -Milliseconds 150
+      $v = $this.Enviar('Runtime.evaluate', @{ expression = "!!($condicao)"; returnByValue = $true })
+      if ($v.result.result.value -eq $true) { return $true }
+    }
+    return $false
+  }
+
+  [void] Abrir([string]$url) {
+    $this.Enviar('Runtime.evaluate', @{ expression = 'window.__saindo = true' }) | Out-Null
+    $this.Enviar('Page.navigate', @{ url = $url }) | Out-Null
+    if (-not $this.Esperar('window.__casos && !window.__saindo && document.readyState === "complete"')) { throw "A página não carregou: $url" }
+  }
+
+  [void] Recarregar() {
+    $this.Enviar('Runtime.evaluate', @{ expression = 'window.__saindo = true' }) | Out-Null
+    $this.Enviar('Page.reload', @{}) | Out-Null
+    if (-not $this.Esperar('window.__casos && !window.__saindo && document.readyState === "complete"')) { throw 'A página não recarregou' }
+  }
+
+  [void] Tamanho([int]$largura, [int]$altura, [bool]$celular) {
+    $this.Enviar('Emulation.setDeviceMetricsOverride', @{ width = $largura; height = $altura; deviceScaleFactor = 1; mobile = $celular }) | Out-Null
+    $this.Enviar('Emulation.setTouchEmulationEnabled', @{ enabled = $celular }) | Out-Null
+  }
+
+  # Imita a mídia ("print" ou vazio) e preferências do sistema
+  # (ex.: @{ 'prefers-reduced-motion' = 'reduce' } ou @{ 'forced-colors' = 'active' })
+  [void] Midia([string]$tipo, [hashtable]$preferencias) {
+    $lista = @(foreach ($k in $preferencias.Keys) { @{ name = $k; value = $preferencias[$k] } })
+    $this.Enviar('Emulation.setEmulatedMedia', @{ media = $tipo; features = $lista }) | Out-Null
+  }
+
+  # Aperta uma tecla de verdade: Tab, ShiftTab, Enter, Esc ou Espaco
+  [void] Tecla([string]$nome) {
+    $teclas = @{
+      Tab = @{ key = 'Tab'; code = 'Tab'; vk = 9; texto = '' }
+      ShiftTab = @{ key = 'Tab'; code = 'Tab'; vk = 9; texto = ''; shift = $true }
+      Enter = @{ key = 'Enter'; code = 'Enter'; vk = 13; texto = "`r" }
+      Esc = @{ key = 'Escape'; code = 'Escape'; vk = 27; texto = '' }
+      Espaco = @{ key = ' '; code = 'Space'; vk = 32; texto = ' ' }
+    }
+    $t = $teclas[$nome]
+    if (-not $t) { throw "Tecla desconhecida: $nome" }
+    $baixo = @{ type = 'keyDown'; key = $t.key; code = $t.code; windowsVirtualKeyCode = $t.vk }
+    $cima = @{ type = 'keyUp'; key = $t.key; code = $t.code; windowsVirtualKeyCode = $t.vk }
+    if ($t.texto) { $baixo.text = $t.texto }
+    if ($t.shift) { $baixo.modifiers = 8; $cima.modifiers = 8 }
+    $this.Enviar('Input.dispatchKeyEvent', $baixo) | Out-Null
+    $this.Enviar('Input.dispatchKeyEvent', $cima) | Out-Null
+    Start-Sleep -Milliseconds 80
+  }
+
+  [void] Mouse([int]$x, [int]$y) {
+    $this.Enviar('Input.dispatchMouseEvent', @{ type = 'mouseMoved'; x = $x; y = $y }) | Out-Null
+  }
+
+  [void] Foto([string]$arquivo) {
+    $f = $this.Enviar('Page.captureScreenshot', @{ format = 'png' })
+    [IO.File]::WriteAllBytes($arquivo, [Convert]::FromBase64String($f.result.data))
+  }
+
+  # Tempo de trabalho da página desde que abriu, em segundos (tarefas, script, layout, estilo)
+  [hashtable] Medidas() {
+    $m = @{}
+    foreach ($x in $this.Enviar('Performance.getMetrics', @{}).result.metrics) { $m[$x.name] = [double]$x.value }
+    return $m
+  }
+}
+
+# ── Relatório ──
+$resultados = [System.Collections.Generic.List[object]]::new()
+$script:atual = ''
+# $r: @{ defeito; detalhe } e, se for só uma medida sem certo ou errado, nota = $true
+function Resultado([string]$onde, $r) {
+  $tipo = if ($r.nota) { 'nota' } elseif ($r.defeito) { 'defeito' } else { 'ok' }
+  $resultados.Add([pscustomobject]@{ tipo = $tipo; caso = $script:atual; onde = $onde; detalhe = [string]$r.detalhe })
+  $marca = @{ defeito = 'DEFEITO'; ok = 'ok     '; nota = 'nota   ' }[$tipo]
+  Write-Host ('{0}  {1,-18} {2,-22} {3}' -f $marca, $script:atual, $onde, $r.detalhe)
+}
+
+# Página nova, num tamanho e num tema, sem nada do caso anterior
+function Novo([int]$largura, [int]$altura, [bool]$celular, [string]$tema = 'claro', [string]$sufixo = '') {
+  $a.Enviar('Emulation.setScriptExecutionDisabled', @{ value = $false }) | Out-Null
+  $a.Enviar('Emulation.setCPUThrottlingRate', @{ rate = 1 }) | Out-Null
+  $a.Midia('', @{})
+  $a.Tamanho($largura, $altura, $celular)
+  $a.Abrir($pagina + $sufixo)
+  # O tema guardado vale a partir da próxima carga
+  if (($a.Js("localStorage.getItem('homio-stones:tema')")) -ne $tema) {
+    $a.Js("localStorage.setItem('homio-stones:tema', '$tema'); sessionStorage.clear(); true") | Out-Null
+    $a.Abrir($pagina + $sufixo)
+  }
+}
+
+# ── Os casos ──
+$casos = [ordered]@{}
+function Caso([string]$chave, [string]$oQue, [scriptblock]$corpo) { $casos[$chave] = @{ oQue = $oQue; corpo = $corpo } }
+
+Caso 'menu-teclado' 'Menu compacto pelo teclado: abrir com Enter e seguir com Tab' {
+  Novo 900 800 $false
+  if (-not $a.Js('__casos.focarMenu()')) { Resultado 'claro, 900 px' @{ defeito = $true; detalhe = 'o botão do menu não recebeu o foco' }; return }
+  $a.Tecla('Enter'); Start-Sleep -Milliseconds 800
+  $a.Tecla('Tab'); Start-Sleep -Milliseconds 200
+  Resultado 'claro, 900 px' ($a.Js('__casos.menuTeclado()'))
+}
+
+Caso 'menu-deitado' 'Menu com o celular deitado: todos os itens cabem na tela?' {
+  foreach ($tela in @(@(844, 390), @(667, 375), @(568, 320))) {
+    Novo $tela[0] $tela[1] $true
+    Resultado "claro, $($tela[0]) × $($tela[1])" ($a.Js('__casos.menuDeitado()'))
+  }
+}
+
+Caso 'painel-deitado' 'Benefício aberto com o celular deitado: título e botão de fechar à vista?' {
+  Novo 667 375 $true
+  Resultado 'claro, 667 × 375' ($a.Js('__casos.painelDeitado()'))
+}
+
+Caso 'case-celular' 'Números do case no celular: contam só quando aparecem?' {
+  Novo 390 844 $true
+  Resultado 'claro, 390 px' ($a.Js('__casos.caseNoCelular()'))
+}
+
+Caso 'tema-dois-cliques' 'Seletor de tema: dois cliques seguidos' {
+  # Com o primeiro círculo no começo, no meio e já terminado (ele leva 850 ms)
+  foreach ($intervalo in 140, 450, 1300) {
+    $script:onde = "claro, $intervalo ms entre os cliques"
+    Novo 1440 900 $false
+    Resultado $script:onde ($a.Js("__casos.temaDoisCliques($intervalo)"))
+  }
+}
+
+Caso 'botao-com-mouse' 'Botão roxo com o mouse em cima: o texto continua legível?' {
+  foreach ($tema in 'claro', 'escuro') {
+    Novo 1440 900 $false $tema
+    $a.Js('__casos.pronto()') | Out-Null
+    $antes = $a.Js("__casos.contrasteDe('.nav .btn')")
+    $m = $a.Js("__casos.meio('.nav .btn')")
+    $a.Mouse($m.x, $m.y); Start-Sleep -Milliseconds 700
+    $c = $a.Js("__casos.contrasteDe('.nav .btn')")
+    $a.Mouse(5, 500)
+    Resultado "$tema, 1440 px" @{
+      defeito = ([double]$c.taxa -lt [double]$c.minimo)
+      detalhe = ('{0}: parado, contraste {1:N2}; com o mouse em cima, texto {2} sobre {3}: {4:N2} (mínimo {5:N1}, letra de {6} px)' -f $c.nome, [double]$antes.taxa, $c.texto, $c.fundo, [double]$c.taxa, [double]$c.minimo, $c.tamanho)
+    }
+  }
+}
+
+Caso 'alto-contraste' 'Alto contraste do Windows (cores forçadas): algo some?' {
+  Novo 390 844 $true
+  $a.Midia('', @{ 'forced-colors' = 'active' })
+  $a.Recarregar()
+  Resultado 'claro, 390 px' ($a.Js('__casos.altoContraste()'))
+  $a.Foto((Join-Path $saida 'alto-contraste-390.png'))
+  $a.Midia('', @{})
+}
+
+Caso 'fonte-do-titulo' 'Fonte do título: carrega, e é baixada uma vez só?' {
+  $a.Enviar('Network.clearBrowserCache', @{}) | Out-Null
+  Novo 1440 900 $false
+  Resultado 'claro, 1440 px' ($a.Js('__casos.fonteDoTitulo()'))
+}
+
+Caso 'moldura-parada' 'Moldura dos Benefícios com "reduzir movimento"' {
+  Novo 1440 900 $false
+  $a.Midia('', @{ 'prefers-reduced-motion' = 'reduce' })
+  $a.Recarregar()
+  Resultado 'reduzir movimento' ($a.Js('__casos.molduraParada()'))
+  $a.Midia('', @{})
+}
+
+Caso 'esc-longe' 'Esc com um benefício aberto e a leitura em outra seção' {
+  Novo 1440 900 $false
+  Resultado 'claro, 1440 px' ($a.Js('__casos.escLonge()'))
+}
+
+Caso 'imprimir' 'Imprimir ou salvar em PDF, no meio da leitura' {
+  foreach ($tema in 'escuro', 'claro') {
+    Novo 1440 900 $false $tema
+    $a.Js('__casos.irPara(1500)') | Out-Null
+    $a.Midia('print', @{})
+    Start-Sleep -Milliseconds 400
+    $r = $a.Js('__casos.impressao()')
+    # O PDF como o navegador imprime por padrão: papel A4, sem os fundos
+    $pdf = $a.Enviar('Page.printToPDF', @{ printBackground = $false; paperWidth = 8.27; paperHeight = 11.69 })
+    $arquivo = Join-Path $saida "impressao-$tema.pdf"
+    [IO.File]::WriteAllBytes($arquivo, [Convert]::FromBase64String($pdf.result.data))
+    $a.Midia('', @{})
+    Resultado "$tema, 1440 px" @{ defeito = $r.defeito; detalhe = "$($r.detalhe) (PDF em .tmp/varrer/impressao-$tema.pdf)" }
+  }
+}
+
+Caso 'voltar' 'Sair pelo botão final e voltar pelo navegador: a leitura continua no lugar?' {
+  Novo 1440 900 $false
+  $y = [int]$a.Js("__casos.irPara('fim')")
+  $a.Js('__casos.sair()') | Out-Null
+  $outra = $pagina + $(if ($pagina.Contains('?')) { '&' } else { '?' }) + 'outra=1'
+  $a.Enviar('Page.navigate', @{ url = $outra }) | Out-Null
+  if (-not $a.Esperar('location.search.includes("outra") && document.readyState === "complete"')) { throw 'a segunda página não abriu' }
+  Start-Sleep -Milliseconds 800
+  $a.Enviar('Runtime.evaluate', @{ expression = 'history.back()' }) | Out-Null
+  if (-not $a.Esperar('window.__casos && __casos.chegada() && !location.search.includes("outra")')) { throw 'a página não voltou' }
+  Start-Sleep -Milliseconds 1500
+  $e = $a.Js('({ y: Math.round(scrollY), chegada: __casos.chegada() })')
+  $como = if ($e.chegada -eq 'guardada') { 'devolvida pelo navegador como estava' } else { 'aberta de novo' }
+  Resultado 'claro, 1440 px' @{
+    defeito = ([Math]::Abs([int]$e.y - $y) -gt 5)
+    detalhe = "leitura no fim da página ($y px); depois de ir para outra página e voltar pelo navegador, a página foi $como e ficou em $($e.y) px"
+  }
+}
+
+Caso 'ancora-quebrada' 'Endereço com # malformado (ex.: link colado pela metade)' {
+  Novo 1440 900 $false
+  $a.Abrir($pagina + $(if ($pagina.Contains('?')) { '&' } else { '?' }) + 'a=1#%')
+  $erros = @($a.Js('__casos.pronto().then(() => __casos.erros())'))
+  $classes = $a.Js('document.documentElement.className')
+  Resultado 'claro, 1440 px' @{
+    defeito = ($erros.Count -gt 0)
+    detalhe = "aberta com #% no fim do endereço: $(if ($erros.Count) { "erro de JavaScript ($($erros[0]))" } else { 'nenhum erro' }); a página abriu (classes ""$classes"")"
+  }
+}
+
+Caso 'sem-js' 'Sem JavaScript (ou com script bloqueado): dá para ler e navegar?' {
+  $a.Midia('', @{})
+  $a.Tamanho(390, 844, $true)
+  $a.Enviar('Emulation.setScriptExecutionDisabled', @{ value = $true }) | Out-Null
+  $a.Enviar('Page.navigate', @{ url = $pagina + $(if ($pagina.Contains('?')) { '&' } else { '?' }) + 'semjs=1' }) | Out-Null
+  Start-Sleep -Milliseconds 3000
+  $e = $a.Js(@'
+(() => {
+  const q = (s) => [...document.querySelectorAll(s)];
+  const estilo = (s) => getComputedStyle(document.querySelector(s));
+  return {
+    classes: document.documentElement.className,
+    escondidos: q('[data-revelar]').filter((el) => parseFloat(getComputedStyle(el).opacity) < 0.99).length,
+    menu: estilo('#menu').visibility,
+    botaoMenu: estilo('.menu-toggle').display,
+    tema: estilo('.tema').display,
+    paraOLado: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  };
+})()
+'@)
+  $a.Foto((Join-Path $saida 'sem-js-390.png'))
+  $a.Enviar('Emulation.setScriptExecutionDisabled', @{ value = $false }) | Out-Null
+  $menuPreso = $e.menu -eq 'hidden' -and $e.botaoMenu -ne 'none'
+  $partes = @()
+  if ($e.escondidos) { $partes += "$($e.escondidos) blocos invisíveis" }
+  if ($e.paraOLado -gt 1) { $partes += "rola $($e.paraOLado) px para o lado" }
+  if ($menuPreso) { $partes += 'o botão do menu aparece mas não abre nada (as abas ficam escondidas)' }
+  if ($e.tema -ne 'none') { $partes += 'o seletor de tema aparece mas não responde' }
+  Resultado 'claro, 390 px' @{
+    defeito = ($partes.Count -gt 0)
+    detalhe = "classes ""$($e.classes)""; $(if ($partes.Count) { $partes -join '; ' } else { 'tudo visível e nada sobrando' }) (foto em .tmp/varrer/sem-js-390.png)"
+  }
+}
+
+Caso 'peso' 'Peso da página pela rede (nota)' {
+  $a.Enviar('Network.clearBrowserCache', @{}) | Out-Null
+  Novo 1440 900 $false
+  $r = $a.Js('__casos.peso()')
+  Resultado 'claro, 1440 px' @{ nota = $true; detalhe = $r.detalhe }
+}
+
+Caso 'rolagem' 'Custo da rolagem num celular simples (processador 4× mais lento)' {
+  $a.Enviar('Performance.enable', @{}) | Out-Null
+  Novo 390 844 $true
+  $a.Js('__casos.pronto()') | Out-Null
+  $a.Enviar('Emulation.setCPUThrottlingRate', @{ rate = 4 }) | Out-Null
+  Start-Sleep -Milliseconds 1500
+  # Parada no topo, por 3 s
+  $p0 = $a.Medidas(); Start-Sleep -Milliseconds 3000; $p1 = $a.Medidas()
+  # Rolando a página inteira em 6 s
+  $f = $a.Js('__casos.rolarMedindo(6000)')
+  $p2 = $a.Medidas()
+  $a.Enviar('Emulation.setCPUThrottlingRate', @{ rate = 1 }) | Out-Null
+  $parada = ($p1.TaskDuration - $p0.TaskDuration) / 3 * 100
+  $tempo = [Math]::Max(0.001, $p2.Timestamp - $p1.Timestamp)
+  $rolando = ($p2.TaskDuration - $p1.TaskDuration) / $tempo * 100
+  $script = ($p2.ScriptDuration - $p1.ScriptDuration) / $tempo * 100
+  $layout = (($p2.LayoutDuration - $p1.LayoutDuration) + ($p2.RecalcStyleDuration - $p1.RecalcStyleDuration)) / $tempo * 100
+  Resultado 'claro, 390 px' @{
+    defeito = ([int]$f.longos -gt [int]$f.quadros * 0.1)
+    detalhe = ('parada, a página ocupa {0:N0}% do processador; rolando a página inteira em 6 s, {1:N0}% (script {2:N0}%, layout e estilo {3:N0}%); {4} quadros, em média {5:N0} ms cada, 95% até {6:N0} ms, o pior {7:N0} ms, {8} acima de 50 ms' -f $parada, $rolando, $script, $layout, $f.quadros, [double]$f.media, [double]$f.p95, [double]$f.pior, $f.longos)
+  }
+}
+
+if ($Lista) {
+  foreach ($chave in $casos.Keys) { Write-Host ('{0,-18} {1}' -f $chave, $casos[$chave].oQue) }
+  exit 0
+}
+$pedidos = if ($So) { @($So -split '[,\s]+' | Where-Object { $_ }) } else { @($casos.Keys) }
+$desconhecidos = @($pedidos | Where-Object { -not $casos.Contains($_) })
+if ($desconhecidos.Count) { throw "Caso desconhecido: $($desconhecidos -join ', '). Veja a lista com -Lista." }
+
+# ── Servidor local (o mesmo do scripts/conferir/conferir.ps1), se não for o endereço publicado ──
+$ouvinte = $null
+$servidor = $null
+if (-not $Site) {
+  $ouvinte = [System.Net.HttpListener]::new()
+  $ouvinte.Prefixes.Add("http://localhost:$PortaSite/")
+  $ouvinte.Start()
+  $servidor = Start-ThreadJob -ArgumentList $ouvinte, $raiz -ScriptBlock {
+    param($ouvinte, $raiz)
+    $tipos = @{
+      '.html' = 'text/html; charset=utf-8'; '.css' = 'text/css; charset=utf-8'; '.js' = 'text/javascript; charset=utf-8'
+      '.png' = 'image/png'; '.ttf' = 'font/ttf'; '.svg' = 'image/svg+xml'; '.json' = 'application/json'
+    }
+    $base = [IO.Path]::GetFullPath($raiz).TrimEnd('\') + '\'
+    while ($ouvinte.IsListening) {
+      try { $ctx = $ouvinte.GetContext() } catch { break }
+      try {
+        $caminho = [Uri]::UnescapeDataString($ctx.Request.Url.AbsolutePath.TrimStart('/'))
+        if (-not $caminho) { $caminho = 'index.html' }
+        $arquivo = [IO.Path]::GetFullPath((Join-Path $base $caminho))
+        if ($arquivo.StartsWith($base) -and [IO.File]::Exists($arquivo)) {
+          $bytes = [IO.File]::ReadAllBytes($arquivo)
+          $tipo = $tipos[[IO.Path]::GetExtension($arquivo).ToLower()]
+          $ctx.Response.ContentType = if ($tipo) { $tipo } else { 'application/octet-stream' }
+          $ctx.Response.OutputStream.Write($bytes, 0, $bytes.Length)
+        } else {
+          $ctx.Response.StatusCode = 404
+        }
+      } catch { } finally { try { $ctx.Response.Close() } catch { } }
+    }
+  }
+}
+
+# ── Chrome sem janela ──
+$chrome = @(
+  "$env:ProgramFiles\Google\Chrome\Application\chrome.exe",
+  "${env:ProgramFiles(x86)}\Google\Chrome\Application\chrome.exe",
+  "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe"
+) | Where-Object { Test-Path $_ } | Select-Object -First 1
+if (-not $chrome) { throw 'Chrome ou Edge não encontrado' }
+$perfil = Join-Path $saida 'perfil-casos'
+$a = $null
+$proc = $null
+
+function Desligar {
+  if ($script:a) { try { $script:a.ws.Abort() } catch { }; $script:a = $null }
+  if ($script:proc) { Stop-Process -Id $script:proc.Id -Force -ErrorAction SilentlyContinue; $script:proc = $null }
+  Get-CimInstance Win32_Process -Filter "Name='$(Split-Path $chrome -Leaf)'" |
+    Where-Object { $_.CommandLine -like "*$perfil*" } |
+    ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
+}
+
+function Ligar {
+  # Sem janela por padrão; com -Janela, o Chrome abre à vista, como o de uma pessoa
+  $modo = if ($Janela) { @('--window-position=40,40') } else { @('--headless=new', '--disable-gpu') }
+  $script:proc = Start-Process -FilePath $chrome -PassThru -ArgumentList ($modo + @(
+    '--hide-scrollbars', '--no-first-run', '--no-default-browser-check',
+    "--remote-debugging-port=$PortaChrome", "--user-data-dir=$perfil", '--window-size=1440,900', 'about:blank'))
+  $alvo = $null
+  for ($i = 0; $i -lt 60 -and -not $alvo; $i++) {
+    try { $alvo = (Invoke-RestMethod "http://127.0.0.1:$PortaChrome/json") | ForEach-Object { $_ } | Where-Object { $_.type -eq 'page' } | Select-Object -First 1 }
+    catch { Start-Sleep -Milliseconds 250 }
+  }
+  if (-not $alvo) { throw 'O Chrome não abriu a porta de depuração' }
+  $script:a = [Aba]::new($alvo.webSocketDebuggerUrl, $Prazo * 1000)
+  $script:a.Enviar('Page.enable', @{}) | Out-Null
+  $script:a.Enviar('Page.addScriptToEvaluateOnNewDocument', @{ source = $roteiro }) | Out-Null
+}
+
+try {
+  Ligar
+  foreach ($chave in $pedidos) {
+    $script:atual = $chave
+    try { & $casos[$chave].corpo }
+    catch {
+      $motivo = $_.Exception.Message
+      for ($e = $_.Exception; $e; $e = $e.InnerException) { $motivo = $e.Message }
+      Resultado 'não rodou' @{ defeito = $true; detalhe = "o caso parou no meio: $motivo" }
+      # Página travada (ou Chrome caído) não serve para o caso seguinte: abre outro
+      if (-not $a -or $a.travou -or $a.ws.State -ne 'Open') { Desligar; Start-Sleep -Milliseconds 800; Ligar }
+    }
+  }
+} finally {
+  Desligar
+  if ($ouvinte) { $ouvinte.Stop() }
+  if ($servidor) { $servidor | Remove-Job -Force -ErrorAction SilentlyContinue }
+}
+
+# ── Resumo ──
+$defeitos = @($resultados | Where-Object { $_.tipo -eq 'defeito' })
+$linhas = $resultados | ForEach-Object { '{0}  {1} ({2}): {3}' -f @{ defeito = 'DEFEITO'; ok = 'ok     '; nota = 'nota   ' }[$_.tipo], $_.caso, $_.onde, $_.detalhe }
+$cabeca = "Casos da varredura da Homio Stones em $pagina, $(Get-Date -Format 'dd/MM/yyyy HH:mm'), Chrome $((Get-Item $chrome).VersionInfo.ProductVersion)"
+Set-Content (Join-Path $saida 'casos.txt') (@($cabeca, '') + $linhas) -Encoding utf8
+Write-Host ''
+Write-Host "$($defeitos.Count) defeito(s) em $($resultados.Count) medidas de $($pedidos.Count) caso(s). Relatório em $saida"
+if ($defeitos.Count) { exit 1 }

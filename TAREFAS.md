@@ -12,16 +12,17 @@ navegador, `git` é versionar, `operação` é máquina ou conta.
 
 **Depende de** trava o início. "livre" significa que pode começar hoje.
 
-Última atualização: 10/12/2026.
+Última atualização: 11/12/2026.
 
 ---
 
 ## Fase 0. Conferir e guardar o que já existe
 
 A conferência automática (`pwsh scripts/conferir/conferir.ps1`) passou inteira
-no Chrome deste computador em 10/12/2026: 32 de 32 itens, já com a moldura
+no Chrome deste computador em 11/12/2026: 32 de 32 itens, já com a moldura
 dos Benefícios. A varredura de defeitos (`pwsh scripts/varrer/varrer.ps1`)
-também. Falta o olhar de gente.
+também. Falta o olhar de gente, e os defeitos da varredura ampliada, na
+segunda tabela.
 
 | # | Tarefa | Onde | Tam. | Depende de |
 |---|---|---|---|---|
@@ -29,8 +30,26 @@ também. Falta o olhar de gente.
 | 0.3 | Ajustar as molas das peças e da linha do trilho, se o olhar no Opera pedir (`interface/pecas.js` e `interface/cena.js`) | site | P | 0.2 |
 | 0.4 | Olhar a moldura dos Benefícios e decidir se o teste de movimento fica: o voo do ícone ao abrir e o desenho traçado ao fundo ([decisão](decisoes/moldura-beneficios.md), que diz como tirar) | conferência | P | livre |
 | 0.5 | No celular, decidir se a moldura aberta pode ficar alta e vazia embaixo até os detalhes chegarem, ou se deve encolher ao abrir | decisão | P | 0.4 |
-| 0.6 | Ligar o repositório à Vercel, uma vez: vercel.com/new, escolher `vdf`, "Other", "Deploy" ([passo a passo](decisoes/vercel.md)). Depois disso, cada envio à `main` publica sozinho | operação | P | livre |
-| 0.7 | Conferir o endereço da Vercel: a página abre, `/TAREFAS.md` dá "não encontrado" e a resposta traz `X-Robots-Tag: noindex` | conferência | P | 0.6 |
+
+### Defeitos da varredura de 11/12/2026
+
+Nenhum foi corrigido ainda. O caso citado roda com
+`pwsh scripts/varrer/casos.ps1 -So <caso>` e passa a dar "ok" quando o defeito
+some.
+
+| # | Tarefa | Onde | Tam. | Depende de |
+|---|---|---|---|---|
+| 0.8 | Firefox: os anéis do case e o anel de leitura ficam sempre cheios (o "87%" e o "15 min" saem completos). O Firefox recusa `calc()` sem unidade em `stroke-dashoffset`: multiplicar por `1px` nas três regras do `css/style.css` (`.arte__valor`, `.arte--relogio .arte__valor` e `.topo__anel circle`). Ver no Firefox, ou com `varrer-firefox.ps1 -Perguntar` no `strokeDashoffset` do `.arte__valor` (dá `0px`) | site | P | livre |
+| 0.9 | O ícone da aba é o símbolo branco (`assets/simbolo-off.png`) e some na aba clara do navegador. Usar o grafite, ou um por tema com `media="(prefers-color-scheme: dark)"` no `<link rel="icon">` | site | P | livre |
+| 0.10 | Menu compacto pelo teclado (até 960 px): Enter abre, mas o Tab seguinte sai do menu e ele fica aberto (o botão vem depois das abas no HTML). Levar o foco ao primeiro item ao abrir, ou fechar quando o foco sai (`interface/navegacao.js`). Caso `menu-teclado` | site | P | livre |
+| 0.11 | Celular deitado e baixo (568 × 320 px): o último item do menu fica 48 px abaixo da tela, e rolar a página não chega nele. Dar ao menu altura máxima com rolagem própria (`css/style.css`). Caso `menu-deitado` | site | P | livre |
+| 0.12 | No celular, os três números do case contam juntos quando o alto do case aparece: o "15 min" conta 155 px abaixo da tela, antes do desenho dele. Contar cada número quando a métrica dele aparece (`interface/revelar.js`). Caso `case-celular` | site | P | livre |
+| 0.13 | Com menos de 320 px de largura útil (Firefox com barra de rolagem em 320 px, zoom alto, celular dobrável): a página rola 3 px para o lado, o botão do menu passa da borda e o "Falar com a Homio" corta o texto. Ver com `varrer-firefox.ps1 -Larguras 320` | site | P | livre |
+| 0.14 | Botão roxo com o mouse em cima: texto branco sobre `--accent` (#a552fb) dá cerca de 4,0:1, abaixo do mínimo de 4,5. Conta feita à mão: confirmar com o caso `botao-com-mouse` | site | P | livre |
+| 0.15 | Dois cliques seguidos no seletor de tema deixaram a página sem resposta no Chrome sem janela. Pode ser só do Chrome de teste: repetir à vista (`casos.ps1 -So tema-dois-cliques -Janela`) e no Opera. Se travar também, o defeito é do `tema/tema.js` | conferência | P | livre |
+| 0.16 | Rodar os casos que ficaram para trás (botão com mouse, alto contraste, fonte do título, moldura parada, Esc longe, impressão, voltar pelo navegador, # quebrado, sem JavaScript, peso e rolagem: `pwsh scripts/varrer/casos.ps1`) e virar tarefa o que der defeito | conferência | P | livre |
+| 0.17 | Abrir <https://homiostones.vercel.app/> num Android e num iPhone. O Safari nunca foi testado: cabeçalho embaçado, anéis do case, troca de tema em círculo | conferência | P | livre |
+| 0.18 | Decidir se o repositório do GitHub fica privado. Hoje é público: documentos, resumos do dia, referências e a página com números inventados abrem para qualquer um | decisão | P | livre |
 
 ## Fase 1. Decisões com o time
 
@@ -81,3 +100,5 @@ Nenhuma exige código. Todas travam a publicação.
 |---|---|---|---|---|
 | 3.1 | Usar a Young Serif também nos títulos das seções (hoje só no título principal) | site | P | 1.1 |
 | 3.2 | Trazer para `scripts/` os testes com Puppeteer de 08/12, se ainda existirem no outro computador (`C:\Users\opera\AppData\Local\Temp\claude\s\467055346064\scratchpad\pp`) | operação | P | livre |
+| 3.3 | Símbolo do logo no tamanho de uso: as duas imagens têm 845 e 894 px para aparecer com 30 px, e margens diferentes (o símbolo muda 1 px ao trocar o tema) | site | P | livre |
+| 3.4 | Cabeçalhos de segurança no `vercel.json`, como os do site da Homio | site | P | livre |

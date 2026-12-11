@@ -14,6 +14,7 @@
 # Uso (PowerShell 7, de qualquer pasta):
 #   pwsh scripts/varrer/varrer.ps1                  todas as larguras, dois temas
 #   pwsh scripts/varrer/varrer.ps1 -Larguras 390,1440 -Temas claro   só o que pedir
+#   pwsh scripts/varrer/varrer.ps1 -Larguras 667,844 -Altura 375     tela baixa (celular deitado)
 #   pwsh scripts/varrer/varrer.ps1 -Fotos           guarda também a página inteira em foto
 #   pwsh scripts/varrer/varrer.ps1 -Js "expressão"  roda a expressão antes de varrer
 #                                                   (ex.: abrir um painel)
@@ -24,6 +25,7 @@
 param(
   [string]$Larguras = '320,390,520,600,860,900,1024,1440,1920',
   [string]$Temas = 'claro,escuro',
+  [int]$Altura = 0,
   [switch]$Fotos,
   [string]$Js,
   [int]$PortaChrome = 9335
@@ -91,9 +93,11 @@ try {
 
   foreach ($tema in $listaDeTemas) {
     foreach ($l in $listaDeLarguras) {
-      $celular = $l -le 520
-      $altura = if ($celular) { 844 } else { 900 }
-      Enviar 'Emulation.setDeviceMetricsOverride' @{ width = $l; height = $altura; deviceScaleFactor = 1; mobile = $celular } | Out-Null
+      # Celular: tela estreita em pé ou, com -Altura, baixa (deitado)
+      $celular = $l -le 520 -or ($Altura -gt 0 -and $Altura -le 520)
+      # ($alto, e não $altura: para o PowerShell, $altura e o parâmetro $Altura são a mesma variável)
+      $alto = if ($Altura) { $Altura } elseif ($celular) { 844 } else { 900 }
+      Enviar 'Emulation.setDeviceMetricsOverride' @{ width = $l; height = $alto; deviceScaleFactor = 1; mobile = $celular } | Out-Null
       Enviar 'Emulation.setTouchEmulationEnabled' @{ enabled = $celular } | Out-Null
       Enviar 'Page.navigate' @{ url = "$pagina`?v=$tema$l" } | Out-Null
       for ($t = 0; $t -lt 80; $t++) {
