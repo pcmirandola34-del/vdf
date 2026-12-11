@@ -19,10 +19,16 @@ navegador, `git` é versionar, `operação` é máquina ou conta.
 ## Fase 0. Conferir e guardar o que já existe
 
 A conferência automática (`pwsh scripts/conferir/conferir.ps1`) passou inteira
-no Chrome deste computador em 11/12/2026: 32 de 32 itens, já com a moldura
-dos Benefícios. A varredura de defeitos (`pwsh scripts/varrer/varrer.ps1`)
+no Chrome do computador `paulo` em 11/12/2026: 32 de 32 itens, já com a
+moldura dos Benefícios. A varredura de defeitos (`pwsh scripts/varrer/varrer.ps1`)
 também. Falta o olhar de gente, e os defeitos da varredura ampliada, na
 segunda tabela.
+
+Na tarde de 11/12, no computador `opera` (só PowerShell 5.1, onde os três
+scripts de varredura não rodam, tarefa 0.26), a página passou por sondas com
+Puppeteer (`scripts/sonda/`): oito larguras de 390 a 1440 px nos dois temas,
+sem transbordo, texto cortado nem erro de console; e catorze situações de uso,
+que acharam os defeitos 0.19 a 0.25.
 
 | # | Tarefa | Onde | Tam. | Depende de |
 |---|---|---|---|---|
@@ -35,7 +41,8 @@ segunda tabela.
 
 Nenhum foi corrigido ainda. O caso citado roda com
 `pwsh scripts/varrer/casos.ps1 -So <caso>` e passa a dar "ok" quando o defeito
-some.
+some. As sondas de 11/12 à tarde rodam com `node scripts/sonda/sonda2.cjs <nome>`
+(ou `sonda3.cjs`), sem PowerShell 7.
 
 | # | Tarefa | Onde | Tam. | Depende de |
 |---|---|---|---|---|
@@ -44,12 +51,20 @@ some.
 | 0.10 | Menu compacto pelo teclado (até 960 px): Enter abre, mas o Tab seguinte sai do menu e ele fica aberto (o botão vem depois das abas no HTML). Levar o foco ao primeiro item ao abrir, ou fechar quando o foco sai (`interface/navegacao.js`). Caso `menu-teclado` | site | P | livre |
 | 0.11 | Celular deitado e baixo (568 × 320 px): o último item do menu fica 48 px abaixo da tela, e rolar a página não chega nele. Dar ao menu altura máxima com rolagem própria (`css/style.css`). Caso `menu-deitado` | site | P | livre |
 | 0.12 | No celular, os três números do case contam juntos quando o alto do case aparece: o "15 min" conta 155 px abaixo da tela, antes do desenho dele. Contar cada número quando a métrica dele aparece (`interface/revelar.js`). Caso `case-celular` | site | P | livre |
-| 0.13 | Com menos de 320 px de largura útil (Firefox com barra de rolagem em 320 px, zoom alto, celular dobrável): a página rola 3 px para o lado, o botão do menu passa da borda e o "Falar com a Homio" corta o texto. Ver com `varrer-firefox.ps1 -Larguras 320` | site | P | livre |
-| 0.14 | Botão roxo com o mouse em cima: texto branco sobre `--accent` (#a552fb) dá cerca de 4,0:1, abaixo do mínimo de 4,5. Conta feita à mão: confirmar com o caso `botao-com-mouse` | site | P | livre |
-| 0.15 | Dois cliques seguidos no seletor de tema deixaram a página sem resposta no Chrome sem janela. Pode ser só do Chrome de teste: repetir à vista (`casos.ps1 -So tema-dois-cliques -Janela`) e no Opera. Se travar também, o defeito é do `tema/tema.js` | conferência | P | livre |
-| 0.16 | Rodar os casos que ficaram para trás (botão com mouse, alto contraste, fonte do título, moldura parada, Esc longe, impressão, voltar pelo navegador, # quebrado, sem JavaScript, peso e rolagem: `pwsh scripts/varrer/casos.ps1`) e virar tarefa o que der defeito | conferência | P | livre |
+| 0.13 | Com menos de 320 px de largura útil (Firefox com barra de rolagem em 320 px, zoom alto, celular dobrável): a página rola para o lado, o botão do menu passa da borda e o "Falar com a Homio" corta o texto. No Chrome é igual: com 320 px e barra de rolagem clássica (305 px úteis) a página mede 306 px e o botão do menu vai de 262 a 306 px; com 300 px (285 úteis) o texto do botão final tem 211 px num botão de 197 px. Em 320 px sem barra (celular) está certo; em 280 px, não. Ver com `varrer-firefox.ps1 -Larguras 320` ou `node scripts/sonda/sonda2.cjs estreito` | site | P | livre |
+| 0.14 | Botão roxo com o mouse em cima: texto branco sobre `--accent` (#a552fb) dá 4,04:1, abaixo do mínimo de 4,5. Medido em 11/12 à tarde (`sonda2.cjs mouse`) no botão do cabeçalho e no do fim da página, nos dois temas; parado, os dois dão 9,80:1. Escurecer um pouco o roxo do hover (`--accent` só no hover, nos dois temas do `tema/tema.css`) | site | P | livre |
+| 0.15 | Dois cliques seguidos no seletor de tema: o segundo se perde. No Chrome 159 sem janela não travou (11/12 à tarde, `sonda2.cjs tema-2x`), mas clicar de novo 120 ms ou 400 ms depois do primeiro não faz nada: a página fica no escuro, e grava escuro, em vez de voltar ao claro. Durante os 850 ms do círculo, a camada `::view-transition` fica por cima e come o clique. Pôr `::view-transition { pointer-events: none }` no `tema/tema.css` ou guardar o tema pedido e aplicar o último ao fim do círculo (`tema/tema.js`). Confirmar à vista no Opera se também trava (`casos.ps1 -So tema-dois-cliques -Janela`) | site | P | livre |
+| 0.16 | Rodar os casos que ainda faltam: fonte do título, moldura parada, Esc longe e peso (`pwsh scripts/varrer/casos.ps1`, precisa do PowerShell 7). Os outros rodaram em 11/12 à tarde pelas sondas: botão com mouse (0.14), alto contraste (0.22), impressão (0.19), voltar pelo navegador (0.23), # quebrado (0.21), sem JavaScript (0.20) e rolagem (ver o resultado em `.tmp/sonda3/`); teclado nos Benefícios e "reduzir movimento" passaram | conferência | P | livre |
 | 0.17 | Abrir <https://homiostones.vercel.app/> num Android e num iPhone. O Safari nunca foi testado: cabeçalho embaçado, anéis do case, troca de tema em círculo | conferência | P | livre |
 | 0.18 | Decidir se o repositório do GitHub fica privado. Hoje é público: documentos, resumos do dia, referências e a página com números inventados abrem para qualquer um | decisão | P | livre |
+| 0.19 | Impressão: no tema escuro, o papel sai em branco. O `@media print` não troca o tema, e o Chrome imprime sem fundo por padrão: texto branco (`rgb(249,250,251)`) em papel branco. Além disso, o que depende de rolar fica por desenhar: os 33 traços dos ícones (`stroke-dashoffset` cheio), os anéis do "87%" e do "15 min" vazios, os seis ícones dos Benefícios a 40%, a moldura sem borda e a linha do trilho com 0 px; mesmo depois de ler tudo, a linha fica em 0 px porque segue a rolagem. Em `@media print`: forçar as variáveis do tema claro no `html` e tratar tudo como `.visivel` (traços, anéis, ícones, moldura, linha e passos). Fotos em `.tmp/sonda2/impressao-*.png`; caso `impressao` do `casos.ps1` | site | P | livre |
+| 0.20 | Sem JavaScript no celular, não há navegação: até 960 px a `.nav` fica `visibility: hidden` e o botão do menu aparece sem fazer nada; o seletor de tema aparece e não responde em nenhuma largura. Esconder a `.nav` e mostrar o botão só com a classe `js` no `html` (`css/style.css`), e o seletor só com JS (`tema/tema.css`, como já faz o botão de topo). Em 1440 px as abas aparecem e funcionam. `node scripts/sonda/sonda2.cjs sem-js` | site | P | livre |
+| 0.21 | Endereço com # malformado (`index.html#%E0%A4%A`, link colado pela metade) dá erro no console: "URI malformed" em `decodeURIComponent`, no `H.porId` (`interface/nucleo.js`, chamado pelo `interface/rolagem.js` na chegada). A página segue funcionando. Envolver o `decodeURIComponent` num `try` e devolver `null`. `#nao-existe`, `#case-stonera` e `#contato` estão certos. Caso `ancora-quebrada` | site | P | livre |
+| 0.22 | Alto contraste do Windows (cores forçadas): as duas barras do "+32%" somem, porque são `span` com `background`, que esse modo apaga. Dar `forced-color-adjust: none` às `.arte__barra` ou uma borda de 1 px. O resto passou: abas, botão de contorno, seletor, anéis, ícones, "×" e desenho do painel aparecem nos dois temas (fotos em `.tmp/sonda2/forcado-*.png`). `node scripts/sonda/sonda2.cjs forcado` | site | P | livre |
+| 0.23 | Voltar pelo navegador perde o lugar: sair pelo botão final e voltar com "Voltar" abre a página no topo quando o navegador não a devolve do cache (`back_forward` sem `persisted`, 4 de 5 rodadas no Chrome sem janela). Causa: `history.scrollRestoration = 'manual'` no `index.html` e o `scrollTo(0, 0)` do `interface/rolagem.js` valem para qualquer chegada. Zerar só quando `navigation.type` é `reload` ou `navigate`; em `back_forward`, deixar o navegador restaurar. Caso `voltar`; `node scripts/sonda/sonda3.cjs voltar` | site | P | livre |
+| 0.24 | Ferramentas com caminho que tem espaço: no PowerShell 5.1, `Start-Process -ArgumentList` não põe aspas em `--user-data-dir=...\Nova pasta\...`; o Chrome recebeu o caminho cortado, criou a pasta `Desktop\Nova` como perfil e a varredura parou em "o Chrome não abriu a porta de depuração". Vale para `varrer.ps1`, `conferir.ps1`, `casos.ps1`, `fotos.ps1` e `resumo-pdf.ps1`. Pôr aspas nos argumentos que levam caminho e conferir se o PowerShell 7 tem o mesmo problema | site | P | livre |
+| 0.25 | Painel dos Benefícios pelo teclado: ao abrir um item com Enter, o foco vai ao painel (`tabindex="-1"`) sem marca visível, e quem usa teclado não vê onde está; o Tab seguinte acha o "×" com marca, e Esc devolve o foco ao item. Decidir se o painel ganha marca de foco ou se o foco vai direto ao "×" (`interface/beneficios.js`). `node scripts/sonda/sonda2.cjs teclado` | decisão | P | 0.4 |
+| 0.26 | Este computador (`opera`) só tem o PowerShell 5.1: `conferir.ps1`, `casos.ps1` e `varrer-firefox.ps1` param em `Start-ThreadJob` (não existe no 5.1) e `varrer.ps1` estoura memória no `ConvertTo-Json`. Instalar o PowerShell 7 (`winget install Microsoft.PowerShell`) ou deixar os scripts rodarem no 5.1. O Firefox daqui é o da Loja (`%LOCALAPPDATA%\Microsoft\WindowsApps\firefox.exe`), onde o `varrer-firefox.ps1` não procura: aceitar um parâmetro com o caminho | operação | P | livre |
 
 ## Fase 1. Decisões com o time
 
@@ -99,6 +114,7 @@ Nenhuma exige código. Todas travam a publicação.
 | # | Tarefa | Onde | Tam. | Depende de |
 |---|---|---|---|---|
 | 3.1 | Usar a Young Serif também nos títulos das seções (hoje só no título principal) | site | P | 1.1 |
-| 3.2 | Trazer para `scripts/` os testes com Puppeteer de 08/12, se ainda existirem no outro computador (`C:\Users\opera\AppData\Local\Temp\claude\s\467055346064\scratchpad\pp`) | operação | P | livre |
+| 3.2 | Trazer para `scripts/sonda/` o que prestar dos testes com Puppeteer de 08/12. Em 11/12 ainda estavam no computador `opera`, em `C:\Users\opera\AppData\Local\Temp\claude\s\467055346064\scratchpad\pp` (25 arquivos); as três sondas de 11/12 já foram para `scripts/sonda/` | operação | P | livre |
+| 3.5 | Prévia ao compartilhar o link: a página não tem etiquetas Open Graph (título, descrição e imagem) nem `apple-touch-icon`; no WhatsApp e nas redes o link sai sem imagem. Esperar os números reais, para a prévia não espalhar os inventados | site | P | 2.4 |
 | 3.3 | Símbolo do logo no tamanho de uso: as duas imagens têm 845 e 894 px para aparecer com 30 px, e margens diferentes (o símbolo muda 1 px ao trocar o tema) | site | P | livre |
 | 3.4 | Cabeçalhos de segurança no `vercel.json`, como os do site da Homio | site | P | livre |

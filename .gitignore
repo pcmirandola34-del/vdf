@@ -4,3 +4,6 @@ assets/Homio - Nova Id Visual/
 
 # O que as ferramentas de scripts/ geram: fotos, cópia de teste da página, perfil do Chrome
 .tmp/
+
+# Dependências das sondas com Puppeteer (scripts/sonda/): instalar com npm install
+scripts/sonda/node_modules/

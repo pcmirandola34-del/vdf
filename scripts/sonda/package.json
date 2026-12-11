@@ -1,0 +1,9 @@
+{
+  "name": "homio-stones-sonda",
+  "private": true,
+  "description": "Sondas da página com Puppeteer (Chrome sem janela). Instalar: npm install, nesta pasta.",
+  "type": "commonjs",
+  "dependencies": {
+    "puppeteer-core": "^23.11.1"
+  }
+}

@@ -102,6 +102,18 @@ Valem para qualquer mudança nova. As que têm mais contexto estão em
 
 ## 4. O que mudou por último
 
+**11/12/2026, à tarde, no computador `opera`.** Segunda varredura de defeitos,
+a pedido do usuário. Aqui só há PowerShell 5.1, e os três scripts de
+varredura não rodam nele ([TAREFAS.md](TAREFAS.md), 0.26); a página foi
+sondada com Puppeteer, em scripts novos em `scripts/sonda/` (seção 5). Oito
+larguras nos dois temas sem transbordo, texto cortado nem erro de console;
+catorze situações de uso acharam sete defeitos novos (0.19 a 0.25: impressão
+em branco no tema escuro, celular sem JavaScript sem menu, # malformado com
+erro no console, barras do case somem no alto contraste, voltar pelo
+navegador volta ao topo, ferramentas quebram com espaço no caminho, foco do
+painel sem marca) e deram números a três antigos (0.13, 0.14 e 0.15). Nada
+foi corrigido.
+
 **11/12/2026.** Varredura de defeitos, a pedido do usuário. A conferência
 (32 de 32) e a varredura de sempre passaram; três frentes novas acharam o que
 elas não viam: o Firefox (`scripts/varrer/varrer-firefox.ps1`), situações de
@@ -214,6 +226,7 @@ Ferramentas, em `scripts/`:
 | `scripts/varrer/varrer-firefox.ps1` | a mesma varredura no Firefox, por um servidor local. Não confere a marca de foco (sem janela, o Firefox nunca está em foco). `-Perguntar "expressão"` só mede algo em cada largura. Relatório e fotos em `.tmp/varrer-firefox/` |
 | `scripts/varrer/casos.ps1` | situações de uso no Chrome: menu pelo teclado, celular deitado, números do case, dois cliques no tema, impressão, voltar pelo navegador, sem JavaScript e outras. `-Lista` mostra os casos, `-So` escolhe, `-Site` usa o endereço publicado, `-Janela` abre o Chrome à vista. Relatório em `.tmp/varrer/casos.txt` |
 | `scripts/conferir-vercel.ps1` | o que vai para a Vercel, sem abrir navegador: confere se tudo que a página pede está no git com o nome exato e não foi barrado pelo `.vercelignore`, lista o que sobe e diz se a página está fora da busca |
+| `scripts/sonda/*.cjs` | sondas em Node com Puppeteer, para quando o PowerShell 7 não está à mão (`npm install` na pasta, uma vez). `sonda.cjs` fotografa cada seção em várias larguras e temas e mede transbordo, texto cortado e erros; `sonda2.cjs` roda situações de uso (cabeçalho estreito, sem JavaScript, impressão, # quebrado, dois cliques no tema, mouse, cores forçadas, reduzir movimento, teclado); `sonda3.cjs` amplia os desenhos do case, volta pelo navegador e mede a rolagem com o processador freado; `sonda-impressao.cjs` mostra como a página sai impressa sem fundo. Fotos e relatórios em `.tmp/sonda*/` |
 
 Exemplos de uso estão no comentário do topo de cada uma.
 
@@ -241,6 +254,21 @@ Exemplos de uso estão no comentário do topo de cada uma.
 - **Rodadas longas no PowerShell do Claude.** A janela de PowerShell que o
   Claude usa cortou a conferência no meio, sem erro do script. Rode pelo
   terminal do VS Code ou em segundo plano.
+- **Espaço no caminho do projeto.** No computador `opera` a pasta é
+  `Desktop\Nova pasta\Homestones`. No PowerShell 5.1, o `Start-Process` dos
+  scripts passa `--user-data-dir` sem aspas, o Chrome cria `Desktop\Nova`
+  como perfil e a varredura diz que ele "não abriu a porta de depuração"
+  ([TAREFAS.md](TAREFAS.md), 0.24). Se aparecer uma pasta `Nova` solta no
+  Desktop, é isso: pode apagar.
+- **PowerShell 5.1 não serve.** `conferir.ps1`, `casos.ps1` e
+  `varrer-firefox.ps1` usam `Start-ThreadJob`, que só existe no 7, e
+  `varrer.ps1` estoura memória no `ConvertTo-Json` do 5.1. Sem o 7, use as
+  sondas de `scripts/sonda/` (precisam só de Node e Chrome).
+- **Puppeteer neste Chrome.** `page.waitForFunction` nunca resolveu no Chrome
+  159 sem janela; as sondas esperam com um laço de `page.evaluate`. E o
+  `localStorage` fica de uma página para a outra no mesmo navegador: um teste
+  que troca o tema contamina o seguinte, a menos que apague
+  `homio-stones:tema` antes de carregar (`evaluateOnNewDocument`).
 - **Desvio raro ao redimensionar.** Em 1 de 3 rodadas da conferência, ao
   arrastar a janela, a leitura saiu 12 px do lugar no meio do caminho e voltou
   a 0 px no fim; nas outras duas, 0 px. Se voltar a aparecer, a primeira
