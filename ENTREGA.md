@@ -259,7 +259,7 @@ Ferramentas, em `scripts/`:
 |---|---|
 | `scripts/fotos/fotos.ps1` | fotos da página no Chrome sem janela, em qualquer largura, tema e rolagem. As fotos saem em `.tmp/fotos/` |
 | `scripts/contar-palavras.ps1` | palavras visíveis por seção, e a comparação com um commit |
-| `scripts/resumo/resumo-pdf.ps1` | transforma o resumo do dia em Markdown no PDF, pelo Chrome |
+| `scripts/resumo/resumo-pdf.ps1` | transforma o resumo do dia em Markdown no PDF, pelo Chrome. Roda no PowerShell 5.1 e no 7, com espaço no caminho |
 | `scripts/conferir/conferir.ps1` | roda o roteiro desta seção sozinho, no Chrome sem janela: 32 itens nos dois temas, com o que mediu. Servidor local no lugar do Live Server; relatório e fotos em `.tmp/conferir/` |
 | `scripts/varrer/varrer.ps1` | varredura de defeitos em nove larguras e dois temas: transbordo, texto cortado, elemento que não apareceu, contraste, alvo de toque, foco do teclado (com Tab de verdade), erros e estrutura. `-Fotos` guarda a página inteira; `-Js` roda algo antes (ex.: abrir um painel); `-Altura 375` testa tela baixa. Relatório em `.tmp/varrer/` |
 | `scripts/varrer/varrer-firefox.ps1` | a mesma varredura no Firefox, por um servidor local. Não confere a marca de foco (sem janela, o Firefox nunca está em foco). `-Perguntar "expressão"` só mede algo em cada largura. Relatório e fotos em `.tmp/varrer-firefox/` |

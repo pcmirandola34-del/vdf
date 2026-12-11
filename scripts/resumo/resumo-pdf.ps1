@@ -8,7 +8,7 @@
 # com "-" (até um recuo), tabela com "|", régua (---), citação (>), negrito
 # (**), itálico (_), código (`) e link [texto](endereço).
 #
-# Uso (PowerShell 7, de qualquer pasta):
+# Uso (PowerShell 7 ou 5.1, de qualquer pasta; os caminhos podem ter espaço):
 #   pwsh scripts/resumo/resumo-pdf.ps1 "resumos/Homio Stones — resumo do dia 09 12 2026.md"
 #
 # O PDF sai ao lado do .md, com o mesmo nome. O HTML do meio fica em
@@ -150,7 +150,8 @@ $($html.ToString())
 </html>
 "@
 $htmlPath = Join-Path $saida 'resumo.html'
-Set-Content $htmlPath $documento -Encoding utf8NoBOM
+# UTF-8 sem BOM pelo .NET: funciona no PowerShell 5.1 e no 7 (o -Encoding utf8NoBOM só existe no 7)
+[IO.File]::WriteAllText($htmlPath, $documento, [Text.UTF8Encoding]::new($false))
 
 # ── PDF ──
 $chrome = @(
@@ -166,8 +167,8 @@ Remove-Item $pdfTemp -ErrorAction SilentlyContinue
 $perfil = Join-Path $saida 'perfil'
 Start-Process -FilePath $chrome -Wait -NoNewWindow -ArgumentList @(
   '--headless=new', '--disable-gpu', '--no-first-run', '--no-pdf-header-footer',
-  "--user-data-dir=$perfil", '--virtual-time-budget=8000', '--run-all-compositor-stages-before-draw',
-  "--print-to-pdf=$pdfTemp", (Get-Url $htmlPath))
+  "--user-data-dir=`"$perfil`"", '--virtual-time-budget=8000', '--run-all-compositor-stages-before-draw',
+  "--print-to-pdf=`"$pdfTemp`"", "`"$(Get-Url $htmlPath)`"")
 if (-not (Test-Path $pdfTemp)) { throw 'O Chrome não gerou o PDF' }
 
 $pdf = [IO.Path]::ChangeExtension($fonte, '.pdf')
