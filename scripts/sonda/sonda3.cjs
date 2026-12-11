@@ -5,7 +5,8 @@
 //   artes     zoom (3x) nos três desenhos do case depois de contarem: anel, barras e relógio
 //   voltar    sai para outra página e volta pelo navegador: a leitura continua no lugar?
 //   rolagem   custo da rolagem com o processador 4x mais lento: tempo por quadro
-// Uso: node sonda3.cjs [artes,voltar,rolagem]
+//   marca     a entrada do selo Homio × Stonera no topo e os veios do case se traçando, quadro a quadro
+// Uso: node sonda3.cjs [artes,voltar,rolagem,marca]
 
 const puppeteer = require('puppeteer-core');
 const fs = require('fs');
@@ -48,6 +49,30 @@ async function irPara(page, id, espera) {
 }
 
 const CASOS = {
+  async marca(browser) {
+    const page = await browser.newPage();
+    await page.setViewport({ width: 1440, height: 900 });
+    await page.goto(URL, { waitUntil: 'load' }); await esperarPronto(page);
+    const t0 = Date.now();
+    for (const t of [0, 300, 700, 1400]) {
+      await dormir(Math.max(0, t - (Date.now() - t0)));
+      await page.screenshot({ path: path.join(SAIDA, `marca-topo-${t}ms.png`), clip: { x: 220, y: 260, width: 1000, height: 300 } });
+    }
+    await dormir(800);
+    const caixa = await page.evaluate(() => {
+      const c = document.querySelector('.case');
+      scrollTo(0, c.getBoundingClientRect().top + scrollY - 120);
+      return true;
+    });
+    const t1 = Date.now();
+    for (const t of [200, 1200, 2400, 4500]) {
+      await dormir(Math.max(0, t - (Date.now() - t1)));
+      await (await page.$('.case')).screenshot({ path: path.join(SAIDA, `marca-case-${t}ms.png`) });
+    }
+    const veios = await page.evaluate(() => [...document.querySelectorAll('.case__veios path')].map((p) => getComputedStyle(p).strokeDashoffset));
+    log('marca: veios no fim (dashoffset):', veios.join(', '), caixa ? '' : '');
+    await page.close();
+  },
   async artes(browser) {
     const page = await browser.newPage();
     await page.setViewport({ width: 1440, height: 900, deviceScaleFactor: 3 });

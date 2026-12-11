@@ -15,20 +15,12 @@
    Quem pede "menos movimento" no sistema vê tudo parado (fim do arquivo).
    ═══════════════════════════════════════════════════════ */
 
-/* Young Serif (licença OFL, uso comercial liberado). Só existe o peso Regular. */
-@font-face {
-  font-family: "Young Serif";
-  src: url("../assets/fontes/Young_Serif/YoungSerif-Regular.ttf") format("truetype");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
 /* Quanto a linha do trilho da Solução já desceu (0 a 1). Vem de uma mola, no interface/cena.js. */
 @property --progresso { syntax: "<number>"; inherits: true; initial-value: 0; }
 
 :root {
-  /* Cores da Home (iguais nos dois temas; as que mudam estão em tema/tema.css) */
+  /* Cores da Home (iguais nos dois temas; as que mudam estão em tema/tema.css,
+     junto com as paletas da Homio e da Stonera) */
   --purple: #361577;
   --system: #5417b2;
   --accent: #a552fb;
@@ -39,8 +31,11 @@
   --container: 1200px;
   --header-h: 72px;
 
-  /* Fonte do título (assets/fontes/Young_Serif) */
-  --fonte-titulo: "Young Serif", Georgia, serif;
+  /* Playfair Display: a letra dos títulos da Stonera (Google Fonts, licença OFL).
+     Vai no título principal, no "Stones" do logo, no nome da Stonera e nos
+     números do case; o resto é Montserrat, a letra da Homio. */
+  --fonte-stonera: "Playfair Display", Georgia, serif;
+  --fonte-titulo: var(--fonte-stonera);
 
   /* Curvas de movimento */
   --ease-saida: cubic-bezier(0.16, 1, 0.3, 1);    /* a do site da Homio: sai rápido, chega macio */
@@ -215,11 +210,35 @@ p  { margin: 0 0 16px; color: var(--texto-suave); }
   transition: transform 0.45s var(--ease-saida);
 }
 
+/* Botão claro: o da chamada final, branco sobre o cartão roxo da Homio */
+.btn--claro {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--chamada-botao);
+  color: var(--chamada-botao-texto);
+}
+.btn--claro::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 60%;
+  z-index: -1;
+  background: linear-gradient(105deg, transparent 20%, rgba(165, 81, 251, 0.22) 50%, transparent 80%);
+  transform: translateX(-130%) skewX(-15deg);
+}
+
 @media (hover: hover) {
   .btn:hover { transform: translateY(-2px); }
   .btn:active { transform: scale(0.97); }
-  .btn--primary:hover { background: var(--accent); box-shadow: 0 0 28px rgba(165, 82, 251, 0.45); }
-  .btn--primary:hover::before {
+  /* Com o mouse em cima, o roxo 3 da identidade: o texto branco fica em 7:1
+     (o roxo claro de antes dava 4:1, abaixo do mínimo) */
+  .btn--primary:hover { background: var(--homio-roxo3); box-shadow: 0 0 28px rgba(165, 82, 251, 0.45); }
+  .btn--claro:hover { background: var(--chamada-botao-hover); box-shadow: 0 0 32px var(--chamada-botao-halo); }
+  .btn--primary:hover::before,
+  .btn--claro:hover::before {
     transform: translateX(230%) skewX(-15deg);
     transition: transform 0.9s var(--ease-saida);
   }
@@ -280,8 +299,21 @@ p  { margin: 0 0 16px; color: var(--texto-suave); }
 
 .header__inner { height: var(--header-h); display: flex; align-items: center; gap: 16px; }
 /* O respiro em cima e embaixo dá 44 px de altura para o dedo, sem mudar o desenho */
-.logo { display: flex; align-items: center; gap: 10px; margin-right: auto; padding: 7px 0; font-size: 1.05rem; white-space: nowrap; }
-.logo strong { color: var(--destaque); }
+/* Abaixo de 400 px o logo aperta um pouco (vão e espaço entre as letras do
+   "Stones"), em vez de empurrar o botão do menu para fora da tela */
+.logo { display: flex; align-items: center; gap: clamp(6px, 4vw - 6px, 10px); margin-right: auto; padding: 7px 0; font-size: 1.05rem; white-space: nowrap; }
+/* O nome junta as duas marcas: "Homio" na letra da Homio, e "Stones" do jeito
+   que a Stonera escreve o nome dela (serifa, caixa alta espaçada, dourado) */
+.logo__nome { font-weight: 700; letter-spacing: -0.01em; }
+.logo strong {
+  margin-left: 0.1em;
+  font-family: var(--fonte-stonera);
+  font-size: 0.82em;
+  font-weight: 600;
+  letter-spacing: clamp(0.5px, 2.75vw - 8.25px, 0.2em);
+  text-transform: uppercase;
+  color: var(--ouro);
+}
 .logo__simbolo { transition: transform 0.6s var(--ease-mola); }
 @media (hover: hover) {
   .logo:hover .logo__simbolo { transform: rotate(-12deg) scale(1.08); }
@@ -412,49 +444,161 @@ p  { margin: 0 0 16px; color: var(--texto-suave); }
 /* ─── Hero ─── */
 .hero {
   position: relative;
+  isolation: isolate;
   min-height: calc(100vh - var(--header-h));
   min-height: calc(100svh - var(--header-h));
   display: flex;
   align-items: center;
   padding: 48px 0 clamp(104px, 1.9vw + 88px, 112px);
 }
+
+/* A curva do papel de parede da Homio: um círculo enorme com o centro fora da
+   tela, no alto à esquerda. Dentro dele fica o fundo da página; na borda, um
+   fio com brilho; do lado de fora, um véu da cor da marca. Ocupa só o hero
+   (é um degradê, não um círculo de verdade, e não vaza para o lado) e some em
+   degradê embaixo, sem linha marcando onde termina. */
+.hero::before {
+  /* Em qualquer formato de tela, o fio passa pelos mesmos dois pontos: na
+     esquerda a 3/4 da altura e no alto a 3/4 da largura. O centro fica sobre a
+     mediatriz desses pontos, a 1,5 vez a distância entre eles (quanto maior,
+     mais aberta a curva), e o raio sai daí: distância × √(1,5² + 0,5²) = × 1,581. */
+  --curva-x: calc(37.5vw - 112.5vh);
+  --curva-y: calc(37.5vh - 112.5vw);
+  --curva-r: calc(hypot(75vw, 75vh) * 1.581);
+  content: '';
+  position: absolute;
+  inset: calc(var(--header-h) * -1) 0 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(
+    circle var(--curva-r) at var(--curva-x) var(--curva-y),
+    transparent calc(var(--curva-r) - 1.5px),
+    var(--curva-borda) var(--curva-r),
+    var(--curva-brilho) calc(var(--curva-r) + 4px),
+    var(--curva-fundo) calc(var(--curva-r) + 140px),
+    var(--curva-fundo) calc(var(--curva-r) + 900px),
+    transparent calc(var(--curva-r) + 1600px)
+  );
+  -webkit-mask-image: linear-gradient(#000 50%, transparent 96%);
+  mask-image: linear-gradient(#000 50%, transparent 96%);
+}
+/* Primeira visita: a curva desliza devagar até o lugar. Ao recarregar, o fundo
+   continua como estava (classe "continua"), e ela já está lá. */
+.js .hero::before { animation: curva-entrar 2.4s var(--ease-saida) both; }
+.js.continua .hero::before { animation: none; }
+@keyframes curva-entrar {
+  from { opacity: 0; transform: translate(3%, 5%); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* Selo da parceria acima do título: Homio × Stonera, cada uma com o seu símbolo
+   e o nome do jeito dela. As duas chegam de lados opostos e se encontram no ×. */
+.parceria {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin: 0 0 clamp(22px, 1.6vw + 12px, 34px);
+  padding: 8px 18px;
+  border: 1px solid var(--borda);
+  border-radius: 999px;
+  background: var(--superficie);
+  color: var(--texto);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+.parceria__marca { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.parceria__marca--homio { font-size: 0.95rem; font-weight: 700; letter-spacing: -0.01em; }
+.parceria__marca--stonera {
+  font-family: var(--fonte-stonera);
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  margin-right: -0.24em; /* o espaço depois da última letra não empurra o selo */
+}
+.parceria .logo__simbolo { width: 20px; height: 22px; }
+.parceria__selo { width: auto; height: 22px; }
+/* O ×: dois traços com as cores das duas marcas, do roxo ao dourado */
+.parceria__x { position: relative; flex: none; width: 12px; height: 12px; }
+.parceria__x::before,
+.parceria__x::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 15px;
+  height: 1.5px;
+  margin: -0.75px 0 0 -7.5px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--marca-a), var(--ouro));
+  rotate: 45deg;
+}
+.parceria__x::after { rotate: -45deg; }
+
+.js:not(.pronto) .hero .parceria { opacity: 0; }
+.pronto .hero .parceria { animation: aparecer 1s var(--ease-saida) backwards; }
+.pronto .hero .parceria__marca--homio { animation: chegar-esquerda 1.2s var(--ease-saida) 0.12s backwards; }
+.pronto .hero .parceria__marca--stonera { animation: chegar-direita 1.2s var(--ease-saida) 0.12s backwards; }
+.pronto .hero .parceria__x { animation: cruzar 0.9s var(--ease-mola) 0.5s backwards; }
+@keyframes chegar-esquerda {
+  from { opacity: 0; transform: translateX(-24px); filter: blur(4px); }
+  to   { opacity: 1; transform: none; filter: blur(0); }
+}
+@keyframes chegar-direita {
+  from { opacity: 0; transform: translateX(24px); filter: blur(4px); }
+  to   { opacity: 1; transform: none; filter: blur(0); }
+}
+@keyframes cruzar {
+  from { opacity: 0; transform: rotate(-90deg) scale(0.2); }
+  to   { opacity: 1; transform: none; }
+}
 /* O interface/cena.js sobe o conteúdo mais devagar que a página e o apaga ao rolar */
 .hero__inner { display: flex; flex-direction: column; align-items: center; text-align: center; transform-origin: 50% 30%; }
 
+/* O título junta as duas marcas: a letra é a dos títulos da Stonera (Playfair
+   Display) e o "à frente" vai em itálico, como a Stonera destaca palavras, com
+   as duas cores do símbolo da Homio (roxo e azul) */
 .titulo {
   margin: 0;
   max-width: 1100px;
   font-family: var(--fonte-titulo);
-  font-weight: 400; /* a Young Serif só tem Regular: negrito seria falso */
+  font-weight: 500;
   font-size: clamp(2.4rem, 6vw, 5.25rem);
-  line-height: 1.08;
-  letter-spacing: -0.015em;
+  line-height: 1.06;
+  letter-spacing: -0.02em;
   color: var(--texto);
 }
 .titulo__linha { display: block; text-wrap: balance; }
-.titulo em { font-style: normal; color: var(--destaque); }
+.titulo em { font-style: italic; color: var(--marca-a); }
 
-/* De tempos em tempos, um reflexo claro atravessa o "à frente" */
+/* De tempos em tempos, um reflexo claro atravessa o "à frente" (a primeira
+   camada); a segunda é o degradê roxo e azul, parado */
 @supports ((-webkit-background-clip: text) or (background-clip: text)) {
   .titulo em {
-    background: linear-gradient(105deg, var(--destaque) 40%, var(--destaque-claro) 50%, var(--destaque) 60%) 100% 0 / 250% 100% no-repeat;
+    /* o itálico passa da caixa da palavra: o respiro à direita não deixa o recorte comer a última letra */
+    padding-right: 0.08em;
+    margin-right: -0.08em;
+    background:
+      linear-gradient(105deg, transparent 40%, var(--destaque-claro) 50%, transparent 60%) 100% 0 / 250% 100% no-repeat,
+      linear-gradient(90deg, var(--marca-a) 15%, var(--marca-b) 95%);
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
   }
-  .pronto .titulo em { animation: reluzir 7s var(--ease-suave) 1.8s infinite; }
+  .pronto .titulo em { animation: reluzir 7s var(--ease-suave) 2s infinite; }
 }
 @keyframes reluzir {
-  0%        { background-position: 100% 0; }
-  28%, 100% { background-position: 0% 0; }
+  0%        { background-position: 100% 0, 0 0; }
+  28%, 100% { background-position: 0% 0, 0 0; }
 }
 
 /* Entrada do título: cada linha sobe, sai do desfoque e aparece, uma depois da outra.
    Só começa quando a fonte carregou (classe "pronto"), para a letra não trocar no meio. */
 .js:not(.pronto) .titulo__linha { opacity: 0; }
 .pronto .titulo__linha { animation: surgir 1.1s var(--ease-saida) backwards; }
-.pronto .titulo__linha:nth-child(1) { animation-delay: 0.15s; }
-.pronto .titulo__linha:nth-child(2) { animation-delay: 0.3s; }
+.pronto .titulo__linha:nth-child(1) { animation-delay: 0.3s; }
+.pronto .titulo__linha:nth-child(2) { animation-delay: 0.45s; }
 
 @keyframes surgir {
   from { opacity: 0; transform: translateY(34px); filter: blur(8px); }
@@ -472,7 +616,7 @@ p  { margin: 0 0 16px; color: var(--texto-suave); }
   text-wrap: balance;
 }
 .js:not(.pronto) .hero__linha { opacity: 0; }
-.pronto .hero__linha { animation: surgir 1.1s var(--ease-saida) 0.5s backwards; }
+.pronto .hero__linha { animation: surgir 1.1s var(--ease-saida) 0.65s backwards; }
 
 /* Convite para rolar: uma gota de luz desce pela linha */
 .hero__rolar {
@@ -520,8 +664,8 @@ p  { margin: 0 0 16px; color: var(--texto-suave); }
   .hero__rolar:hover { color: var(--texto); }
 }
 .js:not(.pronto) .hero__rolar > * { opacity: 0; }
-.pronto .hero__rolar > * { animation: aparecer 1s var(--ease-saida) 0.9s backwards; }
-.pronto .hero__rolar > :nth-child(2) { animation-delay: 1.05s; }
+.pronto .hero__rolar > * { animation: aparecer 1s var(--ease-saida) 1.05s backwards; }
+.pronto .hero__rolar > :nth-child(2) { animation-delay: 1.2s; }
 @keyframes aparecer {
   from { opacity: 0; transform: translateY(12px); }
   to   { opacity: 1; transform: none; }
@@ -533,6 +677,8 @@ p  { margin: 0 0 16px; color: var(--texto-suave); }
   text-align: center;
   scroll-margin-top: var(--header-h);
 }
+/* O cartão fala a língua da Homio, nos dois temas: o roxo da imagem de
+   compartilhamento do site, com um brilho lilás no canto, como o papel de parede */
 .cta__inner {
   position: relative;
   isolation: isolate;
@@ -541,10 +687,11 @@ p  { margin: 0 0 16px; color: var(--texto-suave); }
   margin: 0 auto;
   padding: clamp(40px, 3.8vw + 7px, 56px) clamp(22px, 2.4vw + 1.5px, 32px);
   border-radius: 24px;
-  background: linear-gradient(135deg, var(--cta-1), var(--cta-2));
-  border: 1px solid var(--cta-borda);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
+  background:
+    radial-gradient(90% 120% at 0% 100%, var(--chamada-brilho), transparent 60%),
+    linear-gradient(135deg, var(--chamada-1), var(--chamada-2));
+  border: 1px solid var(--chamada-borda);
+  color: var(--chamada-texto);
 }
 /* Brilho que gira devagar por dentro do cartão */
 .cta__inner::before {
@@ -558,25 +705,51 @@ p  { margin: 0 0 16px; color: var(--texto-suave); }
   translate: -50% -50%;
   background: conic-gradient(
     from 0deg,
-    transparent 0deg, var(--aurora) 60deg, transparent 140deg,
-    transparent 200deg, var(--aurora) 260deg, transparent 330deg
+    transparent 0deg, var(--chamada-aurora) 60deg, transparent 140deg,
+    transparent 200deg, var(--chamada-aurora) 260deg, transparent 330deg
   );
   animation: girar 24s linear infinite;
 }
 @keyframes girar { to { transform: rotate(1turn); } }
-.cta h2 { margin-bottom: clamp(24px, 2vw + 8px, 32px); }
+.cta h2 { margin-bottom: clamp(24px, 2vw + 8px, 32px); color: var(--chamada-texto); }
 .cta__acao { display: flex; justify-content: center; }
+/* No roxo, a marca de foco é branca (a roxa sumiria no cartão) */
+.cta .btn:focus-visible { outline-color: var(--chamada-texto); }
+
+/* Assinatura no pé do cartão: o selo do topo de novo, em branco, fechando a página */
+.parceria--assinatura {
+  margin: clamp(28px, 2.4vw + 12px, 40px) 0 0;
+  border-color: var(--chamada-selo-borda);
+  background: var(--chamada-selo);
+  color: var(--chamada-suave);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.parceria--assinatura .parceria__x::before,
+.parceria--assinatura .parceria__x::after { background: linear-gradient(90deg, var(--chamada-texto), var(--stonera-ouro)); }
+/* Entra como no topo: as marcas chegam dos lados e o × gira até o lugar */
+.parceria--assinatura .parceria__marca,
+.parceria--assinatura .parceria__x {
+  transition:
+    opacity 0.9s var(--ease-saida) calc(var(--atraso, 0ms) + 0.2s),
+    transform 1.1s var(--ease-saida) calc(var(--atraso, 0ms) + 0.2s);
+}
+.parceria--assinatura .parceria__x { transition-delay: calc(var(--atraso, 0ms) + 0.5s); transition-timing-function: var(--ease-mola); }
+.js .parceria--assinatura:not(.visivel) .parceria__marca--homio { opacity: 0; transform: translateX(-20px); }
+.js .parceria--assinatura:not(.visivel) .parceria__marca--stonera { opacity: 0; transform: translateX(20px); }
+.js .parceria--assinatura:not(.visivel) .parceria__x { opacity: 0; transform: rotate(-90deg) scale(0.2); }
 
 /* ─── Luz que segue o mouse (data-luz) ───
    --mx/--my vêm do interface/toque.js; sem mouse, a luz fica parada no lugar padrão. */
 .case::after,
 .cta__inner::after {
+  --luz-cor: var(--chamada-luz);
   content: '';
   position: absolute;
   inset: 0;
   z-index: -1;
   border-radius: inherit;
-  background: radial-gradient(460px circle at var(--mx, 70%) var(--my, 30%), var(--luz), transparent 70%);
+  background: radial-gradient(460px circle at var(--mx, 70%) var(--my, 30%), var(--luz-cor), transparent 70%);
   opacity: 0;
   transition: opacity 0.6s var(--ease-saida);
   pointer-events: none;
@@ -622,17 +795,20 @@ p  { margin: 0 0 16px; color: var(--texto-suave); }
   text-transform: uppercase;
   color: var(--destaque);
 }
+/* O traço tem as duas cores do símbolo da Homio; no case, o dourado da Stonera */
 .rotulo::before {
   content: '';
   flex: none;
   width: 28px;
   height: 2px;
   border-radius: 2px;
-  background: currentColor;
+  background: linear-gradient(90deg, var(--marca-a), var(--marca-b));
   transform-origin: left;
   transition: transform 1s var(--ease-saida) calc(var(--atraso, 0ms) + 0.25s);
 }
 .js .rotulo:not(.visivel)::before { transform: scaleX(0); }
+#case-stonera .rotulo { color: var(--ouro); }
+#case-stonera .rotulo::before { background: currentColor; }
 
 /* Ícones que se desenham ao aparecer (Desafio e Benefícios). Cada traço tem
    pathLength="1" no HTML, então o mesmo valor desenha qualquer forma. */
@@ -745,8 +921,8 @@ p  { margin: 0 0 16px; color: var(--texto-suave); }
   -webkit-mask-image: linear-gradient(#000 calc(100% - 18px), transparent);
   mask-image: linear-gradient(#000 calc(100% - 18px), transparent);
 }
-/* O corpo: mais escuro no alto e mais claro na frente, onde a leitura está */
-.trilho__linha::before { background: linear-gradient(var(--system), var(--accent)); }
+/* O corpo: o roxo da Homio no alto e o azul do símbolo na frente, onde a leitura está */
+.trilho__linha::before { background: linear-gradient(var(--system), var(--marca-a) 45%, var(--marca-b)); }
 /* A gota de luz: de tempos em tempos escorre pela parte cheia e some na ponta
    (o mesmo gesto do convite para rolar, no hero) */
 .trilho__linha::after {
@@ -796,14 +972,76 @@ html:not(.js) .trilho__linha { display: none; }
 /* Case: três números, cada um com um desenho que se completa enquanto o número
    conta (anel, barras, relógio), e o depoimento embaixo. O valor final de cada
    número vai em --n (interface/revelar.js lê do próprio texto). */
+/* O cartão fala a língua da Stonera, nos dois temas: marinho com um reflexo
+   safira no alto, borda dourada, texto creme, números na letra dela e veios
+   dourados de pedra que se traçam ao fundo */
 .case {
   position: relative;
   isolation: isolate;
   overflow: hidden;
   padding: clamp(28px, 4vw, 48px);
   border-radius: var(--raio-xl);
-  background: linear-gradient(135deg, var(--cta-1), var(--cta-2));
-  border: 1px solid var(--cta-borda);
+  background:
+    radial-gradient(120% 140% at 100% 0%, var(--case-reflexo), transparent 60%),
+    linear-gradient(160deg, var(--stonera-marinho), var(--stonera-marinho-fundo));
+  border: 1px solid var(--case-borda);
+  box-shadow: 0 30px 60px -34px var(--case-sombra);
+  color: var(--case-texto);
+}
+.case::after { --luz-cor: var(--case-luz); }
+
+.case__veios {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: var(--case-veio);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+.case__veios path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 3.2s var(--ease-suave) calc(var(--atraso, 0ms) + 0.4s);
+}
+.case__veios path:nth-child(2) { stroke-width: 0.8; transition-delay: calc(var(--atraso, 0ms) + 0.9s); }
+.case__veios path:nth-child(3) { stroke-width: 0.7; transition-delay: calc(var(--atraso, 0ms) + 0.6s); }
+.case__veios path:nth-child(4) { stroke-width: 0.6; transition-delay: calc(var(--atraso, 0ms) + 2s); transition-duration: 1.6s; }
+.js .case:not(.visivel) .case__veios path { stroke-dashoffset: 1; }
+
+/* Quem é a Stonera: o selo e o nome do jeito dela, e de onde vem a pedra.
+   Um fio dourado embaixo, que some para a direita, separa dos números. */
+.case__marca {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 24px;
+  margin-bottom: clamp(28px, 3vw, 40px);
+  padding-bottom: clamp(18px, 2vw, 24px);
+  background: linear-gradient(90deg, var(--case-linha), transparent) 0 100% / 100% 1px no-repeat;
+}
+.case__nome {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  font-family: var(--fonte-stonera);
+  font-size: 1.25rem;
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--case-texto);
+}
+.case__nome img { width: auto; height: 36px; }
+.case__origem {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--case-ouro);
 }
 .case__numeros {
   margin: 0;
@@ -813,15 +1051,16 @@ html:not(.js) .trilho__linha { display: none; }
 }
 .metrica { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 12px; min-width: 0; }
 .metrica dd { display: flex; align-items: center; gap: 16px; }
-.metrica dt { max-width: 24ch; font-size: 0.95rem; font-weight: 500; line-height: 1.45; color: var(--texto-suave); }
+.metrica dt { max-width: 24ch; font-size: 0.95rem; font-weight: 500; line-height: 1.45; color: var(--case-suave); }
 .metrica__numero {
-  font-size: clamp(2.25rem, 4vw, 3.25rem);
-  font-weight: 800;
+  font-family: var(--fonte-stonera);
+  font-size: clamp(2.4rem, 4.2vw, 3.5rem);
+  font-weight: 500;
   line-height: 1;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.01em;
   white-space: nowrap;
-  color: var(--destaque);
-  font-variant-numeric: tabular-nums; /* o número contando não "pula" de largura */
+  color: var(--case-ouro);
+  font-variant-numeric: lining-nums tabular-nums; /* algarismos na linha, e o número contando não "pula" de largura */
 }
 
 /* Os desenhos: completos em repouso; antes de aparecer, vazios (.js sem .visivel) */
@@ -829,10 +1068,10 @@ html:not(.js) .trilho__linha { display: none; }
 .arte svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .arte circle,
 .arte line { fill: none; stroke-width: 5; stroke-linecap: round; }
-.arte .arte__fundo { stroke: var(--borda-forte); }
+.arte .arte__fundo { stroke: var(--case-trilho); }
 /* Anel: a parte cheia é a porcentagem (começa no alto, como relógio) */
 .arte .arte__valor {
-  stroke: var(--destaque);
+  stroke: var(--case-ouro);
   stroke-dasharray: 100;
   stroke-dashoffset: calc(100 - var(--n, 0));
   transform: rotate(-90deg);
@@ -842,19 +1081,19 @@ html:not(.js) .trilho__linha { display: none; }
 /* Relógio: o arco e o ponteiro andam os minutos numa volta de 60 */
 .arte--relogio .arte__valor { stroke-dashoffset: calc(100 - var(--n, 0) * 100 / 60); }
 .arte .arte__ponteiro {
-  stroke: var(--texto);
+  stroke: var(--case-texto);
   stroke-width: 2.5;
   transform-origin: 26px 26px;
   rotate: calc(var(--n, 0) * 1turn / 60);
   transition: rotate 1.6s var(--ease-saida) calc(var(--atraso, 0ms) + 0.25s);
 }
-.arte .arte__centro { fill: var(--texto); stroke: none; }
+.arte .arte__centro { fill: var(--case-texto); stroke: none; }
 /* Barras: antes e depois; a de depois cresce o aumento e passa um pouco do ponto */
 .arte--barras { display: flex; align-items: flex-end; justify-content: center; gap: 6px; padding: 6px 9px; }
-.arte__barra { flex: 1; height: 50%; border-radius: 4px; background: var(--borda-forte); }
+.arte__barra { flex: 1; height: 50%; border-radius: 4px; background: var(--case-trilho); }
 .arte__barra--depois {
   height: min(100%, calc(50% * (1 + var(--n, 0) / 100)));
-  background: linear-gradient(var(--accent), var(--system));
+  background: linear-gradient(var(--stonera-ouro), var(--stonera-ouro-forte));
   transform-origin: 50% 100%;
   transition: scale 1.2s var(--ease-mola) calc(var(--atraso, 0ms) + 0.3s);
 }
@@ -864,9 +1103,17 @@ html:not(.js) .trilho__linha { display: none; }
 
 .case__depoimento { margin: clamp(32px, 3vw + 12px, 48px) 0 0; max-width: 760px; }
 .case__depoimento blockquote { margin: 0 0 14px; }
-.case__depoimento blockquote p { font-size: 1.2rem; font-weight: 600; line-height: 1.5; color: var(--texto); margin: 0; }
-.case__depoimento figcaption { font-size: 0.9rem; color: var(--texto-suave); }
-.case__depoimento figcaption strong { color: var(--texto); }
+.case__depoimento blockquote p {
+  margin: 0;
+  font-family: var(--fonte-stonera);
+  font-size: clamp(1.25rem, 0.6vw + 1.1rem, 1.5rem);
+  font-style: italic;
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--case-texto);
+}
+.case__depoimento figcaption { font-size: 0.9rem; color: var(--case-suave); }
+.case__depoimento figcaption strong { color: var(--case-texto); }
 
 /* Benefícios: seis itens em grade, cada um com o seu ícone, dentro de uma
    moldura discreta (.quadro). O contorno da moldura é um traço que se desenha
@@ -955,7 +1202,8 @@ html:not(.js) .trilho__linha { display: none; }
   height: 44px;
   margin-bottom: 18px;
   border-radius: 12px;
-  background: var(--destaque);
+  /* as duas cores do símbolo da Homio; branco sobre elas dá 6:1 no pior ponto */
+  background: linear-gradient(135deg, var(--homio-roxo2), var(--homio-azul2));
   color: #fff;
   transition:
     scale 0.7s var(--ease-mola) calc(var(--atraso, 0ms) + 0.15s),
@@ -1301,10 +1549,26 @@ html:not(.js) .trilho__linha { display: none; }
   }
   .js .rotulo::before { transform: none; }
   .js .beneficios__icone { scale: 1; }
-  .js .traco :is(path, circle, rect) { stroke-dashoffset: 0; }
+  .js .traco :is(path, circle, rect),
+  .js .case__veios path { stroke-dashoffset: 0; }
   .peca { translate: none; rotate: none; }
   .nav a:not(.btn):hover,
   .nav a:not(.btn):active { transform: none; }
+}
+
+/* ═══ ALTO CONTRASTE (cores forçadas do Windows) ═══
+   O modo apaga os fundos: as barras do case sumiriam. Ganham contorno, e a de
+   depois fica com a cor de destaque do sistema. */
+@media (forced-colors: active) {
+  .arte__barra { border: 1px solid CanvasText; }
+  .arte__barra--depois { forced-color-adjust: none; background: Highlight; }
+  /* Os traços dos desenhos não seguem o modo sozinhos: vão para as cores do sistema */
+  .arte .arte__fundo { stroke: GrayText; }
+  .arte .arte__valor { stroke: Highlight; }
+  .arte .arte__ponteiro { stroke: CanvasText; }
+  .arte .arte__centro { fill: CanvasText; }
+  .parceria__x::before,
+  .parceria__x::after { forced-color-adjust: none; background: CanvasText; }
 }
 
 /* ═══ IMPRESSÃO ═══ */
@@ -1314,4 +1578,8 @@ html:not(.js) .trilho__linha { display: none; }
   .hero__rolar,
   .topo { display: none; }
   .peca { translate: none; rotate: none; }
+  /* Os cartões do case e da chamada têm texto claro no fundo de marca:
+     o fundo vai junto para o papel, senão o texto some */
+  .case,
+  .cta__inner { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }

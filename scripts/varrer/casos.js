@@ -261,10 +261,11 @@
       await pronto();
       await document.fonts.ready;
       await esperar(800);
-      const lista = performance.getEntriesByType('resource').filter((e) => /YoungSerif/i.test(e.name));
-      const carregou = document.fonts.check('1em "Young Serif"');
-      return r(lista.length !== 1 || !carregou,
-        `Young Serif ${carregou ? 'carregada' : 'NÃO carregou'}; pedida ${lista.length} vez(es)` +
+      // A Playfair Display vem do Google Fonts: um arquivo para o normal e um para o itálico
+      const lista = performance.getEntriesByType('resource').filter((e) => /playfairdisplay/i.test(e.name));
+      const carregou = document.fonts.check('500 1em "Playfair Display"');
+      return r(lista.length < 1 || lista.length > 2 || !carregou,
+        `Playfair Display ${carregou ? 'carregada' : 'NÃO carregou'}; pedida ${lista.length} vez(es)` +
         (lista.length ? ' (' + lista.map((e) => `${e.initiatorType}, ${Math.round((e.transferSize || e.encodedBodySize) / 1024)} KB`).join('; ') + ')' : ''));
     },
 

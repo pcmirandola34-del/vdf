@@ -27,14 +27,71 @@
 @property --quadro-fundo   { syntax: "<color>"; inherits: true; initial-value: transparent; }
 @property --brilho-1       { syntax: "<color>"; inherits: true; initial-value: transparent; }
 @property --brilho-2       { syntax: "<color>"; inherits: true; initial-value: transparent; }
-@property --cta-1          { syntax: "<color>"; inherits: true; initial-value: transparent; }
-@property --cta-2          { syntax: "<color>"; inherits: true; initial-value: transparent; }
 @property --cta-borda      { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --ouro           { syntax: "<color>"; inherits: true; initial-value: #8a672c; }
+@property --marca-a        { syntax: "<color>"; inherits: true; initial-value: #5417b2; }
+@property --marca-b        { syntax: "<color>"; inherits: true; initial-value: #1456c9; }
+@property --curva-fundo    { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --curva-borda    { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --curva-brilho   { syntax: "<color>"; inherits: true; initial-value: transparent; }
 @property --tema-trilho    { syntax: "<color>"; inherits: true; initial-value: transparent; }
 @property --tema-botao     { syntax: "<color>"; inherits: true; initial-value: #fff; }
 @property --tema-icone     { syntax: "<color>"; inherits: true; initial-value: #5417b2; }
 /* 0 no claro, 1 no escuro: troca imagens (o símbolo do logo) junto com as cores */
 @property --escuro         { syntax: "<number>"; inherits: true; initial-value: 0; }
+
+/* ─── As duas marcas: cores fixas, iguais nos dois temas ───
+   A página junta a Homio e a Stonera (decisoes/marca-homio-stonera.md).
+   Homio: identidade visual nova (assets/Homio - Nova Id Visual), roxo 1 a 4 e
+   azul 1 a 3; o símbolo principal é o roxo 4 com a gota em azul 2.
+   Stonera: as variáveis do CSS de stonerastones.com (royal, sapphire,
+   quicksand, gold-deep, swan), lidas em 11/12/2026.
+   O cartão do case fala a língua da Stonera e o da chamada final, a da Homio,
+   nos dois temas: por isso as cores deles também ficam fixas aqui. */
+:root {
+  --homio-roxo1: #361577;
+  --homio-roxo2: #5417b2;
+  --homio-roxo3: #7639b4;
+  --homio-roxo4: #a551fb;
+  --homio-azul1: #103d8c;
+  --homio-azul2: #1456c9;
+  --homio-azul3: #0187fe;
+
+  --stonera-marinho: #112250;
+  --stonera-marinho-fundo: #0a1533;   /* o marinho 82% para o preto, como o "dark-deep" deles */
+  --stonera-safira: #3c5070;
+  --stonera-ouro: #e0c58f;
+  --stonera-ouro-forte: #a8813c;
+  --stonera-creme: #f5f0e9;
+
+  /* Cartão do case (Stonera) */
+  --case-texto: #f5f0e9;
+  --case-suave: rgba(245, 240, 233, 0.72);   /* 7,3:1 no marinho */
+  --case-ouro: #e0c58f;                       /* 9,2:1 no marinho */
+  --case-borda: rgba(224, 197, 143, 0.26);
+  --case-linha: rgba(224, 197, 143, 0.34);
+  --case-trilho: rgba(245, 240, 233, 0.16);   /* fundo dos desenhos (anel, barra de antes) */
+  --case-veio: rgba(224, 197, 143, 0.2);
+  --case-reflexo: rgba(60, 80, 112, 0.55);     /* safira, no canto de cima */
+  --case-luz: rgba(224, 197, 143, 0.12);
+  --case-sombra: rgba(10, 21, 51, 0.55);
+
+  /* Cartão da chamada final (Homio): o roxo da imagem de compartilhamento do site */
+  --chamada-1: #2a0f62;
+  --chamada-2: #4a1aa3;
+  --chamada-brilho: rgba(165, 81, 251, 0.45);
+  --chamada-aurora: rgba(165, 81, 251, 0.30);
+  --chamada-borda: rgba(165, 81, 251, 0.40);
+  --chamada-texto: #ffffff;
+  --chamada-suave: rgba(255, 255, 255, 0.78);
+  --chamada-luz: rgba(255, 255, 255, 0.10);
+  --chamada-botao: #ffffff;
+  --chamada-botao-texto: #361577;            /* 13,7:1 */
+  --chamada-botao-hover: #f1e8ff;
+  --chamada-botao-halo: rgba(255, 255, 255, 0.35);
+  --chamada-selo: rgba(255, 255, 255, 0.07);
+  --chamada-selo-borda: rgba(255, 255, 255, 0.16);
+}
 
 /* ─── Tema claro (padrão): brand.off e brand.dark do site ─── */
 :root {
@@ -49,6 +106,17 @@
   --texto-suave: rgba(25, 25, 25, 0.68);
   --destaque: #5417b2;           /* roxo com contraste no fundo claro */
   --destaque-claro: #b57dff;     /* reflexo que passa pelo "à frente" */
+  /* Dourado da Stonera em texto: o "Stones" do logo e o rótulo do case (4,95:1 no fundo) */
+  --ouro: #8a672c;
+  /* As duas cores do símbolo da Homio (roxo e azul), para degradês: o "à frente",
+     a linha do trilho, os ícones dos Benefícios */
+  --marca-a: #5417b2;
+  --marca-b: #1456c9;
+  /* A curva do papel de parede da Homio, atrás do título: um fio roxo com brilho
+     e, do lado de fora, um véu lilás que some para baixo */
+  --curva-fundo: rgba(165, 81, 251, 0.06);
+  --curva-borda: rgba(165, 81, 251, 0.5);
+  --curva-brilho: rgba(165, 81, 251, 0.16);
 
   /* Cabeçalho ao descer: o que passa por baixo fica embaçado, tingido por este
      véu da cor do fundo, que some em degradê (nenhuma linha marca o fim da barra) */
@@ -69,12 +137,9 @@
   --aba-sombra: rgba(25, 25, 25, 0.14);
   --aba-borda: rgba(25, 25, 25, 0.06);
   --brilho-1: rgba(165, 82, 251, 0.16);
-  --brilho-2: rgba(84, 23, 178, 0.10);
+  --brilho-2: rgba(20, 86, 201, 0.08);     /* o azul do símbolo, no canto de baixo */
   --luz: rgba(84, 23, 178, 0.07);          /* luz que segue o mouse nos cartões */
   --anel: rgba(84, 23, 178, 0.14);         /* anel do passo ativo no trilho */
-  --aurora: rgba(165, 82, 251, 0.12);      /* brilho que gira dentro do CTA */
-  --cta-1: rgba(165, 82, 251, 0.14);
-  --cta-2: rgba(84, 23, 178, 0.06);
   --cta-borda: rgba(84, 23, 178, 0.18);
 
   /* Seletor de tema */
@@ -84,17 +149,18 @@
   --tema-icone: #5417b2;
   --tema-botao-sombra: 0 1px 3px rgba(25, 25, 25, 0.22), 0 0 0 0.5px rgba(25, 25, 25, 0.08);
 
-  /* Partículas do fundo (lidas pelo interface/particulas.js) */
-  --particula: 25, 25, 25;
-  --particula-alfa: 0.45;
-  --particula-linha-alfa: 0.14;
+  /* Partículas do fundo (lidas pelo interface/particulas.js): a rede no roxo 1 da Homio */
+  --particula: 54, 21, 119;
+  --particula-alfa: 0.42;
+  --particula-linha-alfa: 0.13;
 
   transition:
     --fundo 0.6s ease, --superficie 0.6s ease, --borda 0.6s ease, --borda-forte 0.6s ease,
     --texto 0.6s ease, --texto-suave 0.6s ease, --destaque 0.6s ease, --destaque-claro 0.6s ease,
     --veu 0.6s ease, --menu-fundo 0.6s ease, --topo-fundo 0.6s ease,
     --peca-fundo 0.6s ease, --icone-fundo 0.6s ease, --quadro-fundo 0.6s ease, --brilho-1 0.6s ease, --brilho-2 0.6s ease,
-    --cta-1 0.6s ease, --cta-2 0.6s ease, --cta-borda 0.6s ease,
+    --cta-borda 0.6s ease, --ouro 0.6s ease, --marca-a 0.6s ease, --marca-b 0.6s ease,
+    --curva-fundo 0.6s ease, --curva-borda 0.6s ease, --curva-brilho 0.6s ease,
     --tema-trilho 0.6s ease, --tema-botao 0.6s ease, --tema-icone 0.6s ease,
     --escuro 0.6s ease;
 }
@@ -112,6 +178,12 @@
   --texto-suave: rgba(249, 250, 251, 0.65);
   --destaque: #a552fb;
   --destaque-claro: #ead9ff;
+  --ouro: #e0c58f;               /* 11,8:1 no fundo escuro */
+  --marca-a: #a551fb;            /* roxo 4 e azul 3: as versões que leem no escuro */
+  --marca-b: #0187fe;
+  --curva-fundo: rgba(84, 23, 178, 0.2);
+  --curva-borda: rgba(196, 150, 255, 0.8);
+  --curva-brilho: rgba(165, 81, 251, 0.38);
 
   --veu: rgba(10, 10, 18, 0.7);
   --menu-fundo: rgba(12, 11, 22, 0.86);
@@ -127,12 +199,9 @@
   --aba-sombra: rgba(0, 0, 0, 0.45);
   --aba-borda: rgba(255, 255, 255, 0.06);
   --brilho-1: rgba(54, 21, 119, 0.45);
-  --brilho-2: rgba(84, 23, 178, 0.28);
+  --brilho-2: rgba(16, 61, 140, 0.3);      /* azul 1 da Homio */
   --luz: rgba(165, 82, 251, 0.13);
   --anel: rgba(165, 82, 251, 0.2);
-  --aurora: rgba(165, 82, 251, 0.16);
-  --cta-1: rgba(54, 21, 119, 0.55);
-  --cta-2: rgba(84, 23, 178, 0.25);
   --cta-borda: rgba(165, 82, 251, 0.25);
 
   --tema-trilho: rgba(255, 255, 255, 0.06);
@@ -141,7 +210,7 @@
   --tema-icone: #ffffff;
   --tema-botao-sombra: 0 0 0 1px rgba(165, 82, 251, 0.5), 0 0 16px rgba(165, 82, 251, 0.55);
 
-  --particula: 255, 255, 255;
+  --particula: 222, 204, 255;     /* branco puxado para o lilás do roxo 4 */
   --particula-alfa: 0.75;
   --particula-linha-alfa: 0.22;
 }
@@ -151,7 +220,7 @@
   position: relative;
   display: block;
   flex: none;
-  width: 30px;
+  width: 28px;
   height: 30px;
 }
 .logo__simbolo img {
@@ -160,7 +229,7 @@
   width: 100%;
   height: 100%;
 }
-.logo__simbolo img:first-child { opacity: calc(1 - var(--escuro)); } /* grafite, para o fundo claro */
+.logo__simbolo img:first-child { opacity: calc(1 - var(--escuro)); } /* colorido (roxo e azul), para o fundo claro */
 .logo__simbolo img:last-child  { opacity: var(--escuro); }           /* off, para o fundo escuro */
 
 /* ═══ SELETOR DE TEMA ═══

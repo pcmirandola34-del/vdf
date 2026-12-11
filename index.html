@@ -9,7 +9,9 @@
   <meta name="color-scheme" content="light dark" />
   <meta name="theme-color" content="#f9fafb" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#0a0a12" media="(prefers-color-scheme: dark)" />
-  <link rel="icon" type="image/png" href="assets/simbolo-off.png" />
+  <!-- Ícone da aba: o símbolo da Homio colorido na aba clara, o branco na escura -->
+  <link rel="icon" type="image/png" href="assets/marca/favicon.png" media="(prefers-color-scheme: light)" />
+  <link rel="icon" type="image/png" href="assets/marca/favicon-escuro.png" media="(prefers-color-scheme: dark)" />
 
   <!--
     Roda antes de a página aparecer:
@@ -27,16 +29,6 @@
         window.homioAncora = location.hash;
         history.replaceState(history.state, '', location.pathname + location.search);
       }
-      // Fonte do título começa a baixar já (só por http: aberto direto do disco, o Chrome bloqueia)
-      if (location.protocol !== 'file:') {
-        var fonte = document.createElement('link');
-        fonte.rel = 'preload';
-        fonte.as = 'font';
-        fonte.type = 'font/ttf';
-        fonte.crossOrigin = 'anonymous';
-        fonte.href = 'assets/fontes/Young_Serif/YoungSerif-Regular.ttf';
-        document.head.appendChild(fonte);
-      }
       // Se o sistema de interface falhar (não carregou ou deu erro), mostra tudo sem animação.
       // Conta a partir do DOMContentLoaded, que só acontece depois de os scripts rodarem:
       // uma rede lenta atrasa tudo junto e não dispara isto à toa.
@@ -50,7 +42,8 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Montserrat é a letra da Homio; Playfair Display, a dos títulos da Stonera (decisoes/marca-homio-stonera.md) -->
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="tema/tema.css" />
   <link rel="stylesheet" href="css/style.css" />
   <link rel="stylesheet" href="interface/interface.css" />
@@ -81,12 +74,13 @@
     <!-- data-adaptar="moldura": referência para o que se mexe dentro da barra ao redimensionar -->
     <div class="container header__inner" data-adaptar="moldura">
       <a href="#topo" class="logo" aria-label="Homio Stones, voltar ao topo">
-        <!-- As duas versões do símbolo ficam empilhadas e trocam junto com o tema -->
+        <!-- Símbolo da Homio: o colorido no tema claro e o branco no escuro, empilhados, trocando junto com o tema -->
         <span class="logo__simbolo">
-          <img src="assets/simbolo-grafite.png" alt="" width="30" height="30" />
-          <img src="assets/simbolo-off.png" alt="" width="30" height="30" />
+          <img src="assets/marca/homio-simbolo.png" alt="" width="28" height="30" />
+          <img src="assets/marca/homio-simbolo-off.png" alt="" width="28" height="30" />
         </span>
-        <span>Homio <strong>Stones</strong></span>
+        <!-- "Homio" na letra da Homio; "Stones" no jeito do nome da Stonera: serifa, caixa alta e dourado -->
+        <span class="logo__nome">Homio <strong>Stones</strong></span>
       </a>
 
       <nav class="nav" id="menu" aria-label="Seções da página">
@@ -138,6 +132,24 @@
     <!-- ═══ HERO ═══ -->
     <section class="hero">
       <div class="container hero__inner">
+        <!-- Selo da parceria: as duas marcas chegam de lados opostos e se encontram no ×.
+             A Stonera aparece com o selo e o nome do jeito dela (marca pública em
+             stonerastones.com; usar só com a autorização da TAREFAS.md, 2.1) -->
+        <p class="parceria">
+          <span class="parceria__marca parceria__marca--homio">
+            <span class="logo__simbolo" aria-hidden="true">
+              <img src="assets/marca/homio-simbolo.png" alt="" width="20" height="22" />
+              <img src="assets/marca/homio-simbolo-off.png" alt="" width="20" height="22" />
+            </span>
+            Homio
+          </span>
+          <span class="parceria__x" aria-hidden="true"></span>
+          <span class="visualmente-oculto">e</span>
+          <span class="parceria__marca parceria__marca--stonera">
+            <img class="parceria__selo" src="assets/marca/stonera-selo.png" alt="" width="19" height="22" />
+            Stonera
+          </span>
+        </p>
         <h1 class="titulo" data-adaptar>
           <span class="titulo__linha">Tecnologia que coloca</span>
           <span class="titulo__linha">sua marmoraria <em>à frente</em></span>
@@ -261,9 +273,23 @@
         <div class="secao__topo" data-adaptar>
           <p class="rotulo" data-revelar>Case Stonera</p>
           <h2 id="case-titulo" data-revelar="desfoque">O que mudou na Stonera</h2>
+          <p class="secao__intro" data-revelar>Da pedreira ao cliente, sem intermediário.</p>
         </div>
 
+        <!-- O cartão do case fala a língua da Stonera, nos dois temas: marinho,
+             dourado e creme, números na letra dela e veios dourados de pedra ao fundo -->
         <div class="case" data-revelar="zoom" data-luz>
+          <!-- Veios: se traçam devagar quando o cartão aparece (vector-effect: o traço não estica com o cartão) -->
+          <svg class="case__veios" viewBox="0 0 1000 420" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M-20 318C120 292 236 346 392 268S668 118 1020 150" pathLength="1" vector-effect="non-scaling-stroke" />
+            <path d="M372 440C430 372 508 340 604 306S812 236 1020 84" pathLength="1" vector-effect="non-scaling-stroke" />
+            <path d="M-20 402C84 380 168 398 262 352S404 330 470 440" pathLength="1" vector-effect="non-scaling-stroke" />
+            <path d="M604 306C644 334 682 372 700 440" pathLength="1" vector-effect="non-scaling-stroke" />
+          </svg>
+          <div class="case__marca" data-revelar>
+            <span class="case__nome"><img src="assets/marca/stonera-selo.png" alt="" width="31" height="36" />Stonera</span>
+            <span class="case__origem">Pedra natural do Brasil</span>
+          </div>
           <!-- PROVISÓRIO: números inventados só para desenvolver. Trocar pelos reais,
                aprovados pela Stonera, antes de publicar (o site da Homio só cita
                cliente pelo nome com autorização). Cada número conta do zero ao
@@ -377,11 +403,25 @@
           <!-- Ação principal a definir com o Eduardo: demonstração, contato ou outra.
                (Na página de rocha ornamental do site da Homio, o botão é "Agendar demonstração".) -->
           <div class="cta__acao" data-revelar>
-            <a href="https://www.homio.com.br/" class="btn btn--primary btn--grande" data-ima>
+            <a href="https://www.homio.com.br/" class="btn btn--claro btn--grande" data-ima>
               Falar com a Homio
               <svg class="btn__seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
             </a>
           </div>
+          <!-- Assinatura: as duas marcas de novo, fechando a página como o selo do topo a abriu.
+               O cartão é roxo nos dois temas, então o símbolo é sempre o branco -->
+          <p class="parceria parceria--assinatura" data-revelar>
+            <span class="parceria__marca parceria__marca--homio">
+              <img class="parceria__selo" src="assets/marca/homio-simbolo-off.png" alt="" width="20" height="22" />
+              Homio
+            </span>
+            <span class="parceria__x" aria-hidden="true"></span>
+            <span class="visualmente-oculto">e</span>
+            <span class="parceria__marca parceria__marca--stonera">
+              <img class="parceria__selo" src="assets/marca/stonera-selo.png" alt="" width="19" height="22" />
+              Stonera
+            </span>
+          </p>
         </div>
       </div>
     </section>

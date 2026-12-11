@@ -370,8 +370,8 @@
     async arquivo() {
       const c = await this.carregou();
       await document.fonts.ready;
-      const serif = document.fonts.check('1em "Young Serif"');
-      return r(c.ok && serif, `${c.detalhe}; Young Serif: ${serif ? 'carregada' : 'NÃO carregou'}`);
+      const serif = document.fonts.check('500 1em "Playfair Display"');
+      return r(c.ok && serif, `${c.detalhe}; Playfair Display: ${serif ? 'carregada' : 'NÃO carregou'}`);
     },
   };
 })();

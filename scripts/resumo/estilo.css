@@ -1,5 +1,5 @@
 /* Visual do resumo do dia em PDF (scripts/resumo/resumo-pdf.ps1).
-   A4, títulos em Young Serif (a fonte do título da página, local), texto em
+   A4, títulos em Young Serif (local; foi a do título da página até 11/12), texto em
    Montserrat, roxo da Homio. O caminho da fonte é relativo ao HTML, que fica
    em .tmp/resumo/. */
 

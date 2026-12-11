@@ -1,5 +1,5 @@
 # O que não sobe para a Vercel. Lá fica só a página: index.html, css/, tema/,
-# interface/ e assets/. O resto continua no git e no GitHub.
+# interface/ e assets/marca/. O resto continua no git e no GitHub.
 # Escrita igual à do .gitignore. Contexto em decisoes/vercel.md.
 # Para conferir o que sobe: pwsh scripts/conferir-vercel.ps1
 
@@ -11,6 +11,9 @@
 # Ferramentas e o que elas geram
 /scripts/
 /.tmp/
+
+# A Young Serif: desde 11/12 só o PDF do resumo do dia usa (scripts/resumo/)
+/assets/fontes/
 
 # Material de referência (um vídeo de 12 MB) e a identidade visual (720 MB, fora do git)
 /referencias/

@@ -40,7 +40,8 @@
   if (document.fonts && document.fonts.load) {
     Promise.race([
       Promise.all([
-        document.fonts.load('400 1em "Young Serif"'),
+        document.fonts.load('500 1em "Playfair Display"'),
+        document.fonts.load('italic 500 1em "Playfair Display"'),
         document.fonts.load('500 1em Montserrat'),
       ]),
       new Promise((ok) => setTimeout(ok, 1000)),

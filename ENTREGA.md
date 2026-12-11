@@ -18,7 +18,7 @@ só tem a barra do produto.
 |---|---|
 | Página | `index.html`, uma só, com as seções em âncoras: hero (`#topo`), `#desafio`, `#solucao`, `#case-stonera`, `#beneficios` e `#contato` |
 | Código | HTML, CSS e JavaScript puros, sem biblioteca e sem build |
-| Fontes | Montserrat (Google Fonts) e Young Serif (local, em `assets/fontes/`, licença OFL) |
+| Fontes | Montserrat (a da Homio) e Playfair Display (a da Stonera), do Google Fonts. A Young Serif (local, em `assets/fontes/`, licença OFL) ficou só no PDF do resumo do dia |
 | Abrir | Live Server do VS Code (http://127.0.0.1:5500) ou o `index.html` direto do disco |
 | Repositório | github.com/pcmirandola34-del/vdf |
 | Vercel | ligada: <https://homiostones.vercel.app/>. Cada envio à `main` publica só a página, fora da busca ([decisão](decisoes/vercel.md)) |
@@ -36,7 +36,7 @@ com um comentário em português dizendo o que faz.
 |---|---|
 | `index.html` | seções, textos e a ordem dos scripts. Um script no `<head>` liga as animações, garante o início no topo e guarda o `#âncora` vindo de link |
 | `css/style.css` | layout e componentes. Pontos de quebra em 960 px (menu vira botão, peças em duas por fileira), 860 px (colunas viram uma) e 520 px (celular) |
-| `tema/tema.css` | as cores dos dois temas em variáveis, o seletor sol/lua e a troca em círculo |
+| `tema/tema.css` | as cores dos dois temas em variáveis, o seletor sol/lua e a troca em círculo. No alto, num bloco à parte, as paletas da Homio e da Stonera e as cores dos cartões do case e da chamada, iguais nos dois temas |
 | `tema/tema.js` | escolhe o tema antes do primeiro quadro, guarda a escolha (`homio-stones:tema`) e avisa os outros arquivos (evento `homio:tema`) |
 | `interface/nucleo.js` | base comum: pontos de quebra, curvas, o quadro compartilhado e os avisos entre arquivos |
 | `interface/fisica.js` | molas (`H.mola`): movimento com impulso e balanço, medido por tempo |
@@ -50,6 +50,7 @@ com um comentário em português dizendo o que faz.
 | `interface/revelar.js` | entrada da página, elementos que aparecem ao entrar na tela e números que contam |
 | `interface/particulas.js` | fundo de partículas: continua de onde estava ao recarregar e muda de cor com o tema |
 | `interface/interface.css` | estilos das entradas e do ímã |
+| `assets/marca/` | as imagens das duas marcas no tamanho de uso: o símbolo da Homio (colorido e branco), o selo da Stonera e os dois ícones da aba. Saem de `scripts/marca/reduzir-imagem.cjs` ([decisão](decisoes/marca-homio-stonera.md)) |
 | `vercel.json` | na Vercel, deixa a página fora da busca enquanto o case tiver número inventado |
 | `.vercelignore` | o que não sobe para a Vercel: documentos, ferramentas e referências |
 
@@ -87,7 +88,8 @@ Valem para qualquer mudança nova. As que têm mais contexto estão em
 | Recarregar volta ao topo; o fundo de partículas continua de onde estava | Defeitos do 1º vídeo |
 | Redimensionar não dá tranco: a leitura fica no lugar e os blocos deslizam | Defeito do 2º vídeo |
 | "Reduzir movimento" do sistema é respeitado: tudo aparece parado e visível | Acessibilidade |
-| Título principal em Young Serif Regular; o resto em Montserrat | Teste aprovado em 08/12; a Young Serif tem licença OFL |
+| Cada marca no seu território: a Homio no topo, nas seções do produto e na chamada final (roxo e azul do símbolo, curva, Montserrat); a Stonera no case (marinho, dourado e o selo dela); as duas juntas no logo e no selo "Homio × Stonera" | Pedido do usuário em 11/12 ([decisão](decisoes/marca-homio-stonera.md)) |
+| Título principal em Playfair Display, a letra da Stonera, com o destaque em itálico; o nome da Stonera e os números do case também; o resto em Montserrat | Substituiu a Young Serif do teste de 08/12, que não era de nenhuma das marcas ([decisão](decisoes/marca-homio-stonera.md)) |
 | Cada sistema numa pasta própria (`tema/`, `interface/`), sem build; a página abre direto do arquivo | Facilita entregar ao site da Homio |
 | Ferramentas ficam em `scripts/`, numa pasta própria quando têm mais de um arquivo; o que elas geram vai para `.tmp/`, fora do git | Os testes de 08/12 ficaram na pasta temporária do outro computador e se perderam |
 | Cuidar da interface em toda tarefa, sem estragar a estrutura: mesmo HTML, âncoras e pontos de quebra, discreto antes de chamativo | Pedido do usuário em 10/12 ([decisão](decisoes/moldura-beneficios.md)) |
@@ -101,6 +103,36 @@ Valem para qualquer mudança nova. As que têm mais contexto estão em
 ---
 
 ## 4. O que mudou por último
+
+**11/12/2026, à noite, no computador `opera`.** Marca conjunta da Homio e
+da Stonera, a pedido do usuário: "o branding parecer o mais conectado
+possível", com liberdade para mudar muito. Antes, o estado anterior foi
+commitado (`50de532`) e marcado com o branch `site-antigo`, para voltar se o
+time não aprovar. Cada marca ganhou um território
+([decisão](decisoes/marca-homio-stonera.md)). Da Homio: o símbolo no logo, na
+aba e no selo, o roxo e o azul do símbolo nas seções do produto, a curva do
+papel de parede atrás do título e a chamada final num cartão roxo. Da
+Stonera: a Playfair Display no título principal, no lugar da Young Serif, o
+dourado no "STONES" do logo e o case num cartão marinho, com o selo dela, números em
+dourado e veios de pedra que se traçam. O selo "Homio × Stonera" abre o topo
+e fecha a página, e o case ganhou a linha "Da pedreira ao cliente, sem
+intermediário.". Estrutura igual: mesmas seções, âncoras e pontos de quebra.
+
+Fecharam junto quatro tarefas: 0.9 (o ícone da aba sumia na aba clara; agora
+há um por tema, e o Chrome pede só o do tema certo), 0.14 (o botão roxo com o
+mouse foi de 4,04:1 para 6,97:1, com o roxo 3 da identidade), 0.22 (as barras
+do case aparecem no alto contraste) e 3.3 (o símbolo no tamanho de uso, em
+`assets/marca/`). Os símbolos antigos de `assets/` saíram do git.
+
+Conferido pelas sondas, porque o `conferir.ps1` e o `varrer.ps1` precisam do
+PowerShell 7 (0.26): nove larguras de 320 a 1920 px nos dois temas, sem
+transbordo, texto cortado nem erro de console (`sonda.cjs`); cabeçalho sem
+sobreposição de 961 a 1200 px, botões com o mouse acima de 4,5:1, alto
+contraste, reduzir movimento e teclado (`sonda2.cjs`); a entrada da marca
+(`sonda3.cjs marca`); e a subida para a Vercel (`conferir-vercel.ps1`, que
+roda no 5.1: com as imagens novas no git, tudo que a página pede sobe). A
+Young Serif deixou de subir para a Vercel. Abaixo de 320 px úteis melhorou,
+mas não fechou (0.13). Falta o olhar no Opera e a aprovação do time (1.9).
 
 **11/12/2026, à tarde, no computador `opera`.** Segunda varredura de defeitos,
 a pedido do usuário. Aqui só há PowerShell 5.1, e os três scripts de
@@ -197,9 +229,16 @@ No Opera, pelo Live Server, nos dois temas:
   a aba da seção acende.
 - Desafio: as peças chegam tortas e se assentam até a altura da leitura. Com o
   mouse em cima, a peça se acerta na hora.
-- Solução: a linha roxa desce o trilho junto com a leitura, sem passar do
+- Solução: a linha, do roxo ao azul, desce o trilho junto com a leitura, sem passar do
   ponto, e acende cada passo; de tempos em tempos uma gota de luz escorre por ela.
-- Case: cada número conta do zero e o desenho ao lado se completa junto.
+- Topo: o selo "Homio × Stonera" chega pelos dois lados e o × gira até o
+  lugar; a curva roxa aparece atrás do título, que tem o "à frente" em
+  itálico, do roxo ao azul.
+- Case: o cartão é marinho nos dois temas; os veios dourados se traçam ao
+  aparecer, cada número conta do zero e o desenho ao lado se completa junto.
+- Chamada final: cartão roxo nos dois temas, botão branco, e o selo das duas
+  marcas aparece embaixo.
+- Aba do navegador: o símbolo colorido com o sistema claro, o branco com o escuro.
 - Benefícios: o contorno da moldura se desenha em volta ao aparecer. Clicar num
   item abre ele dentro da moldura, que não muda de tamanho: o ícone voa até o
   alto e o desenho dele se traça ao fundo. O "×" ou Esc fecham, e o ícone volta.
@@ -226,7 +265,8 @@ Ferramentas, em `scripts/`:
 | `scripts/varrer/varrer-firefox.ps1` | a mesma varredura no Firefox, por um servidor local. Não confere a marca de foco (sem janela, o Firefox nunca está em foco). `-Perguntar "expressão"` só mede algo em cada largura. Relatório e fotos em `.tmp/varrer-firefox/` |
 | `scripts/varrer/casos.ps1` | situações de uso no Chrome: menu pelo teclado, celular deitado, números do case, dois cliques no tema, impressão, voltar pelo navegador, sem JavaScript e outras. `-Lista` mostra os casos, `-So` escolhe, `-Site` usa o endereço publicado, `-Janela` abre o Chrome à vista. Relatório em `.tmp/varrer/casos.txt` |
 | `scripts/conferir-vercel.ps1` | o que vai para a Vercel, sem abrir navegador: confere se tudo que a página pede está no git com o nome exato e não foi barrado pelo `.vercelignore`, lista o que sobe e diz se a página está fora da busca |
-| `scripts/sonda/*.cjs` | sondas em Node com Puppeteer, para quando o PowerShell 7 não está à mão (`npm install` na pasta, uma vez). `sonda.cjs` fotografa cada seção em várias larguras e temas e mede transbordo, texto cortado e erros; `sonda2.cjs` roda situações de uso (cabeçalho estreito, sem JavaScript, impressão, # quebrado, dois cliques no tema, mouse, cores forçadas, reduzir movimento, teclado); `sonda3.cjs` amplia os desenhos do case, volta pelo navegador e mede a rolagem com o processador freado; `sonda-impressao.cjs` mostra como a página sai impressa sem fundo. Fotos e relatórios em `.tmp/sonda*/` |
+| `scripts/sonda/*.cjs` | sondas em Node com Puppeteer, para quando o PowerShell 7 não está à mão (`npm install` na pasta, uma vez). `sonda.cjs` fotografa cada seção em várias larguras e temas e mede transbordo, texto cortado e erros; `sonda2.cjs` roda situações de uso (cabeçalho estreito, sem JavaScript, impressão, # quebrado, dois cliques no tema, mouse, cores forçadas, reduzir movimento, teclado); `sonda3.cjs` amplia os desenhos do case, volta pelo navegador, mede a rolagem com o processador freado e filma a entrada da marca (`marca`: selo do topo e veios do case); `sonda-impressao.cjs` mostra como a página sai impressa sem fundo. Fotos e relatórios em `.tmp/sonda*/` |
+| `scripts/marca/reduzir-imagem.cjs` | reduz uma imagem da marca ao tamanho de uso, pelo Chrome: corta a margem transparente e reduz em etapas, para o traço não serrilhar. `--quadrado` para o ícone da aba. Usa o Puppeteer de `scripts/sonda/` |
 
 Exemplos de uso estão no comentário do topo de cada uma.
 
@@ -245,9 +285,20 @@ Exemplos de uso estão no comentário do topo de cada uma.
 - **`revelar.js` é o último.** Ele avisa o `<head>` que deu tudo certo
   (`window.homioPronto`). Sem esse aviso 1 s depois do `DOMContentLoaded`, a
   página tira a classe `js` e mostra tudo parado. Script novo entra antes dele.
-- **Fonte do título pelo `file://`.** O pré-carregamento da Young Serif só roda
-  por http; direto do disco o Chrome bloqueia, e a entrada espera a fonte no
-  máximo 1 s.
+- **Fonte do título.** A Playfair Display e a Montserrat vêm do Google Fonts,
+  também direto do disco, mas só com internet. A entrada espera as duas no
+  máximo 1 s (`interface/revelar.js`); sem internet, o título sai em Georgia.
+- **A curva atrás do título usa `hypot()`.** O círculo passa sempre pelos
+  mesmos dois pontos da tela, em qualquer formato, e o raio sai de
+  `hypot(75vw, 75vh)`. Navegador sem `hypot()` (Chrome antes do 120, Safari
+  antes do 15.4, Firefox antes do 118) fica sem a curva, e o resto segue igual.
+- **Itálico com degradê.** O "à frente" do título pinta o texto com
+  `background-clip: text`; o itálico passa da caixa da letra, e o fim do "e"
+  sairia cortado sem o `padding-right` e o `margin-right` de 0,08em. Não tirar.
+- **Os cartões do case e da chamada não trocam com o tema.** O marinho e o roxo
+  são os mesmos nos dois temas, de propósito. As cores deles ficam no bloco
+  fixo do alto do `tema/tema.css`; texto novo dentro deles usa `--case-*` ou
+  `--chamada-*`, nunca `--texto`.
 - **Foto com o Chrome sem janela.** `chrome --screenshot` com
   `--virtual-time-budget` fotografa antes das animações. Use
   `scripts/fotos/fotos.ps1`, que espera em tempo real.
@@ -265,7 +316,9 @@ Exemplos de uso estão no comentário do topo de cada uma.
   `varrer.ps1` estoura memória no `ConvertTo-Json` do 5.1. Sem o 7, use as
   sondas de `scripts/sonda/` (precisam só de Node e Chrome).
 - **Puppeteer neste Chrome.** `page.waitForFunction` nunca resolveu no Chrome
-  159 sem janela; as sondas esperam com um laço de `page.evaluate`. E o
+  159 sem janela; as sondas esperam com um laço de `page.evaluate`. O `clip` do
+  `page.screenshot` conta da página inteira, não da tela: para fotografar uma
+  seção, use `elemento.screenshot()`. E o
   `localStorage` fica de uma página para a outra no mesmo navegador: um teste
   que troca o tema contamina o seguinte, a menos que apague
   `homio-stones:tema` antes de carregar (`evaluateOnNewDocument`).
@@ -311,5 +364,8 @@ Exemplos de uso estão no comentário do topo de cada uma.
 - **Números do case.** 87%, +32% e 15 min são inventados. Trocar antes de
   publicar ([TAREFAS.md](TAREFAS.md), fase 2).
 - **Identidade visual fora do git.** A pasta `assets/Homio - Nova Id Visual/`
-  (720 MB, com um .ai de 353 MB) está no `.gitignore` e só existe no computador
-  original. Não tirar essa linha: o GitHub recusa arquivo acima de 100 MB.
+  (720 MB, com um .ai de 353 MB) está no `.gitignore`. Não tirar essa linha: o
+  GitHub recusa arquivo acima de 100 MB. Ela só existe nos computadores de
+  trabalho (no `opera` também). A pasta `Símbolo-png`, dentro dela, tem o
+  acento gravado em duas partes: digitado, o nome não bate; no Bash, use
+  `S*mbolo-png`.
