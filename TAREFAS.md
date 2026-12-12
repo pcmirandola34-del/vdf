@@ -118,3 +118,5 @@ Nenhuma exige código. Todas travam a publicação.
 | 3.2 | Trazer para `scripts/sonda/` o que prestar dos testes com Puppeteer de 08/12. Em 11/12 ainda estavam no computador `opera`, em `C:\Users\opera\AppData\Local\Temp\claude\s\467055346064\scratchpad\pp` (25 arquivos); as três sondas de 11/12 já foram para `scripts/sonda/` | operação | P | livre |
 | 3.5 | Prévia ao compartilhar o link: a página não tem etiquetas Open Graph (título, descrição e imagem) nem `apple-touch-icon`; no WhatsApp e nas redes o link sai sem imagem. Esperar os números reais, para a prévia não espalhar os inventados | site | P | 2.4 |
 | 3.4 | Cabeçalhos de segurança no `vercel.json`, como os do site da Homio | site | P | livre |
+
+consertar o 87% que está completando toda a volta em case stonera 
