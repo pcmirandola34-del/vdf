@@ -29,6 +29,10 @@
 #   pwsh scripts/varrer/varrer-firefox.ps1 -Teclas "Tab,Tab,Enter" -Perguntar "document.activeElement.className"
 #                                       aperta as teclas (depois do -Js) e pergunta.
 #                                       Teclas: Tab, ShiftTab, Enter, Esc, Espaco
+#   pwsh scripts/varrer/varrer-firefox.ps1 -Firefox "C:\caminho\firefox.exe"
+#                                       usa este Firefox. Sem isso, procura o da
+#                                       instalação comum (Arquivos de Programas)
+#                                       e, por último, o da Loja do Windows
 #
 # O relatório sai no terminal e em .tmp/varrer-firefox/relatorio.txt; as fotos,
 # na mesma pasta. Sai com código 1 se achar algo.
@@ -41,6 +45,7 @@ param(
   [string]$Js,
   [string]$Teclas,
   [string]$Perguntar,
+  [string]$Firefox,
   [int]$PortaSite = 5598,
   [int]$PortaFirefox = 9336
 )
@@ -57,11 +62,18 @@ New-Item -ItemType Directory -Force $saida | Out-Null
 $site = "http://localhost:$PortaSite/index.html"
 $varredura = Get-Content (Join-Path $ferramenta 'varredura.js') -Raw -Encoding utf8
 
-$firefox = @(
-  "$env:ProgramFiles\Mozilla Firefox\firefox.exe",
-  "${env:ProgramFiles(x86)}\Mozilla Firefox\firefox.exe"
-) | Where-Object { Test-Path $_ } | Select-Object -First 1
-if (-not $firefox) { throw 'Firefox não encontrado' }
+# O Firefox pedido em -Firefox ou, sem ele, o primeiro que existir
+# (atenção: $Firefox e $firefox são a mesma variável para o PowerShell)
+if ($Firefox) {
+  if (-not (Test-Path -LiteralPath $Firefox)) { throw "Firefox não encontrado em $Firefox" }
+} else {
+  $Firefox = @(
+    "$env:ProgramFiles\Mozilla Firefox\firefox.exe",
+    "${env:ProgramFiles(x86)}\Mozilla Firefox\firefox.exe",
+    "$env:LOCALAPPDATA\Microsoft\WindowsApps\firefox.exe"
+  ) | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+  if (-not $Firefox) { throw 'Firefox não encontrado. Se ele está em outro lugar, passe -Firefox "C:\caminho\firefox.exe"' }
+}
 
 # ── Servidor local (o mesmo do scripts/conferir/conferir.ps1) ──
 $ouvinte = [System.Net.HttpListener]::new()

@@ -51,7 +51,7 @@ if (-not $chrome) { throw 'Chrome ou Edge não encontrado' }
 $perfil = Join-Path $saida 'perfil'
 $proc = Start-Process -FilePath $chrome -PassThru -ArgumentList @(
   '--headless=new', '--disable-gpu', '--hide-scrollbars', '--no-first-run',
-  "--remote-debugging-port=$PortaChrome", "--user-data-dir=$perfil", '--window-size=1440,900', 'about:blank')
+  "--remote-debugging-port=$PortaChrome", "--user-data-dir=`"$perfil`"", '--window-size=1440,900', 'about:blank')
 
 $linhas = [System.Collections.Generic.List[string]]::new()
 $total = 0

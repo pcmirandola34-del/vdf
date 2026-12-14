@@ -1,7 +1,8 @@
 // Homio Stones — sistema de interface: navegação
 //
 //   - Menu do celular: desce se desenhando, com os links entrando um a um;
-//     Esc ou tocar fora fecha.
+//     Esc ou tocar fora fecha. Pelo teclado, abrir leva o foco à primeira aba,
+//     e sair do cabeçalho com o Tab fecha o menu.
 //   - A aba da seção que está na tela acende, e um traço roxo desliza até ela
 //     (estica no caminho e se acomoda: ver .nav__indicador no CSS).
 //   - Durante a rolagem automática até uma seção, a aba vai direto para o
@@ -30,14 +31,34 @@
     }
     menu.classList.toggle('aberto', aberto);
     header.classList.toggle('menu-aberto', aberto);
+    // Em tela baixa o menu rola por dentro (css/style.css): abre sempre do começo
+    if (aberto) menu.scrollTop = 0;
     if (!aberto && devolverFoco && toggle) toggle.focus();
   }
   const menuAberto = () => menu.classList.contains('aberto');
 
-  if (toggle) toggle.addEventListener('click', () => definirMenu(!menuAberto()));
+  if (toggle) {
+    toggle.addEventListener('click', (e) => {
+      definirMenu(!menuAberto());
+      // Aberto pelo teclado (Enter ou espaço: o clique chega com detail 0), o
+      // foco vai para a primeira aba. O botão vem depois das abas no HTML: sem
+      // isso, o Tab seguinte sairia do menu, que ficaria aberto para trás.
+      if (menuAberto() && e.detail === 0) {
+        const primeira = menu.querySelector('a');
+        if (primeira) primeira.focus({ preventScroll: true });
+      }
+    });
+  }
 
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && menuAberto()) definirMenu(false, true);
+    // Tab com o menu aberto: se o foco foi parar fora do cabeçalho, o menu fecha
+    // (confere depois de o navegador mover o foco)
+    if (e.key === 'Tab' && menuAberto()) {
+      setTimeout(() => {
+        if (menuAberto() && !header.contains(document.activeElement)) definirMenu(false);
+      }, 0);
+    }
   });
 
   // Tocar fora do cabeçalho fecha o menu

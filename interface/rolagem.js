@@ -2,6 +2,10 @@
 //
 //   - Recarregar a página sempre começa do topo (o <head> desliga a volta
 //     automática do navegador; aqui garante).
+//   - Voltar pelo navegador ("Voltar" ou "Avançar") continua de onde a leitura
+//     estava. Como a volta automática está desligada, quem guarda o lugar é
+//     este arquivo: ao sair, a rolagem vai para a memória da aba, com a chave
+//     da entrada do histórico.
 //   - Links para #seções rolam com curva própria, mais macia que a do navegador.
 //     Mexer na roda, na tela ou nas setas interrompe e devolve o controle.
 //   - Quem chega por um link com #seção é levado até ela, com animação.
@@ -20,7 +24,48 @@
   // Sai devagar, acelera no meio e chega devagar
   const curva = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
-  if (window.scrollY !== 0) window.scrollTo(0, 0);
+  /* ── Chegada: do topo, ou de onde a leitura estava ───────────────── */
+
+  const navegacao = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {};
+  const GUARDADO = 'homio-stones:rolagem:';
+
+  // Cada entrada do histórico ganha uma chave, para o lugar de uma não valer para outra
+  let entrada = null;
+  try {
+    entrada = history.state && history.state.homioEntrada;
+    if (!entrada) {
+      entrada = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+      history.replaceState(Object.assign({}, history.state, { homioEntrada: entrada }), '');
+    }
+  } catch (e) {
+    entrada = null;
+  }
+  window.addEventListener('pagehide', () => {
+    if (!entrada) return;
+    try { sessionStorage.setItem(GUARDADO + entrada, String(Math.round(window.scrollY))); } catch (e) { /* sem memória da aba: a volta começa do topo */ }
+  });
+
+  // Só "Voltar" e "Avançar" retomam; chegar de novo e recarregar começam do topo
+  let retomar = 0;
+  if (entrada && navegacao.type === 'back_forward') {
+    try { retomar = parseFloat(sessionStorage.getItem(GUARDADO + entrada)) || 0; } catch (e) { retomar = 0; }
+  }
+  if (retomar > 0) {
+    // As alturas ainda mudam um pouco até as fontes chegarem: repõe o lugar a
+    // cada etapa, a não ser que o visitante já tenha mexido na página
+    let mexeu = false;
+    const largar = () => { mexeu = true; };
+    ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach((tipo) =>
+      window.addEventListener(tipo, largar, { passive: true, once: true }));
+    const repor = () => {
+      if (!mexeu && Math.abs(window.scrollY - retomar) > 1) window.scrollTo(0, retomar);
+    };
+    repor();
+    window.addEventListener('load', repor, { once: true });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(repor, () => {});
+  } else if (window.scrollY !== 0) {
+    window.scrollTo(0, 0);
+  }
 
   let quadro = 0;
 
@@ -98,10 +143,10 @@
     H.irPara(alvo);
   });
 
-  // Chegou por um link com #seção (não um recarregar): rola até lá depois da entrada
-  const navegacao = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {};
+  // Chegou por um link com #seção (não um recarregar, nem uma volta que retoma
+  // a leitura): rola até lá depois da entrada
   const ancora = H.porId(window.homioAncora);
-  if (ancora && navegacao.type !== 'reload') {
+  if (ancora && navegacao.type !== 'reload' && !retomar) {
     setTimeout(() => H.irPara(ancora), H.midia.reduzir.matches ? 0 : 900);
   }
 })();

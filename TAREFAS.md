@@ -12,17 +12,18 @@ navegador, `git` é versionar, `operação` é máquina ou conta.
 
 **Depende de** trava o início. "livre" significa que pode começar hoje.
 
-Última atualização: 11/12/2026.
+Última atualização: 14/12/2026.
 
 ---
 
 ## Fase 0. Conferir e guardar o que já existe
 
 A conferência automática (`pwsh scripts/conferir/conferir.ps1`) passou inteira
-no Chrome do computador `paulo` em 11/12/2026: 32 de 32 itens, já com a
-moldura dos Benefícios. A varredura de defeitos (`pwsh scripts/varrer/varrer.ps1`)
-também. Falta o olhar de gente, e os defeitos da varredura ampliada, na
-segunda tabela.
+no Chrome do computador `paulo` em 14/12/2026: 32 de 32 itens, já com a marca
+conjunta e as correções do dia. A varredura de defeitos
+(`pwsh scripts/varrer/varrer.ps1`) não sai mais zerada: desde o ajuste de
+marca ela acusa achados que não são defeitos da página (0.27). Falta o olhar
+de gente, e o que sobrou das varreduras, nas duas tabelas de defeitos.
 
 Na tarde de 11/12, no computador `opera` (só PowerShell 5.1, onde os três
 scripts de varredura não rodam, tarefa 0.26), a página passou por sondas com
@@ -33,38 +34,48 @@ que acharam os defeitos 0.19 a 0.25.
 Na noite de 11/12, o ajuste de marca Homio e Stonera fechou a 0.9, a 0.14 e
 a 0.22 ([ENTREGA.md](ENTREGA.md), seção 4).
 
+Em 14/12, no computador `paulo`, fecharam doze defeitos da varredura de
+11/12: 0.8, 0.10 a 0.13, 0.15, 0.16, 0.19 a 0.21, 0.23 e 0.24
+([ENTREGA.md](ENTREGA.md), seção 4). O que apareceu no caminho não foi
+corrigido, a pedido do usuário: virou as tarefas 0.27 a 0.33, na terceira
+tabela.
+
 | # | Tarefa | Onde | Tam. | Depende de |
 |---|---|---|---|---|
-| 0.2 | Olhar a página no Opera do outro computador, pelo Live Server, nos dois temas: a sensação do movimento das peças e da linha do trilho | conferência | P | livre |
+| 0.2 | Olhar a página no Opera do outro computador, pelo Live Server, nos dois temas: a sensação do movimento das peças e da linha do trilho. Aproveitar para ver o que 14/12 corrigiu só com medida, sem olho de gente: dois cliques seguidos no seletor de tema (0.15), o menu pelo teclado e no celular deitado, a impressão (Ctrl+P) e voltar pelo navegador | conferência | P | livre |
 | 0.3 | Ajustar as molas das peças e da linha do trilho, se o olhar no Opera pedir (`interface/pecas.js` e `interface/cena.js`) | site | P | 0.2 |
 | 0.4 | Olhar a moldura dos Benefícios e decidir se o teste de movimento fica: o voo do ícone ao abrir e o desenho traçado ao fundo ([decisão](decisoes/moldura-beneficios.md), que diz como tirar) | conferência | P | livre |
 | 0.5 | No celular, decidir se a moldura aberta pode ficar alta e vazia embaixo até os detalhes chegarem, ou se deve encolher ao abrir | decisão | P | 0.4 |
 
 ### Defeitos da varredura de 11/12/2026
 
-Fora os três que o ajuste de marca fechou, nenhum foi corrigido ainda. O caso citado roda com
-`pwsh scripts/varrer/casos.ps1 -So <caso>` e passa a dar "ok" quando o defeito
-some. As sondas de 11/12 à tarde rodam com `node scripts/sonda/sonda2.cjs <nome>`
-(ou `sonda3.cjs`), sem PowerShell 7.
+Ficaram quatro: nenhum dá para fechar só com código neste computador. O caso
+citado nas tabelas roda com `pwsh scripts/varrer/casos.ps1 -So <caso>` e
+passa a dar "ok" quando o defeito some. As sondas de 11/12 à tarde rodam com
+`node scripts/sonda/sonda2.cjs <nome>` (ou `sonda3.cjs`), sem PowerShell 7.
 
 | # | Tarefa | Onde | Tam. | Depende de |
 |---|---|---|---|---|
-| 0.8 | Firefox: os anéis do case e o anel de leitura ficam sempre cheios (o "87%" e o "15 min" saem completos). O Firefox recusa `calc()` sem unidade em `stroke-dashoffset`: multiplicar por `1px` nas três regras do `css/style.css` (`.arte__valor`, `.arte--relogio .arte__valor` e `.topo__anel circle`). Ver no Firefox, ou com `varrer-firefox.ps1 -Perguntar` no `strokeDashoffset` do `.arte__valor` (dá `0px`) | site | P | livre |
-| 0.10 | Menu compacto pelo teclado (até 960 px): Enter abre, mas o Tab seguinte sai do menu e ele fica aberto (o botão vem depois das abas no HTML). Levar o foco ao primeiro item ao abrir, ou fechar quando o foco sai (`interface/navegacao.js`). Caso `menu-teclado` | site | P | livre |
-| 0.11 | Celular deitado e baixo (568 × 320 px): o último item do menu fica 48 px abaixo da tela, e rolar a página não chega nele. Dar ao menu altura máxima com rolagem própria (`css/style.css`). Caso `menu-deitado` | site | P | livre |
-| 0.12 | No celular, os três números do case contam juntos quando o alto do case aparece: o "15 min" conta 155 px abaixo da tela, antes do desenho dele. Contar cada número quando a métrica dele aparece (`interface/revelar.js`). Caso `case-celular` | site | P | livre |
-| 0.13 | Com menos de 320 px de largura útil (Firefox com barra de rolagem em 320 px, zoom alto, celular dobrável): a página rola para o lado, o botão do menu passa da borda e o "Falar com a Homio" corta o texto. No Chrome, depois do ajuste de marca (11/12 à noite): com 320 px e barra de rolagem clássica (305 px úteis) a página já cabe, mas o texto do botão final tem 221 px num botão de 217 px (já era assim antes); com 300 px (285 úteis) a página mede 299 px, o botão do menu vai de 255 a 299 px e o texto do botão final tem 211 px num de 197 px; em 280 px a página também mede 299 px. Em 320 px sem barra (celular) está certo. Ver com `varrer-firefox.ps1 -Larguras 320` ou `node scripts/sonda/sonda2.cjs estreito` | site | P | livre |
-| 0.15 | Dois cliques seguidos no seletor de tema: o segundo se perde. No Chrome 159 sem janela não travou (11/12 à tarde, `sonda2.cjs tema-2x`), mas clicar de novo 120 ms ou 400 ms depois do primeiro não faz nada: a página fica no escuro, e grava escuro, em vez de voltar ao claro. Durante os 850 ms do círculo, a camada `::view-transition` fica por cima e come o clique. Pôr `::view-transition { pointer-events: none }` no `tema/tema.css` ou guardar o tema pedido e aplicar o último ao fim do círculo (`tema/tema.js`). Confirmar à vista no Opera se também trava (`casos.ps1 -So tema-dois-cliques -Janela`) | site | P | livre |
-| 0.16 | Rodar os casos que ainda faltam: fonte do título (desde 11/12 à noite, a Playfair Display do Google Fonts), moldura parada, Esc longe e peso (`pwsh scripts/varrer/casos.ps1`, precisa do PowerShell 7). Os outros rodaram em 11/12 pelas sondas: botão com mouse e alto contraste (os dois passaram depois do ajuste de marca), impressão (0.19), voltar pelo navegador (0.23), # quebrado (0.21), sem JavaScript (0.20) e rolagem (ver o resultado em `.tmp/sonda3/`); teclado nos Benefícios e "reduzir movimento" passaram | conferência | P | livre |
 | 0.17 | Abrir <https://homiostones.vercel.app/> num Android e num iPhone. O Safari nunca foi testado: cabeçalho embaçado, anéis do case, troca de tema em círculo e, desde o ajuste de marca, a curva atrás do título (usa `hypot()`, do Safari 15.4 em diante), o "à frente" em itálico com degradê e o ícone da aba (o Safari pode ignorar o `media` e ficar com o símbolo branco) | conferência | P | livre |
 | 0.18 | Decidir se o repositório do GitHub fica privado. Hoje é público: documentos, resumos do dia, referências e a página com números inventados abrem para qualquer um | decisão | P | livre |
-| 0.19 | Impressão: no tema escuro, o papel sai em branco. O `@media print` não troca o tema, e o Chrome imprime sem fundo por padrão: texto branco (`rgb(249,250,251)`) em papel branco. Além disso, o que depende de rolar fica por desenhar: os 33 traços dos ícones (`stroke-dashoffset` cheio), os anéis do "87%" e do "15 min" vazios, os seis ícones dos Benefícios a 40%, a moldura sem borda e a linha do trilho com 0 px; mesmo depois de ler tudo, a linha fica em 0 px porque segue a rolagem. Em `@media print`: forçar as variáveis do tema claro no `html` e tratar tudo como `.visivel` (traços, anéis, ícones, moldura, linha e passos). Os cartões do case e da chamada já pedem o fundo na impressão (`print-color-adjust: exact`, 11/12 à noite), mas isso não foi visto no papel. Fotos em `.tmp/sonda2/impressao-*.png`; caso `impressao` do `casos.ps1` | site | P | livre |
-| 0.20 | Sem JavaScript no celular, não há navegação: até 960 px a `.nav` fica `visibility: hidden` e o botão do menu aparece sem fazer nada; o seletor de tema aparece e não responde em nenhuma largura. Esconder a `.nav` e mostrar o botão só com a classe `js` no `html` (`css/style.css`), e o seletor só com JS (`tema/tema.css`, como já faz o botão de topo). Em 1440 px as abas aparecem e funcionam. `node scripts/sonda/sonda2.cjs sem-js` | site | P | livre |
-| 0.21 | Endereço com # malformado (`index.html#%E0%A4%A`, link colado pela metade) dá erro no console: "URI malformed" em `decodeURIComponent`, no `H.porId` (`interface/nucleo.js`, chamado pelo `interface/rolagem.js` na chegada). A página segue funcionando. Envolver o `decodeURIComponent` num `try` e devolver `null`. `#nao-existe`, `#case-stonera` e `#contato` estão certos. Caso `ancora-quebrada` | site | P | livre |
-| 0.23 | Voltar pelo navegador perde o lugar: sair pelo botão final e voltar com "Voltar" abre a página no topo quando o navegador não a devolve do cache (`back_forward` sem `persisted`, 4 de 5 rodadas no Chrome sem janela). Causa: `history.scrollRestoration = 'manual'` no `index.html` e o `scrollTo(0, 0)` do `interface/rolagem.js` valem para qualquer chegada. Zerar só quando `navigation.type` é `reload` ou `navigate`; em `back_forward`, deixar o navegador restaurar. Caso `voltar`; `node scripts/sonda/sonda3.cjs voltar` | site | P | livre |
-| 0.24 | Ferramentas com caminho que tem espaço: no PowerShell 5.1, `Start-Process -ArgumentList` não põe aspas em `--user-data-dir=...\Nova pasta\...`; o Chrome recebeu o caminho cortado, criou a pasta `Desktop\Nova` como perfil e a varredura parou em "o Chrome não abriu a porta de depuração". Vale para `varrer.ps1`, `conferir.ps1`, `casos.ps1` e `fotos.ps1`; o `resumo-pdf.ps1` já foi corrigido (11/12 à noite) e roda no 5.1 e no 7. Pôr aspas nos argumentos que levam caminho e conferir se o PowerShell 7 tem o mesmo problema | site | P | livre |
 | 0.25 | Painel dos Benefícios pelo teclado: ao abrir um item com Enter, o foco vai ao painel (`tabindex="-1"`) sem marca visível, e quem usa teclado não vê onde está; o Tab seguinte acha o "×" com marca, e Esc devolve o foco ao item. Decidir se o painel ganha marca de foco ou se o foco vai direto ao "×" (`interface/beneficios.js`). `node scripts/sonda/sonda2.cjs teclado` | decisão | P | 0.4 |
-| 0.26 | Este computador (`opera`) só tem o PowerShell 5.1: `conferir.ps1`, `casos.ps1` e `varrer-firefox.ps1` param em `Start-ThreadJob` (não existe no 5.1) e `varrer.ps1` estoura memória no `ConvertTo-Json`. Instalar o PowerShell 7 (`winget install Microsoft.PowerShell`) ou deixar os scripts rodarem no 5.1. O Firefox daqui é o da Loja (`%LOCALAPPDATA%\Microsoft\WindowsApps\firefox.exe`), onde o `varrer-firefox.ps1` não procura: aceitar um parâmetro com o caminho | operação | P | livre |
+| 0.26 | O computador `opera` só tem o PowerShell 5.1: `conferir.ps1`, `casos.ps1` e `varrer-firefox.ps1` param em `Start-ThreadJob` (não existe no 5.1) e `varrer.ps1` estoura memória no `ConvertTo-Json`. Instalar o PowerShell 7 lá (`winget install Microsoft.PowerShell`) ou deixar os scripts rodarem no 5.1. O Firefox de lá é o da Loja (`%LOCALAPPDATA%\Microsoft\WindowsApps\firefox.exe`): desde 14/12 o `varrer-firefox.ps1` procura também ali e aceita `-Firefox "caminho"`, mas isso só foi testado com o Firefox comum do computador `paulo`; rodar lá e ver se o da Loja aceita o perfil e a porta de depuração | operação | P | livre |
+
+### Achados no caminho, em 14/12/2026
+
+Apareceram enquanto os defeitos de 11/12 eram corrigidos. Nenhum foi
+corrigido: o usuário pediu para só anotar e avisar. Medidas do Chrome 158 e
+do Firefox 162 do computador `paulo`.
+
+| # | Tarefa | Onde | Tam. | Depende de |
+|---|---|---|---|---|
+| 0.27 | A varredura não sai mais limpa, e quase tudo é alarme falso. O `varrer.ps1` deu 142 achados e o `varrer-firefox.ps1`, 128 (14/12, depois das correções). São de dois tipos: "contraste" no tema claro dentro dos cartões do case e da chamada (14 elementos em cada largura: a ferramenta não enxerga o fundo em degradê e compara o texto creme com o fundo claro da página) e "cortado" no `h1.titulo` por 3 a 7 px (a folga do itálico do "à frente", que é de propósito). Ensinar o `scripts/varrer/varredura.js` a ler o fundo em degradê e a perdoar a folga do itálico, para a varredura voltar a acusar só defeito. O que é defeito de verdade nessa lista está na 0.28 | site | M | livre |
+| 0.28 | O selo "Homio × Stonera" não cabe em tela estreita. A assinatura do cartão final (`p.parceria--assinatura`) corta 3 px em 320 px (conteúdo de 235 px numa caixa de 232; no Firefox, 228 em 224) e, de 300 px para baixo, o "×" encosta no "Homio" e o "STONERA" sai cortado (foto em `.tmp/fotos/estreito-cta.png`). O selo do topo (`p.parceria`) corta 4 px de 280 px para baixo (248 em 244; no Firefox, já em 300 px). Em 256 px, o "15 min" do case também (178 em 158). Deixar o selo encolher (letra, vão e espaço entre as letras) ou quebrar. `pwsh scripts/varrer/varrer.ps1 -Larguras 256,280,300,320` | site | P | livre |
+| 0.29 | Alto contraste do Windows (cores forçadas): somem as três barras do botão do menu, o traço do rótulo das seções e o disco do seletor de tema. São desenhados com fundo, que o modo apaga; o botão do menu fica invisível no celular. Dar a eles a cor do sistema, como já foi feito com as barras do case (`@media (forced-colors: active)` no `css/style.css` e no `tema/tema.css`). Caso `alto-contraste`; foto em `.tmp/varrer/alto-contraste-390.png` | site | P | livre |
+| 0.30 | O caso `fonte-do-titulo` dá alarme falso: "Playfair Display carregada; pedida 0 vez(es)". A fonte carrega; a medida conta os pedidos pela lista de recursos da página, e os arquivos do Google Fonts não aparecem nela. Trocar a medida (por `document.fonts`, ou pela rede do protocolo de depuração) em `scripts/varrer/casos.js` | site | P | livre |
+| 0.31 | Esc com um benefício aberto e a leitura em outra seção: a página pula até os Benefícios (1372 px para baixo, lendo a Solução em 1440 px). O fechar devolve o foco ao item e o navegador rola até ele. Fechar sem rolar quando a moldura está fora da tela (`focus({ preventScroll: true })` no `interface/beneficios.js`), ou decidir que o pulo é o certo. Caso `esc-longe` | site | P | livre |
+| 0.32 | Rolagem em celular lento: com o processador 4 vezes mais lento, em 390 px, rolar a página inteira em 6 s deu 23 de 189 quadros acima de 50 ms na primeira medida de 14/12 (o caso acusou) e 15 de 193 na última (passou no limite; média de 31 ms, pior 72 ms). Parada, a página ocupa de 39% a 47% do processador freado. Ver quem gasta parado (partículas, molas, anel de leitura) e se dá para parar o que está fora da tela. Caso `rolagem`; confirmar num celular de verdade (0.17) antes de mexer | site | M | livre |
+| 0.33 | Impressão, o que ainda sai errado no papel (a 0.19 fechou o tema e os desenhos): a barra do topo é impressa onde a rolagem estava, por cima do conteúdo, no meio da folha (`position: sticky`); o "à frente" do título e o "×" do selo do topo não saem, porque são pintados com fundo (`background-clip: text`) e o navegador imprime sem fundos (sem o "à frente", a segunda linha do título parece fora do centro); o traço dos rótulos de seção some pelo mesmo motivo; cartões e seções são cortados entre uma folha e outra (falta `break-inside: avoid`). Fotos das folhas em `.tmp/varrer/impressao-claro-p1.png` a `-p5.png` (`pwsh scripts/varrer/casos.ps1 -So imprimir`) | site | P | livre |
 
 ## Fase 1. Decisões com o time
 
@@ -118,5 +129,3 @@ Nenhuma exige código. Todas travam a publicação.
 | 3.2 | Trazer para `scripts/sonda/` o que prestar dos testes com Puppeteer de 08/12. Em 11/12 ainda estavam no computador `opera`, em `C:\Users\opera\AppData\Local\Temp\claude\s\467055346064\scratchpad\pp` (25 arquivos); as três sondas de 11/12 já foram para `scripts/sonda/` | operação | P | livre |
 | 3.5 | Prévia ao compartilhar o link: a página não tem etiquetas Open Graph (título, descrição e imagem) nem `apple-touch-icon`; no WhatsApp e nas redes o link sai sem imagem. Esperar os números reais, para a prévia não espalhar os inventados | site | P | 2.4 |
 | 3.4 | Cabeçalhos de segurança no `vercel.json`, como os do site da Homio | site | P | livre |
-
-consertar o 87% que está completando toda a volta em case stonera 

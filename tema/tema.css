@@ -165,7 +165,10 @@
     --escuro 0.6s ease;
 }
 
-/* ─── Tema escuro. Base igual à do hero de case do site (.mivita-hero) ─── */
+/* ─── Tema escuro. Base igual à do hero de case do site (.mivita-hero) ───
+   Só na tela: no papel vale sempre o tema claro, senão o texto claro sairia
+   em folha branca (o navegador imprime sem os fundos). */
+@media screen {
 :root[data-tema="escuro"] {
   color-scheme: dark;
   --escuro: 1;
@@ -214,6 +217,7 @@
   --particula-alfa: 0.75;
   --particula-linha-alfa: 0.22;
 }
+} /* fim do @media screen do tema escuro */
 
 /* ─── Símbolo do logo: as duas versões empilhadas, trocando junto com o tema ─── */
 .logo__simbolo {
@@ -364,3 +368,6 @@
 @media print {
   .tema { display: none; }
 }
+/* Sem JavaScript (a classe "js" do <html> não chega a ser posta), também não:
+   ele não teria como trocar o tema */
+html:not(.js) .tema { display: none; }

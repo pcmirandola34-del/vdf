@@ -11,6 +11,10 @@
 //   - Na troca pelo seletor, o tema novo se abre num círculo a partir dele
 //     (navegadores com View Transitions); nos outros, as cores passam de uma
 //     para a outra. Quem pede "menos movimento" vê a troca direto.
+//   - Um círculo por vez: um pedido feito no meio do círculo (outro clique no
+//     seletor, por exemplo) espera ele terminar, e vale o último. Durante o
+//     círculo a página é uma foto e os cliques caem no <html>: o que cai em
+//     cima do seletor é entregue a ele.
 //   - Outras abas com a página aberta trocam junto.
 //
 // O tema fica no atributo data-tema do <html> ("claro" ou "escuro"); as cores
@@ -75,8 +79,30 @@
 
   /* ── Trocar ── */
 
+  let emCurso = null;  // tema para onde o círculo em andamento está indo
+  let pedido = null;   // pedido feito no meio do círculo: { tema, origem } (vale o último)
+  let circulo = 0;     // número do círculo em andamento (um aviso atrasado de outro não o encerra)
+  let prazo = 0;
+
+  // O círculo terminou (ou foi interrompido): atende o pedido que ficou esperando
+  function liberar(numero) {
+    if (!emCurso || numero !== circulo) return;
+    clearTimeout(prazo);
+    emCurso = null;
+    raiz.classList.remove('tema-trocando');
+    const p = pedido;
+    pedido = null;
+    if (p) trocar(p.tema, p.origem);
+  }
+
   // origem: o botão de onde o círculo sai (sem origem, as cores só passam de uma para outra)
   function trocar(tema, origem) {
+    // Um círculo por vez: começar outro no meio interrompe o primeiro com as
+    // cores a meio caminho. O pedido espera, e o seletor continua respondendo.
+    if (emCurso) {
+      pedido = { tema, origem };
+      return;
+    }
     if (tema === temaAtual()) return;
 
     const comCirculo = origem &&
@@ -104,17 +130,24 @@
       aplicar(tema, false);
       return;
     }
+    emCurso = tema;
+    const numero = ++circulo;
+    const fim = () => liberar(numero);
     transicao.ready.then(() => {
       raiz.animate(
         { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${raio}px at ${x}px ${y}px)`] },
         { duration: CIRCULO.duracao, easing: CIRCULO.curva, pseudoElement: '::view-transition-new(root)' }
       );
     }).catch(() => {});
-    transicao.finished.finally(() => raiz.classList.remove('tema-trocando'));
+    transicao.finished.then(fim, fim);
+    // Se o navegador nunca avisar o fim, o seletor não fica preso
+    prazo = setTimeout(fim, CIRCULO.duracao + 2000);
   }
 
   function alternar(botao) {
-    const novo = temaAtual() === 'escuro' ? 'claro' : 'escuro';
+    // Parte do tema para onde a página está indo: no meio do círculo, é o último pedido
+    const base = (pedido && pedido.tema) || emCurso || temaAtual();
+    const novo = base === 'escuro' ? 'claro' : 'escuro';
     // Igual ao do sistema: não precisa guardar (volta a seguir o sistema)
     guardarEscolha(novo === temaDoSistema() ? null : novo);
     trocar(novo, botao);
@@ -133,6 +166,18 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ligarSeletores);
   else ligarSeletores();
+
+  // Enquanto o círculo abre, a página inteira é uma foto: os elementos não
+  // recebem clique, e ele cai no <html>. Um clique em cima do seletor nesse
+  // meio-tempo conta como clique nele (fica guardado até o círculo terminar).
+  document.addEventListener('click', (e) => {
+    if (!emCurso || e.target !== raiz) return;
+    const botao = [...document.querySelectorAll('[data-tema-alternar]')].find((b) => {
+      const r = b.getBoundingClientRect();
+      return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+    });
+    if (botao) alternar(botao);
+  });
 
   // O sistema mudou de tema com a página aberta: segue, se não houver escolha guardada
   sistemaEscuro.addEventListener('change', () => {

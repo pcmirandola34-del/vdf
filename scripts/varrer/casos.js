@@ -117,6 +117,16 @@
         `${dentro ? 'dentro do menu' : 'fora do menu, que ' + (nav.classList.contains('aberto') ? 'continua aberto' : 'fechou')}`);
     },
 
+    focoNoCabecalho: () => $('.header').contains(document.activeElement),
+    menuAoSair(vezes) {
+      const nav = $('#menu');
+      const fora = !$('.header').contains(document.activeElement);
+      const aberto = nav.classList.contains('aberto');
+      return r(!fora || aberto,
+        `mais ${vezes} Tab: o foco ${fora ? 'saiu do cabeçalho, para ' + nome(document.activeElement) : 'NÃO saiu do cabeçalho'}; ` +
+        `o menu ${aberto ? 'continua ABERTO' : 'fechou'}`);
+    },
+
     /* ── Menu com a tela baixa (celular deitado) ── */
     async menuDeitado() {
       await pronto();
@@ -133,13 +143,24 @@
       const fimDepois = ultimo.getBoundingClientRect().bottom;
       const aindaAberto = nav.classList.contains('aberto');
       scrollTo(0, 0);
+      await esperar(200);
+      // E rolando o próprio menu? Se ele rola por dentro, o último item chega à tela
+      nav.scrollTop = nav.scrollHeight;
+      await esperar(300);
+      const fimNoMenu = ultimo.getBoundingClientRect().bottom;
+      const rolouPorDentro = nav.scrollTop > 0;
+      const alcanca = fimNoMenu <= innerHeight + 1;
+      nav.scrollTop = 0;
       $('.menu-toggle').click();
       const fora = Math.round(fim - innerHeight);
-      return r(fora > 0,
+      return r(fora > 0 && !alcanca,
         `tela de ${innerWidth} × ${innerHeight} px: o último item ("${ultimo.textContent.trim()}") termina em ${Math.round(fim)} px` +
         (fora > 0
           ? `, ${fora} px abaixo da tela (fora dela: ${cortados.join(', ')}); rolando a página 500 px ele continua em ${Math.round(fimDepois)} px` +
-            `${aindaAberto ? '' : ' (o menu fechou)'}: não há como chegar nele`
+            `${aindaAberto ? '' : ' (o menu fechou)'}; ` +
+            (alcanca
+              ? `rolando o próprio menu, chega a ${Math.round(fimNoMenu)} px, dentro da tela`
+              : `o menu ${rolouPorDentro ? 'rola por dentro, mas o item para em ' + Math.round(fimNoMenu) + ' px' : 'não rola por dentro'}: não há como chegar nele`)
           : ', dentro da tela'));
     },
 
@@ -181,11 +202,26 @@
       const fora = c.top >= innerHeight;
       const contou = ultimo.dataset.contado === '1';
       const desenho = ultimo.closest('.metrica').classList.contains('visivel');
-      return r(contou && fora,
+      const texto = ultimo.textContent.trim();
+      // Descendo até ele: aí sim conta, junto com o desenho, e termina no valor do texto
+      await rolarAte(topo(ultimo) - innerHeight * 0.5);
+      await esperar(2800);
+      const contouDepois = ultimo.dataset.contado === '1' && ultimo.textContent.trim() === texto &&
+        ultimo.closest('.metrica').classList.contains('visivel');
+      return r((contou && fora) || !contouDepois,
         `case de ${caixa.offsetHeight} px de altura numa tela de ${innerHeight} px; com ${Math.round(aVista)} px dele à vista, ` +
-        `o terceiro número ("${ultimo.textContent.trim()}") ${contou ? 'já contou' : 'ainda não contou'}, ` +
-        `${fora ? Math.round(c.top - innerHeight) + ' px abaixo da tela' : 'já na tela'}; o desenho ao lado dele ${desenho ? 'já se completou' : 'ainda espera aparecer'}`);
+        `o terceiro número ("${texto}") ${contou ? 'já contou' : 'ainda não contou'}, ` +
+        `${fora ? Math.round(c.top - innerHeight) + ' px abaixo da tela' : 'já na tela'}; o desenho ao lado dele ${desenho ? 'já se completou' : 'ainda espera aparecer'}; ` +
+        `descendo até ele, ${contouDepois ? 'contou junto com o desenho e parou em "' + ultimo.textContent.trim() + '"' : 'NÃO contou'}`);
     },
+
+    // Anota em quem cada clique de verdade caiu (o casos.ps1 clica com o mouse)
+    anotarCliques() {
+      window.__cliques = [];
+      addEventListener('click', (e) => window.__cliques.push(nome(e.target)), true);
+      return true;
+    },
+    cliques: () => window.__cliques || [],
 
     /* ── Seletor de tema: dois cliques seguidos ──
        intervalo: ms entre um clique e outro (o círculo da troca leva 850 ms) */
@@ -194,26 +230,36 @@
       const raiz = document.documentElement;
       const botao = $('[data-tema-alternar]');
       const antes = raiz.dataset.tema;
-      botao.click();
-      await esperar(intervalo);
-      botao.click();
-      await esperar(160);
-      const classeNoMeio = raiz.classList.contains('tema-trocando');
-      const circuloNoMeio = document.getAnimations().some((a) => {
+      const circuloRodando = () => document.getAnimations().some((a) => {
         const p = a.effect && a.effect.pseudoElement;
         return p && p.indexOf('view-transition') > -1;
       });
-      await esperar(1600);
+      botao.click();
+      await esperar(intervalo);
+      botao.click();
+      // Enquanto houver círculo na tela, a classe que desliga as transições de
+      // cor tem de estar posta
+      let semClasse = 0;
+      const t0 = performance.now();
+      await esperar(120);
+      while (performance.now() - t0 < 4000 && (circuloRodando() || raiz.classList.contains('tema-trocando'))) {
+        if (circuloRodando() && !raiz.classList.contains('tema-trocando')) semClasse++;
+        await quadro();
+      }
+      const levou = Math.round(performance.now() - t0);
+      await esperar(300);
       const depois = raiz.dataset.tema;
-      const presa = raiz.classList.contains('tema-trocando');
+      const presa = raiz.classList.contains('tema-trocando') || circuloRodando();
       const marcado = botao.getAttribute('aria-checked') === String(depois === 'escuro');
       let guardado = null;
       try { guardado = localStorage.getItem('homio-stones:tema'); } catch (e) { /* sem acesso */ }
-      const defeito = depois !== antes || presa || !marcado || (circuloNoMeio && !classeNoMeio);
+      const sistema = matchMedia('(prefers-color-scheme: dark)').matches ? 'escuro' : 'claro';
+      const guardouCerto = (guardado || sistema) === depois;
+      const defeito = depois !== antes || presa || !marcado || semClasse > 0 || !guardouCerto;
       return r(defeito,
-        `de ${antes}, dois cliques com ${intervalo} ms de intervalo: terminou em ${depois}; durante o segundo círculo, a classe que ` +
-        `desliga as transições de cor estava ${classeNoMeio ? 'posta' : 'FORA'} (círculo rodando: ${circuloNoMeio ? 'sim' : 'não'}); ` +
-        `no fim, classe ${presa ? 'PRESA' : 'retirada'}, seletor ${marcado ? 'certo' : 'ERRADO'}, escolha guardada: ${guardado || 'nenhuma'}`);
+        `de ${antes}, dois cliques com ${intervalo} ms de intervalo: terminou em ${depois} (${levou} ms até os círculos acabarem); ` +
+        `classe que desliga as transições de cor durante os círculos: ${semClasse ? 'FALTOU em ' + semClasse + ' quadro(s)' : 'sempre posta'}; ` +
+        `no fim, classe ${presa ? 'PRESA' : 'retirada'}, seletor ${marcado ? 'certo' : 'ERRADO'}, escolha guardada: ${guardado || 'nenhuma'}${guardouCerto ? '' : ' (ERRADA)'}`);
     },
 
     /* ── Contraste de um elemento como está agora (o casos.ps1 põe o mouse em cima) ── */
@@ -335,9 +381,18 @@
       const escondidos = $$('[data-revelar]').filter((el) => parseFloat(getComputedStyle(el).opacity) < 0.99).length;
       const semTraco = $$('.traco').filter((svg) =>
         [...svg.querySelectorAll('path, circle, rect')].some((t) => Math.abs(parseFloat(getComputedStyle(t).strokeDashoffset)) > 0.01)).length;
-      const aneis = $$('.metrica').filter((m) => !m.classList.contains('visivel')).length;
+      // Os desenhos do case pelo que está de fato desenhado, e não pela classe
+      const aneis = $$('.arte__valor').filter((c) => parseFloat(getComputedStyle(c).strokeDashoffset) > 99.9).length +
+        $$('.arte__barra--depois').filter((b) => !['none', '1'].includes(getComputedStyle(b).scale)).length;
       const contorno = Math.abs(parseFloat(getComputedStyle($('.quadro__borda rect')).strokeDashoffset)) > 0.01;
       const cabecalho = getComputedStyle($('.header')).position;
+      const iconesPequenos = $$('.beneficios__icone').filter((i) => !['none', '1'].includes(getComputedStyle(i).scale)).length;
+      const linha = $('.trilho__linha').getBoundingClientRect().height;
+      const passos = $$('.trilho li');
+      const curso = passos.length > 1
+        ? passos[passos.length - 1].getBoundingClientRect().top - passos[0].getBoundingClientRect().top : 0;
+      const passosApagados = passos.filter((li) => luminancia(cor(getComputedStyle(li, '::before').backgroundColor)) > 0.6).length;
+      const rotulos = $$('.rotulo').filter((el) => getComputedStyle(el, '::before').transform !== 'none').length;
       const partes = [];
       if (textoClaro) partes.push(`o texto continua claro (${corpo.color}), feito para fundo escuro`);
       if (hero < 0.99) partes.push(`o título do começo sai com ${fmt(hero * 100, 0)}% de opacidade (apagado pela rolagem)`);
@@ -345,9 +400,13 @@
       if (semTraco) partes.push(`${semTraco} ícones sem o desenho (ainda não tinham aparecido na tela)`);
       if (aneis) partes.push(`${aneis} desenhos do case vazios`);
       if (contorno) partes.push('a moldura dos Benefícios sem contorno');
+      if (iconesPequenos) partes.push(`${iconesPequenos} ícones dos Benefícios encolhidos`);
+      if (linha < curso * 0.9) partes.push(`a linha do trilho com ${fmt(linha, 0)} px de ${fmt(curso, 0)}`);
+      if (passosApagados) partes.push(`${passosApagados} passos do trilho apagados`);
+      if (rotulos) partes.push(`${rotulos} rótulos de seção sem o traço`);
       return r(partes.length,
         `tema ${raiz.dataset.tema}, rolagem em ${Math.round(scrollY)} px, cabeçalho "${cabecalho}": ` +
-        (partes.length ? partes.join('; ') : 'tudo sai desenhado e com texto escuro'));
+        (partes.length ? partes.join('; ') : `tudo sai desenhado e com texto escuro; linha do trilho com ${fmt(linha, 0)} px de ${fmt(curso, 0)}`));
     },
 
     /* ── Custo da rolagem: quadros longos enquanto a página desce ── */

@@ -4,7 +4,7 @@ Documento para quem vai continuar o projeto. Descreve o que existe, as regras,
 o que mudou por último, como testar e onde estão as armadilhas. O que falta
 fazer está no [TAREFAS.md](TAREFAS.md).
 
-Última atualização: 11/12/2026.
+Última atualização: 14/12/2026.
 
 ---
 
@@ -35,13 +35,13 @@ com um comentário em português dizendo o que faz.
 | Arquivo | O que faz |
 |---|---|
 | `index.html` | seções, textos e a ordem dos scripts. Um script no `<head>` liga as animações, garante o início no topo e guarda o `#âncora` vindo de link |
-| `css/style.css` | layout e componentes. Pontos de quebra em 960 px (menu vira botão, peças em duas por fileira), 860 px (colunas viram uma) e 520 px (celular) |
-| `tema/tema.css` | as cores dos dois temas em variáveis, o seletor sol/lua e a troca em círculo. No alto, num bloco à parte, as paletas da Homio e da Stonera e as cores dos cartões do case e da chamada, iguais nos dois temas |
-| `tema/tema.js` | escolhe o tema antes do primeiro quadro, guarda a escolha (`homio-stones:tema`) e avisa os outros arquivos (evento `homio:tema`) |
+| `css/style.css` | layout e componentes. Pontos de quebra em 960 px (menu vira botão, peças em duas por fileira), 860 px (colunas viram uma) e 520 px (celular). Abaixo de 320 px a barra aperta aos poucos, sem ponto de quebra novo. No fim, os blocos de "reduzir movimento", alto contraste e impressão |
+| `tema/tema.css` | as cores dos dois temas em variáveis, o seletor sol/lua e a troca em círculo. No alto, num bloco à parte, as paletas da Homio e da Stonera e as cores dos cartões do case e da chamada, iguais nos dois temas. O tema escuro vale só na tela (`@media screen`): no papel, sempre o claro |
+| `tema/tema.js` | escolhe o tema antes do primeiro quadro, guarda a escolha (`homio-stones:tema`) e avisa os outros arquivos (evento `homio:tema`). Clique no seletor durante o círculo fica na fila: vale o último |
 | `interface/nucleo.js` | base comum: pontos de quebra, curvas, o quadro compartilhado e os avisos entre arquivos |
 | `interface/fisica.js` | molas (`H.mola`): movimento com impulso e balanço, medido por tempo |
-| `interface/rolagem.js` | recarregar começa do topo; rolagem suave até as seções |
-| `interface/navegacao.js` | menu do celular, aba da seção na tela e o traço roxo que desliza até ela |
+| `interface/rolagem.js` | recarregar começa do topo; voltar pelo navegador retoma a leitura (o lugar fica na memória da aba, `homio-stones:rolagem:<entrada>`); rolagem suave até as seções |
+| `interface/navegacao.js` | menu do celular (pelo teclado, o foco entra no menu ao abrir e ele fecha quando o foco sai), aba da seção na tela e o traço roxo que desliza até ela |
 | `interface/cena.js` | o que segue a rolagem: cabeçalho, anel de leitura, brilho do fundo, hero e a linha do trilho |
 | `interface/pecas.js` | as peças do Desafio, que se assentam conforme a leitura |
 | `interface/beneficios.js` | a moldura dos Benefícios: cria o botão de cada item e o painel, e faz o ícone voar ao abrir e fechar |
@@ -66,7 +66,7 @@ Atributos que ligam comportamento direto no HTML:
 | `data-adaptar` | desliza até o lugar novo quando o layout muda; `data-adaptar="moldura"` só serve de referência |
 | `data-luz` | uma luz suave segue o cursor dentro do elemento |
 | `data-ima` | o botão segue um pouco o mouse e volta macio |
-| `data-contar` | o número conta do zero ao aparecer; o desenho da `.metrica` lê o valor em `--n` |
+| `data-contar` | o número conta do zero quando o bloco dele (o `data-revelar` mais próximo) aparece; o desenho da `.metrica` lê o valor em `--n` |
 | `data-tema-alternar` | transforma o botão em seletor de tema |
 | `class="traco"` | ícone que se desenha ao aparecer; cada traço leva `pathLength="1"` |
 
@@ -88,6 +88,7 @@ Valem para qualquer mudança nova. As que têm mais contexto estão em
 | Recarregar volta ao topo; o fundo de partículas continua de onde estava | Defeitos do 1º vídeo |
 | Redimensionar não dá tranco: a leitura fica no lugar e os blocos deslizam | Defeito do 2º vídeo |
 | "Reduzir movimento" do sistema é respeitado: tudo aparece parado e visível | Acessibilidade |
+| Sem JavaScript e no papel, a página também se lê inteira: o que só aparece com a classe `js`, com `.visivel` ou com a rolagem ganha o estado final em `html:not(.js)` e em `@media print` | Tarefas 0.19 e 0.20, de 14/12 |
 | Cada marca no seu território: a Homio no topo, nas seções do produto e na chamada final (roxo e azul do símbolo, curva, Montserrat); a Stonera no case (marinho, dourado e o selo dela); as duas juntas no logo e no selo "Homio × Stonera" | Pedido do usuário em 11/12 ([decisão](decisoes/marca-homio-stonera.md)) |
 | Título principal em Playfair Display, a letra da Stonera, com o destaque em itálico; o nome da Stonera e os números do case também; o resto em Montserrat | Substituiu a Young Serif do teste de 08/12, que não era de nenhuma das marcas ([decisão](decisoes/marca-homio-stonera.md)) |
 | Cada sistema numa pasta própria (`tema/`, `interface/`), sem build; a página abre direto do arquivo | Facilita entregar ao site da Homio |
@@ -103,6 +104,46 @@ Valem para qualquer mudança nova. As que têm mais contexto estão em
 ---
 
 ## 4. O que mudou por último
+
+**14/12/2026, de manhã, no computador `paulo`.** Correção dos defeitos da
+varredura de 11/12, a pedido do usuário: todos os livres e ao alcance deste
+computador, sem corrigir o que aparecesse no caminho (isso virou tarefa).
+Fecharam doze. A estrutura ficou igual: mesmo HTML (só um comentário mudou),
+âncoras e pontos de quebra.
+
+| Tarefa | O que era | Como ficou |
+|---|---|---|
+| 0.8 | No Firefox, os anéis do case e o anel de leitura ficavam sempre cheios | As três contas de `stroke-dashoffset` terminam em `* 1px` (`css/style.css`). Era também o "87% completando toda a volta", anotado pelo usuário em 12/12 |
+| 0.10 | Menu compacto pelo teclado: o Tab saía do menu e ele ficava aberto | Aberto pelo teclado, o foco vai à primeira aba; quando o foco sai do cabeçalho, o menu fecha (`interface/navegacao.js`) |
+| 0.11 | Celular deitado e baixo: o fim do menu ficava fora da tela | O menu tem altura máxima e rola por dentro (`css/style.css`) |
+| 0.12 | No celular, os três números do case contavam juntos, antes de aparecerem | Cada número conta quando o bloco dele aparece (`interface/revelar.js`) |
+| 0.13 | Abaixo de 320 px úteis, a página rolava para o lado e o texto do botão final saía do botão | A barra aperta aos poucos abaixo de 320 px e cabe até 256 px; o botão final ganhou folga e, se preciso, quebra em duas linhas (em 280 px quebra). O selo das marcas ainda não cabe ali (0.28) |
+| 0.15 | Dois cliques seguidos no seletor de tema: o segundo se perdia | Um círculo por vez; o clique feito no meio fica na fila e vale o último (`tema/tema.js`). Medido com cliques a 140, 450 e 1300 ms e com o mouse de verdade |
+| 0.16 | Faltava rodar quatro casos | Rodaram todos; o que acusaram virou 0.29 a 0.32 |
+| 0.19 | Impressão: papel em branco no tema escuro e desenhos por fazer | No papel vale sempre o tema claro (`@media screen` em volta do escuro, no `tema/tema.css`) e tudo sai desenhado (`@media print` do `css/style.css`). O que ainda sai errado no papel está na 0.33 |
+| 0.20 | Sem JavaScript no celular não havia navegação, e o seletor de tema não respondia | Sem a classe `js`, as abas ficam à vista embaixo do logo até 960 px, e o botão do menu e o seletor de tema não aparecem |
+| 0.21 | # malformado no endereço dava erro no console | `H.porId` devolve `null` sem erro (`interface/nucleo.js`) |
+| 0.23 | Voltar pelo navegador abria a página no topo | O `interface/rolagem.js` guarda a rolagem ao sair e retoma em "Voltar" e "Avançar"; recarregar segue no topo |
+| 0.24 | Ferramentas não rodavam em pasta com espaço no nome | Aspas no caminho do perfil em `varrer.ps1`, `conferir.ps1`, `casos.ps1` e `fotos.ps1`. O PowerShell 7 tinha o mesmo defeito; as cinco ferramentas rodaram de uma pasta com espaço |
+
+Da 0.26 fechou só a parte do Firefox: o `varrer-firefox.ps1` aceita
+`-Firefox "caminho"` e procura também o da Loja. Ficaram abertas a 0.17
+(celulares de verdade), a 0.18 (decisão do usuário), a 0.25 (espera a 0.4) e
+o resto da 0.26 (é no computador `opera`).
+
+Ferramentas: o `casos.ps1` ganhou `-Prazo`, reabre o Chrome quando uma página
+trava, mede os dois cliques também com o mouse de verdade, a volta pelo
+navegador nas duas situações e a página sem JavaScript em três larguras, e
+fotografa as folhas impressas com o `scripts/varrer/pdf-foto.ps1`, novo.
+
+Conferido no Chrome 158 e no Firefox 162: `conferir.ps1` com 32 de 32 itens;
+`casos.ps1` com 25 de 28 medidas certas (as três que acusam são achados do caminho: 0.29, 0.30 e 0.31); `varrer.ps1` com 142 achados, os
+mesmos da medida de base, e `varrer-firefox.ps1` com 128 (eram 149:
+saíram o botão final cortado em 320 px e uma falha passageira em 860 px).
+Todos já conhecidos: alarmes falsos da própria varredura depois do ajuste de
+marca (0.27) e o selo estreito (0.28). Sete achados do caminho
+ficaram anotados, sem correção, a pedido do usuário (0.27 a 0.33). Falta o
+olhar de gente no que mudou (0.2).
 
 **11/12/2026, à noite, no computador `opera`.** Marca conjunta da Homio e
 da Stonera, a pedido do usuário: "o branding parecer o mais conectado
@@ -248,6 +289,14 @@ No Opera, pelo Live Server, nos dois temas:
   lugar e os blocos deslizam (as peças passam de 4 para 2 e 1 por fileira).
 - Trocar o tema no seletor: o tema novo abre em círculo e continua ao recarregar.
 - Celular: o menu abre, some em degradê embaixo, tocar num link fecha e Esc fecha.
+  Deitado e baixo, o menu rola por dentro até o botão. Pelo teclado, Enter no
+  botão leva o foco ao primeiro item, e sair do menu com Tab fecha.
+- Dois cliques seguidos no seletor de tema: o círculo termina e a página volta
+  ao tema de antes.
+- Sair pelo botão final e voltar pelo navegador: a leitura continua onde estava.
+- Imprimir (Ctrl+P) em qualquer tema: sai no claro, com tudo desenhado.
+- Com o JavaScript desligado: tudo parado e visível; até 960 px as abas ficam
+  à vista embaixo do logo, sem o botão do menu nem o seletor de tema.
 - Link direto para uma seção (ex.: `index.html#case-stonera`): rola até ela com animação.
 - "Reduzir movimento" ligado (Windows: Configurações > Acessibilidade > Efeitos
   visuais > Efeitos de animação, desligado): tudo parado, peças alinhadas.
@@ -262,8 +311,9 @@ Ferramentas, em `scripts/`:
 | `scripts/resumo/resumo-pdf.ps1` | transforma o resumo do dia em Markdown no PDF, pelo Chrome. Roda no PowerShell 5.1 e no 7, com espaço no caminho |
 | `scripts/conferir/conferir.ps1` | roda o roteiro desta seção sozinho, no Chrome sem janela: 32 itens nos dois temas, com o que mediu. Servidor local no lugar do Live Server; relatório e fotos em `.tmp/conferir/` |
 | `scripts/varrer/varrer.ps1` | varredura de defeitos em nove larguras e dois temas: transbordo, texto cortado, elemento que não apareceu, contraste, alvo de toque, foco do teclado (com Tab de verdade), erros e estrutura. `-Fotos` guarda a página inteira; `-Js` roda algo antes (ex.: abrir um painel); `-Altura 375` testa tela baixa. Relatório em `.tmp/varrer/` |
-| `scripts/varrer/varrer-firefox.ps1` | a mesma varredura no Firefox, por um servidor local. Não confere a marca de foco (sem janela, o Firefox nunca está em foco). `-Perguntar "expressão"` só mede algo em cada largura. Relatório e fotos em `.tmp/varrer-firefox/` |
-| `scripts/varrer/casos.ps1` | situações de uso no Chrome: menu pelo teclado, celular deitado, números do case, dois cliques no tema, impressão, voltar pelo navegador, sem JavaScript e outras. `-Lista` mostra os casos, `-So` escolhe, `-Site` usa o endereço publicado, `-Janela` abre o Chrome à vista. Relatório em `.tmp/varrer/casos.txt` |
+| `scripts/varrer/varrer-firefox.ps1` | a mesma varredura no Firefox, por um servidor local. Não confere a marca de foco (sem janela, o Firefox nunca está em foco). `-Perguntar "expressão"` só mede algo em cada largura. `-Firefox "caminho"` escolhe o Firefox; sem isso, procura o da instalação comum e o da Loja. Relatório e fotos em `.tmp/varrer-firefox/` |
+| `scripts/varrer/casos.ps1` | situações de uso no Chrome: menu pelo teclado, celular deitado, números do case, dois cliques no tema (também com o mouse de verdade), impressão, voltar pelo navegador (página devolvida e página aberta de novo), sem JavaScript em três larguras e outras. `-Lista` mostra os casos, `-So` escolhe, `-Site` usa o endereço publicado, `-Janela` abre o Chrome à vista, `-Prazo` diz quantos segundos esperar por uma resposta antes de dar a página por travada (aí o Chrome é reaberto e os casos seguintes rodam). Relatório em `.tmp/varrer/casos.txt`; fotos e os PDFs da impressão na mesma pasta |
+| `scripts/varrer/pdf-foto.ps1` | uma foto de cada folha de um PDF, pelo leitor do próprio Windows, sem instalar nada. O caso `imprimir` usa para mostrar o papel. Roda no Windows PowerShell 5.1 (`powershell`, não `pwsh`) |
 | `scripts/conferir-vercel.ps1` | o que vai para a Vercel, sem abrir navegador: confere se tudo que a página pede está no git com o nome exato e não foi barrado pelo `.vercelignore`, lista o que sobe e diz se a página está fora da busca |
 | `scripts/sonda/*.cjs` | sondas em Node com Puppeteer, para quando o PowerShell 7 não está à mão (`npm install` na pasta, uma vez). `sonda.cjs` fotografa cada seção em várias larguras e temas e mede transbordo, texto cortado e erros; `sonda2.cjs` roda situações de uso (cabeçalho estreito, sem JavaScript, impressão, # quebrado, dois cliques no tema, mouse, cores forçadas, reduzir movimento, teclado); `sonda3.cjs` amplia os desenhos do case, volta pelo navegador, mede a rolagem com o processador freado e filma a entrada da marca (`marca`: selo do topo e veios do case); `sonda-impressao.cjs` mostra como a página sai impressa sem fundo. Fotos e relatórios em `.tmp/sonda*/` |
 | `scripts/marca/reduzir-imagem.cjs` | reduz uma imagem da marca ao tamanho de uso, pelo Chrome: corta a margem transparente e reduz em etapas, para o traço não serrilhar. `--quadrado` para o ícone da aba. Usa o Puppeteer de `scripts/sonda/` |
@@ -305,16 +355,23 @@ Exemplos de uso estão no comentário do topo de cada uma.
 - **Rodadas longas no PowerShell do Claude.** A janela de PowerShell que o
   Claude usa cortou a conferência no meio, sem erro do script. Rode pelo
   terminal do VS Code ou em segundo plano.
+- **Hora de Brasília no Git Bash.** `TZ=America/Sao_Paulo date` devolve a
+  hora de Londres (UTC): o Git Bash não tem a tabela de fusos e ignora o nome.
+  O relógio do computador `paulo` já está em Brasília: use `date` puro, ou a
+  hora dos commits (`git log --date=iso`), para a linha do tempo do resumo.
 - **Espaço no caminho do projeto.** No computador `opera` a pasta é
-  `Desktop\Nova pasta\Homestones`. No PowerShell 5.1, o `Start-Process` dos
-  scripts passa `--user-data-dir` sem aspas, o Chrome cria `Desktop\Nova`
-  como perfil e a varredura diz que ele "não abriu a porta de depuração"
-  ([TAREFAS.md](TAREFAS.md), 0.24). Se aparecer uma pasta `Nova` solta no
-  Desktop, é isso: pode apagar.
+  `Desktop\Nova pasta\Homestones`. O `Start-Process` (no PowerShell 5.1 e no
+  7) não põe aspas nos argumentos: caminho que vai para o navegador leva
+  aspas escritas à mão, como em `"--user-data-dir=`"$perfil`""`. Sem elas, o
+  Chrome cria `Desktop\Nova` como perfil e a ferramenta diz que ele "não
+  abriu a porta de depuração". Corrigido em 14/12 nas quatro ferramentas; se
+  ainda houver uma pasta `Nova` solta no Desktop, é resto disso: pode apagar.
 - **PowerShell 5.1 não serve.** `conferir.ps1`, `casos.ps1` e
   `varrer-firefox.ps1` usam `Start-ThreadJob`, que só existe no 7, e
   `varrer.ps1` estoura memória no `ConvertTo-Json` do 5.1. Sem o 7, use as
-  sondas de `scripts/sonda/` (precisam só de Node e Chrome).
+  sondas de `scripts/sonda/` (precisam só de Node e Chrome). As sondas não
+  acompanharam as mudanças de 14/12 nos casos (impressão, voltar, sem
+  JavaScript): o que vale é o `casos.ps1`.
 - **Puppeteer neste Chrome.** `page.waitForFunction` nunca resolveu no Chrome
   159 sem janela; as sondas esperam com um laço de `page.evaluate`. O `clip` do
   `page.screenshot` conta da página inteira, não da tela: para fotografar uma
@@ -328,6 +385,39 @@ Exemplos de uso estão no comentário do topo de cada uma.
   suspeita é a âncora de rolagem do próprio Chrome (`overflow-anchor`), que
   está ligada e pode brigar com o `interface/adaptacao.js`: testar com
   `overflow-anchor: none` no `html`.
+- **Durante o círculo do tema, o clique cai no `<html>`.** Enquanto a troca
+  de tema roda (850 ms), o navegador mostra uma foto da página e nenhum
+  elemento responde ao mouse: o clique chega ao `<html>`.
+  `::view-transition { pointer-events: none }` não resolve (testado em 14/12).
+  O `tema/tema.js` ouve o clique no documento, vê se caiu em cima do seletor e
+  guarda o pedido para o fim do círculo. Nunca começar um círculo com outro
+  rodando.
+- **`calc()` sem unidade em `stroke-dashoffset`.** O Chrome aceita; o Firefox
+  recusa a regra inteira e o traço fica cheio. Toda conta ali termina em
+  `* 1px` (anéis do case e anel de leitura).
+- **Impressão e sem JavaScript são CSS à parte.** Estado novo que esconde algo
+  até a rolagem chegar (`.js ...:not(.visivel)`, estilo posto pelo JS) precisa
+  do estado final no `@media print` do `css/style.css`, com `!important`; e o
+  que só funciona com JS se esconde com `html:not(.js)`. O caso `imprimir`
+  mede e fotografa as folhas; o `sem-js` fotografa em 390, 900 e 1440 px.
+- **Transição também vale na impressão.** Sem `transition: none` no
+  `@media print`, o que muda com a mídia sai no meio do caminho (os blocos
+  saíam invisíveis mesmo com `opacity: 1 !important`).
+- **O menu compacto rola por dentro.** Até 960 px ele tem altura máxima (a
+  tela menos a barra) e `overflow-y: auto`; os itens levam `flex: none` para
+  não encolherem. No celular deitado, é assim que se chega ao botão.
+- **Abaixo de 320 px, a barra aperta por conta.** O respiro, o vão e a letra
+  do logo usam `clamp()` com `(320px - 100vw)`: de 320 px para cima dá o valor
+  de sempre; o mínimo chega em 300 px. Não trocar por ponto de quebra.
+- **A varredura tem achados conhecidos.** Desde o ajuste de marca, o
+  `varrer.ps1` e o `varrer-firefox.ps1` acusam contraste nos cartões do case
+  e da chamada no tema claro (não enxergam o fundo em degradê) e o título
+  "cortado" pela folga do itálico. Não são defeitos da página
+  ([TAREFAS.md](TAREFAS.md), 0.27). Compare com a rodada anterior, em vez de
+  esperar zero.
+- **PDF não vira imagem sozinho.** O Chrome e o Firefox sem janela não
+  fotografam um PDF, e aqui não há Ghostscript. O `scripts/varrer/pdf-foto.ps1`
+  usa o leitor do Windows, e só roda no Windows PowerShell 5.1.
 - **Primeiro passo do trilho.** Antes do trilho, o alvo da linha fica um pouco
   abaixo de 0, para o passo 1 (marco 0) não acender ao carregar.
 - **A linha do trilho cresce, não estica.** Ela muda de altura em vez de usar

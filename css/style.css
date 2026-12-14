@@ -297,11 +297,21 @@ p  { margin: 0 0 16px; color: var(--texto-suave); }
 }
 .header.menu-aberto::after { opacity: 0; }
 
-.header__inner { height: var(--header-h); display: flex; align-items: center; gap: 16px; }
+/* Abaixo de 320 px de janela (celular dobrável fechado, janela muito estreita),
+   a barra aperta para o botão do menu não sair da tela: o respiro dos lados, o
+   vão entre o logo e os controles e a letra do logo encolhem aos poucos e
+   chegam ao mínimo em 300 px. De 320 px para cima, nada muda. */
+.header__inner {
+  height: var(--header-h);
+  display: flex;
+  align-items: center;
+  gap: clamp(4px, 16px - (320px - 100vw) * 0.6, 16px);
+  padding-inline: clamp(12px, 20px - (320px - 100vw) * 0.4, 20px);
+}
 /* O respiro em cima e embaixo dá 44 px de altura para o dedo, sem mudar o desenho */
 /* Abaixo de 400 px o logo aperta um pouco (vão e espaço entre as letras do
    "Stones"), em vez de empurrar o botão do menu para fora da tela */
-.logo { display: flex; align-items: center; gap: clamp(6px, 4vw - 6px, 10px); margin-right: auto; padding: 7px 0; font-size: 1.05rem; white-space: nowrap; }
+.logo { display: flex; align-items: center; gap: clamp(6px, 4vw - 6px, 10px); margin-right: auto; padding: 7px 0; font-size: clamp(0.8125rem, 1.05rem - (320px - 100vw) * 0.19, 1.05rem); white-space: nowrap; }
 /* O nome junta as duas marcas: "Homio" na letra da Homio, e "Stones" do jeito
    que a Stonera escreve o nome dela (serifa, caixa alta espaçada, dourado) */
 .logo__nome { font-weight: 700; letter-spacing: -0.01em; }
@@ -324,12 +334,16 @@ p  { margin: 0 0 16px; color: var(--texto-suave); }
 .header__acoes {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: clamp(6px, 12px - (320px - 100vw) * 0.3, 12px); /* 12 px; aperta abaixo de 320 px, como a barra */
   height: 28px;
   margin-left: 6px;
   padding-left: 22px;
   border-left: 1px solid var(--borda);
 }
+
+/* Sem JavaScript, o seletor de tema e o botão do menu não fazem nada: o grupo
+   não aparece (no celular, as abas ficam à vista: ver o menu compacto) */
+html:not(.js) .header__acoes { display: none; }
 
 /* Entrada: o cabeçalho desce ao abrir a página */
 .js:not(.pronto) .header { opacity: 0; }
@@ -1069,17 +1083,19 @@ html:not(.js) .trilho__linha { display: none; }
 .arte circle,
 .arte line { fill: none; stroke-width: 5; stroke-linecap: round; }
 .arte .arte__fundo { stroke: var(--case-trilho); }
-/* Anel: a parte cheia é a porcentagem (começa no alto, como relógio) */
+/* Anel: a parte cheia é a porcentagem (começa no alto, como relógio).
+   A conta leva "* 1px": sem unidade, o Firefox recusa o calc() nesta
+   propriedade e o anel fica sempre cheio. */
 .arte .arte__valor {
   stroke: var(--case-ouro);
   stroke-dasharray: 100;
-  stroke-dashoffset: calc(100 - var(--n, 0));
+  stroke-dashoffset: calc((100 - var(--n, 0)) * 1px);
   transform: rotate(-90deg);
   transform-origin: 26px 26px;
   transition: stroke-dashoffset 1.6s var(--ease-saida) calc(var(--atraso, 0ms) + 0.25s);
 }
 /* Relógio: o arco e o ponteiro andam os minutos numa volta de 60 */
-.arte--relogio .arte__valor { stroke-dashoffset: calc(100 - var(--n, 0) * 100 / 60); }
+.arte--relogio .arte__valor { stroke-dashoffset: calc((100 - var(--n, 0) * 100 / 60) * 1px); }
 .arte .arte__ponteiro {
   stroke: var(--case-texto);
   stroke-width: 2.5;
@@ -1426,7 +1442,7 @@ html:not(.js) .trilho__linha { display: none; }
   stroke: var(--destaque);
   stroke-width: 2;
   stroke-dasharray: 1;
-  stroke-dashoffset: calc(1 - var(--lido, 0));
+  stroke-dashoffset: calc((1 - var(--lido, 0)) * 1px); /* com unidade, pelo Firefox (ver .arte__valor) */
 }
 .topo:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 @media (hover: hover) {
@@ -1456,6 +1472,12 @@ html:not(.js) .trilho__linha { display: none; }
     align-items: stretch;
     gap: 4px;
     padding: 10px 20px 44px;
+    /* Em tela baixa (celular deitado) o menu não cabe inteiro: rola por
+       dentro, sem levar a página junto */
+    max-height: calc(100vh - var(--header-h));
+    max-height: calc(100dvh - var(--header-h));
+    overflow-y: auto;
+    overscroll-behavior: contain;
     background-color: var(--menu-fundo);
     -webkit-backdrop-filter: blur(22px) saturate(180%);
     backdrop-filter: blur(22px) saturate(180%);
@@ -1484,6 +1506,7 @@ html:not(.js) .trilho__linha { display: none; }
   }
   .nav a:not(.btn),
   .nav .btn {
+    flex: none; /* com o menu rolando por dentro, os itens não encolhem */
     opacity: 0;
     translate: 0 -8px;
     transition:
@@ -1505,6 +1528,41 @@ html:not(.js) .trilho__linha { display: none; }
   .nav a[aria-current]:not(.btn) { color: var(--destaque); }
   .nav .btn { margin-top: 16px; }
 
+  /* Sem JavaScript não há quem abra o menu: as abas ficam à vista, numa
+     fileira sob o logo, e a barra deixa de acompanhar a rolagem, para não
+     cobrir a leitura (o botão do menu some junto com o seletor de tema: ver
+     .header__acoes) */
+  html:not(.js) .header { position: static; }
+  html:not(.js) .header__inner { height: auto; flex-wrap: wrap; row-gap: 0; padding-top: 14px; padding-bottom: 6px; }
+  html:not(.js) .nav {
+    position: static;
+    flex: 1 0 100%;
+    flex-flow: row wrap;
+    align-items: center;
+    gap: 0 4px;
+    max-height: none;
+    margin: 6px -14px 0;
+    padding: 0;
+    overflow: visible;
+    background: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    -webkit-mask-image: none;
+    mask-image: none;
+    visibility: visible;
+    opacity: 1;
+    clip-path: none;
+    transform: none;
+  }
+  html:not(.js) .nav a:not(.btn),
+  html:not(.js) .nav .btn { opacity: 1; translate: none; }
+  html:not(.js) .nav .btn { margin: 6px 14px; }
+  /* A barra ficou mais alta: a curva atrás do título sobe junto, sem sair do lugar */
+  html:not(.js) .hero::before {
+    top: calc(var(--header-h) * -1 - 140px);
+    --curva-y: calc(37.5vh - 112.5vw + 140px);
+  }
+
   /* As quatro peças do Desafio não cabem lado a lado: duas por fileira */
   .dores { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
@@ -1519,7 +1577,10 @@ html:not(.js) .trilho__linha { display: none; }
 
 /* Celular */
 @media (max-width: 520px) {
-  .cta .btn { width: 100%; }
+  /* O botão ocupa a largura toda e o texto fica no meio: o respiro dos lados
+     pode ser pequeno, e o texto cabe também nas telas mais estreitas (se nem
+     assim couber, quebra em duas linhas em vez de sair do botão) */
+  .cta .btn { width: 100%; padding-inline: 8px; white-space: normal; text-align: center; }
   .dores { grid-template-columns: 1fr; }
   .beneficios { grid-template-columns: 1fr; }
   /* A moldura fica alta (seis itens empilhados): o desenho do fundo desce para baixo do texto */
@@ -1579,7 +1640,40 @@ html:not(.js) .trilho__linha { display: none; }
   .topo { display: none; }
   .peca { translate: none; rotate: none; }
   /* Os cartões do case e da chamada têm texto claro no fundo de marca:
-     o fundo vai junto para o papel, senão o texto some */
+     o fundo vai junto para o papel, senão o texto some. O mesmo vale para o
+     ícone branco dos Benefícios e para o trilho da Solução. */
   .case,
-  .cta__inner { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .cta__inner,
+  .beneficios__icone,
+  .trilho { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+  /* O papel não rola nem espera: tudo sai como se a página já tivesse sido
+     lida até o fim (o tema é sempre o claro, ver tema/tema.css). Sem transição
+     nem animação, para nada sair pela metade. */
+  *,
+  *::before,
+  *::after { transition: none !important; animation: none !important; }
+  .hero__inner { opacity: 1 !important; transform: none !important; } /* some conforme a rolagem (cena.js) */
+  .rotulo::before { transform: none !important; }
+  .parceria--assinatura :is(.parceria__marca, .parceria__x) { opacity: 1 !important; transform: none !important; }
+  .traco :is(path, circle, rect),
+  .case__veios path,
+  .quadro__borda rect { stroke-dashoffset: 0 !important; }
+  .arte .arte__valor { stroke-dashoffset: calc((100 - var(--n, 0)) * 1px) !important; }
+  .arte--relogio .arte__valor { stroke-dashoffset: calc((100 - var(--n, 0) * 100 / 60) * 1px) !important; }
+  .arte .arte__ponteiro { rotate: calc(var(--n, 0) * 1turn / 60) !important; }
+  .arte__barra--depois { scale: none !important; }
+  .beneficios__icone { scale: 1 !important; }
+  /* Trilho: a linha vai do primeiro ao último passo, sem depender da medida
+     da tela (--curso), e todos os passos saem acesos */
+  .js .trilho::before { bottom: 20px; height: auto; }
+  .trilho__linha { bottom: 20px; height: auto; filter: none; }
+  .trilho li::before,
+  .trilho li.ativo::before {
+    background: var(--system);
+    border-color: var(--system);
+    color: #fff;
+    box-shadow: none;
+    transform: none;
+  }
 }

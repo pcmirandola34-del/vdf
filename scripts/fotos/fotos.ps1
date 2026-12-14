@@ -60,7 +60,7 @@ $porta = 9333
 $perfil = Join-Path $saida 'perfil'
 $proc = Start-Process -FilePath $chrome -PassThru -ArgumentList @(
   '--headless=new', '--disable-gpu', '--hide-scrollbars', '--no-first-run',
-  "--remote-debugging-port=$porta", "--user-data-dir=$perfil", '--window-size=1440,900', 'about:blank')
+  "--remote-debugging-port=$porta", "--user-data-dir=`"$perfil`"", '--window-size=1440,900', 'about:blank')
 try {
   $alvo = $null
   for ($i = 0; $i -lt 60 -and -not $alvo; $i++) {

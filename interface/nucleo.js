@@ -37,9 +37,11 @@
 
   H.limitar = (v, min, max) => Math.min(max, Math.max(min, v));
 
-  // "#secao" de um link → o elemento (aceita acentos codificados no endereço)
+  // "#secao" de um link → o elemento (aceita acentos codificados no endereço).
+  // Um # malformado (link colado pela metade, como "#%E0%A4%A") não acha nada, sem erro.
   H.porId = (hash) => {
-    const id = decodeURIComponent((hash || '').replace(/^#/, ''));
+    let id = (hash || '').replace(/^#/, '');
+    try { id = decodeURIComponent(id); } catch (e) { return null; }
     return id ? document.getElementById(id) : null;
   };
 

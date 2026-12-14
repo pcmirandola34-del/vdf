@@ -7,8 +7,9 @@
 //     "esquerda" vem da esquerda; "zoom" cresce; "desfoque" sai do borrado.
 //     Vizinhos que chegam juntos entram em sequência, de cima para baixo e da
 //     esquerda para a direita. (Estilos em interface/interface.css.)
-//   - data-contar: o número do case conta do zero ao aparecer (só se o texto
-//     tiver número de verdade: "87%", "+32%", "15 min"; "XX" fica como está).
+//   - data-contar: o número do case conta do zero quando o bloco dele (o
+//     data-revelar mais próximo) aparece (só se o texto tiver número de
+//     verdade: "87%", "+32%", "15 min"; "XX" fica como está).
 //     O valor final também vai para --n na .metrica: é o que o desenho ao lado
 //     (anel, barras, relógio) usa para se completar junto com a contagem. Basta
 //     trocar o número no texto que o desenho acompanha.
@@ -57,7 +58,11 @@
   function revelar(el, atraso) {
     if (atraso) el.style.setProperty('--atraso', atraso + 'ms');
     el.classList.add('visivel');
-    el.querySelectorAll('[data-contar]').forEach((n) => setTimeout(() => contar(n), atraso + 250));
+    // Cada número conta quando o bloco dele aparece (a .metrica), junto com o
+    // desenho ao lado, e não quando o cartão em volta desponta na tela
+    el.querySelectorAll('[data-contar]').forEach((n) => {
+      if (n.closest('[data-revelar]') === el) setTimeout(() => contar(n), atraso + 250);
+    });
     // Terminada a entrada, tira o atraso: os efeitos de hover respondem na hora
     setTimeout(() => el.style.removeProperty('--atraso'), atraso + 1400);
   }
