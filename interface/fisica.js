@@ -17,8 +17,8 @@
 //
 // Todas as molas andam num laço só, medido por tempo (igual em telas de 60 e
 // de 144 Hz), que para sozinho quando todas chegam. Quem pede "reduzir
-// movimento" vê o valor ir direto ao alvo. Usado por cena.js (a linha do
-// trilho) e por pecas.js (as peças do Desafio).
+// movimento" vê o valor ir direto ao alvo. Usado por bundle.js (a inclinação
+// da pilha de chapas do topo).
 
 (() => {
   'use strict';

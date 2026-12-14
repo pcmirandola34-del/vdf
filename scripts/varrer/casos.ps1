@@ -25,6 +25,15 @@
 # O relatório sai no terminal e em .tmp/varrer/casos.txt; o PDF da impressão e
 # a foto sem JavaScript, em .tmp/varrer/. Sai com código 1 se houver defeito.
 # O que roda dentro da página está em casos.js, nesta pasta.
+#
+# ATENÇÃO (14/12/2026): os casos foram escritos para a página de antes da
+# landing e não foram refeitos, porque precisam do PowerShell 7, que o
+# computador `opera` não tem. Quatro deixaram de ter o que medir
+# (painel-deitado, moldura-parada, esc-longe e fonte-do-titulo: a moldura dos
+# Benefícios e a Playfair saíram da página) e o imprimir ainda procura o
+# trilho. Os outros são gerais, mas ninguém rodou na página de agora. Falta
+# refazer: TAREFAS.md, 0.34. Enquanto isso, as mesmas situações estão nas
+# sondas (scripts/sonda/sonda2.cjs e sonda3.cjs; ENTREGA.md, seção 5).
 
 param(
   [string]$So,
@@ -37,6 +46,7 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
+Write-Warning 'Casos da pagina antiga, de antes da landing de 14/12/2026: painel-deitado, moldura-parada, esc-longe e fonte-do-titulo nao tem mais o que medir. As mesmas situacoes estao nas sondas de scripts/sonda/ (ENTREGA.md, secao 5; TAREFAS.md, 0.34).'
 
 $ferramenta = $PSScriptRoot
 $raiz = Split-Path (Split-Path $ferramenta)

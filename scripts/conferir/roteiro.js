@@ -6,6 +6,11 @@
 // { ok, detalhe }, com o que mediu. O conferir.ps1 chama uma por uma e faz o
 // que só o navegador de fora consegue: recarregar, mudar o tamanho da janela,
 // ligar "reduzir movimento", abrir outra aba.
+//
+// ATENÇÃO (14/12/2026): os itens abaixo são da página de antes da landing
+// (peças do Desafio, trilho da Solução, moldura dos Benefícios, Playfair).
+// Falta refazer para a página de agora: TAREFAS.md, 0.34. Enquanto isso,
+// quem confere são as sondas de scripts/sonda/.
 (() => {
   'use strict';
 

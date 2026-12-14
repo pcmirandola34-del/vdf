@@ -6,49 +6,44 @@
    outro no seletor do cabeçalho. Claro é o padrão, como no site da Homio.
 
    Toda cor nova da página entra aqui, nos DOIS temas.
+
+   Cenas escuras: o topo, a faixa do case e o cartão de agendar são escuros
+   nos dois temas, como no site da Homio. Quem tem class="cena-escura" recebe
+   as cores do tema escuro, qualquer que seja o tema da página.
    ═══════════════════════════════════════════════════════ */
 
 /* Cores com tipo registrado: quando o tema muda com a página aberta (pelo
    sistema ou por outra aba), elas passam de uma para a outra em transição,
-   em vez de trocar de uma vez. No seletor, a troca é um círculo (fim do arquivo). */
+   em vez de trocar de uma vez. No seletor, a troca é um círculo (fim do arquivo).
+   O cabeçalho usa a mesma transição ao passar de uma cena escura para uma
+   seção clara (css/style.css). */
 @property --fundo          { syntax: "<color>"; inherits: true; initial-value: #f9fafb; }
 @property --superficie     { syntax: "<color>"; inherits: true; initial-value: transparent; }
 @property --borda          { syntax: "<color>"; inherits: true; initial-value: transparent; }
 @property --borda-forte    { syntax: "<color>"; inherits: true; initial-value: transparent; }
 @property --texto          { syntax: "<color>"; inherits: true; initial-value: #191919; }
+@property --texto-medio    { syntax: "<color>"; inherits: true; initial-value: #191919; }
 @property --texto-suave    { syntax: "<color>"; inherits: true; initial-value: #191919; }
 @property --destaque       { syntax: "<color>"; inherits: true; initial-value: #5417b2; }
-@property --destaque-claro { syntax: "<color>"; inherits: true; initial-value: #b57dff; }
 @property --veu            { syntax: "<color>"; inherits: true; initial-value: transparent; }
 @property --menu-fundo     { syntax: "<color>"; inherits: true; initial-value: transparent; }
 @property --topo-fundo     { syntax: "<color>"; inherits: true; initial-value: transparent; }
-@property --peca-fundo     { syntax: "<color>"; inherits: true; initial-value: transparent; }
-@property --icone-fundo    { syntax: "<color>"; inherits: true; initial-value: transparent; }
-@property --quadro-fundo   { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --cartao-fundo   { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --cartao-borda   { syntax: "<color>"; inherits: true; initial-value: transparent; }
 @property --brilho-1       { syntax: "<color>"; inherits: true; initial-value: transparent; }
 @property --brilho-2       { syntax: "<color>"; inherits: true; initial-value: transparent; }
-@property --cta-borda      { syntax: "<color>"; inherits: true; initial-value: transparent; }
-@property --ouro           { syntax: "<color>"; inherits: true; initial-value: #8a672c; }
 @property --marca-a        { syntax: "<color>"; inherits: true; initial-value: #5417b2; }
 @property --marca-b        { syntax: "<color>"; inherits: true; initial-value: #1456c9; }
-@property --curva-fundo    { syntax: "<color>"; inherits: true; initial-value: transparent; }
-@property --curva-borda    { syntax: "<color>"; inherits: true; initial-value: transparent; }
-@property --curva-brilho   { syntax: "<color>"; inherits: true; initial-value: transparent; }
 @property --tema-trilho    { syntax: "<color>"; inherits: true; initial-value: transparent; }
 @property --tema-botao     { syntax: "<color>"; inherits: true; initial-value: #fff; }
 @property --tema-icone     { syntax: "<color>"; inherits: true; initial-value: #5417b2; }
 /* 0 no claro, 1 no escuro: troca imagens (o símbolo do logo) junto com as cores */
 @property --escuro         { syntax: "<number>"; inherits: true; initial-value: 0; }
 
-/* ─── As duas marcas: cores fixas, iguais nos dois temas ───
-   A página junta a Homio e a Stonera (decisoes/marca-homio-stonera.md).
-   Homio: identidade visual nova (assets/Homio - Nova Id Visual), roxo 1 a 4 e
-   azul 1 a 3; o símbolo principal é o roxo 4 com a gota em azul 2.
-   Stonera: as variáveis do CSS de stonerastones.com (royal, sapphire,
-   quicksand, gold-deep, swan), lidas em 11/12/2026.
-   O cartão do case fala a língua da Stonera e o da chamada final, a da Homio,
-   nos dois temas: por isso as cores deles também ficam fixas aqui. */
+/* ─── Cores fixas, iguais nos dois temas ─── */
 :root {
+  /* Homio: identidade visual nova (assets/Homio - Nova Id Visual), roxo 1 a 4 e
+     azul 1 a 3; o símbolo principal é o roxo 4 com a gota em azul 2 */
   --homio-roxo1: #361577;
   --homio-roxo2: #5417b2;
   --homio-roxo3: #7639b4;
@@ -57,40 +52,67 @@
   --homio-azul2: #1456c9;
   --homio-azul3: #0187fe;
 
-  --stonera-marinho: #112250;
-  --stonera-marinho-fundo: #0a1533;   /* o marinho 82% para o preto, como o "dark-deep" deles */
-  --stonera-safira: #3c5070;
-  --stonera-ouro: #e0c58f;
-  --stonera-ouro-forte: #a8813c;
-  --stonera-creme: #f5f0e9;
+  /* Cenas escuras: os mesmos fundos do site da Homio (topo do produto, faixa
+     escura e cartão do fim da home) */
+  --cena-hero: #0a0a12;
+  --cena-case: #050505;
+  --cena-agende: #080808;
+  /* Véus sobre a foto do topo, na cor da cena */
+  --cena-veu-forte: rgba(10, 10, 18, 0.9);
+  --cena-veu: rgba(10, 10, 18, 0.8);
+  --cena-veu-leve: rgba(10, 10, 18, 0.55);
+  /* Brilho roxo no canto das cenas */
+  --cena-brilho: rgba(84, 23, 178, 0.36);
+  --agende-brilho-1: rgba(54, 21, 119, 0.62);
+  --agende-brilho-2: rgba(165, 82, 251, 0.2);
+  --botao-brilho: rgba(165, 82, 251, 0.45);   /* halo do botão roxo com o mouse em cima */
 
-  /* Cartão do case (Stonera) */
-  --case-texto: #f5f0e9;
-  --case-suave: rgba(245, 240, 233, 0.72);   /* 7,3:1 no marinho */
-  --case-ouro: #e0c58f;                       /* 9,2:1 no marinho */
-  --case-borda: rgba(224, 197, 143, 0.26);
-  --case-linha: rgba(224, 197, 143, 0.34);
-  --case-trilho: rgba(245, 240, 233, 0.16);   /* fundo dos desenhos (anel, barra de antes) */
-  --case-veio: rgba(224, 197, 143, 0.2);
-  --case-reflexo: rgba(60, 80, 112, 0.55);     /* safira, no canto de cima */
-  --case-luz: rgba(224, 197, 143, 0.12);
-  --case-sombra: rgba(10, 21, 51, 0.55);
+  /* Bundle 3D do topo: as chapas levam na face a mesma foto de pedra do fundo
+     (quartzito claro de veio dourado, do site da Homio). Aqui ficam a cor de
+     base, as bordas das chapas (a da frente na luz, a do lado na sombra), o
+     reflexo, a luz atrás, a sombra no chão e a etiqueta. */
+  --pedra-base: #d8d2c4;
+  --pedra-frente-1: rgba(255, 255, 255, 0.3);   /* luz na aresta de cima da borda */
+  --pedra-frente-2: rgba(24, 20, 14, 0.14);
+  --pedra-lado-1: rgba(12, 10, 16, 0.5);        /* a borda curta fica na sombra */
+  --pedra-lado-2: rgba(12, 10, 16, 0.64);
+  --pedra-junta: rgba(8, 7, 6, 0.86);           /* fio escuro entre uma chapa e outra */
+  --pedra-fio: rgba(255, 255, 255, 0.2);
+  --pedra-fio-topo: rgba(255, 255, 255, 0.45);
+  --pedra-reflexo: rgba(255, 255, 255, 0.34);
+  --pedra-aura: rgba(165, 82, 251, 0.22);
+  --bundle-luz: rgba(118, 57, 180, 0.3);
+  --bundle-sombra: rgba(3, 3, 6, 0.85);
+  --etiqueta-fundo: rgba(18, 18, 26, 0.9);
+  --etiqueta-borda: rgba(255, 255, 255, 0.15);
+  --etiqueta-sombra: rgba(0, 0, 0, 0.5);
+  --ok: #34d399;                               /* "Disponível agora": 9,3:1 na etiqueta */
+  --ok-halo: rgba(52, 211, 153, 0.5);
 
-  /* Cartão da chamada final (Homio): o roxo da imagem de compartilhamento do site */
-  --chamada-1: #2a0f62;
-  --chamada-2: #4a1aa3;
-  --chamada-brilho: rgba(165, 81, 251, 0.45);
-  --chamada-aurora: rgba(165, 81, 251, 0.30);
-  --chamada-borda: rgba(165, 81, 251, 0.40);
-  --chamada-texto: #ffffff;
-  --chamada-suave: rgba(255, 255, 255, 0.78);
-  --chamada-luz: rgba(255, 255, 255, 0.10);
-  --chamada-botao: #ffffff;
-  --chamada-botao-texto: #361577;            /* 13,7:1 */
-  --chamada-botao-hover: #f1e8ff;
-  --chamada-botao-halo: rgba(255, 255, 255, 0.35);
-  --chamada-selo: rgba(255, 255, 255, 0.07);
-  --chamada-selo-borda: rgba(255, 255, 255, 0.16);
+  /* Desenho da tela do catálogo da Stonera, no case: as cores do site dela
+     (stonerastones.com, lido em 14/12/2026): creme, marinho e dourado */
+  --tela-moldura: rgba(255, 255, 255, 0.14);
+  --tela-barra: #16161d;
+  --tela-ponto: rgba(255, 255, 255, 0.2);
+  --tela-endereco: rgba(255, 255, 255, 0.07);
+  --tela-endereco-texto: rgba(255, 255, 255, 0.72);
+  --tela-creme: #fcf7f5;
+  --tela-fundo: #f8f6f2;
+  --tela-caixa: #efebe6;
+  --tela-marinho: #112250;
+  --tela-texto: #1c1c1e;
+  --tela-suave: #5c6a85;
+  --tela-ouro: #a8813c;
+  --tela-ouro-claro: #cfa968;
+  --tela-linha: rgba(17, 34, 80, 0.16);
+  --tela-claro: #f5f0e9;
+  --tela-claro-suave: rgba(245, 240, 233, 0.7);
+  --tela-galpao: #24242a;                      /* fundo das fotos: o galpão atrás da chapa */
+  --tela-pedra-1: #f1ece4;
+  --tela-pedra-2: #e9e4dc;
+  --tela-veio-1: rgba(128, 120, 112, 0.42);
+  --tela-veio-2: rgba(176, 150, 110, 0.38);
+  --tela-luz: rgba(255, 255, 255, 0.55);
 }
 
 /* ─── Tema claro (padrão): brand.off e brand.dark do site ─── */
@@ -103,20 +125,17 @@
   --borda: rgba(25, 25, 25, 0.08);
   --borda-forte: rgba(25, 25, 25, 0.16);
   --texto: #191919;
-  --texto-suave: rgba(25, 25, 25, 0.68);
-  --destaque: #5417b2;           /* roxo com contraste no fundo claro */
-  --destaque-claro: #b57dff;     /* reflexo que passa pelo "à frente" */
-  /* Dourado da Stonera em texto: o "Stones" do logo e o rótulo do case (4,95:1 no fundo) */
-  --ouro: #8a672c;
-  /* As duas cores do símbolo da Homio (roxo e azul), para degradês: o "à frente",
-     a linha do trilho, os ícones dos Benefícios */
+  --texto-medio: rgba(25, 25, 25, 0.82);       /* subtítulos e frases de apoio */
+  --texto-suave: rgba(25, 25, 25, 0.68);       /* 5,9:1 no fundo */
+  --texto-eco: rgba(25, 25, 25, 0.5);          /* segunda linha do título do topo */
+  --destaque: #5417b2;           /* roxo com contraste no fundo claro: 8,9:1 */
+  /* As duas cores do símbolo da Homio (roxo e azul), para degradês: os números
+     dos Resultados e o traço da aba */
   --marca-a: #5417b2;
   --marca-b: #1456c9;
-  /* A curva do papel de parede da Homio, atrás do título: um fio roxo com brilho
-     e, do lado de fora, um véu lilás que some para baixo */
-  --curva-fundo: rgba(165, 81, 251, 0.06);
-  --curva-borda: rgba(165, 81, 251, 0.5);
-  --curva-brilho: rgba(165, 81, 251, 0.16);
+  /* Degradê do destaque em título de cena escura (só existe dentro delas) */
+  --titulo-a: #5417b2;
+  --titulo-b: #191919;
 
   /* Cabeçalho ao descer: o que passa por baixo fica embaçado, tingido por este
      véu da cor do fundo, que some em degradê (nenhuma linha marca o fim da barra) */
@@ -126,12 +145,16 @@
   --topo-fundo: rgba(249, 250, 251, 0.6);
   --topo-sombra: rgba(25, 25, 25, 0.1);
 
-  /* Peças do Desafio: cartão claro, sombra que cresce na bagunça, fundo do ícone */
-  --peca-fundo: #ffffff;
-  --peca-sombra: rgba(54, 21, 119, 0.18);
-  --icone-fundo: rgba(84, 23, 178, 0.07);
-  /* Moldura dos Benefícios: um véu claro por dentro do contorno */
-  --quadro-fundo: rgba(255, 255, 255, 0.55);
+  /* Cartões (Resultados): branco com sombra leve, como no site da Homio */
+  --cartao-fundo: #ffffff;
+  --cartao-borda: rgba(25, 25, 25, 0.09);
+  --cartao-borda-ativa: rgba(84, 23, 178, 0.3);
+  --cartao-sombra: 0 1px 3px rgba(0, 0, 0, 0.05);
+  --cartao-sombra-ativa: 0 20px 40px rgba(0, 0, 0, 0.08);
+  /* Botão de contorno e o "+" das dúvidas: fundo ao passar o mouse */
+  --toque-fundo: rgba(84, 23, 178, 0.06);
+  /* Sombra do botão roxo */
+  --botao-sombra: 0 10px 24px -14px rgba(84, 23, 178, 0.55);
 
   --aba-hover: rgba(25, 25, 25, 0.05);
   --aba-sombra: rgba(25, 25, 25, 0.14);
@@ -139,8 +162,6 @@
   --brilho-1: rgba(165, 82, 251, 0.16);
   --brilho-2: rgba(20, 86, 201, 0.08);     /* o azul do símbolo, no canto de baixo */
   --luz: rgba(84, 23, 178, 0.07);          /* luz que segue o mouse nos cartões */
-  --anel: rgba(84, 23, 178, 0.14);         /* anel do passo ativo no trilho */
-  --cta-borda: rgba(84, 23, 178, 0.18);
 
   /* Seletor de tema */
   --tema-trilho: rgba(25, 25, 25, 0.05);
@@ -156,47 +177,49 @@
 
   transition:
     --fundo 0.6s ease, --superficie 0.6s ease, --borda 0.6s ease, --borda-forte 0.6s ease,
-    --texto 0.6s ease, --texto-suave 0.6s ease, --destaque 0.6s ease, --destaque-claro 0.6s ease,
+    --texto 0.6s ease, --texto-medio 0.6s ease, --texto-suave 0.6s ease, --destaque 0.6s ease,
     --veu 0.6s ease, --menu-fundo 0.6s ease, --topo-fundo 0.6s ease,
-    --peca-fundo 0.6s ease, --icone-fundo 0.6s ease, --quadro-fundo 0.6s ease, --brilho-1 0.6s ease, --brilho-2 0.6s ease,
-    --cta-borda 0.6s ease, --ouro 0.6s ease, --marca-a 0.6s ease, --marca-b 0.6s ease,
-    --curva-fundo 0.6s ease, --curva-borda 0.6s ease, --curva-brilho 0.6s ease,
+    --cartao-fundo 0.6s ease, --cartao-borda 0.6s ease, --brilho-1 0.6s ease, --brilho-2 0.6s ease,
+    --marca-a 0.6s ease, --marca-b 0.6s ease,
     --tema-trilho 0.6s ease, --tema-botao 0.6s ease, --tema-icone 0.6s ease,
     --escuro 0.6s ease;
 }
 
-/* ─── Tema escuro. Base igual à do hero de case do site (.mivita-hero) ───
+/* ─── Tema escuro e cenas escuras. Base igual à do topo do produto no site ───
    Só na tela: no papel vale sempre o tema claro, senão o texto claro sairia
    em folha branca (o navegador imprime sem os fundos). */
 @media screen {
-:root[data-tema="escuro"] {
+:root[data-tema="escuro"],
+.cena-escura {
   color-scheme: dark;
   --escuro: 1;
 
   --fundo: #0a0a12;
   --superficie: rgba(255, 255, 255, 0.04);
-  --borda: rgba(255, 255, 255, 0.08);
+  --borda: rgba(255, 255, 255, 0.1);
   --borda-forte: rgba(255, 255, 255, 0.18);
   --texto: #f9fafb;
-  --texto-suave: rgba(249, 250, 251, 0.65);
-  --destaque: #a552fb;
-  --destaque-claro: #ead9ff;
-  --ouro: #e0c58f;               /* 11,8:1 no fundo escuro */
+  --texto-medio: rgba(249, 250, 251, 0.84);
+  --texto-suave: rgba(249, 250, 251, 0.65);    /* 8:1 nas cenas escuras */
+  --texto-eco: rgba(255, 255, 255, 0.55);
+  --destaque: #a552fb;           /* 4,9:1 no fundo escuro */
   --marca-a: #a551fb;            /* roxo 4 e azul 3: as versões que leem no escuro */
   --marca-b: #0187fe;
-  --curva-fundo: rgba(84, 23, 178, 0.2);
-  --curva-borda: rgba(196, 150, 255, 0.8);
-  --curva-brilho: rgba(165, 81, 251, 0.38);
+  --titulo-a: #a552fb;           /* do roxo claro ao branco, como na home da Homio */
+  --titulo-b: #ffffff;
 
   --veu: rgba(10, 10, 18, 0.7);
   --menu-fundo: rgba(12, 11, 22, 0.86);
   --topo-fundo: rgba(12, 11, 22, 0.55);
   --topo-sombra: rgba(0, 0, 0, 0.55);
 
-  --peca-fundo: rgba(22, 18, 38, 0.82);
-  --peca-sombra: rgba(0, 0, 0, 0.6);
-  --icone-fundo: rgba(165, 82, 251, 0.12);
-  --quadro-fundo: rgba(150, 110, 255, 0.045);
+  --cartao-fundo: rgba(255, 255, 255, 0.03);
+  --cartao-borda: rgba(255, 255, 255, 0.1);
+  --cartao-borda-ativa: rgba(165, 82, 251, 0.5);
+  --cartao-sombra: 0 1px 3px rgba(0, 0, 0, 0);
+  --cartao-sombra-ativa: 0 20px 40px rgba(0, 0, 0, 0.45);
+  --toque-fundo: rgba(255, 255, 255, 0.06);
+  --botao-sombra: 0 12px 30px -12px rgba(165, 82, 251, 0.6);
 
   --aba-hover: rgba(255, 255, 255, 0.05);
   --aba-sombra: rgba(0, 0, 0, 0.45);
@@ -204,8 +227,6 @@
   --brilho-1: rgba(54, 21, 119, 0.45);
   --brilho-2: rgba(16, 61, 140, 0.3);      /* azul 1 da Homio */
   --luz: rgba(165, 82, 251, 0.13);
-  --anel: rgba(165, 82, 251, 0.2);
-  --cta-borda: rgba(165, 82, 251, 0.25);
 
   --tema-trilho: rgba(255, 255, 255, 0.06);
   --tema-trilho-sombra: rgba(0, 0, 0, 0.35);
@@ -219,7 +240,7 @@
 }
 } /* fim do @media screen do tema escuro */
 
-/* ─── Símbolo do logo: as duas versões empilhadas, trocando junto com o tema ─── */
+/* ─── Símbolo do logo: as duas versões empilhadas, trocando junto com o fundo ─── */
 .logo__simbolo {
   position: relative;
   display: block;
@@ -235,6 +256,18 @@
 }
 .logo__simbolo img:first-child { opacity: calc(1 - var(--escuro)); } /* colorido (roxo e azul), para o fundo claro */
 .logo__simbolo img:last-child  { opacity: var(--escuro); }           /* off, para o fundo escuro */
+/* Alto contraste do Windows (cores forçadas): os fundos da página somem e fica
+   o fundo do sistema, inclusive atrás das cenas escuras. O símbolo passa a
+   seguir esse fundo, e não a cena nem o tema da página: sem isto, o símbolo
+   branco ficava sobre fundo branco enquanto a barra passava pelo topo. */
+@media (forced-colors: active) and (prefers-color-scheme: light) {
+  .logo__simbolo img:first-child { opacity: 1; }
+  .logo__simbolo img:last-child  { opacity: 0; }
+}
+@media (forced-colors: active) and (prefers-color-scheme: dark) {
+  .logo__simbolo img:first-child { opacity: 0; }
+  .logo__simbolo img:last-child  { opacity: 1; }
+}
 
 /* ═══ SELETOR DE TEMA ═══
    Um interruptor no cabeçalho: o trilho mostra as duas opções (sol e lua)
@@ -342,6 +375,19 @@
 /* Apertando: o botão estica, como um interruptor de verdade */
 .tema:active .tema__botao { width: 30px; }
 :root[data-tema="escuro"] .tema:active .tema__botao { translate: 20px 0; }
+
+/* Alto contraste do Windows (cores forçadas): o botão que desliza é desenhado
+   com fundo, que o modo apaga. Fica um disco na cor do texto do sistema, com o
+   astro vazado na cor do fundo. */
+@media (forced-colors: active) {
+  .tema__trilho { border-color: CanvasText; }
+  .tema__botao {
+    forced-color-adjust: none;
+    background: CanvasText;
+    color: Canvas;
+    box-shadow: none;
+  }
+}
 
 /* ═══ TROCA COM CÍRCULO ═══
    Onde o navegador tem View Transitions, o tema novo se abre num círculo

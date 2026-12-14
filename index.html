@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Homio Stones | Homio</title>
-  <meta name="description" content="Homio Stones: tecnologia que coloca sua marmoraria à frente." />
+  <title>Homio Stones | Catálogo online do seu estoque de pedra</title>
+  <meta name="description" content="O Homio Stones lê o estoque do seu ERP e monta um catálogo online com a foto real de cada bundle, preço por cliente e reserva. Para exportadoras e distribuidoras de mármore, granito e quartzito." />
   <!-- O tema segue o do navegador/sistema do visitante, ou o que ele escolher no seletor (tema/). -->
   <meta name="color-scheme" content="light dark" />
-  <meta name="theme-color" content="#f9fafb" media="(prefers-color-scheme: light)" />
-  <meta name="theme-color" content="#0a0a12" media="(prefers-color-scheme: dark)" />
+  <!-- O topo da página é a cena escura do hero nos dois temas: a barra do navegador acompanha -->
+  <meta name="theme-color" content="#0a0a12" />
   <!-- Ícone da aba: o símbolo da Homio colorido na aba clara, o branco na escura -->
   <link rel="icon" type="image/png" href="assets/marca/favicon.png" media="(prefers-color-scheme: light)" />
   <link rel="icon" type="image/png" href="assets/marca/favicon-escuro.png" media="(prefers-color-scheme: dark)" />
@@ -43,8 +43,8 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <!-- Montserrat é a letra da Homio; Playfair Display, a dos títulos da Stonera (decisoes/marca-homio-stonera.md) -->
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet" />
+  <!-- Montserrat: a letra do site da Homio, em todos os pesos que a página usa -->
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="tema/tema.css" />
   <link rel="stylesheet" href="css/style.css" />
   <link rel="stylesheet" href="interface/interface.css" />
@@ -52,15 +52,27 @@
 <body>
 
   <!--
-    Landing page de produto: entra DENTRO do site da Homio, que já tem o
-    cabeçalho e o rodapé institucionais. Aqui fica só o conteúdo do produto,
-    com uma barra de navegação entre as seções desta mesma página.
+    Landing page do Homio Stones: o produto que lê o estoque do ERP do cliente
+    e monta um catálogo online, com foto real de cada bundle, preço por cliente,
+    reserva e oferta. Quem chega aqui vem de uma chamada dentro do site da
+    Homio. A ordem das seções é a do rascunho de 14/12/2026
+    (decisoes/landing-homio-stones.md):
+
+      topo (título e subtítulo)  →  resultados  →  case Stonera  →
+      principais dúvidas  →  agendar
+
+    O desenho segue o da página do produto no site da Homio (ramo
+    landing-homio-stones): Montserrat, roxo da marca e cenas escuras.
 
     Pastas:
       tema/       tema claro e escuro (cores, seletor, troca com círculo)
       interface/  sistema de interface: rolagem, navegação, entradas, física,
                   adaptação ao tamanho da janela, fundo de partículas
       css/        layout e componentes da página
+
+    class="cena-escura": o bloco é escuro nos dois temas (topo, case e cartão
+    de agendar), como no site da Homio. As cores de dentro dele são as do tema
+    escuro (tema/tema.css).
   -->
 
   <canvas class="fundo-particulas" aria-hidden="true"></canvas>
@@ -68,30 +80,30 @@
   <script src="interface/particulas.js"></script>
   <div class="fundo-brilho" aria-hidden="true"></div>
 
-  <!-- ═══ NAVEGAÇÃO DO PRODUTO (âncoras desta página) ═══
-       Ao descer, o que passa por baixo fica embaçado, e o embaçado some em
-       degradê: nenhuma linha marca onde a barra termina (css/style.css). -->
-  <header class="header">
+  <!-- ═══ NAVEGAÇÃO (âncoras desta página) ═══
+       Fica por cima do topo escuro, com letra clara. Ao descer, o que passa por
+       baixo fica embaçado, e o embaçado some em degradê: nenhuma linha marca
+       onde a barra termina. Sobre uma seção clara, a barra troca para as cores
+       do tema (o interface/cena.js tira a classe "cena-escura"). -->
+  <header class="header cena-escura">
     <!-- data-adaptar="moldura": referência para o que se mexe dentro da barra ao redimensionar -->
     <div class="container header__inner" data-adaptar="moldura">
       <a href="#topo" class="logo" aria-label="Homio Stones, voltar ao topo">
-        <!-- Símbolo da Homio: o colorido no tema claro e o branco no escuro, empilhados, trocando junto com o tema -->
+        <!-- Símbolo da Homio: o colorido sobre fundo claro e o branco sobre fundo escuro, empilhados -->
         <span class="logo__simbolo">
           <img src="assets/marca/homio-simbolo.png" alt="" width="28" height="30" />
           <img src="assets/marca/homio-simbolo-off.png" alt="" width="28" height="30" />
         </span>
-        <!-- "Homio" na letra da Homio; "Stones" no jeito do nome da Stonera: serifa, caixa alta e dourado -->
         <span class="logo__nome">Homio <strong>Stones</strong></span>
       </a>
 
       <nav class="nav" id="menu" aria-label="Seções da página">
-        <a href="#desafio">Desafio</a>
-        <a href="#solucao">Solução</a>
+        <a href="#resultados">Resultados</a>
         <a href="#case-stonera">Case Stonera</a>
-        <a href="#beneficios">Benefícios</a>
+        <a href="#duvidas">Dúvidas</a>
         <!-- Traço que desliza até a aba da seção que está na tela (interface/navegacao.js) -->
         <span class="nav__indicador" aria-hidden="true"></span>
-        <a href="#contato" class="btn btn--primary btn--sm">Fale com a Homio</a>
+        <a href="#agendar" class="btn btn--primary btn--sm">Agendar demonstração</a>
       </nav>
 
       <div class="header__acoes">
@@ -130,305 +142,332 @@
   </header>
 
   <main id="topo">
-    <!-- ═══ HERO ═══ -->
-    <section class="hero">
-      <div class="container hero__inner">
-        <!-- Selo da parceria: as duas marcas chegam de lados opostos e se encontram no ×.
-             A Stonera aparece com o selo e o nome do jeito dela (marca pública em
-             stonerastones.com; usar só com a autorização da TAREFAS.md, 2.1) -->
-        <p class="parceria">
-          <span class="parceria__marca parceria__marca--homio">
-            <span class="logo__simbolo" aria-hidden="true">
-              <img src="assets/marca/homio-simbolo.png" alt="" width="20" height="22" />
-              <img src="assets/marca/homio-simbolo-off.png" alt="" width="20" height="22" />
-            </span>
-            Homio
-          </span>
-          <span class="parceria__x" aria-hidden="true"></span>
-          <span class="visualmente-oculto">e</span>
-          <span class="parceria__marca parceria__marca--stonera">
-            <img class="parceria__selo" src="assets/marca/stonera-selo.png" alt="" width="19" height="22" />
-            Stonera
-          </span>
-        </p>
-        <h1 class="titulo" data-adaptar>
-          <span class="titulo__linha">Tecnologia que coloca</span>
-          <span class="titulo__linha">sua marmoraria <em>à frente</em></span>
-        </h1>
-        <!-- Uma linha só: o que é, sem precisar rolar -->
-        <p class="hero__linha">Atendimento, orçamento e <span class="sem-quebra">follow-up</span> da marmoraria num só lugar.</p>
-      </div>
-      <a href="#desafio" class="hero__rolar">
-        <span>Role para conhecer</span>
-        <span class="hero__rolar-linha" aria-hidden="true"></span>
-      </a>
-    </section>
-
     <!--
-      TEXTO: curto de propósito (projeto de arte de 09/12/2026). Quem visita não
-      lê tudo, então cada bloco tem um título de até 6 palavras e, no máximo, uma
-      linha de apoio. O que explica é a arte e o movimento. Ainda é texto-base:
-      revisar com o time antes de publicar. Regra de texto do site da Homio: sem
-      travessão (vírgula ou ponto no lugar).
+      TEXTO. Regra do site da Homio: sem travessão (vírgula ou ponto no lugar).
+      Títulos curtos, de até 6 palavras (decisoes/texto-curto.md). O subtítulo do
+      topo e as respostas das dúvidas são frases inteiras de propósito: é o
+      pedido de 14/12/2026 (decisoes/landing-homio-stones.md).
 
       data-revelar: o elemento aparece com animação ao entrar na tela (interface/revelar.js).
       Valores: (vazio) sobe; "esquerda" vem da esquerda; "zoom" cresce; "desfoque" sai do borrado.
       data-adaptar: o bloco desliza até o lugar novo quando a janela muda de tamanho e
       ele troca de lugar (interface/adaptacao.js). Todo data-revelar também faz isso.
-
-      Ícones com class="traco" se desenham ao aparecer: cada traço tem pathLength="1".
+      data-luz: no computador, uma luz suave segue o mouse dentro do bloco (interface/toque.js).
     -->
 
-    <!-- ═══ DESAFIO ═══
-         As dores são peças "jogadas na mesa", um pouco tortas, que se assentam
-         conforme a leitura desce (interface/pecas.js). O ícone sai do cinza para
-         o roxo quando a peça se acerta. -->
-    <section class="secao" id="desafio" aria-labelledby="desafio-titulo">
-      <div class="container">
-        <div class="secao__topo" data-adaptar>
-          <p class="rotulo" data-revelar>O desafio</p>
-          <h2 id="desafio-titulo" data-revelar="desfoque">Onde a venda escapa</h2>
-          <p class="secao__intro" data-revelar>Conversa no WhatsApp, preço na planilha, retorno na memória.</p>
-        </div>
-
-        <ul class="dores" data-adaptar>
-          <li data-revelar>
-            <div class="peca">
-              <span class="peca__icone" aria-hidden="true">
-                <svg class="traco" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" pathLength="1" /><path d="M12 7v5l3.5 2" pathLength="1" /></svg>
-              </span>
-              <h3>Orçamento lento</h3>
-              <p>O cliente fecha com outro.</p>
-            </div>
-          </li>
-          <li data-revelar>
-            <div class="peca">
-              <span class="peca__icone" aria-hidden="true">
-                <svg class="traco" viewBox="0 0 24 24"><path d="M12 3v18" pathLength="1" /><path d="M4.2 7.5l15.6 9" pathLength="1" /><path d="M4.2 16.5l15.6-9" pathLength="1" /><path d="M9.5 4.5L12 7l2.5-2.5" pathLength="1" /><path d="M9.5 19.5L12 17l2.5 2.5" pathLength="1" /></svg>
-              </span>
-              <h3>Cliente esfria</h3>
-              <p>Ninguém retoma a conversa.</p>
-            </div>
-          </li>
-          <li data-revelar>
-            <div class="peca">
-              <span class="peca__icone" aria-hidden="true">
-                <svg class="traco" viewBox="0 0 24 24"><path d="M4 20V4l16 16z" pathLength="1" /><path d="M8 16v-4.4l4.4 4.4z" pathLength="1" /></svg>
-              </span>
-              <h3>Arquiteto esquecido</h3>
-              <p>Quem indica fica sem retorno.</p>
-            </div>
-          </li>
-          <li data-revelar>
-            <div class="peca">
-              <span class="peca__icone" aria-hidden="true">
-                <svg class="traco" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" pathLength="1" /><path d="M9.6 9.4a2.5 2.5 0 1 1 3.6 2.3c-.8.4-1.2 1-1.2 1.8v.5" pathLength="1" /><path d="M12 17h.01" pathLength="1" /></svg>
-              </span>
-              <h3>Gestão no palpite</h3>
-              <p>Sem número, sem decisão.</p>
-            </div>
-          </li>
-        </ul>
+    <!-- ═══ TOPO ═══
+         Título e, logo abaixo, uma frase só que diz o que é o Homio Stones, como
+         ele resolve o problema de quem vende pedra e como a gente faz isso.
+         Fundo: a foto de pedra do site da Homio, escurecida. Ao lado, no
+         computador, um bundle de chapas em 3D (interface/bundle.js). -->
+    <section class="hero cena-escura" aria-labelledby="hero-titulo">
+      <div class="hero__fundo" aria-hidden="true">
+        <img class="hero__foto" src="assets/pedra/pedra-1600.webp"
+             srcset="assets/pedra/pedra-900.webp 900w, assets/pedra/pedra-1600.webp 1600w" sizes="100vw"
+             width="1600" height="1199" alt="" fetchpriority="high" decoding="async" />
       </div>
-    </section>
 
-    <!-- ═══ SOLUÇÃO ═══
-         A linha roxa desce pelo trilho conforme a leitura, com uma gota de luz
-         escorrendo de tempos em tempos, e cada passo acende quando ela chega
-         (interface/cena.js). -->
-    <section class="secao secao--alt" id="solucao" aria-labelledby="solucao-titulo">
-      <div class="container solucao">
-        <div class="secao__topo" data-adaptar>
-          <p class="rotulo" data-revelar>A solução</p>
-          <h2 id="solucao-titulo" data-revelar="desfoque">Do primeiro contato à instalação</h2>
-          <p class="secao__intro" data-revelar>A plataforma da Homio, no ritmo da marmoraria.</p>
-        </div>
-
-        <div class="trilho" data-adaptar>
-          <span class="trilho__linha" aria-hidden="true"></span>
-          <ol class="trilho__passos">
-            <li data-revelar="esquerda">
-              <h3>Atendimento</h3>
-              <p>WhatsApp, Instagram e site num só funil.</p>
-            </li>
-            <li data-revelar="esquerda">
-              <h3>Orçamento</h3>
-              <p>Material, medidas e instalação em minutos.</p>
-            </li>
-            <li data-revelar="esquerda">
-              <h3>Follow-up</h3>
-              <p>Retorno automático, na hora certa.</p>
-            </li>
-            <li data-revelar="esquerda">
-              <h3>Instalação</h3>
-              <p>Cada etapa acompanhada até o fim.</p>
-            </li>
-          </ol>
-        </div>
-      </div>
-    </section>
-
-    <!-- ═══ CASE STONERA ═══ -->
-    <section class="secao" id="case-stonera" aria-labelledby="case-titulo">
-      <div class="container">
-        <div class="secao__topo" data-adaptar>
-          <p class="rotulo" data-revelar>Case Stonera</p>
-          <h2 id="case-titulo" data-revelar="desfoque">O que mudou na Stonera</h2>
-          <p class="secao__intro" data-revelar>Da pedreira ao cliente, sem intermediário.</p>
-        </div>
-
-        <!-- O cartão do case fala a língua da Stonera, nos dois temas: marinho,
-             dourado e creme, números na letra dela e veios dourados de pedra ao fundo -->
-        <div class="case" data-revelar="zoom" data-luz>
-          <!-- Veios: se traçam devagar quando o cartão aparece (vector-effect: o traço não estica com o cartão) -->
-          <svg class="case__veios" viewBox="0 0 1000 420" preserveAspectRatio="none" aria-hidden="true">
-            <path d="M-20 318C120 292 236 346 392 268S668 118 1020 150" pathLength="1" vector-effect="non-scaling-stroke" />
-            <path d="M372 440C430 372 508 340 604 306S812 236 1020 84" pathLength="1" vector-effect="non-scaling-stroke" />
-            <path d="M-20 402C84 380 168 398 262 352S404 330 470 440" pathLength="1" vector-effect="non-scaling-stroke" />
-            <path d="M604 306C644 334 682 372 700 440" pathLength="1" vector-effect="non-scaling-stroke" />
-          </svg>
-          <div class="case__marca" data-revelar>
-            <span class="case__nome"><img src="assets/marca/stonera-selo.png" alt="" width="31" height="36" />Stonera</span>
-            <span class="case__origem">Pedra natural do Brasil</span>
-          </div>
-          <!-- PROVISÓRIO: números inventados só para desenvolver. Trocar pelos reais,
-               aprovados pela Stonera, antes de publicar (o site da Homio só cita
-               cliente pelo nome com autorização). Cada número conta do zero ao
-               aparecer, e o desenho ao lado (anel, barras, relógio) se completa
-               junto, lendo o valor do próprio texto. -->
-          <dl class="case__numeros">
-            <div class="metrica" data-revelar>
-              <dt>Orçamentos respondidos no mesmo dia</dt>
-              <dd>
-                <span class="arte" aria-hidden="true">
-                  <svg viewBox="0 0 52 52"><circle class="arte__fundo" cx="26" cy="26" r="21" /><circle class="arte__valor" cx="26" cy="26" r="21" pathLength="100" /></svg>
-                </span>
-                <span class="metrica__numero" data-contar>87%</span>
-              </dd>
-            </div>
-            <div class="metrica" data-revelar>
-              <dt>Aumento na taxa de fechamento</dt>
-              <dd>
-                <span class="arte arte--barras" aria-hidden="true"><span class="arte__barra"></span><span class="arte__barra arte__barra--depois"></span></span>
-                <span class="metrica__numero" data-contar>+32%</span>
-              </dd>
-            </div>
-            <div class="metrica" data-revelar>
-              <dt>Tempo médio por orçamento</dt>
-              <dd>
-                <span class="arte arte--relogio" aria-hidden="true">
-                  <svg viewBox="0 0 52 52"><circle class="arte__fundo" cx="26" cy="26" r="21" /><circle class="arte__valor" cx="26" cy="26" r="21" pathLength="100" /><line class="arte__ponteiro" x1="26" y1="26" x2="26" y2="14" /><circle class="arte__centro" cx="26" cy="26" r="2.5" /></svg>
-                </span>
-                <span class="metrica__numero" data-contar>15 min</span>
-              </dd>
-            </div>
-          </dl>
-          <figure class="case__depoimento" data-revelar>
-            <blockquote>
-              <p>“[Depoimento curto da Stonera, até 20 palavras.]”</p>
-            </blockquote>
-            <figcaption><strong>[Nome]</strong>, [cargo] na Stonera</figcaption>
-          </figure>
-        </div>
-      </div>
-    </section>
-
-    <!-- ═══ BENEFÍCIOS ═══ -->
-    <section class="secao secao--alt" id="beneficios" aria-labelledby="beneficios-titulo">
-      <div class="container">
-        <div class="secao__topo" data-adaptar>
-          <p class="rotulo" data-revelar>Benefícios</p>
-          <h2 id="beneficios-titulo" data-revelar="desfoque">O que muda na sua marmoraria</h2>
-        </div>
-
-        <!-- A moldura (.quadro) envolve os seis itens: o contorno se desenha em
-             volta ao aparecer. Clicar num item abre ele dentro da moldura
-             (interface/beneficios.js cria os botões e o painel; sem JS, a lista
-             fica parada). O painel ainda não tem os detalhes de cada benefício.
-             data-luz: no computador, uma luz suave segue o mouse dentro do item -->
-        <div class="quadro" data-revelar>
-        <svg class="quadro__borda" aria-hidden="true"><rect width="100%" height="100%" rx="24" pathLength="1" /></svg>
-        <ul class="beneficios">
-          <li data-revelar data-luz>
-            <span class="beneficios__icone" aria-hidden="true">
-              <svg class="traco" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8" pathLength="1" /><path d="M15 7h6v6" pathLength="1" /></svg>
-            </span>
-            <h3>Mais orçamentos fechados</h3>
-            <p>Resposta rápida vira venda.</p>
-          </li>
-          <li data-revelar data-luz>
-            <span class="beneficios__icone" aria-hidden="true">
-              <svg class="traco" viewBox="0 0 24 24"><rect x="3.5" y="8" width="17" height="11.5" rx="2" pathLength="1" /><path d="M9 8V6a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 6v2" pathLength="1" /><path d="M3.5 13h17" pathLength="1" /></svg>
-            </span>
-            <h3>Nenhum contato perdido</h3>
-            <p>A carteira fica com a empresa.</p>
-          </li>
-          <li data-revelar data-luz>
-            <span class="beneficios__icone" aria-hidden="true">
-              <svg class="traco" viewBox="0 0 24 24"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2" pathLength="1" /><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2" pathLength="1" /></svg>
-            </span>
-            <h3>Parceiros por perto</h3>
-            <p>Indicações de arquitetos registradas.</p>
-          </li>
-          <li data-revelar data-luz>
-            <span class="beneficios__icone" aria-hidden="true">
-              <svg class="traco" viewBox="0 0 24 24"><path d="M3 20h18" pathLength="1" /><path d="M7 16v-4" pathLength="1" /><path d="M12 16V7" pathLength="1" /><path d="M17 16v-6" pathLength="1" /></svg>
-            </span>
-            <h3>Gestão com números</h3>
-            <p>Funil e conversão num painel.</p>
-          </li>
-          <li data-revelar data-luz>
-            <span class="beneficios__icone" aria-hidden="true">
-              <svg class="traco" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2" pathLength="1" /><path d="M3 19.5c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5" pathLength="1" /><path d="M16 5a3.2 3.2 0 0 1 0 6.2" pathLength="1" /><path d="M17.5 14.2c2.1.6 3.5 2.6 3.5 5.3" pathLength="1" /></svg>
-            </span>
-            <h3>Equipe no mesmo ritmo</h3>
-            <p>Cada um sabe o que fazer hoje.</p>
-          </li>
-          <li data-revelar data-luz>
-            <span class="beneficios__icone" aria-hidden="true">
-              <svg class="traco" viewBox="0 0 24 24"><path d="M4 7h9" pathLength="1" /><path d="M17 7h3" pathLength="1" /><circle cx="15" cy="7" r="2" pathLength="1" /><path d="M4 17h3" pathLength="1" /><path d="M11 17h9" pathLength="1" /><circle cx="9" cy="17" r="2" pathLength="1" /></svg>
-            </span>
-            <h3>Implantação com a Homio</h3>
-            <p>Configurada junto com você.</p>
-          </li>
-        </ul>
-        </div>
-      </div>
-    </section>
-
-    <!-- ═══ CTA ═══ -->
-    <section class="cta" id="contato">
-      <div class="container">
-        <div class="cta__inner" data-revelar="zoom" data-luz>
-          <h2 data-revelar>Vamos colocar sua marmoraria à frente?</h2>
-          <!-- Ação principal a definir com o Eduardo: demonstração, contato ou outra.
-               (Na página de rocha ornamental do site da Homio, o botão é "Agendar demonstração".) -->
-          <div class="cta__acao" data-revelar>
-            <a href="https://www.homio.com.br/" class="btn btn--claro btn--grande" data-ima>
-              Falar com a Homio
-              <svg class="btn__seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+      <div class="container hero__inner">
+        <div class="hero__texto">
+          <p class="tarja">Homio Stones</p>
+          <h1 class="titulo" id="hero-titulo" data-adaptar>
+            <span class="titulo__linha">O estoque do seu pátio,</span>
+            <span class="titulo__linha titulo__linha--eco">à venda no mundo inteiro.</span>
+          </h1>
+          <!-- Uma frase só, nesta ordem: o que é ("catálogo online do seu estoque"),
+               como resolve o problema de quem vende ("deixa de perder venda...") e
+               como a gente faz ("lê o seu ERP... e mostra a cada comprador...") -->
+          <p class="hero__sub" data-adaptar>O Homio Stones é o catálogo online do seu estoque: você deixa de perder venda por planilha desatualizada e resposta atrasada, porque a gente lê o seu ERP de hora em hora e mostra a cada comprador a foto real do bundle, o preço dele e o botão de reservar.</p>
+          <div class="hero__acoes" data-adaptar>
+            <a href="#agendar" class="btn btn--primary btn--grande">Agendar demonstração</a>
+            <a href="#resultados" class="btn btn--contorno btn--grande">
+              Ver resultados
+              <svg class="btn__seta btn__seta--baixo" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
             </a>
           </div>
-          <!-- Assinatura: as duas marcas de novo, fechando a página como o selo do topo a abriu.
-               O cartão é roxo nos dois temas, então o símbolo é sempre o branco -->
-          <p class="parceria parceria--assinatura" data-revelar>
-            <span class="parceria__marca parceria__marca--homio">
-              <img class="parceria__selo" src="assets/marca/homio-simbolo-off.png" alt="" width="20" height="22" />
-              Homio
-            </span>
-            <span class="parceria__x" aria-hidden="true"></span>
-            <span class="visualmente-oculto">e</span>
-            <span class="parceria__marca parceria__marca--stonera">
-              <img class="parceria__selo" src="assets/marca/stonera-selo.png" alt="" width="19" height="22" />
-              Stonera
-            </span>
+          <!-- Para quem é e a prova. Os números da Stonera são os do catálogo público
+               dela (ver o case); usar o nome depende da autorização da TAREFAS.md, 2.1 -->
+          <p class="hero__prova" data-adaptar>Para exportadoras e distribuidoras de mármore, granito e quartzito. No ar hoje na Stonera, com mais de 4 mil chapas à venda.</p>
+        </div>
+
+        <!-- Bundle em 3D: sete chapas empilhadas, só no computador. É enfeite: o
+             que ele mostra está dito no texto. As chapas assentam uma a uma, a
+             pilha respira, a de cima se levanta de vez em quando, e o mouse
+             inclina a pilha alguns graus (com mola). A etiqueta é um exemplo. -->
+        <div class="bundle" aria-hidden="true">
+          <span class="bundle__sombra"></span>
+          <div class="bundle__flutua">
+            <div class="bundle__pilha">
+              <span class="chapa" style="--i: 0"><i class="chapa__face"></i><i class="chapa__frente"></i><i class="chapa__lado"></i></span>
+              <span class="chapa" style="--i: 1"><i class="chapa__face"></i><i class="chapa__frente"></i><i class="chapa__lado"></i></span>
+              <span class="chapa" style="--i: 2"><i class="chapa__face"></i><i class="chapa__frente"></i><i class="chapa__lado"></i></span>
+              <span class="chapa" style="--i: 3"><i class="chapa__face"></i><i class="chapa__frente"></i><i class="chapa__lado"></i></span>
+              <span class="chapa" style="--i: 4"><i class="chapa__face"></i><i class="chapa__frente"></i><i class="chapa__lado"></i></span>
+              <span class="chapa" style="--i: 5"><i class="chapa__face"></i><i class="chapa__frente"></i><i class="chapa__lado"></i></span>
+              <span class="chapa chapa--topo" style="--i: 6"><i class="chapa__face"></i><i class="chapa__frente"></i><i class="chapa__lado"></i></span>
+            </div>
+          </div>
+          <div class="bundle__etiqueta">
+            <p class="bundle__codigo">Bundle 4812-01</p>
+            <p class="bundle__detalhe">7 chapas · 3,20 × 1,90 m</p>
+            <p class="bundle__estado">Disponível agora</p>
+            <p class="bundle__origem">Lido do ERP há 12 min</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ RESULTADOS ═══
+         Quatro resultados para quem vende, cada um com o número que o sustenta.
+         Os números são do funcionamento do produto (texto do site da Homio), não
+         medições de cliente. -->
+    <section class="secao" id="resultados" aria-labelledby="resultados-titulo">
+      <div class="container">
+        <div class="secao__topo" data-adaptar>
+          <p class="tarja" data-revelar>Resultados</p>
+          <h2 id="resultados-titulo" data-revelar="desfoque">O que muda na sua venda</h2>
+          <p class="secao__intro" data-revelar>Do pátio ao pedido, sem ninguém digitar.</p>
+        </div>
+
+        <ul class="resultados" data-adaptar>
+          <li data-revelar>
+            <div class="resultado" data-luz>
+              <p class="resultado__numero">1<span>h</span></p>
+              <h3>Estoque sempre em dia</h3>
+              <p>O catálogo lê o seu ERP de hora em hora.</p>
+            </div>
+          </li>
+          <li data-revelar>
+            <div class="resultado" data-luz>
+              <p class="resultado__numero">24<span>h</span></p>
+              <h3>Comprador decide sozinho</h3>
+              <p>Foto real, medida e o preço dele, a qualquer hora.</p>
+            </div>
+          </li>
+          <li data-revelar>
+            <div class="resultado" data-luz>
+              <p class="resultado__numero">2<span>idiomas</span></p>
+              <h3>Oferta pronta em minutos</h3>
+              <p>Lote novo sai em português e inglês para a carteira certa.</p>
+            </div>
+          </li>
+          <li data-revelar>
+            <div class="resultado" data-luz>
+              <p class="resultado__numero">0</p>
+              <h3>Nenhuma venda dupla</h3>
+              <p>A reserva é do bundle inteiro e passa pelo seu time.</p>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ═══ CASE STONERA ═══
+         Faixa escura nos dois temas. Os três números são os que a própria
+         Stonera publica no site dela (stonerastones.com, lidos em 14/12/2026) e
+         contam do zero ao aparecer (interface/revelar.js). Trocar ou somar os
+         resultados de venda quando a Stonera aprovar (TAREFAS.md, 2.1 e 2.2).
+         Ao lado, um desenho da tela do catálogo dela: é enfeite (aria-hidden),
+         com nomes e códigos reais do catálogo público. -->
+    <section class="secao case cena-escura" id="case-stonera" aria-labelledby="case-titulo">
+      <div class="container case__grade">
+        <div class="case__texto">
+          <div class="secao__topo" data-adaptar>
+            <p class="tarja" data-revelar>Case Stonera</p>
+            <h2 id="case-titulo" data-revelar="desfoque">O pátio inteiro da Stonera, online</h2>
+            <p class="secao__intro" data-revelar>A Stonera leva pedra natural do Brasil direto para marmorarias dos Estados Unidos. Com o Homio Stones, cada chapa do estoque aparece no site dela com foto e medida, direto do ERP.</p>
+          </div>
+
+          <dl class="case__numeros" data-adaptar>
+            <div class="numero numero--grande" data-revelar>
+              <dt>chapas à venda online</dt>
+              <dd data-contar>4.368</dd>
+            </div>
+            <div class="numero" data-revelar>
+              <dt>bundles no catálogo</dt>
+              <dd data-contar>617</dd>
+            </div>
+            <div class="numero" data-revelar>
+              <dt>pedras diferentes</dt>
+              <dd data-contar>108</dd>
+            </div>
+          </dl>
+
+          <p class="case__fonte" data-revelar>
+            Números do catálogo público da Stonera em 14/12/2026.
+            <a href="https://www.stonerastones.com/inventory" target="_blank" rel="noopener">Ver o catálogo no ar<span class="visualmente-oculto"> (abre em outra aba)</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8" /></svg></a>
           </p>
+        </div>
+
+        <!-- Desenho da tela do catálogo, com as cores e a letra do site da Stonera -->
+        <div class="tela" aria-hidden="true" lang="en" translate="no" data-revelar="zoom">
+          <div class="tela__barra">
+            <span class="tela__pontos"><i></i><i></i><i></i></span>
+            <span class="tela__endereco">
+              <svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
+              stonerastones.com/inventory
+            </span>
+          </div>
+          <div class="tela__pagina">
+            <div class="tela__menu">
+              <span class="tela__marca"><img src="assets/marca/stonera-selo.png" alt="" width="16" height="19" />Stonera</span>
+              <span class="tela__abas"><span>Home</span><span>Inventory</span><span>Portfolio</span></span>
+            </div>
+            <div class="tela__faixa">
+              <span class="tela__sobre">Full collection</span>
+              <span class="tela__titulo">Our <em>Inventory</em></span>
+            </div>
+            <div class="tela__lista">
+              <span class="tela__contagem">617 results</span>
+              <div class="tela__material"><span>Perla Bianco</span><span>37 bundles</span></div>
+              <ul class="tela__bundles">
+                <li>
+                  <span class="tela__foto tela__foto--1"></span>
+                  <span class="tela__dados"><b>Perla Bianco</b><i>2cm</i><em>Polished</em><span>Bundle 51385-028 · 9 slabs</span></span>
+                </li>
+                <li>
+                  <span class="tela__foto tela__foto--2"></span>
+                  <span class="tela__dados"><b>Perla Bianco</b><i>2cm</i><em>Brushed</em><span>Bundle 51157-014 · 7 slabs</span></span>
+                </li>
+                <li>
+                  <span class="tela__foto tela__foto--3"></span>
+                  <span class="tela__dados"><b>Perla Bianco</b><i>2cm</i><em>Brushed</em><span>Bundle 51157-001 · 10 slabs</span></span>
+                </li>
+                <li>
+                  <span class="tela__foto tela__foto--4"></span>
+                  <span class="tela__dados"><b>Perla Bianco</b><i>2cm</i><em>Polished</em><span>Bundle 51032-029 · 9 slabs</span></span>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chamada para quem já decidiu antes do fim da página -->
+      <div class="container">
+        <div class="case__chamada" data-revelar>
+          <p>Quer ver o seu estoque numa vitrine assim?</p>
+          <a href="#agendar" class="btn btn--primary">Agendar demonstração</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ PRINCIPAIS DÚVIDAS ═══
+         O que quem vende pedra pergunta ao bater o olho na página, antes de
+         agendar. Cada pergunta é um <details> do próprio navegador: abre e
+         fecha sem JavaScript, e a primeira já vem aberta. As respostas vêm do
+         texto do produto no site da Homio. -->
+    <section class="secao" id="duvidas" aria-labelledby="duvidas-titulo">
+      <div class="container duvidas">
+        <div class="secao__topo" data-adaptar>
+          <p class="tarja" data-revelar>Principais dúvidas</p>
+          <h2 id="duvidas-titulo" data-revelar="desfoque">O que se pergunta antes de agendar</h2>
+        </div>
+
+        <div class="perguntas" data-adaptar>
+          <details class="pergunta" data-revelar open>
+            <summary>Preciso trocar o meu ERP?</summary>
+            <div class="pergunta__resposta">
+              <p>Não. O seu ERP continua cuidando do pátio, e o Homio Stones só lê o estoque que já está lá. Hoje ele conversa com Mobgran, Protheus (TOTVS) e Stone Profits. Outro sistema quase sempre entra também: basta ter API ou exportar planilha ou arquivo.</p>
+            </div>
+          </details>
+          <details class="pergunta" data-revelar>
+            <summary>E o site que eu já tenho?</summary>
+            <div class="pergunta__resposta">
+              <p>Continua no ar. O catálogo pode morar num endereço próprio, como estoque.suaempresa.com, e o seu site atual ganha um link para ele.</p>
+            </div>
+          </details>
+          <details class="pergunta" data-revelar>
+            <summary>Quem cuida das fotos?</summary>
+            <div class="pergunta__resposta">
+              <p>Ninguém precisa renomear nem subir arquivo. Se o ERP já manda a foto, ela vem junto. Se a foto fica num servidor do pátio, um robô busca e liga cada uma ao bundle certo.</p>
+            </div>
+          </details>
+          <details class="pergunta" data-revelar>
+            <summary>Meu concorrente vai ver o meu preço?</summary>
+            <div class="pergunta__resposta">
+              <p>Não. Quem visita sem login vê a pedra, mas não vê preço nenhum. O comprador logado vê só o preço da faixa dele. O seu preço mínimo fica guardado no servidor e nunca chega ao navegador.</p>
+            </div>
+          </details>
+          <details class="pergunta" data-revelar>
+            <summary>O catálogo tira o vendedor da venda?</summary>
+            <div class="pergunta__resposta">
+              <p>Não. O catálogo responde sozinho se tem, quanto custa e se dá para segurar. A reserva continua passando pelo seu time, e o vendedor fica com o que só ele faz.</p>
+            </div>
+          </details>
+          <details class="pergunta" data-revelar>
+            <summary>E se o ERP mandar estoque errado?</summary>
+            <div class="pergunta__resposta">
+              <p>Leitura vazia ou quebrada é recusada inteira, e a vitrine continua com o último estoque bom. Se o ERP parar de mandar, o time é avisado antes de o cliente perceber.</p>
+            </div>
+          </details>
+          <details class="pergunta" data-revelar>
+            <summary>É só para exportadora?</summary>
+            <div class="pergunta__resposta">
+              <p>Hoje atendemos exportadoras e distribuidoras de mármore, granito e quartzito. Trabalha com pedra de outro jeito, como marmoraria? A conversa vale do mesmo jeito.</p>
+            </div>
+          </details>
+          <details class="pergunta" data-revelar>
+            <summary>Quanto custa e em quanto tempo fica pronto?</summary>
+            <div class="pergunta__resposta">
+              <p>Depende de quantos depósitos e sistemas entram. A proposta sai depois da demonstração, com o escopo, o prazo e o valor por escrito.</p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ AGENDAR ═══
+         Cartão escuro nos dois temas, no modelo da chamada do fim da home do
+         site da Homio. O botão leva para a agenda oficial da Homio: a página
+         não tem formulário nem guarda dado de quem visita. -->
+    <section class="agende" id="agendar" aria-labelledby="agendar-titulo">
+      <div class="container">
+        <div class="agende__cartao cena-escura" data-revelar="zoom" data-luz>
+          <p class="tarja" data-revelar>Demonstração</p>
+          <h2 id="agendar-titulo" data-revelar>Traga o seu estoque <span class="agende__destaque">para a conversa.</span></h2>
+          <p class="agende__linha" data-revelar>Quarenta e cinco minutos com quem implanta. Você mostra de onde sai o seu estoque hoje e para quem você vende, e a gente diz o que dá para ligar, em que ordem e em quanto tempo.</p>
+
+          <!-- As três entregas da conversa, na ordem em que acontecem -->
+          <ol class="agende__passos">
+            <li data-revelar>
+              <span class="agende__n" aria-hidden="true">01</span>
+              <h3>O seu ERP na mesa</h3>
+              <p>A gente olha o seu caso e diz qual caminho serve.</p>
+            </li>
+            <li data-revelar>
+              <span class="agende__n" aria-hidden="true">02</span>
+              <h3>Uma oferta de exemplo</h3>
+              <p>Montada na hora, com o seu material.</p>
+            </li>
+            <li data-revelar>
+              <span class="agende__n" aria-hidden="true">03</span>
+              <h3>Escopo e prazo por escrito</h3>
+              <p>Integração com ERP é projeto, não plugue.</p>
+            </li>
+          </ol>
+
+          <div class="agende__acao" data-revelar>
+            <a href="https://www.homio.com.br/agendar-demo" class="btn btn--primary btn--grande" data-ima>
+              Agendar demonstração
+              <svg class="btn__seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+            </a>
+            <p class="agende__nota">45 minutos por Google Meet, sem compromisso e sem cartão.</p>
+          </div>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- Aparece depois do hero. O anel em volta mostra quanto da página já foi lido -->
+  <!-- Rodapé curto: de quem é o produto e o caminho de volta para o site da Homio -->
+  <footer class="rodape">
+    <div class="container rodape__inner">
+      <p>Homio Stones é um produto da Homio.</p>
+      <a href="https://www.homio.com.br/">Conhecer a Homio</a>
+    </div>
+  </footer>
+
+  <!-- Aparece depois do topo. O anel em volta mostra quanto da página já foi lido -->
   <button type="button" class="topo" aria-label="Voltar ao topo">
     <svg class="topo__anel" viewBox="0 0 50 50" aria-hidden="true"><circle cx="25" cy="25" r="24" pathLength="1" /></svg>
     <svg class="topo__seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" /></svg>
@@ -440,8 +479,7 @@
   <script src="interface/rolagem.js"></script>
   <script src="interface/navegacao.js"></script>
   <script src="interface/cena.js"></script>
-  <script src="interface/pecas.js"></script>
-  <script src="interface/beneficios.js"></script>
+  <script src="interface/bundle.js"></script>
   <script src="interface/adaptacao.js"></script>
   <script src="interface/toque.js"></script>
   <script src="interface/revelar.js"></script>

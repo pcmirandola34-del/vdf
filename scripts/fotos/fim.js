@@ -35,11 +35,9 @@
 
     if (q.has('medir')) {
       setTimeout(function () {
-        var trilho = document.querySelector('.trilho');
         document.title = JSON.stringify({
-          desafio: topo('#desafio'), dores: topo('.dores'), solucao: topo('#solucao'),
-          trilho: topo('.trilho'), curso: trilho && getComputedStyle(trilho).getPropertyValue('--curso'),
-          caso: topo('#case-stonera'), beneficios: topo('#beneficios'), contato: topo('#contato'),
+          resultados: topo('#resultados'), caso: topo('#case-stonera'),
+          duvidas: topo('#duvidas'), agendar: topo('#agendar'),
           altura: document.documentElement.scrollHeight, rolagem: Math.round(window.scrollY),
           classes: document.documentElement.className
         });

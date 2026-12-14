@@ -270,7 +270,7 @@ try {
         Start-Sleep -Milliseconds 500
         Foto (Join-Path $saida "$tema-$l-0-topo.png")
         $n = 1
-        foreach ($secao in 'desafio', 'solucao', 'case-stonera', 'beneficios', 'contato') {
+        foreach ($secao in 'resultados', 'case-stonera', 'duvidas', 'agendar') {
           Rodar "const el = document.getElementById('$secao'); scrollTo(0, el.getBoundingClientRect().top + scrollY - document.querySelector('.header').offsetHeight + 1);"
           Start-Sleep -Milliseconds 1500
           Foto (Join-Path $saida "$tema-$l-$n-$secao.png")

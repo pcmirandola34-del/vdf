@@ -156,7 +156,7 @@
     for (const el of $$('h1, h2, h3, p, a, button, dt, dd, li, figcaption, .rotulo')) {
       if (!visivel(el) || el.classList.contains('visualmente-oculto') || el.closest('.visualmente-oculto')) continue;
       // Só quem segura texto direto: uma caixa com blocos dentro "transborda"
-      // quando um deles está girado (as peças do Desafio na bagunça)
+      // quando um deles está girado ou inclinado
       if (el.querySelector('div, p, h3, ul, ol')) continue;
       if (el.scrollWidth > el.clientWidth + 1 && el.clientWidth > 0 && getComputedStyle(el).display !== 'inline') {
         achar('cortado', nome(el), `conteúdo de ${el.scrollWidth} px numa caixa de ${el.clientWidth} px`);

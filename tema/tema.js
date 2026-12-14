@@ -28,7 +28,8 @@
 
   const raiz = document.documentElement;
   const CHAVE = 'homio-stones:tema';
-  const COR_DA_BARRA = { claro: '#f9fafb', escuro: '#0a0a12' }; // barra do navegador no celular
+  // Barra do navegador no celular: o alto da página é a cena escura do topo nos dois temas
+  const COR_DA_BARRA = { claro: '#0a0a12', escuro: '#0a0a12' };
   const CIRCULO = { duracao: 850, curva: 'cubic-bezier(0.65, 0, 0.35, 1)' };
 
   const sistemaEscuro = window.matchMedia('(prefers-color-scheme: dark)');

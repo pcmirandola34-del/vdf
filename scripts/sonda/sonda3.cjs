@@ -1,12 +1,15 @@
 // Precisa do Chrome instalado e de `npm install` dentro de scripts/sonda/ (puppeteer-core).
 // Rodar a partir de qualquer pasta: node scripts/sonda/sonda3.cjs
 //
-// Sonda 3 da Homio Stones: três dúvidas pontuais.
-//   artes     zoom (3x) nos três desenhos do case depois de contarem: anel, barras e relógio
-//   voltar    sai para outra página e volta pelo navegador: a leitura continua no lugar?
-//   rolagem   custo da rolagem com o processador 4x mais lento: tempo por quadro
-//   marca     a entrada do selo Homio × Stonera no topo e os veios do case se traçando, quadro a quadro
-// Uso: node sonda3.cjs [artes,voltar,rolagem,marca]
+// Sonda 3 da Homio Stones: dúvidas pontuais de movimento e de janela.
+//   entrada    a entrada do topo, quadro a quadro: título, texto e a pilha de chapas se montando
+//   contagem   os números do case contando do zero: quadros no meio e o valor do fim
+//   larguras   a janela encolhe de 1920 a 280 px de 20 em 20, sem recarregar: em que
+//              largura a página transborda, e onde algum tamanho dá um salto (tranco)
+//   voltar     sai para outra página e volta pelo navegador: a leitura continua no lugar?
+//   rolagem    custo da rolagem com o processador 4x mais lento: tempo por quadro
+// Uso: node sonda3.cjs [entrada,contagem,larguras,voltar,rolagem]
+// Fotos em <projeto>/.tmp/sonda3/.
 
 const puppeteer = require('puppeteer-core');
 const fs = require('fs');
@@ -16,10 +19,11 @@ const http = require('http');
 const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const RAIZ = path.resolve(__dirname, '..', '..'); // a pasta do projeto, mesmo com espaço no caminho
 const SAIDA = path.join(RAIZ, '.tmp', 'sonda3');
-const PORTA = 5595;
+const PORTA = 5593;
 fs.mkdirSync(SAIDA, { recursive: true });
 const URL = `http://127.0.0.1:${PORTA}/index.html`;
-const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.png': 'image/png', '.ttf': 'font/ttf' };
+const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.png': 'image/png',
+  '.webp': 'image/webp', '.jpg': 'image/jpeg', '.ttf': 'font/ttf', '.svg': 'image/svg+xml', '.ico': 'image/x-icon' };
 function servidor() {
   return new Promise((ok) => {
     const s = http.createServer((req, res) => {
@@ -36,6 +40,7 @@ function servidor() {
 const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
 const log = (...a) => console.log(...a);
 async function esperarPronto(page) {
+  // Laço próprio: o waitForFunction do puppeteer-core 23 não enxerga o estado da página aqui
   const t0 = Date.now();
   for (;;) {
     if (await page.evaluate(() => !!window.homioPronto && document.documentElement.classList.contains('pronto'))) return;
@@ -49,52 +54,97 @@ async function irPara(page, id, espera) {
 }
 
 const CASOS = {
-  async marca(browser) {
+  async entrada(browser) {
     const page = await browser.newPage();
     await page.setViewport({ width: 1440, height: 900 });
     await page.goto(URL, { waitUntil: 'load' }); await esperarPronto(page);
     const t0 = Date.now();
-    for (const t of [0, 300, 700, 1400]) {
+    for (const t of [0, 350, 700, 1100, 1600, 2400, 5200]) {
       await dormir(Math.max(0, t - (Date.now() - t0)));
-      await page.screenshot({ path: path.join(SAIDA, `marca-topo-${t}ms.png`), clip: { x: 220, y: 260, width: 1000, height: 300 } });
+      await page.screenshot({ path: path.join(SAIDA, `entrada-${String(t).padStart(4, '0')}ms.png`) });
     }
-    await dormir(800);
-    const caixa = await page.evaluate(() => {
-      const c = document.querySelector('.case');
-      scrollTo(0, c.getBoundingClientRect().top + scrollY - 120);
-      return true;
-    });
-    const t1 = Date.now();
-    for (const t of [200, 1200, 2400, 4500]) {
-      await dormir(Math.max(0, t - (Date.now() - t1)));
-      await (await page.$('.case')).screenshot({ path: path.join(SAIDA, `marca-case-${t}ms.png`) });
-    }
-    const veios = await page.evaluate(() => [...document.querySelectorAll('.case__veios path')].map((p) => getComputedStyle(p).strokeDashoffset));
-    log('marca: veios no fim (dashoffset):', veios.join(', '), caixa ? '' : '');
+    const fim = await page.evaluate(() => ({
+      apagados: [...document.querySelectorAll('.hero :is(.tarja, .titulo__linha, .hero__sub, .hero__acoes, .hero__prova, .bundle__etiqueta), .chapa > i')].filter((e) => parseFloat(getComputedStyle(e).opacity) < 0.99).length,
+      foto: getComputedStyle(document.querySelector('.hero__foto')).opacity,
+    }));
+    log(`entrada: no fim, ${fim.apagados} parte(s) do topo ainda apagada(s); foto do fundo com opacidade ${fim.foto}`);
     await page.close();
   },
-  async artes(browser) {
+
+  async contagem(browser) {
     const page = await browser.newPage();
-    await page.setViewport({ width: 1440, height: 900, deviceScaleFactor: 3 });
+    await page.setViewport({ width: 1440, height: 900, deviceScaleFactor: 2 });
     await page.goto(URL, { waitUntil: 'load' }); await esperarPronto(page); await dormir(1200);
-    await irPara(page, 'case-stonera', 3200);
-    const medidas = await page.evaluate(() => [...document.querySelectorAll('.metrica')].map((m) => {
-      const n = m.style.getPropertyValue('--n');
-      const valor = m.querySelector('.arte__valor');
-      const ponteiro = m.querySelector('.arte__ponteiro');
-      const barra = m.querySelector('.arte__barra--depois');
-      return {
-        numero: m.querySelector('.metrica__numero').textContent.trim(), n,
-        anel: valor ? getComputedStyle(valor).strokeDashoffset : null,
-        ponteiro: ponteiro ? getComputedStyle(ponteiro).rotate : null,
-        barra: barra ? getComputedStyle(barra).height + ' / scale ' + getComputedStyle(barra).scale : null,
-      };
-    }));
-    log('artes:', JSON.stringify(medidas));
-    const artes = await page.$$('.arte');
-    for (let i = 0; i < artes.length; i++) await artes[i].screenshot({ path: path.join(SAIDA, `arte-${i + 1}.png`) });
-    const dd = await page.$$('.metrica dd');
-    for (let i = 0; i < dd.length; i++) await dd[i].screenshot({ path: path.join(SAIDA, `metrica-${i + 1}.png`) });
+    await page.evaluate(() => { const c = document.querySelector('.case__numeros'); scrollTo(0, c.getBoundingClientRect().top + scrollY - 260); });
+    const t1 = Date.now();
+    const lidos = [];
+    for (const t of [250, 700, 1200, 1800, 3200]) {
+      await dormir(Math.max(0, t - (Date.now() - t1)));
+      lidos.push(`${t} ms: ` + await page.evaluate(() => [...document.querySelectorAll('[data-contar]')].map((e) => e.textContent.trim()).join(' / ')));
+      await (await page.$('.case__numeros')).screenshot({ path: path.join(SAIDA, `contagem-${String(t).padStart(4, '0')}ms.png`) });
+    }
+    log('contagem:\n   ' + lidos.join('\n   '));
+    const larguras = await page.evaluate(() => [...document.querySelectorAll('.numero dd')].map((d) => `${d.textContent.trim()}: ${Math.round(d.scrollWidth)} em ${Math.round(d.clientWidth)} px`));
+    log('contagem: largura de cada número no fim -> ' + larguras.join('; '));
+    await page.close();
+  },
+
+  // A janela muda de tamanho sem recarregar, como quem arrasta a borda
+  async larguras(browser) {
+    const page = await browser.newPage();
+    await page.setViewport({ width: 1920, height: 900 });
+    await page.goto(URL, { waitUntil: 'load' }); await esperarPronto(page); await dormir(1500);
+    await page.evaluate(async () => { const d = (ms) => new Promise((r) => setTimeout(r, ms)); for (let y = 0; y < document.documentElement.scrollHeight; y += 500) { scrollTo(0, y); await d(120); } scrollTo(0, 0); await d(400); });
+    const medidas = [];
+    for (let largura = 1920; largura >= 280; largura -= 20) {
+      await page.setViewport({ width: largura, height: 900 });
+      await dormir(420);
+      medidas.push(await page.evaluate((largura) => {
+        const raiz = document.documentElement;
+        const px = (s, p) => { const e = document.querySelector(s); return e ? parseFloat(getComputedStyle(e)[p]) : 0; };
+        const fora = [];
+        for (const el of document.querySelectorAll('body *')) {
+          if (['SCRIPT', 'STYLE', 'CANVAS'].includes(el.tagName)) continue;
+          const cs = getComputedStyle(el);
+          if (cs.display === 'none' || cs.visibility === 'hidden' || cs.position === 'fixed') continue;
+          if (el.closest('.hero__fundo, .tela, .visualmente-oculto, .bundle, .fundo-brilho')) continue; // fundo e enfeite: cortados de propósito
+          const r = el.getBoundingClientRect(); if (!r.width || !r.height) continue;
+          if (r.right > raiz.clientWidth + 1 || r.left < -1) fora.push(`${el.tagName.toLowerCase()}.${String(el.className).split(' ')[0]}`);
+        }
+        const cortado = [...document.querySelectorAll('h1, h2, h3, p, a, summary, dd, dt, .tarja')].filter((e) => !e.closest('.tela, .visualmente-oculto') && getComputedStyle(e).overflow !== 'visible' && e.scrollWidth > e.clientWidth + 1).map((e) => `${e.tagName.toLowerCase()}.${String(e.className).split(' ')[0]}`);
+        return {
+          largura, transborda: raiz.scrollWidth > raiz.clientWidth, fora: [...new Set(fora)].slice(0, 6), cortado: [...new Set(cortado)].slice(0, 6),
+          titulo: px('.titulo', 'fontSize'), h2: px('.secao h2', 'fontSize'), numero: px('.numero--grande dd', 'fontSize'),
+          hero: Math.round(document.querySelector('.hero').getBoundingClientRect().height),
+          colunas: getComputedStyle(document.querySelector('.resultados')).gridTemplateColumns.split(' ').length,
+          bundle: getComputedStyle(document.querySelector('.bundle')).display !== 'none',
+          menuCompacto: getComputedStyle(document.querySelector('.menu-toggle')).display !== 'none',
+        };
+      }, largura));
+    }
+    const ruins = medidas.filter((m) => m.transborda || m.fora.length || m.cortado.length);
+    log(`larguras: ${medidas.length} larguras medidas, de 1920 a 280 px. Com transbordo ou texto cortado: ${ruins.length}`);
+    for (const m of ruins) log(`   ${m.largura}px: ${m.transborda ? 'TRANSBORDA ' : ''}${m.fora.length ? 'fora: ' + m.fora.join(', ') + ' ' : ''}${m.cortado.length ? 'cortado: ' + m.cortado.join(', ') : ''}`);
+    // Saltos: de uma largura para a seguinte (20 px), o tamanho de letra não deve pular
+    const saltos = [];
+    for (let i = 1; i < medidas.length; i++) {
+      const a = medidas[i - 1], b = medidas[i];
+      for (const [nome, limite] of [['titulo', 4], ['h2', 2.5], ['numero', 6]]) {
+        if (Math.abs(a[nome] - b[nome]) > limite) saltos.push(`${nome}: ${a[nome].toFixed(1)} px em ${a.largura} -> ${b[nome].toFixed(1)} px em ${b.largura}`);
+      }
+    }
+    log(saltos.length ? 'larguras: saltos de tamanho de letra:\n   ' + saltos.join('\n   ') : 'larguras: nenhum salto de tamanho de letra entre larguras vizinhas');
+    const trocas = [];
+    for (let i = 1; i < medidas.length; i++) {
+      const a = medidas[i - 1], b = medidas[i];
+      if (a.colunas !== b.colunas) trocas.push(`resultados ${a.colunas} -> ${b.colunas} colunas em ${b.largura}px`);
+      if (a.bundle !== b.bundle) trocas.push(`pilha de chapas ${b.bundle ? 'aparece' : 'some'} em ${b.largura}px`);
+      if (a.menuCompacto !== b.menuCompacto) trocas.push(`menu ${b.menuCompacto ? 'compacto' : 'aberto'} em ${b.largura}px`);
+    }
+    log('larguras: trocas de arranjo -> ' + trocas.join('; '));
+    log('larguras: título em px por largura -> ' + medidas.filter((m, i) => i % 6 === 0).map((m) => `${m.largura}:${m.titulo.toFixed(0)}`).join('  '));
+    log('larguras: altura do topo por largura -> ' + medidas.filter((m, i) => i % 6 === 0).map((m) => `${m.largura}:${m.hero}`).join('  '));
+    fs.writeFileSync(path.join(SAIDA, 'larguras.json'), JSON.stringify(medidas, null, 1));
     await page.close();
   },
 
@@ -107,8 +157,11 @@ const CASOS = {
     const antes = await page.evaluate(() => ({ y: Math.round(scrollY), tema: document.documentElement.dataset.tema }));
     await page.goto(URL + '?outra', { waitUntil: 'load' }); await esperarPronto(page); await dormir(500);
     await page.goBack({ waitUntil: 'load' }); await dormir(1800);
-    const depois = await page.evaluate(() => ({ y: Math.round(scrollY), tipo: (performance.getEntriesByType('navigation')[0] || {}).type, guardada: !!window.__persistida, endereco: location.href }));
+    const depois = await page.evaluate(() => ({ y: Math.round(scrollY), tipo: (performance.getEntriesByType('navigation')[0] || {}).type, endereco: location.href }));
     log(`voltar: antes de sair rolagem ${antes.y} px; ao voltar rolagem ${depois.y} px (navegação ${depois.tipo})${depois.y === antes.y ? '  ok, continuou no lugar' : depois.y === 0 ? '  VOLTOU AO TOPO' : '  mudou'}`);
+    // Recarregar: sempre do alto
+    await page.reload({ waitUntil: 'load' }); await esperarPronto(page); await dormir(1200);
+    log(`voltar: depois de recarregar, rolagem ${await page.evaluate(() => Math.round(scrollY))} px (o certo é 0)`);
     await page.close();
   },
 
@@ -150,7 +203,11 @@ const CASOS = {
   const srv = await servidor();
   const browser = await puppeteer.launch({ executablePath: CHROME, headless: true, ignoreDefaultArgs: ['--hide-scrollbars'], args: ['--window-size=1440,900', '--no-first-run'] });
   const pedidos = process.argv[2] ? process.argv[2].split(',') : Object.keys(CASOS);
-  for (const nome of pedidos) { log(`\n──── ${nome}`); try { await CASOS[nome](browser); } catch (e) { log('   FALHOU: ' + e.message); } }
+  for (const nome of pedidos) {
+    log(`\n──── ${nome}`);
+    if (!CASOS[nome]) { log(`   caso desconhecido (existem: ${Object.keys(CASOS).join(', ')})`); continue; }
+    try { await CASOS[nome](browser); } catch (e) { log('   FALHOU: ' + e.message); }
+  }
   await browser.close();
   srv.close();
 })().catch((e) => { console.error(e); process.exit(1); });

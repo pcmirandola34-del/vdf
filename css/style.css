@@ -1,7 +1,10 @@
 /* ═══════════════════════════════════════════════════════
-   HOMIO STONES — Landing Page de produto
-   Página dentro do site da Homio (o cabeçalho e o rodapé institucionais
-   são os do site). Cores copiadas de tailwind.config.js do site.
+   HOMIO STONES — Landing page do produto
+   Quem chega aqui vem de uma chamada dentro do site da Homio. O desenho segue
+   o da página do produto no site (ramo landing-homio-stones): Montserrat,
+   roxo da marca, cenas escuras no topo, no case e no cartão de agendar.
+   Ordem da página: topo, resultados, case Stonera, dúvidas, agendar
+   (decisoes/landing-homio-stones.md).
 
    Onde está cada coisa:
      tema/tema.css           cores dos temas claro e escuro + seletor de tema
@@ -12,15 +15,14 @@
    (cubic-bezier(.16, 1, .3, 1), entradas de 0,9 s subindo 32 px).
    Os espaçamentos crescem e encolhem junto com a janela (clamp), em vez de
    mudar de uma vez num ponto de quebra: redimensionar não dá tranco.
+   Cada movimento mexe numa propriedade só: a entrada usa translate, scale e
+   filter (interface/interface.css); o hover usa transform; o deslize do
+   redimensionamento soma um transform por cima (interface/adaptacao.js).
    Quem pede "menos movimento" no sistema vê tudo parado (fim do arquivo).
    ═══════════════════════════════════════════════════════ */
 
-/* Quanto a linha do trilho da Solução já desceu (0 a 1). Vem de uma mola, no interface/cena.js. */
-@property --progresso { syntax: "<number>"; inherits: true; initial-value: 0; }
-
 :root {
-  /* Cores da Home (iguais nos dois temas; as que mudam estão em tema/tema.css,
-     junto com as paletas da Homio e da Stonera) */
+  /* Cores da Home (iguais nos dois temas; as que mudam estão em tema/tema.css) */
   --purple: #361577;
   --system: #5417b2;
   --accent: #a552fb;
@@ -28,14 +30,12 @@
   --raio-lg: 10px;
   --raio-xl: 16px;
 
-  --container: 1200px;
+  --container: 1240px;
   --header-h: 72px;
+  /* Respiro dos lados: 24 px, como no site; aperta aos poucos abaixo de 480 px */
+  --margem: clamp(12px, 5vw, 24px);
 
-  /* Playfair Display: a letra dos títulos da Stonera (Google Fonts, licença OFL).
-     Vai no título principal, no "Stones" do logo, no nome da Stonera e nos
-     números do case; o resto é Montserrat, a letra da Homio. */
-  --fonte-stonera: "Playfair Display", Georgia, serif;
-  --fonte-titulo: var(--fonte-stonera);
+  --fonte-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
 
   /* Curvas de movimento */
   --ease-saida: cubic-bezier(0.16, 1, 0.3, 1);    /* a do site da Homio: sai rápido, chega macio */
@@ -68,17 +68,13 @@ body {
 main { flex: 1; position: relative; z-index: 1; }
 img { max-width: 100%; display: block; }
 a { color: inherit; text-decoration: none; }
-h1, h2 { line-height: 1.15; margin: 0 0 16px; text-wrap: balance; } /* linhas de tamanho parecido, sem palavra sozinha embaixo */
-h2 { font-size: clamp(1.6rem, 3.5vw, 2.5rem); font-weight: 700; letter-spacing: -0.01em; }
+h1, h2 { line-height: 1.1; margin: 0 0 16px; text-wrap: balance; } /* linhas de tamanho parecido, sem palavra sozinha embaixo */
 p  { margin: 0 0 16px; color: var(--texto-suave); }
 
 /* Seções recebem foco depois da rolagem (para quem navega pelo teclado), sem contorno */
 [tabindex="-1"]:focus { outline: none; }
 
-.container { width: 100%; max-width: var(--container); margin: 0 auto; padding: 0 20px; }
-
-/* Palavra que não pode quebrar no hífen (ex.: "follow-up") */
-.sem-quebra { white-space: nowrap; }
+.container { width: 100%; max-width: var(--container); margin: 0 auto; padding: 0 var(--margem); }
 
 .visualmente-oculto {
   position: absolute !important;
@@ -89,7 +85,8 @@ p  { margin: 0 0 16px; color: var(--texto-suave); }
 }
 
 /* ─── Fundo: partículas + brilho roxo ─── */
-/* O tamanho do canvas é posto pelo interface/particulas.js: maior que a janela,
+/* Aparecem nas seções claras; as cenas escuras têm fundo próprio e passam por cima.
+   O tamanho do canvas é posto pelo interface/particulas.js: maior que a janela,
    para redimensionar não obrigar a refazer o desenho do zero. */
 .fundo-particulas {
   position: fixed;
@@ -158,30 +155,31 @@ p  { margin: 0 0 16px; color: var(--texto-suave); }
   justify-content: center;
   padding: 14px 26px;
   border-radius: var(--raio-lg);
-  font-weight: 600;
+  font-weight: 700;
   font-size: 0.95rem;
   white-space: nowrap;
   border: 1px solid transparent;
   transition:
     background-color 0.3s ease,
+    border-color 0.3s ease,
     transform 0.4s var(--ease-saida),
     box-shadow 0.4s var(--ease-saida);
 }
 .btn:active { transform: scale(0.97); transition-duration: 0.1s; }
 .btn:focus-visible,
 .nav a:focus-visible,
-.logo:focus-visible,
-.hero__rolar:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-/* Links de texto: a marca de foco ganha cantos (o botão já tem os dele) */
-.logo:focus-visible,
-.hero__rolar:focus-visible { border-radius: 6px; }
+.logo:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+/* Link de texto: a marca de foco ganha cantos (o botão já tem os dele) */
+.logo:focus-visible { border-radius: 6px; }
 
+/* Roxo 2 da Homio com letra branca (8,9:1), nos dois temas e nas cenas escuras */
 .btn--primary {
   position: relative;
   overflow: hidden;
   isolation: isolate;
   background: var(--system);
   color: #fff;
+  box-shadow: var(--botao-sombra);
 }
 /* Reflexo que atravessa o botão ao passar o mouse */
 .btn--primary::before {
@@ -195,8 +193,13 @@ p  { margin: 0 0 16px; color: var(--texto-suave); }
   background: linear-gradient(105deg, transparent 20%, rgba(255, 255, 255, 0.3) 50%, transparent 80%);
   transform: translateX(-130%) skewX(-15deg);
 }
-.btn--sm { padding: 10px 18px; font-size: 0.875rem; }
-.btn--grande { padding: 16px 30px; font-size: 1rem; }
+/* Segundo botão: só contorno, para não disputar com o roxo */
+.btn--contorno {
+  border-color: var(--borda-forte);
+  color: var(--texto);
+}
+.btn--sm { padding: 10px 18px; font-size: 0.875rem; box-shadow: none; }
+.btn--grande { padding: 16px 34px; font-size: 1rem; }
 
 .btn__seta {
   width: 18px;
@@ -210,54 +213,45 @@ p  { margin: 0 0 16px; color: var(--texto-suave); }
   transition: transform 0.45s var(--ease-saida);
 }
 
-/* Botão claro: o da chamada final, branco sobre o cartão roxo da Homio */
-.btn--claro {
-  position: relative;
-  overflow: hidden;
-  isolation: isolate;
-  background: var(--chamada-botao);
-  color: var(--chamada-botao-texto);
-}
-.btn--claro::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: 60%;
-  z-index: -1;
-  background: linear-gradient(105deg, transparent 20%, rgba(165, 81, 251, 0.22) 50%, transparent 80%);
-  transform: translateX(-130%) skewX(-15deg);
-}
-
 @media (hover: hover) {
   .btn:hover { transform: translateY(-2px); }
   .btn:active { transform: scale(0.97); }
-  /* Com o mouse em cima, o roxo 3 da identidade: o texto branco fica em 7:1
-     (o roxo claro de antes dava 4:1, abaixo do mínimo) */
-  .btn--primary:hover { background: var(--homio-roxo3); box-shadow: 0 0 28px rgba(165, 82, 251, 0.45); }
-  .btn--claro:hover { background: var(--chamada-botao-hover); box-shadow: 0 0 32px var(--chamada-botao-halo); }
-  .btn--primary:hover::before,
-  .btn--claro:hover::before {
+  /* Com o mouse em cima, o roxo 3 da identidade: o texto branco fica em 7:1 */
+  .btn--primary:hover { background: var(--homio-roxo3); box-shadow: 0 0 28px var(--botao-brilho); }
+  .btn--primary:hover::before {
     transform: translateX(230%) skewX(-15deg);
     transition: transform 0.9s var(--ease-saida);
   }
+  .btn--contorno:hover { background: var(--toque-fundo); border-color: var(--destaque); }
   .btn:hover .btn__seta { transform: translateX(4px); }
+  .btn:hover .btn__seta--baixo { transform: translateY(3px); }
 }
 
 /* ─── Header ─── */
-/* No topo, a barra é transparente e some no fundo. Ao descer, o que passa por
-   baixo fica embaçado, e o embaçado vai sumindo para baixo até desaparecer:
-   não há borda, sombra nem fio marcando onde a barra termina.
+/* Fica por cima do topo escuro (o hero sobe para baixo dele), com as cores do
+   tema escuro. No começo da página a barra é transparente. Ao descer, o que
+   passa por baixo fica embaçado, e o embaçado vai sumindo para baixo até
+   desaparecer: não há borda, sombra nem fio marcando onde a barra termina.
    São duas camadas de desfoque: a de cima (::before) embaça forte e tinge com
    a cor do fundo, para as abas continuarem legíveis; a de baixo (::after)
    embaça de leve e desce além da barra. Cada uma apaga num degradê (máscara),
-   e as duas acendem por opacidade, sem trocar o filtro de uma vez. */
+   e as duas acendem por opacidade, sem trocar o filtro de uma vez.
+
+   Sobre uma seção clara, o interface/cena.js tira a classe "cena-escura" e a
+   barra passa para as cores do tema da página. A troca é uma transição das
+   próprias cores (registradas em tema/tema.css), nunca um corte. */
 .header {
   --embacado: 40px; /* quanto o embaçado desce além da barra antes de sumir */
   position: sticky;
   top: 0;
   z-index: 50;
+  color: var(--texto);
+  transition:
+    --texto 0.45s ease, --texto-suave 0.45s ease, --destaque 0.45s ease,
+    --veu 0.45s ease, --menu-fundo 0.45s ease,
+    --superficie 0.45s ease, --borda 0.45s ease, --borda-forte 0.45s ease,
+    --tema-trilho 0.45s ease, --tema-botao 0.45s ease, --tema-icone 0.45s ease,
+    --escuro 0.45s ease;
 }
 .header::before,
 .header::after {
@@ -288,8 +282,18 @@ p  { margin: 0 0 16px; color: var(--texto-suave); }
 }
 .header.rolou::before,
 .header.rolou::after { opacity: 1; }
+/* Sobre um cartão escuro que não vai de borda a borda (o de agendar: classe
+   posta pelo interface/cena.js), o véu fica só na largura do cartão, que é a
+   do miolo do contêiner. Por cima das margens claras da página, o véu escuro
+   viraria uma faixa cinza de lado a lado. */
+.header.cena-cartao::before {
+  left: max(var(--margem), (100% - var(--container)) / 2 + var(--margem));
+  right: max(var(--margem), (100% - var(--container)) / 2 + var(--margem));
+}
 /* Menu do celular aberto: a barra vira o topo do painel do menu, sem degradê */
 .header.menu-aberto::before {
+  left: 0;
+  right: 0;
   opacity: 1;
   background: var(--menu-fundo);
   -webkit-mask-image: none;
@@ -298,32 +302,20 @@ p  { margin: 0 0 16px; color: var(--texto-suave); }
 .header.menu-aberto::after { opacity: 0; }
 
 /* Abaixo de 320 px de janela (celular dobrável fechado, janela muito estreita),
-   a barra aperta para o botão do menu não sair da tela: o respiro dos lados, o
-   vão entre o logo e os controles e a letra do logo encolhem aos poucos e
-   chegam ao mínimo em 300 px. De 320 px para cima, nada muda. */
+   a barra aperta para o botão do menu não sair da tela: o vão entre o logo e
+   os controles e a letra do logo encolhem aos poucos e chegam ao mínimo em
+   300 px. De 320 px para cima, nada muda. */
 .header__inner {
   height: var(--header-h);
   display: flex;
   align-items: center;
   gap: clamp(4px, 16px - (320px - 100vw) * 0.6, 16px);
-  padding-inline: clamp(12px, 20px - (320px - 100vw) * 0.4, 20px);
 }
 /* O respiro em cima e embaixo dá 44 px de altura para o dedo, sem mudar o desenho */
-/* Abaixo de 400 px o logo aperta um pouco (vão e espaço entre as letras do
-   "Stones"), em vez de empurrar o botão do menu para fora da tela */
 .logo { display: flex; align-items: center; gap: clamp(6px, 4vw - 6px, 10px); margin-right: auto; padding: 7px 0; font-size: clamp(0.8125rem, 1.05rem - (320px - 100vw) * 0.19, 1.05rem); white-space: nowrap; }
-/* O nome junta as duas marcas: "Homio" na letra da Homio, e "Stones" do jeito
-   que a Stonera escreve o nome dela (serifa, caixa alta espaçada, dourado) */
-.logo__nome { font-weight: 700; letter-spacing: -0.01em; }
-.logo strong {
-  margin-left: 0.1em;
-  font-family: var(--fonte-stonera);
-  font-size: 0.82em;
-  font-weight: 600;
-  letter-spacing: clamp(0.5px, 2.75vw - 8.25px, 0.2em);
-  text-transform: uppercase;
-  color: var(--ouro);
-}
+/* "Homio" pesado e "Stones" leve, na cor de destaque: o nome do produto */
+.logo__nome { font-weight: 800; letter-spacing: -0.02em; }
+.logo strong { margin-left: 0.08em; font-weight: 500; color: var(--destaque); }
 .logo__simbolo { transition: transform 0.6s var(--ease-mola); }
 @media (hover: hover) {
   .logo:hover .logo__simbolo { transform: rotate(-12deg) scale(1.08); }
@@ -341,8 +333,11 @@ p  { margin: 0 0 16px; color: var(--texto-suave); }
   border-left: 1px solid var(--borda);
 }
 
-/* Sem JavaScript, o seletor de tema e o botão do menu não fazem nada: o grupo
-   não aparece (no celular, as abas ficam à vista: ver o menu compacto) */
+/* Sem JavaScript não há quem acompanhe a rolagem: a barra fica parada no alto
+   da página, com fundo próprio, em vez de andar por cima do texto. O seletor
+   de tema e o botão do menu não fariam nada, e o grupo não aparece (no
+   celular, as abas ficam à vista: ver o menu compacto). */
+html:not(.js) .header { position: static; background: var(--cena-hero); }
 html:not(.js) .header__acoes { display: none; }
 
 /* Entrada: o cabeçalho desce ao abrir a página */
@@ -355,10 +350,10 @@ html:not(.js) .header__acoes { display: none; }
 
 .nav { position: relative; display: flex; align-items: center; gap: 6px; font-weight: 500; font-size: 0.95rem; }
 
-/* Abas (Desafio, Solução, Case Stonera, Benefícios).
+/* Abas (Resultados, Case Stonera, Dúvidas).
    Ao passar o mouse, além de acender, a aba "afunda" de leve, como uma tecla
    sendo pressionada: desce 1px, encolhe um pouco e ganha sombra por dentro.
-   No clique, afunda mais um pouco. O logo e o botão de contato não entram. */
+   No clique, afunda mais um pouco. O logo e o botão de agendar não entram. */
 .nav a:not(.btn) {
   position: relative;
   padding: 8px 14px;
@@ -434,7 +429,7 @@ html:not(.js) .header__acoes { display: none; }
     opacity 0.35s ease;
 }
 
-/* Na seção de contato, o botão do cabeçalho ganha um halo */
+/* Na seção de agendar, o botão do cabeçalho ganha um halo */
 .nav .btn[aria-current] {
   box-shadow: 0 0 0 4px rgba(165, 82, 251, 0.22), 0 0 26px rgba(165, 82, 251, 0.45);
 }
@@ -455,400 +450,413 @@ html:not(.js) .header__acoes { display: none; }
 .menu-toggle[aria-expanded="true"] span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
 .menu-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 8px; }
 
-/* ─── Hero ─── */
-.hero {
-  position: relative;
-  isolation: isolate;
-  min-height: calc(100vh - var(--header-h));
-  min-height: calc(100svh - var(--header-h));
-  display: flex;
-  align-items: center;
-  padding: 48px 0 clamp(104px, 1.9vw + 88px, 112px);
-}
-
-/* A curva do papel de parede da Homio: um círculo enorme com o centro fora da
-   tela, no alto à esquerda. Dentro dele fica o fundo da página; na borda, um
-   fio com brilho; do lado de fora, um véu da cor da marca. Ocupa só o hero
-   (é um degradê, não um círculo de verdade, e não vaza para o lado) e some em
-   degradê embaixo, sem linha marcando onde termina. */
-.hero::before {
-  /* Em qualquer formato de tela, o fio passa pelos mesmos dois pontos: na
-     esquerda a 3/4 da altura e no alto a 3/4 da largura. O centro fica sobre a
-     mediatriz desses pontos, a 1,5 vez a distância entre eles (quanto maior,
-     mais aberta a curva), e o raio sai daí: distância × √(1,5² + 0,5²) = × 1,581. */
-  --curva-x: calc(37.5vw - 112.5vh);
-  --curva-y: calc(37.5vh - 112.5vw);
-  --curva-r: calc(hypot(75vw, 75vh) * 1.581);
-  content: '';
-  position: absolute;
-  inset: calc(var(--header-h) * -1) 0 0;
-  z-index: -1;
-  pointer-events: none;
-  background: radial-gradient(
-    circle var(--curva-r) at var(--curva-x) var(--curva-y),
-    transparent calc(var(--curva-r) - 1.5px),
-    var(--curva-borda) var(--curva-r),
-    var(--curva-brilho) calc(var(--curva-r) + 4px),
-    var(--curva-fundo) calc(var(--curva-r) + 140px),
-    var(--curva-fundo) calc(var(--curva-r) + 900px),
-    transparent calc(var(--curva-r) + 1600px)
-  );
-  -webkit-mask-image: linear-gradient(#000 50%, transparent 96%);
-  mask-image: linear-gradient(#000 50%, transparent 96%);
-}
-/* Primeira visita: a curva desliza devagar até o lugar. Ao recarregar, o fundo
-   continua como estava (classe "continua"), e ela já está lá. */
-.js .hero::before { animation: curva-entrar 2.4s var(--ease-saida) both; }
-.js.continua .hero::before { animation: none; }
-@keyframes curva-entrar {
-  from { opacity: 0; transform: translate(3%, 5%); }
-  to   { opacity: 1; transform: none; }
-}
-
-/* Selo da parceria acima do título: Homio × Stonera, cada uma com o seu símbolo
-   e o nome do jeito dela. As duas chegam de lados opostos e se encontram no ×. */
-.parceria {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 14px;
-  margin: 0 0 clamp(22px, 1.6vw + 12px, 34px);
-  padding: 8px 18px;
-  border: 1px solid var(--borda);
-  border-radius: 999px;
-  background: var(--superficie);
-  color: var(--texto);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
-}
-.parceria__marca { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
-.parceria__marca--homio { font-size: 0.95rem; font-weight: 700; letter-spacing: -0.01em; }
-.parceria__marca--stonera {
-  font-family: var(--fonte-stonera);
-  font-size: 0.82rem;
-  font-weight: 600;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
-  margin-right: -0.24em; /* o espaço depois da última letra não empurra o selo */
-}
-.parceria .logo__simbolo { width: 20px; height: 22px; }
-.parceria__selo { width: auto; height: 22px; }
-/* O ×: dois traços com as cores das duas marcas, do roxo ao dourado */
-.parceria__x { position: relative; flex: none; width: 12px; height: 12px; }
-.parceria__x::before,
-.parceria__x::after {
-  content: '';
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 15px;
-  height: 1.5px;
-  margin: -0.75px 0 0 -7.5px;
-  border-radius: 2px;
-  background: linear-gradient(90deg, var(--marca-a), var(--ouro));
-  rotate: 45deg;
-}
-.parceria__x::after { rotate: -45deg; }
-
-.js:not(.pronto) .hero .parceria { opacity: 0; }
-.pronto .hero .parceria { animation: aparecer 1s var(--ease-saida) backwards; }
-.pronto .hero .parceria__marca--homio { animation: chegar-esquerda 1.2s var(--ease-saida) 0.12s backwards; }
-.pronto .hero .parceria__marca--stonera { animation: chegar-direita 1.2s var(--ease-saida) 0.12s backwards; }
-.pronto .hero .parceria__x { animation: cruzar 0.9s var(--ease-mola) 0.5s backwards; }
-@keyframes chegar-esquerda {
-  from { opacity: 0; transform: translateX(-24px); filter: blur(4px); }
-  to   { opacity: 1; transform: none; filter: blur(0); }
-}
-@keyframes chegar-direita {
-  from { opacity: 0; transform: translateX(24px); filter: blur(4px); }
-  to   { opacity: 1; transform: none; filter: blur(0); }
-}
-@keyframes cruzar {
-  from { opacity: 0; transform: rotate(-90deg) scale(0.2); }
-  to   { opacity: 1; transform: none; }
-}
-/* O interface/cena.js sobe o conteúdo mais devagar que a página e o apaga ao rolar */
-.hero__inner { display: flex; flex-direction: column; align-items: center; text-align: center; transform-origin: 50% 30%; }
-
-/* O título junta as duas marcas: a letra é a dos títulos da Stonera (Playfair
-   Display) e o "à frente" vai em itálico, como a Stonera destaca palavras, com
-   as duas cores do símbolo da Homio (roxo e azul) */
-.titulo {
-  margin: 0;
-  max-width: 1100px;
-  font-family: var(--fonte-titulo);
-  font-weight: 500;
-  font-size: clamp(2.4rem, 6vw, 5.25rem);
-  line-height: 1.06;
-  letter-spacing: -0.02em;
-  color: var(--texto);
-}
-.titulo__linha { display: block; text-wrap: balance; }
-.titulo em { font-style: italic; color: var(--marca-a); }
-
-/* De tempos em tempos, um reflexo claro atravessa o "à frente" (a primeira
-   camada); a segunda é o degradê roxo e azul, parado */
-@supports ((-webkit-background-clip: text) or (background-clip: text)) {
-  .titulo em {
-    /* o itálico passa da caixa da palavra: o respiro à direita não deixa o recorte comer a última letra */
-    padding-right: 0.08em;
-    margin-right: -0.08em;
-    background:
-      linear-gradient(105deg, transparent 40%, var(--destaque-claro) 50%, transparent 60%) 100% 0 / 250% 100% no-repeat,
-      linear-gradient(90deg, var(--marca-a) 15%, var(--marca-b) 95%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-  }
-  .pronto .titulo em { animation: reluzir 7s var(--ease-suave) 2s infinite; }
-}
-@keyframes reluzir {
-  0%        { background-position: 100% 0, 0 0; }
-  28%, 100% { background-position: 0% 0, 0 0; }
-}
-
-/* Entrada do título: cada linha sobe, sai do desfoque e aparece, uma depois da outra.
-   Só começa quando a fonte carregou (classe "pronto"), para a letra não trocar no meio. */
-.js:not(.pronto) .titulo__linha { opacity: 0; }
-.pronto .titulo__linha { animation: surgir 1.1s var(--ease-saida) backwards; }
-.pronto .titulo__linha:nth-child(1) { animation-delay: 0.3s; }
-.pronto .titulo__linha:nth-child(2) { animation-delay: 0.45s; }
-
-@keyframes surgir {
-  from { opacity: 0; transform: translateY(34px); filter: blur(8px); }
-  to   { opacity: 1; transform: none; filter: blur(0); }
-}
-
-/* Uma linha só sob o título: o que é, sem precisar rolar. Entra depois dele. */
-.hero__linha {
-  max-width: 40ch;
-  margin: clamp(18px, 1.5vw + 8px, 28px) 0 0;
-  font-size: clamp(1rem, 0.55vw + 0.85rem, 1.25rem);
-  font-weight: 500;
-  line-height: 1.5;
-  color: var(--texto-suave);
-  text-wrap: balance;
-}
-.js:not(.pronto) .hero__linha { opacity: 0; }
-.pronto .hero__linha { animation: surgir 1.1s var(--ease-saida) 0.65s backwards; }
-
-/* Convite para rolar: uma gota de luz desce pela linha */
-.hero__rolar {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: clamp(20px, 2.86vw - 4.6px, 32px);
-  width: max-content;
-  margin: 0 auto;
-  padding: 6px 10px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-  font-size: 0.7rem;
-  font-weight: 600;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--texto-suave);
-  transition: color 0.3s ease;
-}
-.hero__rolar-linha {
-  display: block;
-  position: relative;
-  width: 1px;
-  height: 48px;
-  overflow: hidden;
-  background: var(--borda-forte);
-}
-.hero__rolar-linha::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 100%;
-  height: 50%;
-  background: linear-gradient(transparent, var(--destaque));
-  animation: escorrer 2.4s var(--ease-suave) infinite;
-}
-@keyframes escorrer {
-  from { transform: translateY(-100%); }
-  to   { transform: translateY(200%); }
-}
-@media (hover: hover) {
-  .hero__rolar:hover { color: var(--texto); }
-}
-.js:not(.pronto) .hero__rolar > * { opacity: 0; }
-.pronto .hero__rolar > * { animation: aparecer 1s var(--ease-saida) 1.05s backwards; }
-.pronto .hero__rolar > :nth-child(2) { animation-delay: 1.2s; }
-@keyframes aparecer {
-  from { opacity: 0; transform: translateY(12px); }
-  to   { opacity: 1; transform: none; }
-}
-
-/* ─── CTA ─── */
-.cta {
-  padding: clamp(64px, 7.6vw - 1.4px, 96px) 0;
-  text-align: center;
-  scroll-margin-top: var(--header-h);
-}
-/* O cartão fala a língua da Homio, nos dois temas: o roxo da imagem de
-   compartilhamento do site, com um brilho lilás no canto, como o papel de parede */
-.cta__inner {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  max-width: 820px;
-  margin: 0 auto;
-  padding: clamp(40px, 3.8vw + 7px, 56px) clamp(22px, 2.4vw + 1.5px, 32px);
-  border-radius: 24px;
-  background:
-    radial-gradient(90% 120% at 0% 100%, var(--chamada-brilho), transparent 60%),
-    linear-gradient(135deg, var(--chamada-1), var(--chamada-2));
-  border: 1px solid var(--chamada-borda);
-  color: var(--chamada-texto);
-}
-/* Brilho que gira devagar por dentro do cartão */
-.cta__inner::before {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  left: 50%;
-  top: 50%;
-  width: 150%;
-  aspect-ratio: 1;
-  translate: -50% -50%;
-  background: conic-gradient(
-    from 0deg,
-    transparent 0deg, var(--chamada-aurora) 60deg, transparent 140deg,
-    transparent 200deg, var(--chamada-aurora) 260deg, transparent 330deg
-  );
-  animation: girar 24s linear infinite;
-}
-@keyframes girar { to { transform: rotate(1turn); } }
-.cta h2 { margin-bottom: clamp(24px, 2vw + 8px, 32px); color: var(--chamada-texto); }
-.cta__acao { display: flex; justify-content: center; }
-/* No roxo, a marca de foco é branca (a roxa sumiria no cartão) */
-.cta .btn:focus-visible { outline-color: var(--chamada-texto); }
-
-/* Assinatura no pé do cartão: o selo do topo de novo, em branco, fechando a página */
-.parceria--assinatura {
-  margin: clamp(28px, 2.4vw + 12px, 40px) 0 0;
-  border-color: var(--chamada-selo-borda);
-  background: var(--chamada-selo);
-  color: var(--chamada-suave);
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-}
-.parceria--assinatura .parceria__x::before,
-.parceria--assinatura .parceria__x::after { background: linear-gradient(90deg, var(--chamada-texto), var(--stonera-ouro)); }
-/* Entra como no topo: as marcas chegam dos lados e o × gira até o lugar */
-.parceria--assinatura .parceria__marca,
-.parceria--assinatura .parceria__x {
-  transition:
-    opacity 0.9s var(--ease-saida) calc(var(--atraso, 0ms) + 0.2s),
-    transform 1.1s var(--ease-saida) calc(var(--atraso, 0ms) + 0.2s);
-}
-.parceria--assinatura .parceria__x { transition-delay: calc(var(--atraso, 0ms) + 0.5s); transition-timing-function: var(--ease-mola); }
-.js .parceria--assinatura:not(.visivel) .parceria__marca--homio { opacity: 0; transform: translateX(-20px); }
-.js .parceria--assinatura:not(.visivel) .parceria__marca--stonera { opacity: 0; transform: translateX(20px); }
-.js .parceria--assinatura:not(.visivel) .parceria__x { opacity: 0; transform: rotate(-90deg) scale(0.2); }
-
-/* ─── Luz que segue o mouse (data-luz) ───
-   --mx/--my vêm do interface/toque.js; sem mouse, a luz fica parada no lugar padrão. */
-.case::after,
-.cta__inner::after {
-  --luz-cor: var(--chamada-luz);
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  background: radial-gradient(460px circle at var(--mx, 70%) var(--my, 30%), var(--luz-cor), transparent 70%);
-  opacity: 0;
-  transition: opacity 0.6s var(--ease-saida);
-  pointer-events: none;
-}
-@media (hover: hover) {
-  .case:hover::after,
-  .cta__inner:hover::after { opacity: 1; }
-}
-
-/* ─── Seções da página ─── */
-.secao {
-  position: relative;
-  padding: clamp(80px, 7.6vw + 14.6px, 112px) 0;
-  /* Ao clicar numa aba, a seção não fica escondida atrás da barra fixa */
-  scroll-margin-top: var(--header-h);
-}
-/* Faixa alternada: o tom entra e sai em degradê, sem linha separando as seções */
-.secao--alt {
-  background: linear-gradient(transparent, var(--superficie) 18%, var(--superficie) 82%, transparent);
-}
-
-.secao__topo { max-width: 760px; margin-bottom: clamp(40px, 3.8vw + 7px, 56px); }
-.secao h2 {
-  font-size: clamp(1.75rem, 3.4vw, 2.75rem);
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -0.03em;
-  color: var(--texto);
-}
-.secao h3 { margin: 0 0 6px; font-size: 1.05rem; font-weight: 700; line-height: 1.3; color: var(--texto); }
-.secao li p, .secao dd { margin: 0; }
-.secao__intro { font-size: 1.125rem; font-weight: 500; }
-
-/* Rótulo acima do título, com um traço que se desenha ao aparecer */
-.rotulo {
+/* ─── Tarja: o rótulo curto acima dos títulos ───
+   Caixa alta espaçada, com um losango na frente, como no site da Homio.
+   O losango cresce como mola quando o bloco aparece. */
+.tarja {
   display: flex;
   align-items: center;
   gap: 12px;
-  margin: 0 0 16px;
+  margin: 0 0 20px;
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--destaque);
 }
-/* O traço tem as duas cores do símbolo da Homio; no case, o dourado da Stonera */
-.rotulo::before {
+.tarja::before {
   content: '';
   flex: none;
-  width: 28px;
-  height: 2px;
-  border-radius: 2px;
-  background: linear-gradient(90deg, var(--marca-a), var(--marca-b));
-  transform-origin: left;
-  transition: transform 1s var(--ease-saida) calc(var(--atraso, 0ms) + 0.25s);
+  width: 6px;
+  height: 6px;
+  background: currentColor;
+  rotate: 45deg;
+  transition: scale 0.8s var(--ease-mola) calc(var(--atraso, 0ms) + 0.3s);
 }
-.js .rotulo:not(.visivel)::before { transform: scaleX(0); }
-#case-stonera .rotulo { color: var(--ouro); }
-#case-stonera .rotulo::before { background: currentColor; }
+.js .tarja[data-revelar]:not(.visivel)::before { scale: 0; }
 
-/* Ícones que se desenham ao aparecer (Desafio e Benefícios). Cada traço tem
-   pathLength="1" no HTML, então o mesmo valor desenha qualquer forma. */
-.traco {
+/* ─── Topo (hero) ───
+   Cena escura nos dois temas: a foto de pedra do site da Homio, escurecida
+   por véus da cor da cena, com um brilho roxo no canto. Sobe para baixo do
+   cabeçalho, que fica transparente por cima dela. */
+.hero {
+  --hero-rolagem: 0; /* quanto do topo já saiu da tela, de 0 a 1 (interface/cena.js) */
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  overflow: clip;
+  margin-top: calc(var(--header-h) * -1);
+  /* O respiro de cima encolhe em janela baixa (notebook de 13"), para os
+     botões não caírem para fora da primeira tela */
+  padding: calc(var(--header-h) + clamp(44px, min(4vw + 44px, 10vh), 96px)) 0 clamp(72px, 4vw + 56px, 112px);
+  background: var(--cena-hero);
+  color: var(--texto);
+}
+/* Sem JavaScript a barra não fica por cima: o topo começa logo abaixo dela */
+html:not(.js) .hero { margin-top: 0; padding-top: clamp(48px, 4vw + 32px, 80px); }
+
+.hero__fundo {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+/* A foto é mais alta que a cena e desce devagar conforme a página sobe: fica
+   para trás, como coisa que está longe */
+.hero__foto {
+  position: absolute;
+  left: 0;
+  top: -14%;
+  width: 100%;
+  height: 114%;
+  max-width: none;
+  object-fit: cover;
+  opacity: 0.6;
+  translate: 0 calc(var(--hero-rolagem) * 12%);
+}
+/* Com JS, a foto acende devagar quando termina de chegar (classe "carregada",
+   do interface/cena.js). Ao recarregar, já está lá, como o resto do fundo. */
+.js .hero__foto { opacity: 0; transition: opacity 1.4s var(--ease-suave); }
+.js .hero__foto.carregada { opacity: 0.6; }
+.js.continua .hero__foto { transition: none; }
+
+/* Véus por cima da foto: de cima a baixo (o alto recebe o cabeçalho e o pé
+   encosta na seção seguinte) e da esquerda, onde está o texto, para a direita.
+   O z-index é o que os põe na frente: o ::before vem antes da foto no HTML. */
+.hero__fundo::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    linear-gradient(var(--cena-hero), transparent 30%, transparent 58%, var(--cena-hero)),
+    linear-gradient(90deg, var(--cena-hero), var(--cena-veu-forte) 50%, var(--cena-veu-leve));
+}
+/* Brilho roxo no alto, à esquerda, por cima dos véus */
+.hero__fundo::after {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  left: -200px;
+  top: -80px;
+  width: 760px;
+  height: 760px;
+  border-radius: 50%;
+  background: radial-gradient(circle closest-side, var(--cena-brilho), transparent);
+}
+
+.hero__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(24px, 3vw, 48px);
+}
+/* A coluna do texto é a medida do título (unidade cqw, logo abaixo) */
+.hero__texto { container-type: inline-size; }
+
+.titulo {
+  margin: 0;
+  font-size: clamp(2.25rem, 3.2vw + 1.4rem, 3.4rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  color: var(--texto);
+  text-wrap: balance;
+}
+/* O título acompanha a largura da coluna: a linha mais comprida mede 13,3
+   vezes o tamanho da letra, então 7,35% da coluna por letra faz cada frase
+   caber numa linha só. No celular vale o mínimo e a frase quebra em duas. */
+@supports (width: 1cqw) {
+  .titulo { font-size: clamp(2.25rem, 7.35cqw, 3.4rem); }
+}
+.titulo__linha { display: block; }
+/* A segunda linha fica mais apagada, como um eco da primeira (6,2:1 na cena) */
+.titulo__linha--eco { margin-top: 8px; color: var(--texto-eco); }
+
+/* O subtítulo: uma frase só. É o texto mais importante da página depois do título */
+.hero__sub {
+  max-width: 62ch;
+  margin: clamp(24px, 2vw + 8px, 32px) 0 0;
+  font-size: clamp(1rem, 0.4vw + 0.92rem, 1.125rem);
+  font-weight: 500;
+  line-height: 1.625;
+  color: var(--texto-medio);
+}
+.hero__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: clamp(28px, 2.4vw + 12px, 40px);
+}
+/* Para quem é e a prova, sob um fio */
+.hero__prova {
+  max-width: 62ch;
+  margin: clamp(28px, min(3vw + 16px, 6vh), 56px) 0 0;
+  padding-top: 24px;
+  border-top: 1px solid var(--borda);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.6;
+  color: var(--texto-suave);
+}
+
+/* Entrada do topo: cada bloco sobe, sai do desfoque e aparece, um depois do
+   outro. Só começa quando a fonte carregou (classe "pronto"), para a letra não
+   trocar no meio. */
+.js:not(.pronto) .hero :is(.tarja, .titulo__linha, .hero__sub, .hero__acoes, .hero__prova) { opacity: 0; }
+.pronto .hero :is(.tarja, .titulo__linha, .hero__sub, .hero__acoes, .hero__prova) { animation: surgir 1.1s var(--ease-saida) backwards; }
+.pronto .hero .tarja { animation-delay: 0.15s; }
+.pronto .hero .titulo__linha:nth-child(1) { animation-delay: 0.25s; }
+.pronto .hero .titulo__linha:nth-child(2) { animation-delay: 0.38s; }
+.pronto .hero__sub { animation-delay: 0.55s; }
+.pronto .hero__acoes { animation-delay: 0.7s; }
+.pronto .hero__prova { animation-delay: 0.85s; }
+@keyframes surgir {
+  from { opacity: 0; transform: translateY(34px); filter: blur(8px); }
+  to   { opacity: 1; transform: none; filter: blur(0); }
+}
+@keyframes aparecer {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* ─── Bundle em 3D (só no computador) ───
+   Sete chapas empilhadas, feitas com transformação 3D de CSS, sem biblioteca.
+   Cada chapa é uma face com duas bordas penduradas para baixo (a da frente e a
+   do lado esquerdo, as duas que ficam à vista), que dão a espessura.
+   --l é a largura da chapa; --i, a posição dela na pilha (0 é a de baixo);
+   --bx e --by, a inclinação que o mouse dá (interface/bundle.js, com mola). */
+.bundle {
+  --l: clamp(270px, 24vw + 40px, 370px);
+  --espessura: 12px;
+  /* A pedra das chapas: a foto do topo, ampliada, no mesmo recorte em todas as
+     partes de todas as chapas (--foto-x e --foto-y são o canto do recorte) */
+  --foto: url('../assets/pedra/pedra-900.webp');
+  --foto-l: calc(var(--l) * 1.9);
+  --foto-x: calc(var(--l) * -0.774);
+  --foto-y: calc(var(--l) * -0.28);
+  --espera: 0.5s; /* a pilha começa a se montar depois do título */
+  position: relative;
+  height: clamp(340px, 26vw + 80px, 420px);
+  user-select: none;
+  -webkit-user-select: none;
+  /* sobe um pouco mais depressa que a página: fica na frente da foto */
+  translate: 0 calc(var(--hero-rolagem) * -36px);
+}
+/* Luz roxa atrás da pilha: é ela que solta a pedra do fundo escuro */
+.bundle::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  width: calc(var(--l) * 1.8);
+  height: calc(var(--l) * 1.3);
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--bundle-luz), transparent);
+}
+/* Sombra no chão, para a pilha pousar em algum lugar */
+.bundle__sombra {
+  position: absolute;
+  left: 50%;
+  top: 54%;
+  width: calc(var(--l) * 1.35);
+  height: 170px;
+  margin-left: calc(var(--l) * -0.675);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--bundle-sombra), transparent);
+}
+/* A pilha fica um pouco acima do meio: embaixo, à direita, vai a etiqueta */
+.bundle__flutua {
+  position: absolute;
+  inset: 0 0 10%;
+  display: grid;
+  place-items: center;
+  perspective: 1600px;
+}
+.bundle__pilha {
+  position: relative;
+  width: var(--l);
+  height: calc(var(--l) * 0.6);
+  transform-style: preserve-3d;
+  transform:
+    rotateX(calc(58deg - var(--by, 0) * 6deg))
+    rotateZ(calc(-34deg + var(--bx, 0) * 8deg));
+}
+.chapa {
+  --z: calc(var(--i) * var(--espessura));
+  position: absolute;
+  inset: 0;
   display: block;
-  width: 22px;
-  height: 22px;
-  overflow: visible;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+  transform-style: preserve-3d;
+  transform: translate3d(0, 0, var(--z));
 }
-.traco :is(path, circle, rect) {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 0;
-  transition: stroke-dashoffset 1s var(--ease-saida) calc(var(--atraso, 0ms) + 0.35s);
+/* As três partes da chapa levam a mesma pedra, no mesmo recorte: o veio é
+   igual em todas as chapas (é isso que faz parecer um bundle) e dobra da face
+   para as bordas. Por cima da pedra vai a luz de cada parte (--chapa-luz). Se a
+   foto não chegar, fica a cor de base. */
+.chapa__face,
+.chapa__frente,
+.chapa__lado {
+  position: absolute;
+  display: block;
+  background-color: var(--pedra-base);
+  background-image: var(--chapa-luz, none), var(--foto);
+  background-size: auto, var(--foto-l) auto;
+  background-position: 0 0, var(--foto-x) var(--foto-y);
+  background-repeat: no-repeat;
 }
-.js [data-revelar]:not(.visivel) .traco :is(path, circle, rect) { stroke-dashoffset: 1; }
+/* A face: as de baixo um pouco mais escuras */
+.chapa__face {
+  inset: 0;
+  overflow: hidden;
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1px var(--pedra-fio);
+  filter: brightness(calc(0.7 + var(--i) * 0.04));
+}
+.chapa--topo .chapa__face {
+  box-shadow: inset 0 0 0 1px var(--pedra-fio-topo), 0 0 40px var(--pedra-aura);
+  filter: none;
+}
+/* Reflexo do polimento: uma luz que atravessa a chapa de cima quando ela se levanta */
+.chapa--topo .chapa__face::after {
+  content: '';
+  position: absolute;
+  inset: -20% -60%;
+  background: linear-gradient(105deg, transparent 43%, var(--pedra-reflexo) 50%, transparent 57%);
+  translate: -65% 0;
+}
+/* Borda da frente (a comprida, na luz): gira em volta da aresta de baixo e
+   fica pendurada. Mostra a última faixa da face, dobrada. A luz acaba num fio
+   escuro, que é a junta com a chapa de baixo. */
+.chapa__frente {
+  --chapa-luz: linear-gradient(0deg, var(--pedra-frente-1), var(--pedra-frente-2) 66%, var(--pedra-junta) 100%);
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: var(--espessura);
+  transform-origin: 50% 100%;
+  transform: rotateX(90deg);
+  background-position: 0 0, var(--foto-x) calc(var(--foto-y) - var(--l) * 0.6 + var(--espessura));
+  filter: brightness(calc(0.8 + var(--i) * 0.033));
+}
+/* Borda do lado esquerdo (a curta, na sombra): gira em volta da aresta da esquerda */
+.chapa__lado {
+  --chapa-luz: linear-gradient(90deg, var(--pedra-lado-1), var(--pedra-lado-2) 66%, var(--pedra-junta) 100%);
+  left: 0;
+  top: 0;
+  width: var(--espessura);
+  height: 100%;
+  transform-origin: 0 50%;
+  transform: rotateY(90deg);
+  filter: brightness(calc(0.8 + var(--i) * 0.033));
+}
 
-/* Desafio: as quatro dores são peças "jogadas na mesa", um pouco tortas e
-   fora do lugar. Conforme a leitura desce, elas se assentam (interface/pecas.js,
-   com mola) e o ícone, cinza na bagunça, ganha a cor da marca na ordem.
-   A pose vem em --peca-x, --peca-y e --peca-r; --caos vai de 1 (bagunça) a 0. */
-.dores {
+/* A etiqueta da pilha, em 2D, por cima da cena: embaixo, à direita, onde não
+   tampa a chapa */
+.bundle__etiqueta {
+  position: absolute;
+  right: clamp(0px, 2vw - 16px, 24px);
+  bottom: 0;
+  padding: 12px 16px;
+  border-radius: var(--raio-xl);
+  border: 1px solid var(--etiqueta-borda);
+  background: var(--etiqueta-fundo);
+  box-shadow: 0 25px 50px -12px var(--etiqueta-sombra);
+  white-space: nowrap;
+}
+.bundle__etiqueta p { margin: 0; font-size: 0.75rem; font-weight: 500; line-height: 1.4; }
+.bundle__etiqueta .bundle__codigo { font-size: 0.875rem; font-weight: 700; color: var(--texto); }
+.bundle__detalhe { margin-top: 2px; color: var(--texto-medio); }
+.bundle__etiqueta .bundle__estado {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 8px;
+  font-weight: 700;
+  color: var(--ok);
+}
+/* O ponto verde pulsa devagar: o estoque está vivo */
+.bundle__estado::before {
+  content: '';
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: pulsar 2.6s ease-out 2.4s infinite;
+}
+.bundle__etiqueta .bundle__origem { margin-top: 4px; color: var(--texto-suave); }
+@keyframes pulsar {
+  0%        { box-shadow: 0 0 0 0 var(--ok-halo); }
+  70%, 100% { box-shadow: 0 0 0 7px transparent; }
+}
+
+/* Movimento do bundle: as chapas assentam uma a uma, de baixo para cima; a
+   pilha respira; a de cima se levanta de vez em quando, como quem mostra a
+   chapa para o cliente. Quem acende e apaga são as partes de cada chapa (a
+   opacidade na chapa inteira achataria o 3D dela). */
+.js:not(.pronto) .chapa > i,
+.js:not(.pronto) .bundle__etiqueta { opacity: 0; }
+.pronto .chapa { animation: chapa-assentar 1s var(--ease-saida) calc(var(--espera) + var(--i) * 90ms) backwards; }
+.pronto .chapa > i { animation: acender 0.5s ease calc(var(--espera) + var(--i) * 90ms) backwards; }
+.pronto .chapa--topo {
+  animation:
+    chapa-assentar 1s var(--ease-saida) calc(var(--espera) + var(--i) * 90ms) backwards,
+    chapa-levantar 7s var(--ease-suave) 3.4s infinite;
+}
+.pronto .chapa--topo .chapa__face::after { animation: reflexo 7s var(--ease-suave) 3.4s infinite; }
+.pronto .bundle__flutua { animation: pilha-flutuar 8s ease-in-out 2.4s infinite alternate; }
+.pronto .bundle__etiqueta { animation: aparecer 0.7s var(--ease-saida) 1.7s backwards; }
+@keyframes chapa-assentar {
+  from { transform: translate3d(0, 0, calc(var(--z) + 160px)); }
+}
+@keyframes acender {
+  from { opacity: 0; }
+}
+@keyframes chapa-levantar {
+  0%, 100% { transform: translate3d(0, 0, var(--z)); }
+  45%, 70% { transform: translate3d(10px, -10px, calc(var(--z) + 26px)); }
+}
+/* No mesmo compasso de "chapa-levantar": a luz passa enquanto a chapa está no alto */
+@keyframes reflexo {
+  0%, 40%   { translate: -65% 0; }
+  76%, 100% { translate: 65% 0; }
+}
+@keyframes pilha-flutuar {
+  from { transform: translateY(0); }
+  to   { transform: translateY(-8px); }
+}
+
+/* ─── Seções da página ─── */
+.secao {
+  position: relative;
+  padding: clamp(72px, 6vw + 48px, 128px) 0;
+  /* Ao clicar numa aba, a seção não fica escondida atrás da barra fixa */
+  scroll-margin-top: var(--header-h);
+}
+.secao__topo { max-width: 760px; margin-bottom: clamp(40px, 3.8vw + 7px, 64px); }
+.secao h2,
+.agende h2 {
+  margin: 0 0 16px;
+  font-size: clamp(1.75rem, 2.2vw + 1.2rem, 2.75rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  color: var(--texto);
+}
+.secao h3,
+.agende h3 { margin: 0 0 6px; font-size: 1.05rem; font-weight: 700; line-height: 1.3; color: var(--texto); }
+.secao__intro {
+  margin: 0;
+  font-size: clamp(1rem, 0.4vw + 0.92rem, 1.125rem);
+  font-weight: 500;
+  line-height: 1.625;
+}
+
+/* ─── Resultados: quatro cartões, cada um com o número que sustenta a frase ─── */
+.resultados {
   list-style: none;
   margin: 0;
   padding: 0;
@@ -856,526 +864,574 @@ html:not(.js) .header__acoes { display: none; }
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: clamp(14px, 1.2vw + 6px, 24px);
 }
-.peca {
-  --caos: 0;
-  position: relative;
-  height: 100%;
-  padding: clamp(20px, 1vw + 14px, 28px);
-  border-radius: var(--raio-xl);
-  border: 1px solid var(--borda);
-  background: var(--peca-fundo);
-  /* Na bagunça a peça "flutua" (sombra maior); assentada, encosta na mesa */
-  box-shadow: 0 calc(6px + 16px * var(--caos)) calc(18px + 22px * var(--caos)) -14px var(--peca-sombra);
-  translate: var(--peca-x, 0px) var(--peca-y, 0px);
-  rotate: var(--peca-r, 0deg);
-  transition: border-color 0.4s ease;
-}
-.peca__icone {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  margin-bottom: 18px;
-  border-radius: 12px;
-  background: var(--icone-fundo);
-  /* Cinza na bagunça, roxo no lugar (sem color-mix no navegador, fica roxo) */
-  color: var(--destaque);
-  color: color-mix(in srgb, var(--texto-suave) calc(var(--caos) * 100%), var(--destaque));
-}
-.peca p { font-size: 0.95rem; line-height: 1.5; }
-@media (hover: hover) {
-  .peca:hover { border-color: var(--cta-borda); }
-}
-
-/* Solução: os passos são um caminho só, então viram um trilho vertical.
-   A linha roxa desce conforme a leitura (interface/cena.js, com mola, sem
-   passar do ponto) e cada passo acende quando ela chega nele. Ela vai do
-   centro do primeiro passo (14px) ao centro do último: --curso é o
-   comprimento total e --progresso, quanto já desceu (0 a 1). */
-.solucao {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: clamp(48px, 3.8vw + 15.2px, 64px);
-  align-items: start;
-}
-.solucao .secao__topo { margin-bottom: 0; position: sticky; top: calc(var(--header-h) + 32px); }
-.trilho {
-  --curso: 0px;
-  position: relative;
-}
-.trilho__passos { list-style: none; margin: 0; padding: 0; counter-reset: passo; }
-/* Linha de fundo do trilho (sem JS, vai até perto do fim, em degradê) */
-.trilho::before {
-  content: '';
-  position: absolute;
-  left: 19px; top: 14px; bottom: 20px;
-  width: 1px;
-  background: linear-gradient(var(--destaque), var(--borda));
-}
-.js .trilho::before { bottom: auto; height: var(--curso); background: var(--borda-forte); }
-/* A linha roxa. Cresce de verdade (altura) em vez de ser esticada, para a
-   ponta e a gota de luz não se deformarem. O brilho em volta é um
-   drop-shadow, que acompanha a ponta em degradê. Passa por baixo dos números. */
-.trilho__linha {
-  position: absolute;
-  left: 18px;
-  top: 14px;
-  width: 3px;
-  height: calc(var(--progresso) * var(--curso));
-  filter: drop-shadow(0 0 5px rgba(165, 82, 251, 0.6));
-  pointer-events: none;
-}
-.trilho__linha::before,
-.trilho__linha::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: 3px;
-  /* A ponta some em degradê: sem corte seco e sem bolinha */
-  -webkit-mask-image: linear-gradient(#000 calc(100% - 18px), transparent);
-  mask-image: linear-gradient(#000 calc(100% - 18px), transparent);
-}
-/* O corpo: o roxo da Homio no alto e o azul do símbolo na frente, onde a leitura está */
-.trilho__linha::before { background: linear-gradient(var(--system), var(--marca-a) 45%, var(--marca-b)); }
-/* A gota de luz: de tempos em tempos escorre pela parte cheia e some na ponta
-   (o mesmo gesto do convite para rolar, no hero) */
-.trilho__linha::after {
-  background: linear-gradient(transparent, rgba(255, 255, 255, 0.95), transparent) 0 -48px / 100% 48px no-repeat;
-  opacity: 0;
-}
-.trilho.andando .trilho__linha::after {
-  opacity: 1;
-  animation: gota-no-trilho 2.6s var(--ease-suave) 0.4s infinite;
-}
-@keyframes gota-no-trilho {
-  from    { background-position: 0 -48px; }
-  70%, to { background-position: 0 calc(100% + 48px); }
-}
-html:not(.js) .trilho__linha { display: none; }
-.trilho li { position: relative; z-index: 1; padding: 0 0 40px 64px; counter-increment: passo; }
-.trilho li:last-child { padding-bottom: 0; }
-.trilho li::before {
-  content: counter(passo);
-  position: absolute;
-  left: 0; top: -6px;
-  width: 40px; height: 40px;
-  display: grid;
-  place-items: center;
-  border-radius: var(--raio-lg);
-  border: 1px solid var(--borda);
-  background: var(--fundo);
-  font-weight: 700;
-  font-size: 0.9rem;
-  color: var(--destaque);
-  transition:
-    background-color 0.5s ease,
-    color 0.5s ease,
-    border-color 0.5s ease,
-    box-shadow 0.5s ease,
-    transform 0.6s var(--ease-mola);
-}
-/* Passo alcançado pela linha: acende */
-.trilho li.ativo::before {
-  background: var(--system);
-  border-color: var(--system);
-  color: #fff;
-  transform: scale(1.08);
-  box-shadow: 0 0 0 5px var(--anel), 0 8px 24px -8px rgba(84, 23, 178, 0.7);
-}
-
-/* Case: três números, cada um com um desenho que se completa enquanto o número
-   conta (anel, barras, relógio), e o depoimento embaixo. O valor final de cada
-   número vai em --n (interface/revelar.js lê do próprio texto). */
-/* O cartão fala a língua da Stonera, nos dois temas: marinho com um reflexo
-   safira no alto, borda dourada, texto creme, números na letra dela e veios
-   dourados de pedra que se traçam ao fundo */
-.case {
+.resultados > li { display: flex; }
+/* O <li> é quem entra na tela (data-revelar); o cartão de dentro é quem
+   responde ao mouse. Assim a entrada e o hover não disputam a mesma propriedade. */
+.resultado {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  padding: clamp(28px, 4vw, 48px);
+  flex: 1;
+  min-width: 0;
+  padding: clamp(22px, 1.2vw + 14px, 32px);
   border-radius: var(--raio-xl);
-  background:
-    radial-gradient(120% 140% at 100% 0%, var(--case-reflexo), transparent 60%),
-    linear-gradient(160deg, var(--stonera-marinho), var(--stonera-marinho-fundo));
-  border: 1px solid var(--case-borda);
-  box-shadow: 0 30px 60px -34px var(--case-sombra);
-  color: var(--case-texto);
+  border: 1px solid var(--cartao-borda);
+  background: var(--cartao-fundo);
+  box-shadow: var(--cartao-sombra);
+  transition:
+    transform 0.5s var(--ease-saida),
+    box-shadow 0.5s var(--ease-saida),
+    border-color 0.4s ease;
 }
-.case::after { --luz-cor: var(--case-luz); }
+/* Fio de marca no alto do cartão: se desenha da esquerda para a direita ao aparecer */
+.resultado::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--marca-a), var(--marca-b));
+  transform-origin: 0 50%;
+  transition: scale 1.1s var(--ease-saida) calc(var(--atraso, 0ms) + 0.35s);
+}
+.js .resultados li:not(.visivel) .resultado::before { scale: 0 1; }
 
-.case__veios {
+.resultado p { margin: 0; font-size: 0.95rem; line-height: 1.5; }
+.resultado .resultado__numero {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0 0 clamp(18px, 1.5vw + 8px, 28px);
+  font-size: clamp(2.75rem, 2.2vw + 2rem, 3.75rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: var(--marca-a);
+}
+/* A unidade ao lado do número ("h", "idiomas") */
+.resultado__numero span {
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  color: var(--texto-suave);
+  -webkit-text-fill-color: currentColor;
+}
+/* O número leva as duas cores do símbolo da Homio, do roxo ao azul */
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .resultado .resultado__numero {
+    width: max-content;
+    max-width: 100%;
+    background: linear-gradient(100deg, var(--marca-a) 10%, var(--marca-b));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+}
+@media (hover: hover) {
+  .resultado:hover {
+    transform: translateY(-4px);
+    border-color: var(--cartao-borda-ativa);
+    box-shadow: var(--cartao-sombra-ativa);
+  }
+}
+
+/* ─── Luz que segue o mouse (data-luz) ───
+   --mx/--my vêm do interface/toque.js; sem mouse, a luz fica parada no lugar padrão. */
+.resultado::after,
+.agende__cartao::after {
+  content: '';
   position: absolute;
   inset: 0;
   z-index: -1;
-  width: 100%;
-  height: 100%;
-  fill: none;
-  stroke: var(--case-veio);
-  stroke-width: 1.2;
-  stroke-linecap: round;
+  border-radius: inherit;
+  background: radial-gradient(420px circle at var(--mx, 70%) var(--my, 30%), var(--luz), transparent 70%);
+  opacity: 0;
+  transition: opacity 0.6s var(--ease-saida);
   pointer-events: none;
 }
-.case__veios path {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 0;
-  transition: stroke-dashoffset 3.2s var(--ease-suave) calc(var(--atraso, 0ms) + 0.4s);
+@media (hover: hover) {
+  .resultado:hover::after,
+  .agende__cartao:hover::after { opacity: 1; }
 }
-.case__veios path:nth-child(2) { stroke-width: 0.8; transition-delay: calc(var(--atraso, 0ms) + 0.9s); }
-.case__veios path:nth-child(3) { stroke-width: 0.7; transition-delay: calc(var(--atraso, 0ms) + 0.6s); }
-.case__veios path:nth-child(4) { stroke-width: 0.6; transition-delay: calc(var(--atraso, 0ms) + 2s); transition-duration: 1.6s; }
-.js .case:not(.visivel) .case__veios path { stroke-dashoffset: 1; }
 
-/* Quem é a Stonera: o selo e o nome do jeito dela, e de onde vem a pedra.
-   Um fio dourado embaixo, que some para a direita, separa dos números. */
-.case__marca {
+/* ─── Case Stonera: faixa escura de lado a lado, nos dois temas ─── */
+.case {
+  isolation: isolate;
+  overflow: hidden;
+  overflow: clip;
+  background: var(--cena-case);
+  border-top: 1px solid var(--borda);
+  color: var(--texto);
+}
+/* Brilho roxo atrás da tela do catálogo */
+.case::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  right: -12%;
+  top: 4%;
+  width: 62%;
+  height: 78%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--cena-brilho), transparent);
+  pointer-events: none;
+}
+.case__grade {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(32px, 4.4vw, 72px);
+}
+.case .secao__topo { margin-bottom: clamp(28px, 2.4vw + 12px, 44px); }
+
+/* Os números: o grande ocupa a linha inteira, os outros dois dividem a de baixo.
+   Cada um conta do zero ao aparecer (data-contar, no interface/revelar.js). */
+.case__numeros {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(22px, 2vw + 8px, 32px) clamp(24px, 3vw, 48px);
+}
+.numero {
+  position: relative;
+  display: flex;
+  flex-direction: column-reverse; /* o número em cima, a legenda embaixo */
+  justify-content: flex-end;
+  gap: 8px;
+  min-width: 0;
+  padding-top: 20px;
+}
+/* Fio em cima de cada número, que se desenha ao aparecer */
+.numero::before,
+.agende__passos li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 1px;
+  background: var(--borda-forte);
+  transform-origin: 0 50%;
+  transition: scale 1.1s var(--ease-saida) calc(var(--atraso, 0ms) + 0.2s);
+}
+.js .numero:not(.visivel)::before,
+.js .agende__passos li:not(.visivel)::before { scale: 0 1; }
+.numero--grande { grid-column: 1 / -1; }
+.numero dt { font-size: 0.95rem; font-weight: 500; line-height: 1.45; color: var(--texto-suave); }
+.numero dd {
+  margin: 0;
+  font-size: clamp(2.25rem, 2vw + 1.6rem, 3.25rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+  color: var(--texto);
+  font-variant-numeric: lining-nums tabular-nums; /* o número contando não "pula" de largura */
+}
+/* O número que mais pesa: enorme, do roxo claro ao branco */
+.numero--grande dd {
+  font-size: clamp(4.25rem, 8vw + 1.6rem, 8.5rem);
+  line-height: 0.95;
+  letter-spacing: -0.05em;
+  color: var(--titulo-a);
+}
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .numero--grande dd {
+    width: max-content;
+    max-width: 100%;
+    padding-right: 0.06em; /* o recorte do degradê não come a ponta do último algarismo */
+    background: linear-gradient(95deg, var(--titulo-a), var(--titulo-b) 85%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+}
+.case__fonte { margin: clamp(24px, 2vw + 12px, 36px) 0 0; font-size: 0.8125rem; line-height: 1.6; }
+.case__fonte a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 0;
+  margin: -8px 0;
+  font-weight: 700;
+  color: var(--destaque);
+  text-decoration: underline transparent;
+  text-underline-offset: 4px;
+  transition: text-decoration-color 0.3s ease;
+}
+.case__fonte a:focus-visible,
+.rodape a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+.case__fonte svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.45s var(--ease-saida);
+}
+@media (hover: hover) {
+  .case__fonte a:hover { text-decoration-color: currentColor; }
+  .case__fonte a:hover svg { transform: translate(2px, -2px); }
+}
+
+/* ─── A tela do catálogo (desenho) ───
+   Uma janela de navegador com o catálogo da Stonera dentro, nas cores do site
+   dela. O tamanho de tudo acompanha a largura da janela desenhada (cqw); onde
+   o navegador não tem essa unidade, vale a medida fixa. O pé some na faixa
+   escura, com moldura e tudo (máscara): a lista continua para baixo. */
+.tela {
+  container-type: inline-size;
+  position: relative;
+  width: 100%;
+  max-width: 600px;
+  margin-left: auto;
+  border: 1px solid var(--tela-moldura);
+  border-bottom: 0;
+  border-radius: var(--raio-xl) var(--raio-xl) 0 0;
+  background: var(--tela-fundo);
+  overflow: hidden;
+  color: var(--tela-texto);
+  line-height: 1.35;
+  /* preto e transparente aqui não são cor: dizem quanto da tela aparece */
+  -webkit-mask-image: linear-gradient(#000 58%, transparent 97%);
+  mask-image: linear-gradient(#000 58%, transparent 97%);
+}
+/* Janela desenhada muito estreita (celular pequeno): a terceira aba não cabe */
+@container (max-width: 310px) {
+  .tela__abas span:last-child { display: none; }
+}
+.tela__barra,
+.tela__pagina {
+  font-size: 10px;
+  font-size: clamp(7.5px, 1.9cqw, 11.5px);
+}
+.tela__barra {
+  display: flex;
+  align-items: center;
+  gap: 1.4em;
+  padding: 1em 1.4em;
+  background: var(--tela-barra);
+}
+.tela__pontos { display: flex; gap: 0.55em; }
+.tela__pontos i { width: 0.9em; height: 0.9em; border-radius: 50%; background: var(--tela-ponto); }
+.tela__endereco {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  min-width: 0;
+  padding: 0.5em 1.1em;
+  border-radius: 999px;
+  background: var(--tela-endereco);
+  font-size: 1.05em;
+  font-weight: 500;
+  color: var(--tela-endereco-texto);
+  white-space: nowrap;
+}
+.tela__endereco svg {
+  flex: none;
+  width: 1.1em;
+  height: 1.1em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.tela__menu {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2em;
+  padding: 1.3em 2em;
+  background: var(--tela-creme);
+  border-bottom: 1px solid var(--tela-linha);
+}
+/* O nome da Stonera do jeito que ela escreve: serifa, caixa alta espaçada */
+.tela__marca {
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 1.45em;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.tela__marca img { width: auto; height: 1.3em; }
+.tela__abas { display: flex; gap: 2.2em; font-size: 0.85em; font-weight: 500; letter-spacing: 0.2em; text-transform: uppercase; white-space: nowrap; }
+.tela__faixa { display: flex; flex-direction: column; gap: 0.5em; padding: 2.4em 2em 2.6em; background: var(--tela-marinho); }
+.tela__sobre { font-size: 0.82em; font-weight: 500; letter-spacing: 0.3em; text-transform: uppercase; color: var(--tela-claro-suave); }
+.tela__titulo { font-family: Georgia, 'Times New Roman', serif; font-size: 2.9em; line-height: 1.1; color: var(--tela-claro); }
+.tela__titulo em { color: var(--tela-ouro-claro); }
+.tela__lista { padding: 1.8em 2em 0; }
+.tela__contagem { display: block; font-family: var(--fonte-mono); font-size: 0.85em; letter-spacing: 0.18em; text-transform: uppercase; color: var(--tela-suave); }
+.tela__material {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2em;
+  margin-top: 1.6em;
+  padding-bottom: 1em;
+  border-bottom: 1px solid var(--tela-linha);
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 1.5em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.tela__material span:last-child { font-family: var(--fonte-mono); font-size: 0.56em; letter-spacing: 0.16em; color: var(--tela-ouro); }
+.tela__bundles {
+  list-style: none;
+  margin: 1.6em 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5em;
+}
+.tela__bundles li { display: flex; flex-direction: column; min-width: 0; }
+/* A "foto": a chapa em pé no galpão escuro, como nas fotos reais do catálogo */
+.tela__foto {
+  position: relative;
+  display: block;
+  aspect-ratio: 3 / 2;
+  background: var(--tela-galpao);
+  overflow: hidden;
+}
+.tela__foto::before {
+  content: '';
+  position: absolute;
+  inset: 7% 5% 13%;
+  border-radius: 1px;
+  background:
+    linear-gradient(var(--a1, 118deg), transparent 38%, var(--tela-veio-1) 40%, transparent 43.5%),
+    linear-gradient(var(--a2, 132deg), transparent 58%, var(--tela-veio-2) 59.5%, transparent 62%),
+    linear-gradient(var(--a3, 105deg), transparent 18%, var(--tela-veio-1) 19%, transparent 21%),
+    radial-gradient(ellipse at var(--foco, 30% 20%), var(--tela-pedra-1) 0%, transparent 62%),
+    var(--tela-pedra-2);
+}
+.tela__foto--2::before { --a1: 62deg; --a2: 98deg; --a3: 140deg; --foco: 70% 30%; }
+.tela__foto--3::before { --a1: 150deg; --a2: 74deg; --a3: 112deg; --foco: 40% 70%; }
+.tela__foto--4::before { --a1: 96deg; --a2: 160deg; --a3: 58deg; --foco: 64% 64%; }
+/* Reflexo do polido: uma luz atravessada na chapa (as escovadas não têm) */
+.tela__foto--1::after,
+.tela__foto--4::after {
+  content: '';
+  position: absolute;
+  inset: 7% 5% 13%;
+  background: linear-gradient(112deg, transparent 30%, var(--tela-luz) 46%, transparent 58%);
+  opacity: 0.5;
+}
+.tela__dados {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.25em 1em;
+  padding: 1.3em 1.5em 1.5em;
+  background: var(--tela-caixa);
+}
+.tela__dados b { font-family: Georgia, 'Times New Roman', serif; font-size: 1.3em; font-weight: 400; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tela__dados i { font-family: var(--fonte-mono); font-size: 0.8em; font-style: normal; color: var(--tela-suave); }
+.tela__dados em { grid-column: 1 / -1; font-size: 0.78em; font-style: normal; letter-spacing: 0.16em; text-transform: uppercase; color: var(--tela-suave); }
+.tela__dados span { grid-column: 1 / -1; margin-top: 0.7em; font-family: var(--fonte-mono); font-size: 0.82em; color: var(--tela-suave); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Ao aparecer, os bundles entram um depois do outro, como a lista carregando */
+.tela__bundles li {
+  transition:
+    opacity 0.8s var(--ease-saida) calc(var(--atraso, 0ms) + 0.35s + var(--n, 0) * 110ms),
+    translate 0.9s var(--ease-saida) calc(var(--atraso, 0ms) + 0.35s + var(--n, 0) * 110ms);
+}
+.tela__bundles li:nth-child(2) { --n: 1; }
+.tela__bundles li:nth-child(3) { --n: 2; }
+.tela__bundles li:nth-child(4) { --n: 3; }
+.js .tela:not(.visivel) .tela__bundles li { opacity: 0; translate: 0 14px; }
+
+/* Chamada no pé do case, para quem já decidiu */
+.case__chamada {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px 24px;
-  margin-bottom: clamp(28px, 3vw, 40px);
-  padding-bottom: clamp(18px, 2vw, 24px);
-  background: linear-gradient(90deg, var(--case-linha), transparent) 0 100% / 100% 1px no-repeat;
-}
-.case__nome {
-  display: inline-flex;
-  align-items: center;
-  gap: 14px;
-  font-family: var(--fonte-stonera);
-  font-size: 1.25rem;
-  font-weight: 500;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
-  color: var(--case-texto);
-}
-.case__nome img { width: auto; height: 36px; }
-.case__origem {
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
-  color: var(--case-ouro);
-}
-.case__numeros {
-  margin: 0;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(28px, 3vw, 40px);
-}
-.metrica { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 12px; min-width: 0; }
-.metrica dd { display: flex; align-items: center; gap: 16px; }
-.metrica dt { max-width: 24ch; font-size: 0.95rem; font-weight: 500; line-height: 1.45; color: var(--case-suave); }
-.metrica__numero {
-  font-family: var(--fonte-stonera);
-  font-size: clamp(2.4rem, 4.2vw, 3.5rem);
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: -0.01em;
-  white-space: nowrap;
-  color: var(--case-ouro);
-  font-variant-numeric: lining-nums tabular-nums; /* algarismos na linha, e o número contando não "pula" de largura */
-}
-
-/* Os desenhos: completos em repouso; antes de aparecer, vazios (.js sem .visivel) */
-.arte { flex: none; position: relative; width: 52px; height: 52px; }
-.arte svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.arte circle,
-.arte line { fill: none; stroke-width: 5; stroke-linecap: round; }
-.arte .arte__fundo { stroke: var(--case-trilho); }
-/* Anel: a parte cheia é a porcentagem (começa no alto, como relógio).
-   A conta leva "* 1px": sem unidade, o Firefox recusa o calc() nesta
-   propriedade e o anel fica sempre cheio. */
-.arte .arte__valor {
-  stroke: var(--case-ouro);
-  stroke-dasharray: 100;
-  stroke-dashoffset: calc((100 - var(--n, 0)) * 1px);
-  transform: rotate(-90deg);
-  transform-origin: 26px 26px;
-  transition: stroke-dashoffset 1.6s var(--ease-saida) calc(var(--atraso, 0ms) + 0.25s);
-}
-/* Relógio: o arco e o ponteiro andam os minutos numa volta de 60 */
-.arte--relogio .arte__valor { stroke-dashoffset: calc((100 - var(--n, 0) * 100 / 60) * 1px); }
-.arte .arte__ponteiro {
-  stroke: var(--case-texto);
-  stroke-width: 2.5;
-  transform-origin: 26px 26px;
-  rotate: calc(var(--n, 0) * 1turn / 60);
-  transition: rotate 1.6s var(--ease-saida) calc(var(--atraso, 0ms) + 0.25s);
-}
-.arte .arte__centro { fill: var(--case-texto); stroke: none; }
-/* Barras: antes e depois; a de depois cresce o aumento e passa um pouco do ponto */
-.arte--barras { display: flex; align-items: flex-end; justify-content: center; gap: 6px; padding: 6px 9px; }
-.arte__barra { flex: 1; height: 50%; border-radius: 4px; background: var(--case-trilho); }
-.arte__barra--depois {
-  height: min(100%, calc(50% * (1 + var(--n, 0) / 100)));
-  background: linear-gradient(var(--stonera-ouro), var(--stonera-ouro-forte));
-  transform-origin: 50% 100%;
-  transition: scale 1.2s var(--ease-mola) calc(var(--atraso, 0ms) + 0.3s);
-}
-.js .metrica:not(.visivel) .arte__valor { stroke-dashoffset: 100; }
-.js .metrica:not(.visivel) .arte__ponteiro { rotate: 0turn; }
-.js .metrica:not(.visivel) .arte__barra--depois { scale: 1 0.4; }
-
-.case__depoimento { margin: clamp(32px, 3vw + 12px, 48px) 0 0; max-width: 760px; }
-.case__depoimento blockquote { margin: 0 0 14px; }
-.case__depoimento blockquote p {
-  margin: 0;
-  font-family: var(--fonte-stonera);
-  font-size: clamp(1.25rem, 0.6vw + 1.1rem, 1.5rem);
-  font-style: italic;
-  font-weight: 500;
-  line-height: 1.45;
-  color: var(--case-texto);
-}
-.case__depoimento figcaption { font-size: 0.9rem; color: var(--case-suave); }
-.case__depoimento figcaption strong { color: var(--case-texto); }
-
-/* Benefícios: seis itens em grade, cada um com o seu ícone, dentro de uma
-   moldura discreta (.quadro). O contorno da moldura é um traço que se desenha
-   em volta dela ao aparecer: sai roxo e se acalma no cinza da borda.
-   Em repouso o item não tem cartão; com o mouse em cima, surge um cartão com
-   luz que segue o cursor. Clicar abre o item dentro da moldura, que não muda
-   de tamanho (interface/beneficios.js). */
-.quadro {
-  --respiro: clamp(12px, 2.86vw - 12.6px, 24px);
-  --quadro-borda: clamp(8px, 1.4vw, 20px); /* do contorno até os itens */
-  position: relative;
-  isolation: isolate;
-  padding: var(--quadro-borda);
-  border-radius: 24px;
-  background: var(--quadro-fundo);
-}
-.quadro__borda {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  fill: none;
-  pointer-events: none;
-}
-.quadro__borda rect {
-  stroke: var(--borda-forte);
-  stroke-width: 1;
-  stroke-dasharray: 1;
-  stroke-dashoffset: 0;
-  transition:
-    stroke-dashoffset 1.8s var(--ease-suave) calc(var(--atraso, 0ms) + 0.2s),
-    stroke 0.5s ease;
-}
-/* Antes de aparecer, nada desenhado. Ao aparecer, o traço dá a volta em roxo
-   e, quando está fechando a volta, se acalma no cinza (só nessa primeira vez) */
-.js .quadro:not(.visivel) .quadro__borda rect { stroke-dashoffset: 1; }
-.js .quadro.visivel .quadro__borda rect { animation: acalmar 1.1s ease 1.6s backwards; }
-@keyframes acalmar {
-  from { stroke: var(--destaque); }
-}
-/* Com um item aberto, o contorno ganha a cor da marca */
-.quadro:is(.aberto, .fechando) .quadro__borda rect { stroke: var(--cta-borda); }
-
-.beneficios {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px 0;
-  transition: opacity 0.4s ease 0.1s, transform 0.5s var(--ease-saida) 0.1s, visibility 0s;
-}
-/* Item aberto: a grade sai de cena (continua ocupando o lugar, para a moldura não mudar de altura) */
-.quadro.aberto .beneficios {
-  opacity: 0;
-  visibility: hidden;
-  transform: scale(0.985);
-  transition: opacity 0.28s ease, transform 0.45s var(--ease-saida), visibility 0s linear 0.28s;
-}
-.beneficios li {
-  position: relative;
-  isolation: isolate;
-  padding: var(--respiro);
+  gap: 16px 32px;
+  margin-top: clamp(36px, 3vw + 16px, 64px);
+  padding: clamp(18px, 1.5vw + 10px, 28px) clamp(20px, 2vw + 8px, 32px);
   border-radius: var(--raio-xl);
-}
-.beneficios li::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
   border: 1px solid var(--borda);
-  background:
-    radial-gradient(340px circle at var(--mx, 50%) var(--my, 0%), var(--luz), transparent 70%),
-    var(--superficie);
-  opacity: 0;
-  transform: scale(0.97);
-  transition: opacity 0.45s var(--ease-saida), transform 0.45s var(--ease-saida);
+  background: var(--superficie);
 }
-/* O quadradinho roxo cresce como mola e o ícone se desenha dentro dele (.traco) */
-.beneficios__icone {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  margin-bottom: 18px;
-  border-radius: 12px;
-  /* as duas cores do símbolo da Homio; branco sobre elas dá 6:1 no pior ponto */
-  background: linear-gradient(135deg, var(--homio-roxo2), var(--homio-azul2));
-  color: #fff;
-  transition:
-    scale 0.7s var(--ease-mola) calc(var(--atraso, 0ms) + 0.15s),
-    transform 0.5s var(--ease-mola),
-    box-shadow 0.5s ease;
-}
-.beneficios__icone .traco { stroke-width: 2; }
-.js .beneficios li:not(.visivel) .beneficios__icone { scale: 0.4; }
-@media (hover: hover) {
-  .beneficios li:hover::before { opacity: 1; transform: none; }
-  .beneficios li:hover .beneficios__icone {
-    transform: translateY(-2px) rotate(-8deg);
-    box-shadow: 0 10px 24px -8px rgba(84, 23, 178, 0.6);
-  }
-  .beneficios li:hover .beneficios__mais { opacity: 1; color: var(--destaque); border-color: var(--cta-borda); rotate: 90deg; }
-}
-
-/* O botão que abre o item (criado pelo interface/beneficios.js): é o próprio
-   título, e a área de clique dele cobre o cartão inteiro */
-.beneficios__abrir {
+.case__chamada p {
   margin: 0;
-  padding: 0;
-  border: 0;
-  background: none;
-  font: inherit;
-  letter-spacing: inherit;
-  color: inherit;
-  text-align: inherit;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
+  font-size: clamp(1rem, 0.5vw + 0.9rem, 1.2rem);
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--texto);
 }
-.beneficios__abrir::after { content: ''; position: absolute; inset: 0; border-radius: var(--raio-xl); }
-.beneficios__abrir:focus-visible { outline: none; }
-.beneficios__abrir:focus-visible::after { outline: 2px solid var(--accent); outline-offset: -2px; }
-/* Pelo teclado ou no toque, o cartão aparece como no hover */
-.beneficios li:has(.beneficios__abrir:focus-visible)::before,
-.beneficios li:active::before { opacity: 1; transform: none; }
-/* Sinal discreto de que o item abre: um "+" no canto */
-.beneficios__mais {
-  position: absolute;
-  top: var(--respiro);
-  right: var(--respiro);
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  border: 1px solid var(--borda);
-  color: var(--texto-suave);
-  opacity: 0.75;
-  pointer-events: none;
-  transition: opacity 0.3s ease, color 0.3s ease, border-color 0.3s ease, rotate 0.5s var(--ease-mola);
-}
-.beneficios__mais svg,
-.quadro__fechar svg {
-  width: 12px;
-  height: 12px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-}
-/* Enquanto o ícone voa até o painel (e de volta), o do item fica guardado */
-.beneficios li.voando .beneficios__icone { visibility: hidden; }
 
-/* O painel do item aberto: ocupa a moldura inteira, por cima da grade */
-.quadro__painel {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
+/* ─── Principais dúvidas ───
+   Título à esquerda, parado enquanto as perguntas passam; perguntas à direita.
+   Cada pergunta é um <details> do navegador: funciona sem JavaScript. */
+.duvidas {
+  display: grid;
+  grid-template-columns: minmax(0, 380px) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(32px, 5.6vw, 80px);
+}
+.duvidas .secao__topo { margin-bottom: 0; position: sticky; top: calc(var(--header-h) + 32px); }
+.perguntas { border-top: 1px solid var(--borda-forte); }
+.pergunta { border-bottom: 1px solid var(--borda-forte); }
+.pergunta summary {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  padding: calc(var(--quadro-borda) + var(--respiro));
-  border-radius: inherit;
-  overflow: hidden;
-}
-.quadro__painel[hidden] { display: none; }
-/* O ícone grande: quem o move é a mola do beneficios.js (transform), a partir do canto */
-.quadro .quadro__icone {
-  flex: none;
-  width: clamp(56px, 2.4vw + 42px, 76px);
-  height: clamp(56px, 2.4vw + 42px, 76px);
-  margin-bottom: clamp(18px, 1.6vw + 8px, 28px);
-  border-radius: 18px;
-  transform-origin: 0 0;
-  transition: none;
-  box-shadow: 0 16px 32px -14px rgba(84, 23, 178, 0.6);
-}
-.quadro__icone .traco { width: 50%; height: 50%; }
-.quadro .quadro__titulo {
-  max-width: 18ch;
-  margin: 0 0 10px;
-  font-size: clamp(1.5rem, 1.9vw + 0.9rem, 2.25rem);
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -0.03em;
-  text-wrap: balance;
-}
-.quadro__linha {
-  max-width: 34ch;
-  margin: 0;
-  font-size: clamp(1rem, 0.5vw + 0.9rem, 1.25rem);
-  font-weight: 500;
-}
-.quadro__fechar {
-  position: absolute;
-  top: calc(var(--quadro-borda) + var(--respiro));
-  right: calc(var(--quadro-borda) + var(--respiro));
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  border-radius: 50%;
-  border: 1px solid var(--borda);
-  background: var(--topo-fundo);
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 22px 0;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.4;
   color: var(--texto);
   cursor: pointer;
-  transition: border-color 0.3s ease, rotate 0.5s var(--ease-mola), scale 0.2s ease;
+  list-style: none;
+  transition: color 0.3s ease;
+  -webkit-tap-highlight-color: transparent;
 }
-.quadro__fechar svg { width: 14px; height: 14px; }
-.quadro__fechar:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-.quadro__fechar:active { scale: 0.94; }
+.pergunta summary::-webkit-details-marker { display: none; }
+.pergunta summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+/* O "+": dois traços num círculo. Aberta a pergunta, gira e vira "×" */
+.pergunta summary::after {
+  content: '';
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid var(--borda-forte);
+  color: var(--destaque);
+  background:
+    linear-gradient(currentColor, currentColor) center / 12px 2px no-repeat,
+    linear-gradient(currentColor, currentColor) center / 2px 12px no-repeat;
+  transition: rotate 0.5s var(--ease-mola), background-color 0.3s ease, border-color 0.3s ease;
+}
+.pergunta[open] summary::after { rotate: 45deg; border-color: var(--destaque); }
 @media (hover: hover) {
-  .quadro__fechar:hover { border-color: var(--destaque); rotate: 90deg; }
+  .pergunta summary:hover { color: var(--destaque); }
+  .pergunta summary:hover::after { background-color: var(--toque-fundo); border-color: var(--destaque); }
 }
-/* Ao fundo, o mesmo desenho do ícone, grande e bem claro */
-.quadro__marca {
+.pergunta__resposta { max-width: 64ch; padding: 0 0 26px; }
+.pergunta__resposta p { margin: 0; font-size: 0.9375rem; font-weight: 500; line-height: 1.7; }
+/* Abrir e fechar com altura animada, onde o navegador sabe animar até "auto".
+   Nos outros, a resposta aparece de uma vez. */
+@supports (interpolate-size: allow-keywords) {
+  .pergunta { interpolate-size: allow-keywords; }
+  .pergunta::details-content {
+    block-size: 0;
+    overflow: clip;
+    opacity: 0;
+    transition:
+      block-size 0.5s var(--ease-saida),
+      opacity 0.4s ease,
+      content-visibility 0.5s allow-discrete;
+  }
+  .pergunta[open]::details-content { block-size: auto; opacity: 1; }
+}
+
+/* ─── Agendar ───
+   Cartão escuro nos dois temas, no modelo da chamada do fim da home da Homio:
+   brilho roxo à esquerda, três entregas numeradas e o botão. */
+.agende {
+  padding: clamp(40px, 4vw + 24px, 96px) 0 clamp(56px, 4vw + 40px, 112px);
+  scroll-margin-top: var(--header-h);
+}
+.agende__cartao {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(40px, 4.4vw + 22px, 76px) clamp(22px, 6.4vw - 4px, 80px);
+  border-radius: clamp(28px, 2.4vw + 18px, 40px);
+  background: var(--cena-agende);
+  color: var(--texto);
+}
+/* Brilho de fundo: fica atrás de tudo e respira devagar */
+.agende__cartao::before {
+  content: '';
   position: absolute;
   z-index: -1;
-  top: 50%;
-  right: clamp(24px, 9%, 110px);
-  width: min(30%, 250px);
-  aspect-ratio: 1;
-  translate: 0 -50%;
-  color: var(--destaque);
-  opacity: 0.16;
+  left: -34%;
+  top: -60%;
+  width: 118%;
+  height: 200%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--agende-brilho-1), var(--agende-brilho-2) 48%, transparent);
+  rotate: 12deg;
+  animation: respirar 11s var(--ease-suave) infinite alternate;
   pointer-events: none;
 }
-.quadro__marca .traco { width: 100%; height: 100%; stroke-width: 0.55; }
+.agende__cartao .tarja { margin-bottom: 16px; font-size: 0.6875rem; letter-spacing: 0.18em; }
+.agende h2 {
+  max-width: 18ch;
+  margin: 0;
+  font-size: clamp(1.875rem, 2.8vw + 1.2rem, 3rem);
+  letter-spacing: -0.025em;
+}
+/* O fim do título vai do roxo claro ao branco, como na home da Homio */
+.agende__destaque { color: var(--titulo-a); }
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .agende__destaque {
+    background: linear-gradient(90deg, var(--titulo-a), var(--titulo-b));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+}
+.agende__linha {
+  max-width: 62ch;
+  margin: 20px 0 0;
+  font-size: clamp(1rem, 0.4vw + 0.92rem, 1.125rem);
+  line-height: 1.625;
+}
+/* As três entregas, numeradas: são etapas da conversa, na ordem em que acontecem */
+.agende__passos {
+  list-style: none;
+  margin: clamp(36px, 2.4vw + 22px, 48px) 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(22px, 2.4vw, 32px);
+}
+.agende__passos li { position: relative; padding-top: 20px; }
+.agende__n { display: block; font-family: var(--fonte-mono); font-size: 0.8125rem; color: var(--destaque); }
+.agende__passos h3 { margin: 8px 0; font-size: 1.125rem; }
+.agende__passos p { margin: 0; font-size: 0.9375rem; line-height: 1.6; }
+.agende__acao {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 24px;
+  margin-top: clamp(36px, 2.4vw + 22px, 48px);
+}
+.agende__nota { margin: 0; font-size: 0.8125rem; line-height: 1.6; }
 
-/* Abrindo: o ícone se desenha de novo, o texto sobe e o desenho do fundo se
-   traça devagar. Fechando: o texto some enquanto o ícone voa de volta. */
-.quadro.aberto .quadro__icone .traco :is(path, circle, rect) { animation: tracar 0.9s var(--ease-saida) 0.18s backwards; }
-.quadro.aberto .quadro__marca .traco :is(path, circle, rect) { animation: tracar 2s var(--ease-suave) 0.3s backwards; }
-.quadro.aberto .quadro__titulo { animation: aparecer 0.7s var(--ease-saida) 0.14s backwards; }
-.quadro.aberto .quadro__linha { animation: aparecer 0.7s var(--ease-saida) 0.22s backwards; }
-.quadro.aberto .quadro__fechar { animation: aparecer 0.7s var(--ease-saida) 0.3s backwards; }
-.quadro.fechando .quadro__painel > :not(.quadro__icone) { opacity: 0; transition: opacity 0.2s ease; }
-/* Fechando, o painel ainda está por cima da grade até o ícone pousar: os
-   cliques passam por ele, para dar para abrir outro item sem esperar */
-.quadro.fechando .quadro__painel { pointer-events: none; }
-@keyframes tracar {
-  from { stroke-dashoffset: 1; }
-  to   { stroke-dashoffset: 0; }
+/* ─── Rodapé: de quem é o produto e o caminho de volta ───
+   Alinhado à esquerda, com folga à direita: o botão de voltar ao topo flutua
+   naquele canto. */
+.rodape { position: relative; z-index: 1; padding: 0 0 clamp(28px, 2vw + 20px, 44px); }
+.rodape__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 20px;
+  padding-right: calc(var(--margem) + 64px);
+  font-size: 0.8125rem;
+}
+.rodape p { margin: 0; }
+.rodape a {
+  padding: 10px 0;
+  font-weight: 700;
+  color: var(--texto);
+  text-decoration: underline transparent;
+  text-underline-offset: 4px;
+  transition: color 0.3s ease, text-decoration-color 0.3s ease;
+}
+@media (hover: hover) {
+  .rodape a:hover { color: var(--destaque); text-decoration-color: currentColor; }
 }
 
 /* ─── Voltar ao topo (aparece depois do hero) ─── */
@@ -1426,8 +1482,7 @@ html:not(.js) .trilho__linha { display: none; }
   stroke-linejoin: round;
   transition: transform 0.45s var(--ease-saida);
 }
-/* Anel por cima da borda: enche conforme a página é lida (--lido, do interface/cena.js).
-   Tomou o lugar da barra fina que ficava no pé do cabeçalho. */
+/* Anel por cima da borda: enche conforme a página é lida (--lido, do interface/cena.js) */
 .topo__anel {
   position: absolute;
   inset: -1px;
@@ -1442,7 +1497,8 @@ html:not(.js) .trilho__linha { display: none; }
   stroke: var(--destaque);
   stroke-width: 2;
   stroke-dasharray: 1;
-  stroke-dashoffset: calc((1 - var(--lido, 0)) * 1px); /* com unidade, pelo Firefox (ver .arte__valor) */
+  /* A conta leva "* 1px": sem unidade, o Firefox recusa o calc() nesta propriedade */
+  stroke-dashoffset: calc((1 - var(--lido, 0)) * 1px);
 }
 .topo:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 @media (hover: hover) {
@@ -1471,7 +1527,7 @@ html:not(.js) .trilho__linha { display: none; }
     flex-direction: column;
     align-items: stretch;
     gap: 4px;
-    padding: 10px 20px 44px;
+    padding: 10px var(--margem) 44px;
     /* Em tela baixa (celular deitado) o menu não cabe inteiro: rola por
        dentro, sem levar a página junto */
     max-height: calc(100vh - var(--header-h));
@@ -1526,14 +1582,11 @@ html:not(.js) .trilho__linha { display: none; }
   .nav a:not(.btn) { padding: 14px; }
   .nav__indicador { display: none; }
   .nav a[aria-current]:not(.btn) { color: var(--destaque); }
-  .nav .btn { margin-top: 16px; }
+  .nav .btn { margin-top: 16px; padding-block: 14px; }
 
   /* Sem JavaScript não há quem abra o menu: as abas ficam à vista, numa
-     fileira sob o logo, e a barra deixa de acompanhar a rolagem, para não
-     cobrir a leitura (o botão do menu some junto com o seletor de tema: ver
-     .header__acoes) */
-  html:not(.js) .header { position: static; }
-  html:not(.js) .header__inner { height: auto; flex-wrap: wrap; row-gap: 0; padding-top: 14px; padding-bottom: 6px; }
+     fileira sob o logo (a barra já está parada no alto: ver .header) */
+  html:not(.js) .header__inner { height: auto; flex-wrap: wrap; row-gap: 0; padding-top: 14px; padding-bottom: 10px; }
   html:not(.js) .nav {
     position: static;
     flex: 1 0 100%;
@@ -1556,40 +1609,41 @@ html:not(.js) .trilho__linha { display: none; }
   }
   html:not(.js) .nav a:not(.btn),
   html:not(.js) .nav .btn { opacity: 1; translate: none; }
-  html:not(.js) .nav .btn { margin: 6px 14px; }
-  /* A barra ficou mais alta: a curva atrás do título sobe junto, sem sair do lugar */
-  html:not(.js) .hero::before {
-    top: calc(var(--header-h) * -1 - 140px);
-    --curva-y: calc(37.5vh - 112.5vw + 140px);
-  }
+  html:not(.js) .nav .btn { margin: 6px 14px; padding-block: 10px; }
 
-  /* As quatro peças do Desafio não cabem lado a lado: duas por fileira */
-  .dores { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* Topo: só o texto. O bundle 3D fica para telas com espaço ao lado. */
+  .hero__inner { grid-template-columns: minmax(0, 1fr); }
+  .bundle { display: none; }
+
+  .resultados { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+  /* Case: o texto e os números em cima, a tela do catálogo embaixo */
+  .case__grade { grid-template-columns: minmax(0, 1fr); }
+  .tela { margin-inline: auto; }
 }
 
 /* Tablet retrato e celular: colunas viram linhas */
 @media (max-width: 860px) {
-  .solucao { grid-template-columns: 1fr; }
-  .solucao .secao__topo { position: static; }
-  .case__numeros { grid-template-columns: 1fr; }
-  .beneficios { grid-template-columns: 1fr 1fr; }
+  /* A foto ocupa a largura toda atrás do texto: o véu fica igual de um lado a outro */
+  .hero__fundo::before {
+    background: linear-gradient(var(--cena-hero), var(--cena-veu) 26%, var(--cena-veu) 66%, var(--cena-hero));
+  }
+  .duvidas { grid-template-columns: minmax(0, 1fr); gap: clamp(28px, 4vw, 40px); }
+  .duvidas .secao__topo { position: static; }
+  .agende__passos { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* Celular */
 @media (max-width: 520px) {
-  /* O botão ocupa a largura toda e o texto fica no meio: o respiro dos lados
+  /* Os botões ocupam a largura toda e o texto fica no meio: o respiro dos lados
      pode ser pequeno, e o texto cabe também nas telas mais estreitas (se nem
      assim couber, quebra em duas linhas em vez de sair do botão) */
-  .cta .btn { width: 100%; padding-inline: 8px; white-space: normal; text-align: center; }
-  .dores { grid-template-columns: 1fr; }
-  .beneficios { grid-template-columns: 1fr; }
-  /* A moldura fica alta (seis itens empilhados): o desenho do fundo desce para baixo do texto */
-  .quadro__marca { top: 230px; right: 24px; width: 46%; translate: none; }
-}
-
-/* Tela muito baixa (celular deitado): o convite para rolar não cabe */
-@media (max-height: 560px) {
-  .hero__rolar { display: none; }
+  .hero__acoes .btn,
+  .case__chamada .btn,
+  .agende__acao .btn { width: 100%; padding-inline: 8px; white-space: normal; text-align: center; }
+  .resultados { grid-template-columns: minmax(0, 1fr); }
+  .case__numeros { gap: 22px 20px; }
+  .pergunta summary { gap: 16px; }
 }
 
 /* ═══ MENOS MOVIMENTO ═══
@@ -1608,72 +1662,111 @@ html:not(.js) .trilho__linha { display: none; }
     transition-duration: 0s !important;
     transition-delay: 0s !important;
   }
-  .js .rotulo::before { transform: none; }
-  .js .beneficios__icone { scale: 1; }
-  .js .traco :is(path, circle, rect),
-  .js .case__veios path { stroke-dashoffset: 0; }
-  .peca { translate: none; rotate: none; }
+  .pergunta::details-content { transition: none !important; }
+  .hero__foto,
+  .bundle { translate: none; }
   .nav a:not(.btn):hover,
-  .nav a:not(.btn):active { transform: none; }
+  .nav a:not(.btn):active,
+  .resultado:hover { transform: none; }
 }
 
 /* ═══ ALTO CONTRASTE (cores forçadas do Windows) ═══
-   O modo apaga os fundos: as barras do case sumiriam. Ganham contorno, e a de
-   depois fica com a cor de destaque do sistema. */
+   O modo apaga os fundos e troca as cores do texto pelas do sistema. O que é
+   desenhado com fundo (losango da tarja, "+" das dúvidas, fios) ganha a cor do
+   texto do sistema; o texto em degradê volta a ser texto comum; os dois
+   desenhos (bundle e tela do catálogo) ficam com as cores deles. */
 @media (forced-colors: active) {
-  .arte__barra { border: 1px solid CanvasText; }
-  .arte__barra--depois { forced-color-adjust: none; background: Highlight; }
-  /* Os traços dos desenhos não seguem o modo sozinhos: vão para as cores do sistema */
-  .arte .arte__fundo { stroke: GrayText; }
-  .arte .arte__valor { stroke: Highlight; }
-  .arte .arte__ponteiro { stroke: CanvasText; }
-  .arte .arte__centro { fill: CanvasText; }
-  .parceria__x::before,
-  .parceria__x::after { forced-color-adjust: none; background: CanvasText; }
+  .tarja::before,
+  .numero::before,
+  .agende__passos li::before,
+  .resultado::before { forced-color-adjust: none; background: CanvasText; }
+  .pergunta summary::after { forced-color-adjust: none; color: CanvasText; border-color: CanvasText; }
+  /* As três barras do botão do menu e o traço da aba acesa também são fundo */
+  .menu-toggle span { forced-color-adjust: none; background: CanvasText; }
+  .nav__indicador { forced-color-adjust: none; background: Highlight; box-shadow: none; }
+  .resultado .resultado__numero,
+  .numero--grande dd,
+  .agende__destaque { background: none; -webkit-text-fill-color: currentColor; }
+  .bundle,
+  .tela { forced-color-adjust: none; }
+  /* A etiqueta do bundle é texto, não desenho: volta para as cores do sistema,
+     com moldura, senão fica letra clara sobre o fundo claro do sistema */
+  .bundle__etiqueta {
+    forced-color-adjust: auto;
+    border-color: CanvasText;
+    background: Canvas;
+    box-shadow: none;
+  }
+  .bundle__estado::before { forced-color-adjust: none; background: CanvasText; animation: none; }
+  .hero__fundo { display: none; }
+  .agende__cartao { border: 1px solid CanvasText; }
 }
 
-/* ═══ IMPRESSÃO ═══ */
+/* ═══ IMPRESSÃO ═══
+   No papel vale sempre o tema claro, e as cenas escuras saem claras também
+   (as cores delas só existem na tela: ver tema/tema.css). */
 @media print {
   .fundo-particulas,
   .fundo-brilho,
-  .hero__rolar,
+  .hero__fundo,
+  .bundle,
+  .case::before,
+  .agende__cartao::before,
   .topo { display: none; }
-  .peca { translate: none; rotate: none; }
-  /* Os cartões do case e da chamada têm texto claro no fundo de marca:
-     o fundo vai junto para o papel, senão o texto some. O mesmo vale para o
-     ícone branco dos Benefícios e para o trilho da Solução. */
+  /* No papel a barra é só o logo: abas, botão de agendar e botão do menu são
+     controles da tela (e o botão de agendar já está logo abaixo, no topo) */
+  .nav,
+  .header__acoes { display: none; }
+  .header { position: static; }
+  .hero { margin-top: 0; padding-top: 24px; padding-bottom: 40px; background: none; }
+  .hero__inner { grid-template-columns: minmax(0, 1fr); }
   .case,
-  .cta__inner,
-  .beneficios__icone,
-  .trilho { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .agende__cartao { background: none; }
+  .agende__cartao { border: 1px solid var(--borda-forte); }
+  /* Quem imprime sem mexer em nada imprime sem os fundos. O botão roxo e o
+     desenho da tela têm cor de fundo que precisa ir junto para o papel, senão
+     o texto claro some; os desenhos pequenos (o losango da tarja e os fios)
+     também são fundo, e vão junto */
+  .btn--primary,
+  .tela,
+  .tela *,
+  .tarja::before,
+  .numero::before,
+  .agende__passos li::before,
+  .resultado::before { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  /* Texto pintado com degradê é um fundo recortado na forma da letra: sem os
+     fundos, a letra some. Os números dos resultados, o maior número do case e
+     o fim do título do cartão voltam a ser texto comum, na cor da marca */
+  .resultado .resultado__numero,
+  .numero--grande dd,
+  .agende__destaque { background: none; -webkit-text-fill-color: currentColor; }
+  /* No papel a tela sai inteira, sem sumir no pé */
+  .tela {
+    border-bottom: 1px solid var(--tela-moldura);
+    border-radius: var(--raio-xl);
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
 
   /* O papel não rola nem espera: tudo sai como se a página já tivesse sido
-     lida até o fim (o tema é sempre o claro, ver tema/tema.css). Sem transição
-     nem animação, para nada sair pela metade. */
+     lida até o fim. Sem transição nem animação, para nada sair pela metade. */
   *,
   *::before,
   *::after { transition: none !important; animation: none !important; }
-  .hero__inner { opacity: 1 !important; transform: none !important; } /* some conforme a rolagem (cena.js) */
-  .rotulo::before { transform: none !important; }
-  .parceria--assinatura :is(.parceria__marca, .parceria__x) { opacity: 1 !important; transform: none !important; }
-  .traco :is(path, circle, rect),
-  .case__veios path,
-  .quadro__borda rect { stroke-dashoffset: 0 !important; }
-  .arte .arte__valor { stroke-dashoffset: calc((100 - var(--n, 0)) * 1px) !important; }
-  .arte--relogio .arte__valor { stroke-dashoffset: calc((100 - var(--n, 0) * 100 / 60) * 1px) !important; }
-  .arte .arte__ponteiro { rotate: calc(var(--n, 0) * 1turn / 60) !important; }
-  .arte__barra--depois { scale: none !important; }
-  .beneficios__icone { scale: 1 !important; }
-  /* Trilho: a linha vai do primeiro ao último passo, sem depender da medida
-     da tela (--curso), e todos os passos saem acesos */
-  .js .trilho::before { bottom: 20px; height: auto; }
-  .trilho__linha { bottom: 20px; height: auto; filter: none; }
-  .trilho li::before,
-  .trilho li.ativo::before {
-    background: var(--system);
-    border-color: var(--system);
-    color: #fff;
-    box-shadow: none;
-    transform: none;
-  }
+  .hero :is(.tarja, .titulo__linha, .hero__sub, .hero__acoes, .hero__prova) { opacity: 1 !important; }
+  .tarja::before,
+  .numero::before,
+  .agende__passos li::before,
+  .resultado::before { scale: none !important; }
+  .tela__bundles li { opacity: 1 !important; translate: none !important; }
+  /* As dúvidas fechadas saem abertas (onde o navegador deixa), sem o "+" de abrir */
+  .pergunta summary::after { display: none; }
+  .pergunta::details-content { content-visibility: visible !important; block-size: auto !important; opacity: 1 !important; }
+  .secao { padding: 32px 0; }
+  /* Quebra de folha: a seção inteira pode quebrar (presa, cada uma ia para uma
+     folha nova e sobrava meia folha em branco). O que não se parte é cada
+     cartão, cada dúvida, o desenho da tela e o cartão de agendar; e o título
+     de uma seção não fica sozinho no pé da folha. */
+  .resultado, .pergunta, .agende__cartao, .tela, .case__numeros, .case__chamada, .secao__topo { break-inside: avoid; }
+  .secao__topo, .tarja, h2 { break-after: avoid; }
 }

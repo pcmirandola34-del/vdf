@@ -23,7 +23,7 @@
 #
 # Exemplos:
 #   pwsh scripts/fotos/fotos.ps1 "hero|1440|900|y=0|2.5"
-#   pwsh scripts/fotos/fotos.ps1 "desafio|390|844|alvo=.dores&na=330|2.5"
+#   pwsh scripts/fotos/fotos.ps1 "resultados|390|844|alvo=.resultados&na=330|2.5"
 #   pwsh scripts/fotos/fotos.ps1 "case-escuro|1440|900|escuro&alvo=%23case-stonera&na=-30|3"
 #   pwsh scripts/fotos/fotos.ps1 "menu|390|844|y=1500|1.5|0|document.querySelector('.menu-toggle').click()"
 #

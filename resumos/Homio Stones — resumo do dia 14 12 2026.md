@@ -1,8 +1,44 @@
 # Homio Stones — resumo do dia 14/12/2026
 
-Escrito em 14/12/2026, às 11h03 (horário de Brasília). Este PDF sai do arquivo `.md` de mesmo nome, na pasta `resumos/`.
+Atualizado em 14/12/2026, à noite. Este PDF sai do arquivo `.md` de mesmo nome, na pasta `resumos/`.
 
-## Visão geral
+## A tarde: a limpa da página
+
+**Este é o estado atual.** A parte da manhã, mais abaixo, fala da página que foi substituída.
+
+**Pedido:** a página seguia a ideia errada do que é a Homio Stones. Refazer como landing que continua uma chamada do site da Homio, na ordem de um rascunho à mão: topo (título e uma frase), resultados, case Stonera, principais dúvidas e agendar.
+
+**O Homio Stones** lê o estoque do ERP do cliente e monta um catálogo online, com foto real de cada bundle, preço por cliente, reserva e oferta em português e inglês. É para exportadoras e distribuidoras de mármore, granito e quartzito.
+
+| Parte | O que ficou |
+|---|---|
+| Topo | "O estoque do seu pátio, à venda no mundo inteiro.", a frase única, foto de pedra e pilha de chapas em 3D |
+| Resultados | 1h, 24h, 2 idiomas e 0 venda dupla |
+| Case Stonera | 4.368 chapas, 617 bundles e 108 pedras, do catálogo público dela, com desenho da tela |
+| Dúvidas | Oito perguntas de primeira impressão |
+| Agendar | Cartão no modelo da home da Homio, com o botão para a agenda oficial |
+
+**Saíram:** Desafio, Solução, Benefícios, a marca conjunta, a Playfair Display e os números inventados. O estado de antes está no branch local `site-antes-da-limpa`.
+
+**Acertado no caminho:** cabeçalho sobre o cartão de agendar, alto contraste do Windows, impressão (páginas, controles e números em degradê que sumiam sem os fundos).
+
+**Conferido pelas sondas:** 83 larguras sem transbordo, situações de uso, contagem, entrada, voltar e rolagem. **Não conferido:** Opera, Safari, celular de verdade, impressora e os scripts de PowerShell 7.
+
+**Atenção antes de divulgar:** a página afirma que o catálogo da Stonera roda no Homio Stones e usa o nome, o selo e os números dela. Falta a autorização.
+
+## O que falta
+
+A lista completa, separada por fase, está no `TAREFAS.md`. O guia para continuar está no `ENTREGA.md`, em "Para retomar".
+
+1. Olhar a página no Opera e num celular (0.2 e 0.17).
+2. Autorização da Stonera e resultado de venda (2.1 e 2.2).
+3. Aprovar o texto, o destino do botão e como entra no site da Homio (1.1 a 1.5).
+4. Refazer as conferências antigas no PowerShell 7 (0.26 e 0.34).
+5. Atualizar o README e as decisões antigas (3.6 e 3.7).
+
+## A manhã: correção de defeitos
+
+### Visão geral da manhã
 
 A Homio Stones é a landing page do produto da Homio para marmorarias. Ela entra dentro do site da Homio, não é um site separado. Em 14/12/2026 o dia teve um pedido só: corrigir os defeitos da varredura de 11/12 que estavam livres e ao alcance deste computador, sem errar e sem corrigir o que aparecesse no caminho. Fecharam doze defeitos; sete achados novos ficaram anotados como tarefas.
 
@@ -125,34 +161,6 @@ Ferramentas, a partir da raiz do projeto:
 - `pwsh scripts/varrer/casos.ps1 -Lista` mostra as situações de uso; `-So imprimir` roda uma e deixa as fotos das folhas em `.tmp/varrer/`.
 - `pwsh scripts/varrer/varrer.ps1 -Larguras 256,280,300,320` varre as telas estreitas.
 - `pwsh scripts/varrer/varrer-firefox.ps1 -Firefox "C:\caminho\firefox.exe"` usa outro Firefox.
-
-## Pendências para amanhã
-
-Numeradas como no `TAREFAS.md`.
-
-**Para começar o dia**
-
-- 0.2 Olhar a página no Opera, nos dois temas, e ver com os olhos o que hoje foi só medido: dois cliques no tema, menu pelo teclado, impressão e voltar.
-- 0.17 Abrir a página num Android e num iPhone: o Safari nunca foi testado.
-- 1.9 Mostrar a marca conjunta ao time.
-
-**Achados de hoje, sem correção:** 0.27 (varredura com alarme falso), 0.28 (selo em tela estreita), 0.29 (alto contraste), 0.30 (caso da fonte), 0.31 (Esc longe dos Benefícios), 0.32 (rolagem em celular lento) e 0.33 (resto da impressão).
-
-**Abertos da varredura de 11/12:** 0.18 (repositório público ou privado, decisão do usuário), 0.25 (foco do painel, espera a 0.4) e 0.26 (PowerShell 7 no computador `opera`).
-
-**Com o time e com a Stonera**
-
-- 1.1 a 1.5 Texto curto, funções do texto, botão final e entrada no site da Homio.
-- 2.1 Autorização para citar o nome da Stonera e usar o selo dela.
-- 2.2 a 2.4 Os três números reais e o depoimento.
-
-## Para retomar (nota para o Claude)
-
-- Comece pelo `CLAUDE.md`, depois o `ENTREGA.md` e o `TAREFAS.md`. Eles bastam em qualquer computador.
-- O pedido de hoje trouxe uma regra de trabalho: erro achado no caminho não se corrige, vira tarefa e é avisado. Vale perguntar se é para sempre antes de tratar como regra fixa.
-- A varredura tem achados conhecidos (0.27): compare com `.tmp/fim-1412-*.txt`, a rodada final de hoje, em vez de esperar zero. A pasta `.tmp/` fica fora do git: se sumir, rode de novo antes de mexer.
-- A hora de Brasília é a do relógio do computador. `TZ=America/Sao_Paulo date` no Git Bash devolve UTC.
-- As sondas de `scripts/sonda/` (Node) não acompanharam os casos de hoje. No computador `opera`, sem PowerShell 7, elas ainda medem a página de antes.
 
 ## Glossário
 

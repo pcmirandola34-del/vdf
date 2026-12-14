@@ -1,5 +1,5 @@
 # O que não sobe para a Vercel. Lá fica só a página: index.html, css/, tema/,
-# interface/ e assets/marca/. O resto continua no git e no GitHub.
+# interface/, assets/marca/ e assets/pedra/. O resto continua no git e no GitHub.
 # Escrita igual à do .gitignore. Contexto em decisoes/vercel.md.
 # Para conferir o que sobe: pwsh scripts/conferir-vercel.ps1
 

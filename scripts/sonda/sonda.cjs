@@ -3,7 +3,8 @@
 //
 // Sonda da Homio Stones: abre a página por um servidor local (como o Live
 // Server), em várias larguras e nos dois temas, rola tudo, fotografa cada
-// seção e mede transbordo, texto cortado e erros de console.
+// seção, abre o menu do celular e uma dúvida, e mede transbordo, texto
+// cortado e erros de console.
 //
 // Uso: node sonda.cjs [larguras separadas por vírgula] [temas separados por vírgula]
 //   node sonda.cjs 1440,390 claro,escuro
@@ -21,7 +22,8 @@ const PORTA = 5591;
 fs.mkdirSync(SAIDA, { recursive: true });
 
 const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.png': 'image/png',
-  '.ttf': 'font/ttf', '.svg': 'image/svg+xml', '.json': 'application/json', '.mp4': 'video/mp4', '.ico': 'image/x-icon' };
+  '.webp': 'image/webp', '.jpg': 'image/jpeg', '.ttf': 'font/ttf', '.svg': 'image/svg+xml', '.json': 'application/json',
+  '.mp4': 'video/mp4', '.ico': 'image/x-icon' };
 function servidor() {
   return new Promise((ok) => {
     const s = http.createServer((req, res) => {
@@ -42,7 +44,8 @@ function servidor() {
 const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
 const larguras = (process.argv[2] || '1440,390').split(',').map(Number);
 const temas = (process.argv[3] || 'claro,escuro').split(',');
-const SECOES = ['desafio', 'solucao', 'case-stonera', 'beneficios', 'contato'];
+// As âncoras da página, na ordem (o topo é fotografado antes, sem rolar)
+const SECOES = ['resultados', 'case-stonera', 'duvidas', 'agendar'];
 
 async function esperarPronto(page) {
   // Laço próprio: o waitForFunction do puppeteer-core 23 não enxergou o estado da página aqui
@@ -83,6 +86,8 @@ async function medir(page) {
       if (['SCRIPT', 'STYLE', 'CANVAS'].includes(el.tagName)) continue;
       const cs = getComputedStyle(el);
       if (cs.display === 'none' || cs.visibility === 'hidden' || cs.position === 'fixed') continue;
+      // Texto só para leitor de tela: é cortado de propósito
+      if (el.classList.contains('visualmente-oculto')) continue;
       const r = el.getBoundingClientRect();
       if (!r.width || !r.height) continue;
       if (r.right > L + 1 || r.left < -1) fora.push(`${desc(el)}: esq ${Math.round(r.left)} dir ${Math.round(r.right)} (janela ${L})`);
@@ -134,23 +139,26 @@ async function medir(page) {
       // Fim da página
       await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
       await dormir(900);
-      await page.screenshot({ path: path.join(SAIDA, `${nome}-6-fim.png`) });
+      await page.screenshot({ path: path.join(SAIDA, `${nome}-${SECOES.length + 1}-fim.png`) });
       const medidas = await medir(page);
-      // Menu do celular e um benefício aberto
+      // Menu do celular: por cima do topo escuro e por cima de uma seção clara
+      // (o cabeçalho troca de cor conforme o que está atrás dele)
       if (largura <= 960) {
-        await page.evaluate(() => window.scrollTo(0, 900));
-        await dormir(400);
-        await page.click('.menu-toggle');
-        await dormir(900);
-        await page.screenshot({ path: path.join(SAIDA, `${nome}-7-menu.png`) });
-        await page.keyboard.press('Escape');
-        await dormir(500);
+        for (const [y, sufixo] of [[0, 'menu-no-topo'], [900, 'menu']]) {
+          await page.evaluate((y) => window.scrollTo(0, y), y);
+          await dormir(700);
+          await page.click('.menu-toggle');
+          await dormir(900);
+          await page.screenshot({ path: path.join(SAIDA, `${nome}-${SECOES.length + 2}-${sufixo}.png`) });
+          await page.keyboard.press('Escape');
+          await dormir(500);
+        }
       }
-      await page.evaluate(() => { const b = document.querySelectorAll('.beneficios__abrir')[1]; b.scrollIntoView({ block: 'center' }); });
+      await page.evaluate(() => { const s = document.querySelectorAll('.pergunta summary')[3]; s.scrollIntoView({ block: 'center' }); });
       await dormir(600);
-      await page.evaluate(() => document.querySelectorAll('.beneficios__abrir')[1].click());
-      await dormir(1600);
-      await page.screenshot({ path: path.join(SAIDA, `${nome}-8-beneficio-aberto.png`) });
+      await page.evaluate(() => document.querySelectorAll('.pergunta summary')[3].click());
+      await dormir(1400);
+      await page.screenshot({ path: path.join(SAIDA, `${nome}-${SECOES.length + 3}-duvida-aberta.png`) });
       const medidasPainel = await medir(page);
       relatorio.push({ largura, altura, tema, erros, medidas, painel: { fora: medidasPainel.fora, cortado: medidasPainel.cortado, transborda: medidasPainel.transborda } });
       await page.close();
@@ -162,7 +170,7 @@ async function medir(page) {
     if (r.erros.length) console.log('  erros:', r.erros.join('\n         '));
     if (r.medidas.fora.length) console.log('  fora da janela:', r.medidas.fora.join('\n                  '));
     if (r.medidas.cortado.length) console.log('  texto cortado:', r.medidas.cortado.join('\n                 '));
-    if (r.painel.fora.length || r.painel.cortado.length) console.log('  com painel aberto:', [...r.painel.fora, ...r.painel.cortado].join('\n                     '));
+    if (r.painel.fora.length || r.painel.cortado.length) console.log('  com dúvida aberta:', [...r.painel.fora, ...r.painel.cortado].join('\n                     '));
   }
   await browser.close();
   srv.close();

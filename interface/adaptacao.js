@@ -438,8 +438,18 @@
   const botaoMenu = document.querySelector('.menu-toggle');
   const menu = document.getElementById('menu');
 
+  // Imprimir também troca o modo: o navegador monta a folha na largura do
+  // papel e desfaz em seguida. No papel nada entra girando (sairia invisível,
+  // no primeiro quadro da animação), e na volta as abas já estavam na tela.
+  const papel = window.matchMedia('print');
+  let imprimindo = false;
+  let fimDaImpressao = -Infinity;
+  window.addEventListener('beforeprint', () => { imprimindo = true; });
+  window.addEventListener('afterprint', () => { imprimindo = false; fimDaImpressao = performance.now(); });
+  const naImpressao = () => imprimindo || papel.matches || performance.now() - fimDaImpressao < 400;
+
   H.midia.menuCompacto.addEventListener('change', (e) => {
-    if (reduzir.matches || document.hidden) return;
+    if (reduzir.matches || document.hidden || naImpressao()) return;
     if (e.matches) {
       // Virou menu: o botão entra girando e crescendo
       if (botaoMenu) {

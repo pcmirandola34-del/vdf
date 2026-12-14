@@ -22,9 +22,18 @@
 # O relatório sai no terminal e em .tmp/conferir/relatorio.txt; as fotos dos
 # momentos principais, em .tmp/conferir/. Sai com código 1 se algo falhar.
 # O que roda dentro da página está em roteiro.js, nesta pasta.
+#
+# ATENÇÃO (14/12/2026): este roteiro ainda descreve a página de antes da
+# landing (Desafio, Solução, Benefícios, Contato). Não foi refeito porque
+# precisa do PowerShell 7, que o computador `opera` não tem, e roteiro
+# reescrito sem rodar não vale nada. Na página de agora, os itens das peças,
+# do trilho, da moldura e das abas falham por não acharem o que procuram.
+# Até ser refeito (TAREFAS.md, 0.34), quem confere a página são as sondas de
+# scripts/sonda/ (ENTREGA.md, seção 5).
 
 param([int]$PortaSite = 5599, [int]$PortaChrome = 9334)
 $ErrorActionPreference = 'Stop'
+Write-Warning 'Roteiro da pagina antiga, de antes da landing de 14/12/2026: varios itens vao falhar por nao acharem o que procuram. Quem confere a pagina de agora sao as sondas de scripts/sonda/ (ENTREGA.md, secao 5; TAREFAS.md, 0.34).'
 
 $ferramenta = $PSScriptRoot
 $raiz = Split-Path (Split-Path $ferramenta)

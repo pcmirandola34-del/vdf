@@ -6,6 +6,11 @@
 // { defeito, detalhe }, com o que mediu. O casos.ps1 chama uma por uma e faz o
 // que só o navegador de fora consegue: apertar tecla de verdade, deitar a
 // tela, imitar a impressão, voltar pelo histórico, frear o processador.
+//
+// ATENÇÃO (14/12/2026): escritos para a página de antes da landing. Os casos
+// da moldura dos Benefícios, da Playfair e do trilho não têm mais o que
+// medir. Falta refazer: TAREFAS.md, 0.34. Enquanto isso, as mesmas situações
+// estão nas sondas de scripts/sonda/.
 (() => {
   'use strict';
 
