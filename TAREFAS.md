@@ -10,17 +10,18 @@ navegador, `operação` é máquina ou conta.
 
 **Tamanho**: P até 2 horas, M meio dia, G um dia ou mais.
 
-Última atualização: 14/12/2026, à noite, no computador `paulo`, com os pedidos novos do usuário.
+Última atualização: 15/12/2026, no computador `opera` (entraram a Plataforma, os Resultados em carrossel, o case novo e as sete dúvidas; ver 0.40, 1.12 a 1.15).
 
 ---
 
 ## Por onde continuar
 
-0. **0.40, PRIORIDADE MÁXIMA**: antes de qualquer outra tarefa amanhã, exportar os roteiros da Juliane para o Homio Stones.
+0. **0.40, PRIORIDADE MÁXIMA, em andamento**: trazer os roteiros da Juliane para a página. Já entraram o topo, a Plataforma, os Resultados, o case e as dúvidas.
 1. **0.2**: olhar a landing nova no Opera (é o que mais importa).
-2. **2.1**: autorização da Stonera. Sem ela a página não pode ser divulgada.
+2. **2.1**: a linha do topo que cita a Stonera: ter a autorização ou tirar o nome. Sem isso a página não pode ser divulgada.
 3. **1.1** e **1.3**: aprovar o texto e o destino do botão de agendar.
 4. **0.36**: quem imprime com a página rolada recebe a primeira folha em branco.
+5. **1.12**, **1.14** e **1.15**: aprovar as seções Plataforma, Resultados e Case.
 
 ## Fase 0. Conferir
 
@@ -38,15 +39,13 @@ de tema, a regra de cor escura nos dois temas (ENTREGA, seção 3) muda junto.
 
 | # | Tarefa | Onde | Tam. | Depende de |
 |---|---|---|---|---|
-| 0.40 | **Prioridade máxima para amanhã, antes de qualquer outra tarefa**: exportar os roteiros da Juliane para o Homio Stones. Ainda não se sabe o escopo: definir o que são os roteiros e para onde saem | a confirmar | a definir | livre |
-| 0.41 | Deixar a interface sempre no tema claro: tirar o botão de tema (claro e escuro) e as cenas escuras (topo, case e cartão de agendar), e ajustar a regra de cor e as decisões antigas | site e decisão | M | livre |
-| 0.42 | No case Stonera, mais diversidade de placas: hoje só aparece a Perla Bianco | Stonera | M | 2.1 |
+| 0.40 | **Prioridade máxima, em andamento**: trazer os roteiros da Juliane para a página. O usuário confirmou em 15/12 que são os textos que ele manda seção a seção. Já entraram: o topo, a primeira seção (Plataforma) a segunda (Resultados, em carrossel), o case e as sete dúvidas. Falta: as próximas seções do roteiro, quando ele mandar | texto e site | a definir | o usuário mandar |
+| 0.41 | (A Plataforma e os Resultados já seguem o tema, sem cena escura: não mudam.) Deixar a interface sempre no tema claro: tirar o botão de tema (claro e escuro) e as cenas escuras (topo, case e cartão de agendar), e ajustar a regra de cor e as decisões antigas | site e decisão | M | livre |
 | 0.43 | Tirar a luz que segue o mouse no botão "Agendar demonstração" (`interface/toque.js`) | site | P | livre |
 | 0.44 | Animação em JS para as caixas de dúvidas frequentes ao abrir e fechar. Hoje a animação é do navegador, em CSS | site | M | livre |
 | 0.45 | Tirar a animação em JS das partículas do fundo da página (`interface/particulas.js` e o canvas) | site | P | livre |
 | 0.46 | Tirar a foto de mármore do fundo do topo, com a opacidade. Fica a animação 3D das chapas. Se a foto sair, a 1.11 (licença da foto) deixa de valer | site | P | livre |
-| 0.47 | No case Stonera, trocar a miniatura por uma interação em que quem visita rola por até dez modelos de mármore da página da Stonera | site e Stonera | M | 2.1 |
-| 0.48 | Tirar as linhas que dividem os dados no case Stonera (os números) | site | P | livre |
+| 0.47 | No case, uma interação em que quem visita rola por até dez modelos de mármore. A miniatura da tela saiu em 15/12, e os desenhos novos mostram quatro pedras, que são a mesma foto em quatro tons. Para dez pedras de verdade faltam as fotos, com licença ou autorização | site e texto | M | fotos |
 
 ## Achados de 14/12, à noite
 
@@ -56,8 +55,7 @@ pedido do usuário. As ferramentas acusam cada um até ele ser acertado.
 | # | Tarefa | Onde | Tam. | Depende de |
 |---|---|---|---|---|
 | 0.36 | **Impressão com a página rolada: a primeira folha sai em branco, só com o logo.** O topo e o começo dos Resultados estão no PDF como texto, mas não são desenhados. No Chrome 158, nos dois temas, com qualquer rolagem (medido em 400, 900 e 1500 px); impressa do alto da página, sai certa. Causa isolada: o véu embaçado do cabeçalho (`.header.rolou::before` e `::after`, com `backdrop-filter`) continua ligado no papel; sem ele, a folha sai inteira. O caso `imprimir` do `casos.ps1` acusa ("FOLHA EM BRANCO") | site | P | livre |
-| 0.37 | Imprimir enquanto os números do case contam (1,8 s depois que aparecem) põe no papel o número pela metade (por exemplo, 2.319 em vez de 4.368). O caso `imprimir`, medida "contando", acusa | site | P | livre |
-| 0.38 | Área de toque do link "Ver o catálogo no ar", no case: 37 px de altura no celular (320, 390 e 520 px, nos dois temas, Chrome e Firefox). O mínimo da varredura é 40 px | site | P | livre |
+| 0.37 | Imprimir enquanto os números do case contam (1,8 s depois que aparecem) põe no papel o número pela metade (por exemplo, 2.319 em vez de 4.500). O caso `imprimir`, medida "contando", acusa | site | P | livre |
 | 0.39 | No tema claro, no fim da página em tela larga (1440 e 1920 px), as abas ficam sobre a beirada do cartão escuro de agendar com a barra ainda clara. A varredura calcula contraste de 4,41 (mínimo 4,5), mas não enxerga o embaçado; medido na foto, dá de 5,3 a 6,4. Olhar no navegador e decidir se fica assim | conferência | P | 0.2 |
 
 ## Ferramentas
@@ -78,20 +76,24 @@ pedido do usuário. As ferramentas acusam cada um até ele ser acertado.
 | # | Tarefa | Onde | Tam. | Depende de |
 |---|---|---|---|---|
 | 0.18 | Decidir se o repositório do GitHub fica privado. Hoje é público | decisão | P | livre |
-| 1.1 | Aprovar o texto da landing: título, subtítulo, os quatro resultados, o case e as oito dúvidas | texto | P | livre |
+| 1.1 | Aprovar o texto da landing: título, subtítulo e as sete dúvidas (o texto delas veio pronto em 15/12) | texto | P | livre |
 | 1.3 | Confirmar o destino do botão. Hoje é a agenda geral, <https://www.homio.com.br/agendar-demo>; o site da Homio tem etiquetas de agenda (demo, parceiros, granito, construtora) e nenhuma é da Stones | decisão | P | livre |
 | 1.4 | Decidir a barra de abas dentro do site da Homio: manter, tirar ou fixar abaixo do cabeçalho de lá | decisão | P | livre |
 | 1.5 | Decidir como a landing entra no site da Homio (React + Vite; esta é HTML puro) e de onde vem a chamada que leva até ela. Versão em inglês? | decisão | M | 1.4 |
 | 1.10 | Confirmar como citar o sistema "Stone Profits" | decisão | P | livre |
-| 1.11 | Confirmar a origem e a licença da foto de pedra do topo (veio do site da Homio) | decisão | P | livre |
+| 1.11 | Confirmar a origem e a licença da foto de pedra do topo (veio do site da Homio). As seções Plataforma e Resultados usam a mesma foto nos desenhos | decisão | P | livre |
+| 1.12 | Aprovar a seção Plataforma (15/12): o texto dividido em abertura, quatro frentes e fecho; os títulos e rótulos novos (o roteiro original não tinha); a frase da reserva, escrita de novo porque estava truncada; e a aba "Plataforma" no menu | texto | P | livre |
+| 1.13 | Trocar os desenhos da Plataforma por imagens reais, se houver: prints do painel e do CRM, foto da equipe ou do pátio. Os desenhos de hoje não trazem dado real; os horários dos fusos (Brasil 09:00, EUA 07:00, Europa 13:00) são só um exemplo | texto e site | M | 1.12 |
+| 1.14 | Aprovar a seção Resultados em carrossel (15/12): os quinze desenhos; a velocidade do carrossel (uma ficha a cada 11 s: ver se dá para ler, e se o usuário quer um botão de pausa à vista, que hoje não existe); e se os quatro números antigos (1h, 24h, 2 idiomas, 0) que saíram devem voltar em algum lugar (estão no commit 692b0bb) | texto | P | livre |
+| 1.15 | Aprovar o case novo (15/12): o título "Dois depósitos, um catálogo só", que é nosso; os desenhos; e a frase do 98%, que saiu na ordem número, legenda e explicação | texto | P | livre |
 
-## Fase 2. Stonera
+## Fase 2. Cliente citado
 
 | # | Tarefa | Onde | Tam. | Depende de |
 |---|---|---|---|---|
-| 2.1 | Pedir autorização para citar a Stonera, usar o selo, o link e os números públicos dela, e **confirmar que o catálogo dela roda no Homio Stones** (a página afirma isso) | Stonera | P | livre |
-| 2.2 | Trazer resultado de venda aprovado. Os números de hoje (4.368 chapas, 617 bundles, 108 pedras) medem o tamanho do catálogo, não o que vendeu a mais | Stonera | M | 2.1 |
-| 2.3 | Trazer um depoimento de até 20 palavras, com nome e cargo | Stonera | P | 2.1 |
+| 2.1 | Decidir a linha de prova do topo, que ainda cita a Stonera pelo nome ("No ar hoje na Stonera, com mais de 4 mil chapas no catálogo"): pedir a autorização ou tirar o nome. O case já não diz o nome de ninguém | decisão | P | livre |
+| 2.2 | Trazer resultado de venda aprovado. Os números do case medem o catálogo e a operação, não o que se vendeu a mais | cliente | M | livre |
+| 2.3 | Trazer um depoimento de até 20 palavras, com nome e cargo, se o cliente autorizar | cliente | P | 2.1 |
 | 2.5 | Apagar o bloco `headers` do `vercel.json`, para a página aparecer na busca ([decisão](decisoes/vercel.md)) | site | P | 2.1 e a fase 1 |
 
 ## Fase 3. Opcionais

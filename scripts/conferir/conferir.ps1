@@ -10,7 +10,7 @@
 # Confere, nos temas claro e escuro: carregar e recarregar; a entrada do topo
 # (texto, foto de pedra, pilha de chapas) e o mouse inclinando a pilha;
 # cabeçalho embaçado sem linha, anel de leitura e aba acesa; números do case
-# contando do zero e a tela do catálogo; os quatro resultados; dúvidas abrindo
+# contando do zero e a tela do catálogo; os resultados (o carrossel andando); dúvidas abrindo
 # e fechando; botões de agendar e de voltar ao topo; clique nas abas e a roda
 # interrompendo; a cor do cabeçalho sobre cada bloco. E ainda: janela mudando
 # de tamanho (leitura no lugar, colunas, menu), troca de tema com memória e
@@ -23,7 +23,7 @@
 # O relatório sai no terminal e em .tmp/conferir/relatorio.txt; as fotos dos
 # momentos principais, em .tmp/conferir/. Sai com código 1 se algo falhar.
 # O que roda dentro da página está em roteiro.js, nesta pasta: é o roteiro da
-# landing de 14/12/2026 (topo, resultados, case Stonera, dúvidas e agendar).
+# landing de 14/12/2026 (topo, resultados, case, dúvidas e agendar).
 
 param([int]$PortaSite = 5599, [int]$PortaChrome = 9334)
 $ErrorActionPreference = 'Stop'
@@ -235,16 +235,17 @@ try {
     }
     Start-Sleep -Milliseconds 1200
     $final = [double]($a.Js('__conferir.desvio()').desvio)
-    # As quebras da página: 960 px (menu em botão, pilha fora, resultados em duas
-    # colunas), 860 px (dúvidas numa coluna) e 520 px (resultados numa coluna)
+    # As quebras da página: 960 px (menu em botão, pilha fora, o carrossel dos
+    # resultados com duas fichas por tela), 860 px (dúvidas numa coluna) e 520 px
+    # (uma ficha por tela)
     $larguras = 1000, 920, 840, 480
     $resultadosPorFileira = ($larguras | ForEach-Object { $layouts[$_].resultados }) -join '/'
     $duvidas = ($larguras | ForEach-Object { $layouts[$_].duvidas }) -join '/'
     $menu = ($larguras | ForEach-Object { $layouts[$_].menuBotao }) -join '/'
     $pilha = ($larguras | ForEach-Object { $layouts[$_].pilha }) -join '/'
-    $okLayout = $resultadosPorFileira -eq '4/2/2/1' -and $duvidas -eq '2/2/1/1' -and $menu -eq 'False/True/True/True' -and $pilha -eq 'True/False/False/False'
+    $okLayout = $resultadosPorFileira -eq '3/2/2/1' -and $duvidas -eq '2/2/1/1' -and $menu -eq 'False/True/True/True' -and $pilha -eq 'True/False/False/False'
     $ok = $marca.ok -and $maior -le 6 -and $final -le 3 -and $okLayout
-    Add-Resultado 'Janela mudando de tamanho' $onde @{ ok = $ok; detalhe = "$($marca.detalhe); arrastando de 1440 a 400 px e de volta, a leitura saiu no máximo $maior px do lugar e terminou a $final px; em 1000, 920, 840 e 480 px: resultados por fileira $resultadosPorFileira, colunas das dúvidas $duvidas, menu em botão $menu, pilha de chapas $pilha" }
+    Add-Resultado 'Janela mudando de tamanho' $onde @{ ok = $ok; detalhe = "$($marca.detalhe); arrastando de 1440 a 400 px e de volta, a leitura saiu no máximo $maior px do lugar e terminou a $final px; em 1000, 920, 840 e 480 px: fichas dos resultados por tela $resultadosPorFileira, colunas das dúvidas $duvidas, menu em botão $menu, pilha de chapas $pilha" }
   }
   Test-Redimensionar 'claro, 1440 → 400 → 1440'
 
@@ -290,8 +291,8 @@ try {
 
   # ── Link direto para uma seção ──
   # (o "?direto" faz o navegador abrir a página de novo; só o # mudaria de lugar na mesma página)
-  $a.Abrir("http://localhost:$PortaSite/index.html?direto#case-stonera")
-  Add-Resultado 'Link direto para uma seção' '#case-stonera' ($a.Js("__conferir.linkDireto('case-stonera')"))
+  $a.Abrir("http://localhost:$PortaSite/index.html?direto#case")
+  Add-Resultado 'Link direto para uma seção' '#case' ($a.Js("__conferir.linkDireto('case')"))
 
   # ── Reduzir movimento ──
   $a.Reduzir($true)

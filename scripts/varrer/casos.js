@@ -7,7 +7,7 @@
 // que só o navegador de fora consegue: apertar tecla de verdade, deitar a
 // tela, imitar a impressão, voltar pelo histórico, frear o processador.
 //
-// São os casos da landing de 14/12/2026 (topo, resultados, case Stonera,
+// São os casos da landing de 14/12/2026 (topo, resultados, case,
 // dúvidas e agendar).
 (() => {
   'use strict';
@@ -353,8 +353,6 @@
         ['as três barras do botão do menu', '.menu-toggle span'],
         ['o disco do seletor de tema', '.tema__botao'],
         ['o losango das tarjas', '.tarja', '::before'],
-        ['o fio de marca dos resultados', '.resultado', '::before'],
-        ['o fio em cima dos números do case', '.numero', '::before'],
         ['o fio em cima dos passos de agendar', '.agende__passos li', '::before'],
         ['o "+" das dúvidas', '.pergunta summary', '::after'],
         ['a moldura do cartão de agendar', '.agende__cartao'],
@@ -419,8 +417,7 @@
       const pintados = textos.filter((el) => getComputedStyle(el).webkitTextFillColor === 'rgba(0, 0, 0, 0)').map(nome);
       const doTopo = $$('.hero .tarja, .hero .titulo__linha, .hero__sub, .hero__acoes, .hero__prova').filter((el) => opacidade(el) < 0.99).length;
       const escondidos = $$('[data-revelar]').filter((el) => opacidade(el) < 0.99).length;
-      const fios = $$('.tarja, .numero, .resultado, .agende__passos li').filter((el) => escala(el, '::before') < 0.99).length;
-      const bundles = $$('.tela__bundles li').filter((li) => opacidade(li) < 0.99).length;
+      const fios = $$('.tarja, .agende__passos li').filter((el) => escala(el, '::before') < 0.99).length;
       const controles = ['.nav', '.header__acoes', '.tema', '.topo', '.bundle', '.fundo-particulas'].filter((s) => exibido($(s)));
       const cabecalho = getComputedStyle($('.header')).position;
       const cenas = ['.hero', '.case', '.agende__cartao'].filter((s) => cor(getComputedStyle($(s)).backgroundColor)[3] > 0);
@@ -434,7 +431,6 @@
       if (doTopo) partes.push(`${doTopo} blocos do topo apagados`);
       if (escondidos) partes.push(`${escondidos} blocos invisíveis`);
       if (fios) partes.push(`${fios} fios e losangos por desenhar`);
-      if (bundles) partes.push(`${bundles} bundles da tela do catálogo apagados`);
       if (controles.length) partes.push(`controles e enfeites de tela no papel: ${controles.join(', ')}`);
       if (cabecalho !== 'static') partes.push(`o cabeçalho continua preso ("${cabecalho}")`);
       if (cenas.length) partes.push(`cena com fundo escuro no papel: ${cenas.join(', ')}`);

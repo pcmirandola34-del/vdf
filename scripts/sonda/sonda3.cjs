@@ -107,16 +107,16 @@ const CASOS = {
           if (['SCRIPT', 'STYLE', 'CANVAS'].includes(el.tagName)) continue;
           const cs = getComputedStyle(el);
           if (cs.display === 'none' || cs.visibility === 'hidden' || cs.position === 'fixed') continue;
-          if (el.closest('.hero__fundo, .tela, .visualmente-oculto, .bundle, .fundo-brilho')) continue; // fundo e enfeite: cortados de propósito
+          if (el.closest('.hero__fundo, .visualmente-oculto, .bundle, .fundo-brilho, .ficha, .fichas')) continue; // fundo e enfeite: cortados de propósito
           const r = el.getBoundingClientRect(); if (!r.width || !r.height) continue;
           if (r.right > raiz.clientWidth + 1 || r.left < -1) fora.push(`${el.tagName.toLowerCase()}.${String(el.className).split(' ')[0]}`);
         }
-        const cortado = [...document.querySelectorAll('h1, h2, h3, p, a, summary, dd, dt, .tarja')].filter((e) => !e.closest('.tela, .visualmente-oculto') && getComputedStyle(e).overflow !== 'visible' && e.scrollWidth > e.clientWidth + 1).map((e) => `${e.tagName.toLowerCase()}.${String(e.className).split(' ')[0]}`);
+        const cortado = [...document.querySelectorAll('h1, h2, h3, h4, p, a, summary, dd, dt, .tarja')].filter((e) => !e.closest('.visualmente-oculto') && getComputedStyle(e).overflow !== 'visible' && e.scrollWidth > e.clientWidth + 1).map((e) => `${e.tagName.toLowerCase()}.${String(e.className).split(' ')[0]}`);
         return {
           largura, transborda: raiz.scrollWidth > raiz.clientWidth, fora: [...new Set(fora)].slice(0, 6), cortado: [...new Set(cortado)].slice(0, 6),
           titulo: px('.titulo', 'fontSize'), h2: px('.secao h2', 'fontSize'), numero: px('.numero--grande dd', 'fontSize'),
           hero: Math.round(document.querySelector('.hero').getBoundingClientRect().height),
-          colunas: getComputedStyle(document.querySelector('.resultados')).gridTemplateColumns.split(' ').length,
+          colunas: (() => { const f = document.querySelector('.fichas'); const cs = getComputedStyle(f); const canto = parseFloat(cs.paddingLeft); const vao = parseFloat(cs.columnGap); return Math.floor((document.querySelector('.fichas-janela').clientWidth - 2 * canto + vao + 2) / (document.querySelector('.ficha').getBoundingClientRect().width + vao)); })(), // fichas à vista, por tela
           bundle: getComputedStyle(document.querySelector('.bundle')).display !== 'none',
           menuCompacto: getComputedStyle(document.querySelector('.menu-toggle')).display !== 'none',
         };
@@ -137,7 +137,7 @@ const CASOS = {
     const trocas = [];
     for (let i = 1; i < medidas.length; i++) {
       const a = medidas[i - 1], b = medidas[i];
-      if (a.colunas !== b.colunas) trocas.push(`resultados ${a.colunas} -> ${b.colunas} colunas em ${b.largura}px`);
+      if (a.colunas !== b.colunas) trocas.push(`resultados ${a.colunas} -> ${b.colunas} fichas por tela em ${b.largura}px`);
       if (a.bundle !== b.bundle) trocas.push(`pilha de chapas ${b.bundle ? 'aparece' : 'some'} em ${b.largura}px`);
       if (a.menuCompacto !== b.menuCompacto) trocas.push(`menu ${b.menuCompacto ? 'compacto' : 'aberto'} em ${b.largura}px`);
     }

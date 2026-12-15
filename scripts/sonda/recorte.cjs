@@ -3,12 +3,12 @@
 //
 // Recorte da Homio Stones: abre a página por um servidor local, rola até um
 // elemento e fotografa só ele, ampliado, para olhar um detalhe de perto (a
-// pilha de chapas do topo, a tela do case, um cartão).
+// pilha de chapas do topo, o desenho do case, um cartão).
 //
 // Uso: node recorte.cjs <seletor> [nome] [largura] [tema] [ampliação] [espera em ms] [folga em px] [altura da janela]
 //   node recorte.cjs ".bundle" bundle 1440 claro 2 4000
-//   node recorte.cjs ".tela" tela 390 escuro 3
-//   node recorte.cjs "#case-stonera" case 1440 claro 1 3500 0 1400
+//   node recorte.cjs ".patio" patio 390 escuro 3
+//   node recorte.cjs "#case" case 1440 claro 1 3500 0 1400
 // A espera é o tempo entre a página ficar pronta e a foto (padrão 3500 ms,
 // para as entradas terminarem). A folga é quanto sobra em volta do elemento.
 // O recorte não passa da janela: para um elemento alto, aumente a altura dela.

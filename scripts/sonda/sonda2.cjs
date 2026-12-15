@@ -34,7 +34,7 @@ const PORTA = 5592;
 fs.mkdirSync(SAIDA, { recursive: true });
 const URL = `http://127.0.0.1:${PORTA}/index.html`;
 // As âncoras da página, na ordem
-const SECOES = ['resultados', 'case-stonera', 'duvidas', 'agendar'];
+const SECOES = ['plataforma', 'resultados', 'case', 'duvidas', 'agendar'];
 
 const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.png': 'image/png',
   '.webp': 'image/webp', '.jpg': 'image/jpeg', '.ttf': 'font/ttf', '.svg': 'image/svg+xml', '.json': 'application/json',
@@ -209,7 +209,7 @@ const CASOS = {
         for (const el of document.querySelectorAll('body *')) {
           if (['SCRIPT', 'STYLE', 'CANVAS'].includes(el.tagName)) continue;
           const cs = getComputedStyle(el); if (cs.display === 'none' || cs.visibility === 'hidden' || cs.position === 'fixed') continue;
-          if (el.closest('.hero__fundo, .tela, .visualmente-oculto')) continue; // fundo e desenho: cortados de propósito
+          if (el.closest('.hero__fundo, .visualmente-oculto, .ficha, .fichas')) continue; // fundo e desenho: cortados de propósito
           const r = el.getBoundingClientRect(); if (!r.width || !r.height) continue;
           if (r.right > L + 0.5 || r.left < -0.5) fora.push(`${el.tagName.toLowerCase()}.${String(el.className).split(' ')[0]} ${Math.round(r.left)}..${Math.round(r.right)}`);
         }
@@ -292,7 +292,7 @@ const CASOS = {
   },
 
   async ancora(browser) {
-    for (const hash of ['#%E0%A4%A', '#nao-existe', '#resultados', '#case-stonera', '#duvidas', '#agendar']) {
+    for (const hash of ['#%E0%A4%A', '#nao-existe', '#resultados', '#case', '#duvidas', '#agendar']) {
       const { page, erros } = await novaPagina(browser, { largura: 1440 });
       await page.goto(URL + hash, { waitUntil: 'load' });
       try { await esperarPronto(page); } catch (e) { log(`ancora ${hash}: ${e.message}`); }
@@ -358,7 +358,7 @@ const CASOS = {
       await page.hover('.hero__acoes .btn--contorno'); await dormir(600);
       await fotoDaJanela(page, `mouse-${tema}-botao-contorno.png`, { y: 380, width: 900, height: 300 });
       await irPara(page, 'resultados', 2000);
-      await page.hover('.resultados li:nth-child(2) .resultado'); await dormir(900);
+      await page.hover('.fichas-janela'); await dormir(900); // o carrossel para com o mouse em cima
       await page.screenshot({ path: path.join(SAIDA, `mouse-${tema}-resultado.png`) });
       await irPara(page, 'duvidas', 2000);
       await page.hover('.pergunta:nth-of-type(3) summary'); await dormir(700);
@@ -457,9 +457,9 @@ const CASOS = {
     await page.keyboard.press('Tab'); await dormir(200);
     log('teclado: Tab -> ' + await foco());
     // Enter numa aba do cabeçalho: a página rola e o foco vai para a seção
-    await page.evaluate(() => { scrollTo(0, 0); document.querySelector('.nav a[href="#case-stonera"]').focus(); }); await dormir(400);
+    await page.evaluate(() => { scrollTo(0, 0); document.querySelector('.nav a[href="#case"]').focus(); }); await dormir(400);
     await page.keyboard.press('Enter'); await dormir(2600);
-    log('teclado: Enter na aba "Case Stonera" -> rolagem ' + await page.evaluate(() => Math.round(scrollY)) + ' px, foco ' + await foco());
+    log('teclado: Enter na aba "Case" -> rolagem ' + await page.evaluate(() => Math.round(scrollY)) + ' px, foco ' + await foco());
     if (erros.length) log('   erros: ' + erros.join(' | '));
     await page.close();
   },

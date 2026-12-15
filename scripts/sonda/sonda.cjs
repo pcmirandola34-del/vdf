@@ -45,7 +45,7 @@ const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
 const larguras = (process.argv[2] || '1440,390').split(',').map(Number);
 const temas = (process.argv[3] || 'claro,escuro').split(',');
 // As âncoras da página, na ordem (o topo é fotografado antes, sem rolar)
-const SECOES = ['resultados', 'case-stonera', 'duvidas', 'agendar'];
+const SECOES = ['plataforma', 'resultados', 'case', 'duvidas', 'agendar'];
 
 async function esperarPronto(page) {
   // Laço próprio: o waitForFunction do puppeteer-core 23 não enxergou o estado da página aqui
@@ -87,10 +87,11 @@ async function medir(page) {
       const cs = getComputedStyle(el);
       if (cs.display === 'none' || cs.visibility === 'hidden' || cs.position === 'fixed') continue;
       // Texto só para leitor de tela: é cortado de propósito
-      if (el.classList.contains('visualmente-oculto')) continue;
+      if (el.classList.contains('visualmente-oculto') || cs.clipPath === 'inset(50%)') continue;
       const r = el.getBoundingClientRect();
       if (!r.width || !r.height) continue;
-      if (r.right > L + 1 || r.left < -1) fora.push(`${desc(el)}: esq ${Math.round(r.left)} dir ${Math.round(r.right)} (janela ${L})`);
+      // As fichas da seção Resultados passam de lado dentro da janela, que as corta: de propósito
+      if (!el.closest('.ficha, .fichas') && (r.right > L + 1 || r.left < -1)) fora.push(`${desc(el)}: esq ${Math.round(r.left)} dir ${Math.round(r.right)} (janela ${L})`);
       // Texto cortado: o elemento tem texto direto e o conteúdo é maior que a caixa, com overflow escondido
       const temTexto = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
       if (temTexto && (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 2) && cs.overflow !== 'visible') {

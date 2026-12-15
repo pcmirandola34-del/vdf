@@ -89,30 +89,9 @@
   --ok: #34d399;                               /* "Disponível agora": 9,3:1 na etiqueta */
   --ok-halo: rgba(52, 211, 153, 0.5);
 
-  /* Desenho da tela do catálogo da Stonera, no case: as cores do site dela
-     (stonerastones.com, lido em 14/12/2026): creme, marinho e dourado */
-  --tela-moldura: rgba(255, 255, 255, 0.14);
-  --tela-barra: #16161d;
-  --tela-ponto: rgba(255, 255, 255, 0.2);
-  --tela-endereco: rgba(255, 255, 255, 0.07);
-  --tela-endereco-texto: rgba(255, 255, 255, 0.72);
-  --tela-creme: #fcf7f5;
-  --tela-fundo: #f8f6f2;
-  --tela-caixa: #efebe6;
-  --tela-marinho: #112250;
-  --tela-texto: #1c1c1e;
-  --tela-suave: #5c6a85;
-  --tela-ouro: #a8813c;
-  --tela-ouro-claro: #cfa968;
-  --tela-linha: rgba(17, 34, 80, 0.16);
-  --tela-claro: #f5f0e9;
-  --tela-claro-suave: rgba(245, 240, 233, 0.7);
-  --tela-galpao: #24242a;                      /* fundo das fotos: o galpão atrás da chapa */
-  --tela-pedra-1: #f1ece4;
-  --tela-pedra-2: #e9e4dc;
-  --tela-veio-1: rgba(128, 120, 112, 0.42);
-  --tela-veio-2: rgba(176, 150, 110, 0.38);
-  --tela-luz: rgba(255, 255, 255, 0.55);
+  /* Letra e fio sobre o roxo, nos desenhos do case (a cena é escura nos dois temas) */
+  --case-claro: #ffffff;
+  --case-claro-suave: rgba(255, 255, 255, 0.45);
 }
 
 /* ─── Tema claro (padrão): brand.off e brand.dark do site ─── */
@@ -169,6 +148,17 @@
   --tema-botao: #ffffff;
   --tema-icone: #5417b2;
   --tema-botao-sombra: 0 1px 3px rgba(25, 25, 25, 0.22), 0 0 0 0.5px rgba(25, 25, 25, 0.08);
+
+  /* Desenhos das ferramentas (Resultados) e do case: cinza de pedra, folha branca e um roxo só */
+  --desenho-fundo-1: #f0eef2;
+  --desenho-fundo-2: #dedbe3;
+  --desenho-folha: #ffffff;
+  --desenho-coluna: #e9e7ed;
+  --desenho-linha: #cfccd6;
+  --desenho-tinta: #35313d;
+  --desenho-cor: #5417b2;
+  --desenho-suave: #e6dcf6;
+  --desenho-sombra: rgba(30, 22, 48, 0.16);
 
   /* Partículas do fundo (lidas pelo interface/particulas.js): a rede no roxo 1 da Homio */
   --particula: 54, 21, 119;
@@ -233,6 +223,16 @@
   --tema-botao: #5417b2;
   --tema-icone: #ffffff;
   --tema-botao-sombra: 0 0 0 1px rgba(165, 82, 251, 0.5), 0 0 16px rgba(165, 82, 251, 0.55);
+
+  --desenho-fundo-1: #1d1b27;
+  --desenho-fundo-2: #13111b;
+  --desenho-folha: #2a2736;
+  --desenho-coluna: #353143;
+  --desenho-linha: #514c62;
+  --desenho-tinta: #cfcbdc;
+  --desenho-cor: #8f45e6;        /* entre o roxo 3 e o 4: o branco por cima dele lê */
+  --desenho-suave: #43315f;
+  --desenho-sombra: rgba(0, 0, 0, 0.4);
 
   --particula: 222, 204, 255;     /* branco puxado para o lilás do roxo 4 */
   --particula-alfa: 0.75;

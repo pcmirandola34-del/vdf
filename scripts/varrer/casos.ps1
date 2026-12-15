@@ -25,7 +25,7 @@
 # O relatório sai no terminal e em .tmp/varrer/casos.txt; o PDF da impressão,
 # as fotos das folhas dele e a foto sem JavaScript, em .tmp/varrer/. Sai com código 1 se houver defeito.
 # O que roda dentro da página está em casos.js, nesta pasta: são os casos da
-# landing de 14/12/2026 (topo, resultados, case Stonera, dúvidas e agendar).
+# landing de 14/12/2026 (topo, resultados, case, dúvidas e agendar).
 
 param(
   [string]$So,
@@ -495,7 +495,7 @@ Caso 'sem-js' 'Sem JavaScript (ou com script bloqueado): dá para ler e navegar?
     $partes = @()
     if ($e.escondidos) { $partes += "$($e.escondidos) blocos invisíveis" }
     if ($e.apagados) { $partes += "$($e.apagados) partes do topo apagadas" }
-    if ($e.numeros -ne '4.368, 617, 108') { $partes += "números do case fora do valor final ($($e.numeros))" }
+    if ($e.numeros -ne '4.500, 97%, 98%, 3.700, 63') { $partes += "números do case fora do valor final ($($e.numeros))" }
     if ($e.abertas -ne 1) { $partes += "$($e.abertas) dúvidas abertas ao chegar (o certo é uma)" }
     if (-not $abriu) { $partes += 'a dúvida não abre com o clique' }
     if ($e.paraOLado -gt 1) { $partes += "rola $($e.paraOLado) px para o lado" }

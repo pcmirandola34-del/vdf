@@ -11,6 +11,7 @@
 //   bundle.js      a pilha de chapas em 3D do topo, que o mouse inclina
 //   adaptacao.js   janela mudando de tamanho sem trancos
 //   toque.js       luz que segue o mouse e botão ímã
+//   vitrine.js     a fileira de ferramentas que passa de lado sozinha, em laço (carrossel)
 //   revelar.js     entrada da página e elementos que aparecem ao entrar na tela
 //
 // Tudo fica em window.Homio. Os estilos do sistema estão em interface/interface.css.

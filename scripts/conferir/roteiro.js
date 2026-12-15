@@ -7,7 +7,7 @@
 // que só o navegador de fora consegue: recarregar, mudar o tamanho da janela,
 // ligar "reduzir movimento", abrir outra aba.
 //
-// É o roteiro da landing de 14/12/2026 (topo, resultados, case Stonera,
+// É o roteiro da landing de 14/12/2026 (topo, resultados, case,
 // dúvidas e agendar). A ordem das chamadas importa: os números do case só
 // contam uma vez por carga, então "caso" roda antes de quem rola a página
 // inteira ("zonas", "abas", "agendar").
@@ -24,8 +24,8 @@
   };
 
   // As âncoras da página, na ordem
-  const SECOES = ['resultados', 'case-stonera', 'duvidas', 'agendar'];
-  const NUMEROS_DO_CASE = ['4.368', '617', '108'];
+  const SECOES = ['plataforma', 'resultados', 'case', 'duvidas', 'agendar'];
+  const NUMEROS_DO_CASE = ['4.500', '97%', '98%', '3.700', '63'];
 
   const esperar = (ms) => new Promise((ok) => setTimeout(ok, ms));
   const quadro = () => new Promise((ok) => requestAnimationFrame(() => ok()));
@@ -208,7 +208,7 @@
     },
 
     // Números do case: contam do zero quando aparecem e param no valor do texto;
-    // ao lado, o desenho da tela do catálogo entra com os bundles um a um
+    // antes deles, os desenhos dos quatro recursos se montam peça por peça
     async caso() {
       await pronto();
       const lista = $('.case__numeros');
@@ -236,38 +236,50 @@
         }
       })();
       await rolarAte(topo(lista) - innerHeight * 0.45);
+      // No celular os números ficam empilhados, mais altos que a tela: passa por todos
+      for (const n of numeros) await rolarAte(Math.max(scrollY, topo(n) - innerHeight * 0.6));
       await esperar(3200);
       medindo = false;
       const textos = numeros.map((n) => n.textContent.trim());
       const parados = numeros.every((n) => n.dataset.contado === '1' && !n.querySelector('span'));
       const certos = textos.join(' / ') === NUMEROS_DO_CASE.join(' / ');
       const doZero = menores.every((v, i) => v < parseInt(NUMEROS_DO_CASE[i].replace(/\./g, ''), 10) * 0.2);
-      const fios = $$('.numero').filter((n) => escala(n, '::before') >= 0.99).length;
-      // O desenho da tela do catálogo
-      const tela = $('.tela');
-      await lerBloco(tela);
-      await esperar(1800);
-      const bundles = $$('.tela__bundles li');
-      const bundlesAVista = bundles.filter((li) => opacidade(li) >= 0.99).length;
-      const telaOk = tela.classList.contains('visivel') && bundlesAVista === bundles.length;
-      const ok = !cedo && parados && certos && doZero && comMilhar && fios === numeros.length && telaOk;
-      return r(ok, `${cedo ? cedo + ' número(s) JÁ TINHAM CONTADO antes de aparecer; ' : ''}contaram a partir de ${menores.map((v) => (v === Infinity ? '(não contou)' : v)).join(', ')} e pararam em ${textos.join(', ')} (esperado ${NUMEROS_DO_CASE.join(', ')}); milhar com ponto no meio da contagem: ${simNao(comMilhar)}; fios desenhados: ${fios} de ${numeros.length}; tela do catálogo à vista, com ${bundlesAVista} de ${bundles.length} bundles`);
+      // Os desenhos dos recursos (Vitrine, Reserva, Preço, Ofertas)
+      const solucoes = $$('.solucao');
+      for (const s of solucoes) await lerBloco(s);
+      await esperar(2000);
+      const pecas = $$('.solucao :is(.s-filtros i, .s-chapas .laje, .s-linha, .s-linha em, .s-faixa, .s-link)');
+      const pecasAVista = pecas.filter((p) => opacidade(p) >= 0.99).length;
+      const desenhosOk = solucoes.length === 4 && solucoes.every((s) => s.classList.contains('visivel')) && pecasAVista === pecas.length;
+      const ok = !cedo && parados && certos && doZero && comMilhar && desenhosOk;
+      return r(ok, `${cedo ? cedo + ' número(s) JÁ TINHAM CONTADO antes de aparecer; ' : ''}contaram a partir de ${menores.map((v) => (v === Infinity ? '(não contou)' : v)).join(', ')} e pararam em ${textos.join(', ')} (esperado ${NUMEROS_DO_CASE.join(', ')}); milhar com ponto no meio da contagem: ${simNao(comMilhar)}; ${solucoes.length} recursos à vista, com ${pecasAVista} de ${pecas.length} peças dos desenhos`);
     },
 
-    // Resultados: os quatro cartões aparecem, cada um com o fio de marca desenhado
+    // Resultados: o carrossel das quinze ferramentas anda sozinho, em laço, na
+    // velocidade combinada, e para com o mouse em cima (scripts/sonda/vitrine.cjs
+    // faz a conferência completa: arrastar, teclado, dedo e laço)
     async resultados() {
       await pronto();
-      const lista = $('.resultados');
-      const itens = $$('.resultados > li');
-      await lerBloco(lista);
-      await esperar(2400);
-      const aVista = itens.filter((li) => li.classList.contains('visivel') && opacidade(li) >= 0.99).length;
-      const fios = itens.filter((li) => escala(li.querySelector('.resultado'), '::before') >= 0.99).length;
-      const numeros = itens.map((li) => li.querySelector('.resultado__numero').firstChild.nodeValue.trim());
-      const colunas = getComputedStyle(lista).gridTemplateColumns.split(' ').length;
-      const esperadas = innerWidth > 960 ? 4 : innerWidth > 520 ? 2 : 1;
-      const ok = itens.length === 4 && aVista === 4 && fios === 4 && colunas === esperadas;
-      return r(ok, `${aVista} de ${itens.length} cartões à vista (números ${numeros.join(', ')}); fios de marca desenhados: ${fios}; ${colunas} coluna(s) nesta largura (esperado ${esperadas})`);
+      const janela = $('.fichas-janela');
+      await lerBloco($('.vitrine'));
+      await esperar(3500);
+      const fichas = $$('.ficha');
+      const originais = fichas.filter((f) => !f.hasAttribute('data-clone'));
+      const desenhadas = fichas.filter((f) => f.classList.contains('vista')).length;
+      const andou = (ms) => new Promise((ok) => { const a = window.Homio.vitrine.x(); setTimeout(() => ok(window.Homio.vitrine.x() - a), ms); });
+      const velocidade = (await andou(2000)) / 2;
+      const esperada = window.Homio.vitrine.passo() / 11;
+      janela.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }));
+      await esperar(1800);
+      const comMouse = Math.abs(await andou(800));
+      janela.dispatchEvent(new PointerEvent('pointerleave', { pointerType: 'mouse' }));
+      const cs = getComputedStyle($('.fichas'));
+      const canto = parseFloat(cs.paddingLeft);
+      const vao = parseFloat(cs.columnGap);
+      const cabem = Math.floor((janela.clientWidth - 2 * canto + vao + 2) / (originais[0].getBoundingClientRect().width + vao));
+      const esperadas = innerWidth > 960 ? 3 : innerWidth > 520 ? 2 : 1;
+      const ok = originais.length === 15 && desenhadas === fichas.length && Math.abs(velocidade - esperada) / esperada < 0.15 && comMouse < 1 && cabem === esperadas;
+      return r(ok, `${originais.length} ferramentas (e ${fichas.length - originais.length} cópias do laço), ${desenhadas} de ${fichas.length} desenhos montados; anda a ${fmt(velocidade, 1)} px/s (esperado ${fmt(esperada, 1)}); com o mouse em cima, ${fmt(comMouse, 1)} px em 0,8 s; ${cabem} ficha(s) por tela nesta largura (esperado ${esperadas})`);
     },
 
     // Dúvidas: a primeira já vem aberta; clicar abre e fecha, sem mexer nas outras nem na rolagem
@@ -294,7 +306,7 @@
       const fechou = !alvo.open && respostaAVista(alvo) <= fechada + 1;
       const outras = perguntas[0].open && perguntas.filter((p) => p.open).length === 1;
       const parada = Math.abs(scrollY - y0) < 2;
-      const ok = perguntas.length === 8 && aVista === 8 && soAPrimeira && abriu && virouX && fechou && outras && parada;
+      const ok = perguntas.length === 7 && aVista === 7 && soAPrimeira && abriu && virouX && fechou && outras && parada;
       return r(ok, `${aVista} de ${perguntas.length} dúvidas à vista; só a primeira aberta ao chegar: ${simNao(soAPrimeira)}; clique em "${pergunta.textContent.trim()}": abriu ${aberta} px de resposta (${simNao(abriu)}), o "+" virou "×": ${simNao(virouX)}; outro clique fechou: ${simNao(fechou)}; as outras ficaram como estavam: ${simNao(outras)}; a rolagem não se mexeu: ${simNao(parada)}`);
     },
 
@@ -442,8 +454,15 @@
 
     layout() {
       const colunas = (s) => getComputedStyle($(s)).gridTemplateColumns.split(' ').length;
+      // Fichas do carrossel dos resultados que cabem inteiras na tela
+      const fichasPorTela = () => {
+        const cs = getComputedStyle($('.fichas'));
+        const canto = parseFloat(cs.paddingLeft);
+        const vao = parseFloat(cs.columnGap);
+        return Math.floor(($('.fichas-janela').clientWidth - 2 * canto + vao + 2) / ($('.ficha').getBoundingClientRect().width + vao));
+      };
       return {
-        resultados: colunas('.resultados'),
+        resultados: fichasPorTela(),
         duvidas: colunas('.duvidas'),
         pilha: getComputedStyle($('.bundle')).display !== 'none',
         menuBotao: getComputedStyle($('.menu-toggle')).display !== 'none',
@@ -476,11 +495,11 @@
       const estilo = getComputedStyle(nav);
       const semLinha = estilo.borderBottomWidth === '0px' && estilo.boxShadow === 'none' && /gradient/.test(estilo.maskImage);
       const itens = $$('#menu a').filter((a) => opacidade(a) >= 0.99).length;
-      nav.querySelector('a[href="#case-stonera"]').click();
+      nav.querySelector('a[href="#case"]').click();
       await esperar(200);
       const fechouNoLink = !nav.classList.contains('aberto');
       await esperar(1800);
-      const destino = Math.min(topo(document.getElementById('case-stonera')) - alturaHeader(), maxRolagem());
+      const destino = Math.min(topo(document.getElementById('case')) - alturaHeader(), maxRolagem());
       const rolou = Math.abs(scrollY - destino) < 3;
       botao.click();
       await esperar(600);

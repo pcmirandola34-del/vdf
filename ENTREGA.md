@@ -3,7 +3,7 @@
 Guia para continuar o projeto: o que existe, as regras, o que mudou por último,
 como testar e as armadilhas. O que falta está no [TAREFAS.md](TAREFAS.md).
 
-Última atualização: 14/12/2026, à noite, no computador `paulo`.
+Última atualização: 15/12/2026, no computador `opera`.
 
 ## Para retomar
 
@@ -20,11 +20,12 @@ Landing page do **Homio Stones**, o produto que lê o estoque do ERP do cliente
 e monta um catálogo online, com foto real de cada bundle, preço por cliente,
 reserva e oferta em português e inglês. É para exportadoras e distribuidoras de
 mármore, granito e quartzito. Quem chega vem de uma chamada dentro do site da
-Homio. A Stonera é um cliente e aparece só no case.
+Homio. O case não diz o nome do cliente; a Stonera é citada só na linha de prova
+do topo (TAREFAS 2.1).
 
 | | |
 |---|---|
-| Página | `index.html`, uma só: topo (`#topo`), `#resultados`, `#case-stonera`, `#duvidas` e `#agendar` |
+| Página | `index.html`, uma só: topo (`#topo`), `#plataforma`, `#resultados`, `#case`, `#duvidas` e `#agendar` |
 | Código | HTML, CSS e JavaScript puros, sem biblioteca e sem build |
 | Fonte | Montserrat, do Google Fonts |
 | Abrir | Live Server do VS Code ou o `index.html` direto do disco |
@@ -51,6 +52,7 @@ Homio. A Stonera é um cliente e aparece só no case.
 | `interface/adaptacao.js` | janela mudando de tamanho sem tranco |
 | `interface/toque.js` | luz que segue o mouse e botão ímã |
 | `interface/revelar.js` | entradas e números que contam |
+| `interface/vitrine.js` | o carrossel de ferramentas da seção Resultados: anda sozinho em laço, para com o mouse ou o foco, arrasta com mouse e dedo e monta os desenhos |
 | `interface/particulas.js`, `interface.css` | fundo de partículas e estilos das entradas |
 | `assets/pedra/` | a foto de pedra do topo, em 900 e 1600 px (`scripts/marca/reduzir-foto.cjs`) |
 | `assets/marca/` | símbolo da Homio, ícones da aba e selo da Stonera |
@@ -58,7 +60,7 @@ Homio. A Stonera é um cliente e aparece só no case.
 
 Ordem dos scripts: `tema.js` no `<head>`, `particulas.js` depois do canvas e, no
 fim, `nucleo`, `fisica`, `rolagem`, `navegacao`, `cena`, `bundle`, `adaptacao`,
-`toque` e `revelar`.
+`toque`, `vitrine` e `revelar`.
 
 Atributos no HTML: `data-revelar` (aparece ao entrar), `data-adaptar` (desliza
 quando o layout muda), `data-luz`, `data-ima`, `data-contar` (conta do zero,
@@ -71,10 +73,12 @@ número no formato brasileiro) e `data-tema-alternar`.
 | Regra | Por quê |
 |---|---|
 | Uma página só, seções em âncoras; rodapé só com o caminho de volta à Homio | É uma extensão do site da Homio |
-| A ordem das seções é a do rascunho de 14/12: topo, resultados, case, dúvidas, agendar | Pedido do usuário |
+| A ordem das seções é a do rascunho de 14/12 (topo, resultados, case, dúvidas, agendar) com a Plataforma, de 15/12, logo depois do topo. Os Resultados são o carrossel de ferramentas | Pedido do usuário |
+| Texto longo vira blocos: um parágrafo, uma ideia, com número, título, frase de abertura, lista curta e um desenho ao lado; o último parágrafo vira o fecho em pílulas ([decisão](decisoes/landing-homio-stones.md)) | Pedido do usuário em 15/12: texto confortável de ler, sem fadiga |
+| Lista longa passa de lado, e não empilhada: poucas fichas por vez, letra grande, andando sozinha devagar e parando com o mouse, o dedo ou o foco ([decisão](decisoes/landing-homio-stones.md)) | Pedido do usuário em 15/12. O público é de 40 anos para cima |
 | O topo desde 15/12 leva o texto de teste pedido pelo usuário ("Esteja à frente das próximas decisões de compra dos seus clientes."); o de 14/12, que dizia numa frase o que é, como resolve e como a gente faz, está no commit `3e92cf9` | Teste pedido em 15/12 ("para ver se vai ficar bom"); falta aprovar (TAREFAS 1.1) |
 | Títulos curtos, sem travessão | [decisão](decisoes/texto-curto.md) |
-| Nada inventado: cada promessa e número tem fonte | Textos do site da Homio e catálogo público da Stonera |
+| Nada inventado: cada promessa e número tem fonte | Textos do site da Homio e os que o usuário manda prontos |
 | Topo, case e cartão de agendar são escuros nos dois temas; o resto segue o navegador | Desenho do site da Homio |
 | Toda cor nova ganha variável nos dois temas, em `tema/tema.css` | O tema troca a página inteira |
 | O cabeçalho embaça e some, sem linha | [decisão](decisoes/cabecalho-embacado.md) |
@@ -88,6 +92,57 @@ número no formato brasileiro) e `data-tema-alternar`.
 ---
 
 ## 4. O que mudou por último
+
+**15/12/2026, no computador `opera`: case novo e sete dúvidas.** Os dois
+textos vieram prontos do usuário. (1) O **case** (`#case`; antes era
+`#case-stonera`) virou três atos: Desafio, com o desenho de dois depósitos que
+não se falam; Solução implementada, com o caminho "depósitos, catálogo único,
+site" e quatro recursos (Vitrine, Reserva, Preço, Ofertas), cada um com um
+desenho que se monta; e Resultados, com cinco números em blocos (4.500, 97%,
+98%, 3.700 e 63), sem linhas entre eles. **O texto não diz o nome do cliente, e a
+página também não:** o case anterior, que tinha nome, selo, link e a tela de um
+catálogo, saiu inteiro. A aba do menu agora é "Case". É nosso só o título, "Dois depósitos,
+um catálogo só". (2) As **dúvidas** são sete, com a letra das respostas em
+17 px (era 15). Nenhum JavaScript novo. O HTML antigo está no commit `692b0bb`.
+Testado no Chrome: 83 larguras sem transbordo, dois temas, contraste, teclado,
+papel, alto contraste, sem JavaScript e "reduzir movimento". Falta aprovar
+(TAREFAS 1.1 e 1.15).
+
+**15/12/2026, no computador `opera`: os Resultados viram o carrossel.** A
+segunda seção do roteiro da Juliane, "O que sua empresa pode alcançar com a
+Homio Stones", **é a seção Resultados** (`#resultados`, com a aba de sempre): o
+usuário corrigiu, e a primeira versão tinha posto uma seção nova, com um rótulo
+"Ferramentas", ao lado da antiga. Saíram os quatro cartões com número ("O que
+muda na sua venda": 1 h, 24 h, 2 idiomas e 0), que estão no commit `692b0bb`, e
+o CSS deles. Entrou no lugar o carrossel de quinze ferramentas,
+que passa de lado sozinho, em laço, três por vez no computador e
+uma no celular, numa velocidade de uma ficha a cada 11 s (para dar tempo de
+ler; está no topo do `interface/vitrine.js`). Não tem setas, grupos nem
+contagem: o usuário pediu para tirar. Para com o mouse em cima ou com o foco, e
+se arrasta com o mouse ou o dedo. Os textos são os do roteiro; o rótulo em cima
+do título é "Resultados", o mesmo da aba. Cada ficha tem um
+desenho próprio em SVG, sem dado real, que se monta quando aparece. Novos: `interface/vitrine.js`, as cores `--desenho-*` no
+`tema/tema.css` e as sondas `vitrine.cjs` e `fluidez.cjs`. A primeira versão
+(fileira que só passava quando se pedia, com setas e cinco grupos) está só na
+conversa; não chegou a ser commitada. Falta aprovar
+(TAREFAS 1.14).
+
+Só a conferência do carrossel (`scripts/conferir/roteiro.js`, item
+"Resultados") foi reescrita e testada na página; `conferir.ps1`, `casos.js` e
+`varrer-firefox.ps1` foram ajustados sem poder rodar aqui (PowerShell 7).
+
+**15/12/2026, no computador `opera`: topo novo e a seção Plataforma.** A
+pedido do usuário. (1) O topo ganhou o texto de teste "Esteja à frente das
+próximas decisões de compra dos seus clientes." (commit `692b0bb`). (2) Entrou
+a seção **Plataforma** (`#plataforma`, com aba no menu), o roteiro da
+subpágina: seis parágrafos que viraram uma abertura, o fio "Prospecção →
+Pós-venda", quatro frentes alternando texto e desenho (histórico do cliente,
+agentes de IA, gestão, catálogo ligado ao estoque) e um fecho em pílulas. Só
+HTML e CSS: nenhum JavaScript novo, nenhuma cor nova no `tema/tema.css`. Os
+desenhos são enfeite (`aria-hidden`), sem dado real. Na frente 04 a frase
+original, que estava truncada ("À medida que, ao chegar um novo produto chega o
+seu cliente já possa reservá-lo"), foi escrita como "À medida que um novo
+produto chega, o seu cliente já pode reservá-lo". Falta aprovar (TAREFAS 1.12).
 
 **14/12/2026, à noite, no computador `paulo`: as conferências refeitas.** A
 página não mudou. Fecharam a 0.34 e a 0.27, que esperavam o PowerShell 7:
@@ -114,7 +169,7 @@ refeita a pedido do usuário, porque a anterior vendia a Homio Stones como
 ferramenta de atendimento para marmorarias. Saíram as seções Desafio, Solução e
 Benefícios (`interface/pecas.js` e `beneficios.js` apagados), a Playfair
 Display, o selo "Homio × Stonera" e os números inventados. Entraram o topo com
-foto de pedra e pilha de chapas em 3D, quatro resultados, o case com os números
+foto de pedra e pilha de chapas em 3D, quatro resultados (hoje trocados pelo carrossel), o case com os números
 públicos do catálogo da Stonera, oito dúvidas e o cartão de agendar. No caminho
 foram acertados: cabeçalho sobre o cartão de agendar, alto contraste (antiga
 0.29), impressão (antiga 0.33, inclusive os números em degradê que sumiam no
@@ -288,8 +343,10 @@ No Opera, pelo Live Server, nos dois temas:
 
 - Recarregar no meio: volta ao topo.
 - Topo: o texto entra em sequência, as chapas assentam e o mouse inclina a pilha.
+- Plataforma: o fio "Prospecção → Pós-venda" se desenha; cada frente chega com o número, o fio desce até a seguinte e o desenho se monta (linhas, barras que crescem e linha por cima, o botão do catálogo que vira "Reservado" sozinho). Em 960 px o número vai para a esquerda e o desenho desce para baixo do texto.
+- Resultados: as fichas passam sozinhas, devagar, em laço e sem tranco; o mouse em cima para (freia suave); arrastar com o mouse ou o dedo tem impulso e depois de 2,5 s o dedo volta a deixá-las andar; com o foco, as setas do teclado passam uma ficha; redimensionar mantém a ficha que se lia.
 - Rolar: o cabeçalho fica escuro sobre os blocos escuros e claro sobre as seções claras.
-- Case: os três números contam do zero até 4.368, 617 e 108.
+- Case: os cinco números contam do zero até 4.500, 97%, 98%, 3.700 e 63, cada um ao aparecer.
 - Dúvidas: abrem e fecham com o mouse e com Enter ou espaço.
 - Botões "Agendar demonstração": rolam até o cartão; o do cartão sai para a agenda.
 - Janela cruzando 960, 860 e 520 px: sem tranco.
@@ -316,6 +373,8 @@ para o computador sem PowerShell 7:
 | `sonda.cjs [larguras] [temas]` | fotos por seção e medida de transbordo, corte e erros |
 | `sonda2.cjs [casos]` | cabecalho, zonas, estreito, sem-js, impressao, ancora, tema-2x, mouse, forcado, reduzido, teclado |
 | `sonda3.cjs [casos]` | entrada, contagem, larguras, voltar, rolagem |
+| `vitrine.cjs [larguras] [tema]` | usa o carrossel da seção Resultados de todo jeito (velocidade, tranco, mouse em cima, arrastar, roda, teclado, laço sem salto, janela mudando, fora da tela, dedo, reduzir movimento, sem JavaScript, papel) e fotografa andando e parado |
+| `fluidez.cjs [largura] [lentidão]` | quadros por segundo do carrossel andando, com e sem o que pode pesar (sombra, degradê das bordas, partículas) |
 | `sonda-impressao.cjs` | abre do disco e imprime sem fundo |
 | `medir.cjs`, `recorte.cjs` | uma medida ou um detalhe ampliado |
 | `pdf-foto.cjs` | uma foto de cada folha de um PDF |
@@ -334,6 +393,8 @@ Outras: `scripts/contar-palavras.ps1` (roda no 5.1), `scripts/conferir-vercel.ps
 - **Véus do topo** ficam acima da foto (`z-index` 1 e 2). A foto entra pela opacidade.
 - **Pilha em 3D.** Opacidade nas faces (`.chapa > i`), nunca em `.chapa`: opacidade no pai achata o 3D.
 - **Título** medido em `cqw`; há um salto de tamanho em 960 px (TAREFAS 0.35).
+- **Plataforma.** Os estados escondidos (`.js .frente:not(.visivel) ...`) valem só com JavaScript; no papel os desenhos, o fio e a jornada saem (`display: none`) e o número volta inteiro. Os três recortes de pedra do catálogo usam a foto do topo (`assets/pedra/pedra-900.webp`): se a foto sair (TAREFAS 0.46) ou não tiver licença (1.11), trocar também ali. Em 380 px o fuso horário vira uma coluna e o catálogo mostra duas pedras: abaixo disso não cabia. A luz atrás de cada desenho (`.frente__arte::before`) não pode passar dos lados (`inset: -14% 0`), senão alarga a página inteira; e a barra do topo, com a aba Plataforma, só cabe entre 961 e 1100 px porque o respiro das abas aperta nessa faixa.
+- **Resultados (o carrossel).** O carrossel é uma transformação (`translate3d`) do trilho inteiro, quadro a quadro, e não uma rolagem: rolar com `scrollLeft` anda de pixel em pixel inteiro e treme em velocidade baixa. As quinze fichas são copiadas ao fim (cópias com `data-clone` e `aria-hidden`, que somem no papel) e a posição volta ao começo passando de um jogo inteiro; o jogo se mede com as casas decimais, senão a volta dá um tranco de um pixel. Parado, a posição é arredondada para um pixel inteiro (texto nítido). Sem JavaScript ou com reduzir movimento, a `.fichas-janela` é uma rolagem comum com encaixe (`scroll-snap`); a classe `passa`, posta pelo `vitrine.js`, liga o carrossel. A largura das fichas usa `cqw` (a seção `.vitrine` é um `container-type: inline-size`); `%` não serve, porque o trilho tem a largura do conteúdo. As fichas usam `subgrid` para alinhar títulos e pés. O que passa da borda dentro de `.ficha` é de propósito, e as sondas pulam. No papel vira uma grade de três colunas, sem os desenhos e sem as cópias. Quatro desenhos e as miniaturas usam a foto de pedra do topo (ver a Plataforma, acima). A velocidade é uma decisão de leitura (TAREFAS 1.14): trocar `SEGUNDOS_POR_FICHA` no `vitrine.js` e na `scripts/sonda/vitrine.cjs`.
 - **Degradê em texto some no papel** sem os fundos: texto novo com `background-clip: text` precisa voltar a cor comum no `@media print` (o caso `impressao` acusa).
 - **Impressão** muda os pontos de quebra: `adaptacao.js` ignora a troca de modo nessa hora.
 - **Foto com o Puppeteer.** `clip` com `captureBeyondViewport` (o padrão) perde o 3D, fotografa o topo do documento e atrapalha a foto seguinte: usar `false` e coordenadas do documento. `waitForFunction` não resolve neste Chrome.
