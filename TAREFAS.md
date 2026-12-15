@@ -10,12 +10,13 @@ navegador, `operação` é máquina ou conta.
 
 **Tamanho**: P até 2 horas, M meio dia, G um dia ou mais.
 
-Última atualização: 14/12/2026, à noite, no computador `paulo`.
+Última atualização: 14/12/2026, à noite, no computador `paulo`, com os pedidos novos do usuário.
 
 ---
 
 ## Por onde continuar
 
+0. **0.40, PRIORIDADE MÁXIMA**: antes de qualquer outra tarefa amanhã, exportar os roteiros da Juliane para o Homio Stones.
 1. **0.2**: olhar a landing nova no Opera (é o que mais importa).
 2. **2.1**: autorização da Stonera. Sem ela a página não pode ser divulgada.
 3. **1.1** e **1.3**: aprovar o texto e o destino do botão de agendar.
@@ -29,6 +30,23 @@ navegador, `operação` é máquina ou conta.
 | 0.17 | Abrir <https://homiostones.vercel.app/> num Android e num iPhone. O Safari nunca foi testado: cabeçalho embaçado, pilha em 3D, troca de tema em círculo, números em degradê | conferência | P | livre |
 | 0.32 | Rolagem com processador lento: na sonda de 14/12, em 390 px com o processador 4x mais lento, nenhum quadro passou de 33 ms; em 1440 px 4x, 25 de 336. Confirmar num celular de verdade | conferência | P | 0.17 |
 | 0.35 | Salto de tamanho no título ao cruzar 960 px (38,6 px em 980 e 54,4 px em 960, na troca de duas colunas para uma). Decidir se suaviza | site | P | 0.2 |
+
+## Pedidos do usuário, 14/12 à noite
+
+Pedidos feitos depois do fechamento da noite. Nenhum começou. Para a tarefa
+de tema, a regra de cor escura nos dois temas (ENTREGA, seção 3) muda junto.
+
+| # | Tarefa | Onde | Tam. | Depende de |
+|---|---|---|---|---|
+| 0.40 | **Prioridade máxima para amanhã, antes de qualquer outra tarefa**: exportar os roteiros da Juliane para o Homio Stones. Ainda não se sabe o escopo: definir o que são os roteiros e para onde saem | a confirmar | a definir | livre |
+| 0.41 | Deixar a interface sempre no tema claro: tirar o botão de tema (claro e escuro) e as cenas escuras (topo, case e cartão de agendar), e ajustar a regra de cor e as decisões antigas | site e decisão | M | livre |
+| 0.42 | No case Stonera, mais diversidade de placas: hoje só aparece a Perla Bianco | Stonera | M | 2.1 |
+| 0.43 | Tirar a luz que segue o mouse no botão "Agendar demonstração" (`interface/toque.js`) | site | P | livre |
+| 0.44 | Animação em JS para as caixas de dúvidas frequentes ao abrir e fechar. Hoje a animação é do navegador, em CSS | site | M | livre |
+| 0.45 | Tirar a animação em JS das partículas do fundo da página (`interface/particulas.js` e o canvas) | site | P | livre |
+| 0.46 | Tirar a foto de mármore do fundo do topo, com a opacidade. Fica a animação 3D das chapas. Se a foto sair, a 1.11 (licença da foto) deixa de valer | site | P | livre |
+| 0.47 | No case Stonera, trocar a miniatura por uma interação em que quem visita rola por até dez modelos de mármore da página da Stonera | site e Stonera | M | 2.1 |
+| 0.48 | Tirar as linhas que dividem os dados no case Stonera (os números) | site | P | livre |
 
 ## Achados de 14/12, à noite
 
