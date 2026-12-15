@@ -1,25 +1,13 @@
 // Homio Stones — sistema de interface: toque
 //
-// Só no computador (com mouse):
-//   - data-luz: uma luz suave segue o cursor dentro do elemento
-//     (o desenho da luz está no CSS de cada componente, com --mx e --my);
-//   - data-ima: o botão segue um pouco o mouse, como um ímã, e volta macio ao sair.
+// Só no computador (com mouse): data-ima, o botão segue um pouco o mouse, como
+// um ímã, e volta macio ao sair.
 
 (() => {
   'use strict';
 
   const H = window.Homio;
-  if (!H.midia.comMouse.matches) return;
-
-  document.querySelectorAll('[data-luz]').forEach((el) => {
-    el.addEventListener('pointermove', (e) => {
-      const r = el.getBoundingClientRect();
-      el.style.setProperty('--mx', `${Math.round(e.clientX - r.left)}px`);
-      el.style.setProperty('--my', `${Math.round(e.clientY - r.top)}px`);
-    });
-  });
-
-  if (H.midia.reduzir.matches) return;
+  if (!H.midia.comMouse.matches || H.midia.reduzir.matches) return;
 
   document.querySelectorAll('[data-ima]').forEach((el) => {
     let x = 0;

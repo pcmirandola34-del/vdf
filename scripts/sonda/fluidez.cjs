@@ -20,8 +20,7 @@ const CASOS = {
   'como está': '',
   'sem sombra nos desenhos': '.d-sombra { filter: none !important; }',
   'sem degradê nas bordas': '.fichas-janela { -webkit-mask-image: none !important; mask-image: none !important; }',
-  'sem partículas': '.fundo-particulas { display: none !important; }',
-  'sem os três': '.d-sombra { filter: none !important; } .fichas-janela { -webkit-mask-image: none !important; mask-image: none !important; } .fundo-particulas { display: none !important; }',
+  'sem os dois': '.d-sombra { filter: none !important; } .fichas-janela { -webkit-mask-image: none !important; mask-image: none !important; }',
 };
 (async () => {
   const browser = await puppeteer.launch({ executablePath: CHROME, headless: true });

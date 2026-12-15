@@ -16,7 +16,7 @@
 #   pwsh scripts/varrer/casos.ps1 -So menu-teclado,imprimir
 #   pwsh scripts/varrer/casos.ps1 -Site https://homiostones.vercel.app/
 #                                                       no endereço publicado
-#   pwsh scripts/varrer/casos.ps1 -So tema-dois-cliques -Janela
+#   pwsh scripts/varrer/casos.ps1 -So imprimir -Janela
 #                                                       com o Chrome à vista
 #
 # Página que fica -Prazo segundos sem responder (45, por padrão) conta como
@@ -308,32 +308,8 @@ Caso 'case-celular' 'Números do case no celular: contam só quando aparecem?' {
   Resultado 'claro, 390 px' ($a.Js('__casos.caseNoCelular()'))
 }
 
-Caso 'tema-dois-cliques' 'Seletor de tema: dois cliques seguidos' {
-  # Com o primeiro círculo no começo, no meio e já terminado (ele leva 850 ms)
-  foreach ($intervalo in 140, 450, 1300) {
-    $script:onde = "claro, $intervalo ms entre os cliques"
-    Novo 1440 900 $false
-    Resultado $script:onde ($a.Js("__casos.temaDoisCliques($intervalo)"))
-  }
-  # Com o mouse de verdade: o segundo clique cai no meio do círculo, quando a
-  # página é uma foto e o clique chega ao <html>; ele não pode se perder
-  Novo 1440 900 $false
-  $a.Js('__casos.pronto()') | Out-Null
-  $antes = $a.Js('document.documentElement.dataset.tema')
-  $m = $a.Js("__casos.meio('[data-tema-alternar]')")
-  $a.Js('__casos.anotarCliques()') | Out-Null
-  $a.Clique($m.x, $m.y); Start-Sleep -Milliseconds 350; $a.Clique($m.x, $m.y)
-  Start-Sleep -Milliseconds 3200
-  $a.Mouse(5, 500)
-  $e = $a.Js("({ tema: document.documentElement.dataset.tema, presa: document.documentElement.classList.contains('tema-trocando'), guardado: localStorage.getItem('homio-stones:tema'), cliques: __casos.cliques() })")
-  Resultado 'claro, mouse de verdade' @{
-    defeito = ($e.tema -ne $antes -or $e.presa)
-    detalhe = "de $antes, dois cliques do mouse com 350 ms de intervalo: terminou em $($e.tema)$(if ($e.tema -ne $antes) { ' (o segundo clique se PERDEU)' }); os cliques caíram em: $(@($e.cliques) -join ' | '); classe $(if ($e.presa) { 'PRESA' } else { 'retirada' }); escolha guardada: $(if ($e.guardado) { $e.guardado } else { 'nenhuma' })"
-  }
-}
-
 Caso 'botao-com-mouse' 'Botão roxo com o mouse em cima: o texto continua legível?' {
-  foreach ($tema in 'claro', 'escuro') {
+  foreach ($tema in , 'claro') {
     Novo 1440 900 $false $tema
     $a.Js('__casos.pronto()') | Out-Null
     $antes = $a.Js("__casos.contrasteDe('.nav .btn')")
@@ -364,7 +340,7 @@ Caso 'letra' 'Letra da página (Montserrat): carrega nos pesos que a página usa
 }
 
 Caso 'imprimir' 'Imprimir ou salvar em PDF, no meio da leitura' {
-  foreach ($tema in 'escuro', 'claro') {
+  foreach ($tema in , 'claro') {
     Novo 1440 900 $false $tema
     $a.Js('__casos.irPara(1500)') | Out-Null
     # Os números do case contam do zero por 1,8 s quando aparecem: esta medida
@@ -476,7 +452,6 @@ Caso 'sem-js' 'Sem JavaScript (ou com script bloqueado): dá para ler e navegar?
     abas: q('#menu a').filter((a) => aVista(a) && a.getBoundingClientRect().right <= largura + 1 && a.getBoundingClientRect().left >= -1).length,
     totalDeAbas: q('#menu a').length,
     botaoMenu: aVista(document.querySelector('.menu-toggle')),
-    tema: aVista(document.querySelector('.tema')),
     cabecalho: getComputedStyle(document.querySelector('.header')).position + ', ' + document.querySelector('.header').offsetHeight + ' px',
     paraOLado: document.documentElement.scrollWidth - largura,
   };
@@ -501,7 +476,6 @@ Caso 'sem-js' 'Sem JavaScript (ou com script bloqueado): dá para ler e navegar?
     if ($e.paraOLado -gt 1) { $partes += "rola $($e.paraOLado) px para o lado" }
     if ($e.abas -lt $e.totalDeAbas) { $partes += "só $($e.abas) de $($e.totalDeAbas) abas à vista" }
     if ($e.botaoMenu) { $partes += 'o botão do menu aparece mas não abre nada' }
-    if ($e.tema) { $partes += 'o seletor de tema aparece mas não responde' }
     Resultado "claro, $($tela[0]) px" @{
       defeito = ($partes.Count -gt 0)
       detalhe = "classes ""$($e.classes)""; $(if ($partes.Count) { $partes -join '; ' } else { "tudo à vista, com os números do case no valor final; as $($e.totalDeAbas) abas à vista, sem botão de menu nem seletor de tema, nada sobrando; a dúvida abre com o clique" }); cabeçalho $($e.cabecalho) (foto em .tmp/varrer/sem-js-$($tela[0]).png)"

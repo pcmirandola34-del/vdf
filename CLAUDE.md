@@ -21,12 +21,12 @@ contexto estão em `decisoes/`.
   texto curto e sem travessão ([decisoes/texto-curto.md](decisoes/texto-curto.md)).
 - **Interface sem estragar a estrutura.** Em toda tarefa, cuidar de como a
   página fica e se mexe, sem quebrar o que existe: mesmo HTML, âncoras e pontos
-  de quebra, cores por variável nos dois temas, discreto antes de chamativo
+  de quebra, página sempre clara, cores por variável, discreto antes de chamativo
   ([decisoes/moldura-beneficios.md](decisoes/moldura-beneficios.md)).
 - **Conferir antes de entregar.** Mudou a página: rodar
-  `pwsh scripts/conferir/conferir.ps1` (39 itens) e, se mexeu no layout,
+  `pwsh scripts/conferir/conferir.ps1` (ajustado em 15/12, falta rodar) e, se mexeu no layout,
   `pwsh scripts/varrer/varrer.ps1` (procura transbordo, contraste, toque e
-  foco em nove larguras). Mexeu em teclado, menu, tema ou impressão:
-  `pwsh scripts/varrer/casos.ps1` (15 situações de uso; os defeitos que ele
+  foco em nove larguras). Mexeu em teclado, menu ou impressão:
+  `pwsh scripts/varrer/casos.ps1` (situações de uso; os defeitos que ele
   já acusa estão no TAREFAS.md). Rodada longa vai em segundo plano pelo Bash,
   porque a janela de PowerShell do Claude corta no meio.

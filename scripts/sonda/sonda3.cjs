@@ -65,9 +65,8 @@ const CASOS = {
     }
     const fim = await page.evaluate(() => ({
       apagados: [...document.querySelectorAll('.hero :is(.tarja, .titulo__linha, .hero__sub, .hero__acoes, .hero__prova, .bundle__etiqueta), .chapa > i')].filter((e) => parseFloat(getComputedStyle(e).opacity) < 0.99).length,
-      foto: getComputedStyle(document.querySelector('.hero__foto')).opacity,
     }));
-    log(`entrada: no fim, ${fim.apagados} parte(s) do topo ainda apagada(s); foto do fundo com opacidade ${fim.foto}`);
+    log(`entrada: no fim, ${fim.apagados} parte(s) do topo ainda apagada(s)`);
     await page.close();
   },
 

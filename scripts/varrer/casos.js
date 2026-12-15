@@ -282,45 +282,6 @@
     },
     cliques: () => window.__cliques || [],
 
-    /* ── Seletor de tema: dois cliques seguidos ──
-       intervalo: ms entre um clique e outro (o círculo da troca leva 850 ms) */
-    async temaDoisCliques(intervalo = 140) {
-      await pronto();
-      const raiz = document.documentElement;
-      const botao = $('[data-tema-alternar]');
-      const antes = raiz.dataset.tema;
-      const circuloRodando = () => document.getAnimations().some((a) => {
-        const p = a.effect && a.effect.pseudoElement;
-        return p && p.indexOf('view-transition') > -1;
-      });
-      botao.click();
-      await esperar(intervalo);
-      botao.click();
-      // Enquanto houver círculo na tela, a classe que desliga as transições de
-      // cor tem de estar posta
-      let semClasse = 0;
-      const t0 = performance.now();
-      await esperar(120);
-      while (performance.now() - t0 < 4000 && (circuloRodando() || raiz.classList.contains('tema-trocando'))) {
-        if (circuloRodando() && !raiz.classList.contains('tema-trocando')) semClasse++;
-        await quadro();
-      }
-      const levou = Math.round(performance.now() - t0);
-      await esperar(300);
-      const depois = raiz.dataset.tema;
-      const presa = raiz.classList.contains('tema-trocando') || circuloRodando();
-      const marcado = botao.getAttribute('aria-checked') === String(depois === 'escuro');
-      let guardado = null;
-      try { guardado = localStorage.getItem('homio-stones:tema'); } catch (e) { /* sem acesso */ }
-      const sistema = matchMedia('(prefers-color-scheme: dark)').matches ? 'escuro' : 'claro';
-      const guardouCerto = (guardado || sistema) === depois;
-      const defeito = depois !== antes || presa || !marcado || semClasse > 0 || !guardouCerto;
-      return r(defeito,
-        `de ${antes}, dois cliques com ${intervalo} ms de intervalo: terminou em ${depois} (${levou} ms até os círculos acabarem); ` +
-        `classe que desliga as transições de cor durante os círculos: ${semClasse ? 'FALTOU em ' + semClasse + ' quadro(s)' : 'sempre posta'}; ` +
-        `no fim, classe ${presa ? 'PRESA' : 'retirada'}, seletor ${marcado ? 'certo' : 'ERRADO'}, escolha guardada: ${guardado || 'nenhuma'}${guardouCerto ? '' : ' (ERRADA)'}`);
-    },
-
     /* ── Contraste de um elemento como está agora (o casos.ps1 põe o mouse em cima) ── */
     contrasteDe(seletor) {
       const el = $(seletor);
@@ -351,7 +312,6 @@
       };
       const lista = [
         ['as três barras do botão do menu', '.menu-toggle span'],
-        ['o disco do seletor de tema', '.tema__botao'],
         ['o losango das tarjas', '.tarja', '::before'],
         ['o fio em cima dos passos de agendar', '.agende__passos li', '::before'],
         ['o "+" das dúvidas', '.pergunta summary', '::after'],
@@ -418,7 +378,7 @@
       const doTopo = $$('.hero .tarja, .hero .titulo__linha, .hero__sub, .hero__acoes, .hero__prova').filter((el) => opacidade(el) < 0.99).length;
       const escondidos = $$('[data-revelar]').filter((el) => opacidade(el) < 0.99).length;
       const fios = $$('.tarja, .agende__passos li').filter((el) => escala(el, '::before') < 0.99).length;
-      const controles = ['.nav', '.header__acoes', '.tema', '.topo', '.bundle', '.fundo-particulas'].filter((s) => exibido($(s)));
+      const controles = ['.nav', '.header__acoes', '.topo', '.bundle'].filter((s) => exibido($(s)));
       const cabecalho = getComputedStyle($('.header')).position;
       const cenas = ['.hero', '.case', '.agende__cartao'].filter((s) => cor(getComputedStyle($(s)).backgroundColor)[3] > 0);
       const fechadas = $$('.pergunta').filter((p) => respostaAVista(p) < 20).length;

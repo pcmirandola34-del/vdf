@@ -32,8 +32,7 @@
 
 /* ─── Redimensionando ───
    Enquanto a janela muda de tamanho, o <html> tem a classe "redimensionando"
-   (posta pelo adaptacao.js). O fundo de partículas usa para não "andar" com as
-   correções de rolagem; fica disponível para qualquer ajuste de CSS. */
+   (posta pelo adaptacao.js). Fica disponível para qualquer ajuste de CSS. */
 
 /* ═══ MENOS MOVIMENTO ═══ */
 @media (prefers-reduced-motion: reduce) {

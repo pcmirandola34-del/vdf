@@ -93,9 +93,6 @@
     const a = $('#menu [aria-current]');
     return a ? a.getAttribute('href') : null;
   };
-  const guardado = () => {
-    try { return localStorage.getItem('homio-stones:tema'); } catch (e) { return 'sem acesso'; }
-  };
 
   // O mouse passando pelo topo, num ponto dado em fração da largura e da altura dele
   function mouseNoTopo(fx, fy) {
@@ -138,35 +135,31 @@
 
     async recarregou() {
       await pronto();
-      const continua = document.documentElement.classList.contains('continua');
-      return r(scrollY === 0 && continua, `rolagem ${scrollY} depois de recarregar; o fundo ${continua ? 'continuou de onde estava' : 'recomeçou do zero'}`);
+      return r(scrollY === 0, `rolagem ${scrollY} depois de recarregar`);
     },
 
-    // Topo: o texto entra em sequência, a foto acende e as chapas assentam
+    // Topo: o texto entra em sequência, e as chapas assentam
     async topo() {
       await pronto();
       // A última entrada é a etiqueta do bundle (1,7 s + 0,7 s depois de "pronto")
       await esperar(2600);
       const blocos = $$('.hero .tarja, .hero .titulo__linha, .hero__sub, .hero__acoes, .hero__prova');
       const apagados = blocos.filter((el) => opacidade(el) < 0.99).length;
-      const foto = $('.hero__foto');
-      const luzDaFoto = opacidade(foto);
-      const fotoOk = foto.classList.contains('carregada') && foto.naturalWidth > 0 && Math.abs(luzDaFoto - 0.6) < 0.02;
       const linhas = $$('.titulo__linha').map((l) => Math.round(l.getBoundingClientRect().height / parseFloat(getComputedStyle(l).lineHeight)));
-      const comum = `${blocos.length - apagados} de ${blocos.length} blocos do texto à vista; foto de pedra ${fotoOk ? 'acesa' : 'NÃO acendeu'} (opacidade ${fmt(luzDaFoto)}); título em ${linhas.join(' + ')} linha(s)`;
+      const comum = `${blocos.length - apagados} de ${blocos.length} blocos do texto à vista; título em ${linhas.join(' + ')} linha(s)`;
       if (!exibido($('.bundle'))) {
         // Menu compacto: só o texto, com os botões de lado a lado na tela estreita
         const larguras = $$('.hero__acoes .btn').map((b) => Math.round(b.getBoundingClientRect().width));
         const coluna = Math.round($('.hero__acoes').getBoundingClientRect().width);
         const cheios = innerWidth > 520 || larguras.every((l) => Math.abs(l - coluna) <= 1);
-        return r(!apagados && fotoOk && cheios, `${comum}; pilha de chapas fora (só no computador); botões com ${larguras.join(' e ')} px numa coluna de ${coluna} px`);
+        return r(!apagados && cheios, `${comum}; pilha de chapas fora (só no computador); botões com ${larguras.join(' e ')} px numa coluna de ${coluna} px`);
       }
       const partes = $$('.chapa > i');
       const partesApagadas = partes.filter((el) => opacidade(el) < 0.99).length;
       const chapas = $$('.chapa').length;
       const em3d = getComputedStyle($('.bundle__pilha')).transformStyle === 'preserve-3d';
       const etiqueta = opacidade($('.bundle__etiqueta'));
-      const ok = !apagados && fotoOk && chapas === 7 && !partesApagadas && em3d && etiqueta >= 0.99 && linhas.every((l) => l === 1);
+      const ok = !apagados && chapas === 7 && !partesApagadas && em3d && etiqueta >= 0.99 && linhas.every((l) => l === 1);
       return r(ok, `${comum}; ${chapas} chapas, ${partes.length - partesApagadas} de ${partes.length} faces acesas, em 3D: ${simNao(em3d)}; etiqueta à vista: ${simNao(etiqueta >= 0.99)}`);
     },
 
@@ -339,60 +332,23 @@
       return r(ok, `${internos.length} botões levam ao cartão (esperado 3); o do topo rolou até ${chegada} de ${Math.round(destino)} px, com o foco na seção: ${simNao(foco)}, o cartão à vista: ${simNao(cartaoAVista)} e o botão da barra aceso: ${simNao(halo)}; o do cartão sai para ${final.getAttribute('href')}; o botão do canto voltou ao topo: ${simNao(mostrado && voltou)}`);
     },
 
-    // A barra é escura sobre os blocos escuros (topo, case e cartão de agendar) e
-    // das cores do tema sobre as seções claras. Refaz a regra do interface/cena.js
-    // em cada parada e compara com a classe da barra e com a cor da letra.
+    // A página é sempre clara, também com o navegador no escuro: em cada parada,
+    // a letra da barra é escura e nenhuma seção tem fundo escuro
     async zonas() {
       await pronto();
-      const h = alturaHeader();
-      const paradas = [['alto da página', 0]];
-      for (const id of SECOES) {
-        const y = topo(document.getElementById(id));
-        paradas.push([`chegando em ${id}`, y - h], [`dentro de ${id}`, y + 120]);
-      }
-      const cartao = $('.agende__cartao');
-      const yCartao = topo(cartao);
-      paradas.push(['cartão chegando por baixo da barra', yCartao - 30], ['sobre o cartão', yCartao + 60], ['cartão saindo por cima', yCartao + cartao.offsetHeight - 50]);
-      const temaEscuro = document.documentElement.dataset.tema === 'escuro';
-      // Em janela alta a página acaba antes de a barra chegar em cima do cartão
-      const alcanca = maxRolagem() >= yCartao + 60;
       const rever = [];
-      let escuras = 0;
-      let noCartao = 0;
-      for (const [nome, y] of paradas) {
-        await rolarAte(y, 6, 25);
-        await esperar(850); // a troca de cor leva 0,45 s
-        const cab = $('.header');
-        const barra = cab.getBoundingClientRect();
-        const linha = barra.top + barra.height / 2;
-        let cena = false;
-        let sobreCartao = false;
-        for (const c of $$('main .cena-escura')) {
-          const cx = c.getBoundingClientRect();
-          if (cx.height <= 0 || cx.bottom <= barra.top || cx.top >= barra.bottom) continue;
-          if (cx.left <= 0.5 && cx.right >= document.documentElement.clientWidth - 0.5) {
-            cena = cx.top <= linha && cx.bottom > linha;
-            sobreCartao = false;
-          } else {
-            const raio = parseFloat(getComputedStyle(c).borderTopLeftRadius) || 0;
-            cena = cx.top + raio <= barra.top && cx.bottom - raio >= barra.bottom;
-            sobreCartao = cena;
-          }
-          if (cena) break;
-        }
-        const escura = cab.classList.contains('cena-escura');
-        const cartaoNaBarra = cab.classList.contains('cena-cartao');
-        const letra = getComputedStyle(cab.querySelector('.logo__nome')).color;
-        const veu = parseFloat(getComputedStyle(cab, '::before').left) || 0;
-        if (escura) escuras++;
-        if (cartaoNaBarra) noCartao++;
-        const certo = escura === cena && cartaoNaBarra === sobreCartao && clara(letra) === (cena || temaEscuro) && (!sobreCartao || veu > 0);
-        if (!certo) rever.push(`${nome} (rolagem ${Math.round(scrollY)}): barra ${escura ? 'escura' : 'do tema'}, esperado ${cena ? 'escura' : 'do tema'}; letra ${letra}`);
+      for (const id of ['topo', ...SECOES]) {
+        await rolarAte(id === 'topo' ? 0 : topo(document.getElementById(id)) + 120, 6, 25);
+        await esperar(300);
+        const letra = getComputedStyle($('.logo__nome')).color;
+        const bloco = id === 'topo' ? $('.hero') : document.getElementById(id);
+        const fundo = getComputedStyle(bloco).backgroundColor;
+        if (clara(letra)) rever.push(`${id}: letra ${letra}`);
+        if (!/, 0\)$/.test(fundo) && !clara(fundo)) rever.push(`${id}: fundo ${fundo}`);
       }
-      const cartaoCerto = alcanca ? noCartao >= 1 : noCartao === 0;
-      return r(!rever.length && cartaoCerto, `${paradas.length} paradas, do alto ao fim do cartão de agendar: barra escura em ${escuras}, das cores do tema nas outras, letra ${temaEscuro ? 'clara em todas' : 'clara sobre o escuro e escura sobre o claro'}; ` +
-        (alcanca ? `sobre o cartão de agendar, escura e com o véu só na largura dele em ${noCartao} parada(s)` : 'nesta janela a página acaba antes de a barra ficar em cima do cartão de agendar') +
-        (rever.length ? '; REVER: ' + rever.join(' | ') : ''));
+      const esquema = getComputedStyle(document.documentElement).colorScheme;
+      const semSeletor = !$('[data-tema-alternar]');
+      return r(!rever.length && semSeletor && /light/.test(esquema), `${SECOES.length + 1} paradas, letra da barra escura e fundo claro em todas; esquema "${esquema}"; sem botão de tema: ${simNao(semSeletor)}${rever.length ? '; REVER: ' + rever.join(' | ') : ''}`);
     },
 
     async abas() {
@@ -469,21 +425,6 @@
       };
     },
 
-    async alternarTema() {
-      await pronto();
-      const botao = $('[data-tema-alternar]');
-      const antes = document.documentElement.dataset.tema;
-      botao.click();
-      const circulo = document.documentElement.classList.contains('tema-trocando');
-      await esperar(1300);
-      return { antes, depois: document.documentElement.dataset.tema, circulo, guardado: guardado(), marcado: botao.getAttribute('aria-checked') };
-    },
-
-    async tema() {
-      await pronto();
-      return { tema: document.documentElement.dataset.tema, guardado: guardado() };
-    },
-
     async menuCelular() {
       await pronto();
       const botao = $('.menu-toggle');
@@ -553,8 +494,7 @@
       const c = await this.carregou();
       await document.fonts.ready;
       const letra = document.fonts.check('800 1em Montserrat');
-      const foto = $('.hero__foto').naturalWidth > 0;
-      return r(c.ok && letra && foto, `${c.detalhe}; Montserrat: ${letra ? 'carregada' : 'NÃO carregou'}; foto de pedra: ${foto ? 'carregada' : 'NÃO carregou'}`);
+      return r(c.ok && letra, `${c.detalhe}; Montserrat: ${letra ? 'carregada' : 'NÃO carregou'}`);
     },
   };
 })();

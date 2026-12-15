@@ -10,7 +10,7 @@ navegador, `operação` é máquina ou conta.
 
 **Tamanho**: P até 2 horas, M meio dia, G um dia ou mais.
 
-Última atualização: 15/12/2026, no computador `opera` (entraram a Plataforma, os Resultados em carrossel, o case novo e as sete dúvidas; ver 0.40, 1.12 a 1.15).
+Última atualização: 15/12/2026, às 18h, no computador `opera` (a página ficou sempre clara e fecharam a 0.36, a 0.39 e as 0.41 a 0.48).
 
 ---
 
@@ -20,32 +20,26 @@ navegador, `operação` é máquina ou conta.
 1. **0.2**: olhar a landing nova no Opera (é o que mais importa).
 2. **2.1**: a linha do topo que cita a Stonera: ter a autorização ou tirar o nome. Sem isso a página não pode ser divulgada.
 3. **1.1** e **1.3**: aprovar o texto e o destino do botão de agendar.
-4. **0.36**: quem imprime com a página rolada recebe a primeira folha em branco.
-5. **1.12**, **1.14** e **1.15**: aprovar as seções Plataforma, Resultados e Case.
+4. **1.12**, **1.14** e **1.15**: aprovar as seções Plataforma, Resultados e Case.
 
 ## Fase 0. Conferir
 
 | # | Tarefa | Onde | Tam. | Depende de |
 |---|---|---|---|---|
-| 0.2 | Olhar a landing no Opera, pelo Live Server, nos dois temas: entrada do topo, pilha de chapas em 3D, troca de cor do cabeçalho, números do case, dúvidas abrindo e fechando, impressão (Ctrl+P) e voltar pelo navegador | conferência | P | livre |
-| 0.17 | Abrir <https://homiostones.vercel.app/> num Android e num iPhone. O Safari nunca foi testado: cabeçalho embaçado, pilha em 3D, troca de tema em círculo, números em degradê | conferência | P | livre |
+| 0.2 | Olhar a landing no Opera, pelo Live Server: a página sempre clara (também com o navegador no escuro), entrada do topo sem a foto, pilha de chapas em 3D, case e cartão de agendar claros, números do case, dúvidas abrindo e fechando, impressão (Ctrl+P) e voltar pelo navegador | conferência | P | livre |
+| 0.17 | Abrir <https://homiostones.vercel.app/> num Android e num iPhone. O Safari nunca foi testado: cabeçalho embaçado, pilha em 3D, dúvidas abrindo e fechando, números em degradê | conferência | P | livre |
 | 0.32 | Rolagem com processador lento: na sonda de 14/12, em 390 px com o processador 4x mais lento, nenhum quadro passou de 33 ms; em 1440 px 4x, 25 de 336. Confirmar num celular de verdade | conferência | P | 0.17 |
 | 0.35 | Salto de tamanho no título ao cruzar 960 px (38,6 px em 980 e 54,4 px em 960, na troca de duas colunas para uma). Decidir se suaviza | site | P | 0.2 |
 
 ## Pedidos do usuário, 14/12 à noite
 
-Pedidos feitos depois do fechamento da noite. Nenhum começou. Para a tarefa
-de tema, a regra de cor escura nos dois temas (ENTREGA, seção 3) muda junto.
+As 0.41 a 0.46 foram feitas em 15/12 (ENTREGA, seção 4). A 0.47 (rolar por dez
+mármores no case) saiu da lista: era para o case antigo, que mudou em 15/12. Se
+voltar, precisa de fotos de dez pedras, com licença.
 
 | # | Tarefa | Onde | Tam. | Depende de |
 |---|---|---|---|---|
 | 0.40 | **Prioridade máxima, em andamento**: trazer os roteiros da Juliane para a página. O usuário confirmou em 15/12 que são os textos que ele manda seção a seção. Já entraram: o topo, a primeira seção (Plataforma) a segunda (Resultados, em carrossel), o case e as sete dúvidas. Falta: as próximas seções do roteiro, quando ele mandar | texto e site | a definir | o usuário mandar |
-| 0.41 | (A Plataforma e os Resultados já seguem o tema, sem cena escura: não mudam.) Deixar a interface sempre no tema claro: tirar o botão de tema (claro e escuro) e as cenas escuras (topo, case e cartão de agendar), e ajustar a regra de cor e as decisões antigas | site e decisão | M | livre |
-| 0.43 | Tirar a luz que segue o mouse no botão "Agendar demonstração" (`interface/toque.js`) | site | P | livre |
-| 0.44 | Animação em JS para as caixas de dúvidas frequentes ao abrir e fechar. Hoje a animação é do navegador, em CSS | site | M | livre |
-| 0.45 | Tirar a animação em JS das partículas do fundo da página (`interface/particulas.js` e o canvas) | site | P | livre |
-| 0.46 | Tirar a foto de mármore do fundo do topo, com a opacidade. Fica a animação 3D das chapas. Se a foto sair, a 1.11 (licença da foto) deixa de valer | site | P | livre |
-| 0.47 | No case, uma interação em que quem visita rola por até dez modelos de mármore. A miniatura da tela saiu em 15/12, e os desenhos novos mostram quatro pedras, que são a mesma foto em quatro tons. Para dez pedras de verdade faltam as fotos, com licença ou autorização | site e texto | M | fotos |
 
 ## Achados de 14/12, à noite
 
@@ -54,15 +48,15 @@ pedido do usuário. As ferramentas acusam cada um até ele ser acertado.
 
 | # | Tarefa | Onde | Tam. | Depende de |
 |---|---|---|---|---|
-| 0.36 | **Impressão com a página rolada: a primeira folha sai em branco, só com o logo.** O topo e o começo dos Resultados estão no PDF como texto, mas não são desenhados. No Chrome 158, nos dois temas, com qualquer rolagem (medido em 400, 900 e 1500 px); impressa do alto da página, sai certa. Causa isolada: o véu embaçado do cabeçalho (`.header.rolou::before` e `::after`, com `backdrop-filter`) continua ligado no papel; sem ele, a folha sai inteira. O caso `imprimir` do `casos.ps1` acusa ("FOLHA EM BRANCO") | site | P | livre |
 | 0.37 | Imprimir enquanto os números do case contam (1,8 s depois que aparecem) põe no papel o número pela metade (por exemplo, 2.319 em vez de 4.500). O caso `imprimir`, medida "contando", acusa | site | P | livre |
-| 0.39 | No tema claro, no fim da página em tela larga (1440 e 1920 px), as abas ficam sobre a beirada do cartão escuro de agendar com a barra ainda clara. A varredura calcula contraste de 4,41 (mínimo 4,5), mas não enxerga o embaçado; medido na foto, dá de 5,3 a 6,4. Olhar no navegador e decidir se fica assim | conferência | P | 0.2 |
 
 ## Ferramentas
 
 | # | Tarefa | Onde | Tam. | Depende de |
 |---|---|---|---|---|
-| 0.26 | O computador `opera` só tem o PowerShell 5.1. Instalar o 7 (`winget install Microsoft.PowerShell`), para rodar lá o `conferir.ps1`, o `casos.ps1` e as varreduras, que já são da landing | operação | P | livre |
+| 0.26 | O computador `opera` só tem o PowerShell 5.1. Instalar o 7 (`winget install Microsoft.PowerShell`), para rodar lá o `conferir.ps1`, o `casos.ps1` e as varreduras | operação | P | livre |
+| 0.49 | Rodar o `conferir.ps1`, o `casos.ps1` e as duas varreduras num computador com PowerShell 7. Em 15/12 eles foram ajustados (Plataforma, carrossel, case novo, página sempre clara) sem poder rodar: só a sintaxe foi conferida. Acertar o que der alarme falso e anotar no ENTREGA quantos itens o `conferir.ps1` tem agora | conferência | P | PowerShell 7 |
+| 0.50 | Apagar as imagens que a página não usa mais: `assets/pedra/pedra-1600.webp` (era a foto do topo) e o selo da Stonera em `assets/marca/` | site | P | 2.1 |
 
 ## Documentos
 
@@ -81,7 +75,7 @@ pedido do usuário. As ferramentas acusam cada um até ele ser acertado.
 | 1.4 | Decidir a barra de abas dentro do site da Homio: manter, tirar ou fixar abaixo do cabeçalho de lá | decisão | P | livre |
 | 1.5 | Decidir como a landing entra no site da Homio (React + Vite; esta é HTML puro) e de onde vem a chamada que leva até ela. Versão em inglês? | decisão | M | 1.4 |
 | 1.10 | Confirmar como citar o sistema "Stone Profits" | decisão | P | livre |
-| 1.11 | Confirmar a origem e a licença da foto de pedra do topo (veio do site da Homio). As seções Plataforma e Resultados usam a mesma foto nos desenhos | decisão | P | livre |
+| 1.11 | Confirmar a origem e a licença da foto de pedra (veio do site da Homio). Ela saiu do fundo do topo em 15/12, mas continua nas chapas em 3D e nos desenhos da Plataforma, dos Resultados e do case | decisão | P | livre |
 | 1.12 | Aprovar a seção Plataforma (15/12): o texto dividido em abertura, quatro frentes e fecho; os títulos e rótulos novos (o roteiro original não tinha); a frase da reserva, escrita de novo porque estava truncada; e a aba "Plataforma" no menu | texto | P | livre |
 | 1.13 | Trocar os desenhos da Plataforma por imagens reais, se houver: prints do painel e do CRM, foto da equipe ou do pátio. Os desenhos de hoje não trazem dado real; os horários dos fusos (Brasil 09:00, EUA 07:00, Europa 13:00) são só um exemplo | texto e site | M | 1.12 |
 | 1.14 | Aprovar a seção Resultados em carrossel (15/12): os quinze desenhos; a velocidade do carrossel (uma ficha a cada 11 s: ver se dá para ler, e se o usuário quer um botão de pausa à vista, que hoje não existe); e se os quatro números antigos (1h, 24h, 2 idiomas, 0) que saíram devem voltar em algum lugar (estão no commit 692b0bb) | texto | P | livre |

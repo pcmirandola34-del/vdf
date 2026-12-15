@@ -1,14 +1,13 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-tema="claro">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Homio Stones | Catálogo online do seu estoque de pedra</title>
   <meta name="description" content="O Homio Stones lê o estoque do seu ERP e monta um catálogo online com a foto real de cada bundle, preço por cliente e reserva. Para exportadoras e distribuidoras de mármore, granito e quartzito." />
-  <!-- O tema segue o do navegador/sistema do visitante, ou o que ele escolher no seletor (tema/). -->
-  <meta name="color-scheme" content="light dark" />
-  <!-- O topo da página é a cena escura do hero nos dois temas: a barra do navegador acompanha -->
-  <meta name="theme-color" content="#0a0a12" />
+  <!-- A página é sempre clara, também para quem usa o navegador no escuro (pedido de 14/12/2026) -->
+  <meta name="color-scheme" content="only light" />
+  <meta name="theme-color" content="#f9fafb" />
   <!-- Ícone da aba: o símbolo da Homio colorido na aba clara, o branco na escura -->
   <link rel="icon" type="image/png" href="assets/marca/favicon.png" media="(prefers-color-scheme: light)" />
   <link rel="icon" type="image/png" href="assets/marca/favicon-escuro.png" media="(prefers-color-scheme: dark)" />
@@ -38,9 +37,6 @@
       });
     })();
   </script>
-  <!-- Tema claro/escuro: decide antes de a página aparecer, para não piscar o tema errado -->
-  <script src="tema/tema.js"></script>
-
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <!-- Montserrat: a letra do site da Homio, em todos os pesos que a página usa -->
@@ -67,34 +63,25 @@
     ferramentas num carrossel que passa de lado sozinho.
 
     O desenho segue o da página do produto no site da Homio (ramo
-    landing-homio-stones): Montserrat, roxo da marca e cenas escuras.
+    landing-homio-stones): Montserrat e roxo da marca, sempre no claro.
 
     Pastas:
-      tema/       tema claro e escuro (cores, seletor, troca com círculo)
+      tema/       as cores da página, todas em variáveis
       interface/  sistema de interface: rolagem, navegação, entradas, física,
-                  adaptação ao tamanho da janela, fundo de partículas
+                  adaptação ao tamanho da janela, carrossel, dúvidas
       css/        layout e componentes da página
-
-    class="cena-escura": o bloco é escuro nos dois temas (topo, case e cartão
-    de agendar), como no site da Homio. As cores de dentro dele são as do tema
-    escuro (tema/tema.css).
   -->
 
-  <canvas class="fundo-particulas" aria-hidden="true"></canvas>
-  <!-- O fundo roda já aqui, antes do resto: ao recarregar, as partículas continuam de onde estavam -->
-  <script src="interface/particulas.js"></script>
   <div class="fundo-brilho" aria-hidden="true"></div>
 
   <!-- ═══ NAVEGAÇÃO (âncoras desta página) ═══
-       Fica por cima do topo escuro, com letra clara. Ao descer, o que passa por
-       baixo fica embaçado, e o embaçado some em degradê: nenhuma linha marca
-       onde a barra termina. Sobre uma seção clara, a barra troca para as cores
-       do tema (o interface/cena.js tira a classe "cena-escura"). -->
-  <header class="header cena-escura">
+       Ao descer, o que passa por baixo fica embaçado, e o embaçado some em
+       degradê: nenhuma linha marca onde a barra termina. -->
+  <header class="header">
     <!-- data-adaptar="moldura": referência para o que se mexe dentro da barra ao redimensionar -->
     <div class="container header__inner" data-adaptar="moldura">
       <a href="#topo" class="logo" aria-label="Homio Stones, voltar ao topo">
-        <!-- Símbolo da Homio: o colorido sobre fundo claro e o branco sobre fundo escuro, empilhados -->
+        <!-- Símbolo da Homio. O branco só aparece no alto contraste escuro do Windows -->
         <span class="logo__simbolo">
           <img src="assets/marca/homio-simbolo.png" alt="" width="28" height="30" />
           <img src="assets/marca/homio-simbolo-off.png" alt="" width="28" height="30" />
@@ -113,33 +100,6 @@
       </nav>
 
       <div class="header__acoes">
-        <!-- Seletor de tema claro/escuro (tema/tema.js e tema/tema.css) -->
-        <button type="button" class="tema" role="switch" aria-checked="false" data-tema-alternar data-adaptar>
-          <span class="visualmente-oculto">Modo escuro</span>
-          <span class="tema__trilho" aria-hidden="true">
-            <svg class="tema__opcao tema__opcao--sol" viewBox="0 0 24 24">
-              <circle cx="12" cy="12" r="4" />
-              <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" />
-            </svg>
-            <svg class="tema__opcao tema__opcao--lua" viewBox="0 0 24 24">
-              <path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" />
-            </svg>
-            <span class="tema__botao">
-              <!-- O astro: sol no claro; no escuro, os raios somem e uma sombra "morde" o disco -->
-              <svg class="tema__astro" viewBox="0 0 24 24">
-                <mask id="tema-mordida">
-                  <rect width="24" height="24" fill="#fff" />
-                  <circle class="tema__mordida" cx="17" cy="7" r="7" fill="#000" />
-                </mask>
-                <g mask="url(#tema-mordida)">
-                  <circle class="tema__disco" cx="12" cy="12" r="8.5" fill="currentColor" />
-                </g>
-                <path class="tema__raios" d="M12 1.5v2M12 20.5v2M1.5 12h2M20.5 12h2M4.6 4.6L6 6M18 18l1.4 1.4M4.6 19.4L6 18M18 6l1.4-1.4" />
-              </svg>
-            </span>
-          </span>
-        </button>
-
         <button type="button" class="menu-toggle" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu">
           <span></span><span></span><span></span>
         </button>
@@ -158,21 +118,13 @@
       Valores: (vazio) sobe; "esquerda" vem da esquerda; "zoom" cresce; "desfoque" sai do borrado.
       data-adaptar: o bloco desliza até o lugar novo quando a janela muda de tamanho e
       ele troca de lugar (interface/adaptacao.js). Todo data-revelar também faz isso.
-      data-luz: no computador, uma luz suave segue o mouse dentro do bloco (interface/toque.js).
     -->
 
     <!-- ═══ TOPO ═══
          Título e, logo abaixo, uma frase só que diz o que é o Homio Stones, como
          ele resolve o problema de quem vende pedra e como a gente faz isso.
-         Fundo: a foto de pedra do site da Homio, escurecida. Ao lado, no
-         computador, um bundle de chapas em 3D (interface/bundle.js). -->
-    <section class="hero cena-escura" aria-labelledby="hero-titulo">
-      <div class="hero__fundo" aria-hidden="true">
-        <img class="hero__foto" src="assets/pedra/pedra-1600.webp"
-             srcset="assets/pedra/pedra-900.webp 900w, assets/pedra/pedra-1600.webp 1600w" sizes="100vw"
-             width="1600" height="1199" alt="" fetchpriority="high" decoding="async" />
-      </div>
-
+         Ao lado, no computador, um bundle de chapas em 3D (interface/bundle.js). -->
+    <section class="hero" aria-labelledby="hero-titulo">
       <div class="container hero__inner">
         <div class="hero__texto">
           <p class="tarja">Homio Stones</p>
@@ -522,12 +474,12 @@
     </section>
 
     <!-- ═══ CASE ═══
-         Faixa escura nos dois temas, em três atos: Desafio, Solução
+         Faixa num cinza lilás bem claro, em três atos: Desafio, Solução
          implementada e Resultados. O texto é o que o usuário mandou pronto em
          15/12/2026, sem o nome do cliente: não pôr nome, selo nem link aqui.
          Só o título da seção é nosso. Os desenhos são enfeite (aria-hidden), e
          os números contam do zero ao aparecer (interface/revelar.js). -->
-    <section class="secao case cena-escura" id="case" aria-labelledby="case-titulo">
+    <section class="secao case" id="case" aria-labelledby="case-titulo">
       <div class="container">
         <div class="secao__topo" data-adaptar>
           <p class="tarja" data-revelar>Case</p>
@@ -657,7 +609,8 @@
     <!-- ═══ PRINCIPAIS DÚVIDAS ═══
          O que quem vende pedra pergunta ao bater o olho na página, antes de
          agendar. Cada pergunta é um <details> do próprio navegador: abre e
-         fecha sem JavaScript, e a primeira já vem aberta. As sete
+         fecha sem JavaScript (com ele, com mola: interface/duvidas.js), e a primeira
+         já vem aberta. As sete
          perguntas e respostas são as que o usuário mandou prontas em 15/12/2026. -->
     <section class="secao" id="duvidas" aria-labelledby="duvidas-titulo">
       <div class="container duvidas">
@@ -714,12 +667,12 @@
     </section>
 
     <!-- ═══ AGENDAR ═══
-         Cartão escuro nos dois temas, no modelo da chamada do fim da home do
+         Cartão lilás claro, no modelo da chamada do fim da home do
          site da Homio. O botão leva para a agenda oficial da Homio: a página
          não tem formulário nem guarda dado de quem visita. -->
     <section class="agende" id="agendar" aria-labelledby="agendar-titulo">
       <div class="container">
-        <div class="agende__cartao cena-escura" data-revelar="zoom" data-luz>
+        <div class="agende__cartao" data-revelar="zoom">
           <p class="tarja" data-revelar>Demonstração</p>
           <h2 id="agendar-titulo" data-revelar>Traga o seu estoque <span class="agende__destaque">para a conversa.</span></h2>
           <p class="agende__linha" data-revelar>Quarenta e cinco minutos com quem implanta. Você mostra de onde sai o seu estoque hoje e para quem você vende, e a gente diz o que dá para ligar, em que ordem e em quanto tempo.</p>
@@ -779,6 +732,7 @@
   <script src="interface/adaptacao.js"></script>
   <script src="interface/toque.js"></script>
   <script src="interface/vitrine.js"></script>
+  <script src="interface/duvidas.js"></script>
   <script src="interface/revelar.js"></script>
 </body>
 </html>

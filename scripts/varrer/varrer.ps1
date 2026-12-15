@@ -24,7 +24,7 @@
 
 param(
   [string]$Larguras = '320,390,520,600,860,900,1024,1440,1920',
-  [string]$Temas = 'claro,escuro',
+  [string]$Temas = 'claro',
   [int]$Altura = 0,
   [switch]$Fotos,
   [string]$Js,

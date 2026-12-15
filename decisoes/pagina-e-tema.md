@@ -3,6 +3,10 @@
 **Decidido em 08/12/2026, às 14h26**, a partir do feedback do time sobre a
 primeira versão, que era escura, tinha cinco páginas e rodapé próprio.
 
+**Superado em parte em 15/12/2026.** A página única continua valendo. O tema do
+navegador e o seletor saíram, a pedido do usuário: a página é sempre clara. As
+âncoras de hoje estão no [ENTREGA.md](../ENTREGA.md).
+
 ---
 
 ## A regra

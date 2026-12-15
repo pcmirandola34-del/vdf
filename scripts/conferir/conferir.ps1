@@ -7,14 +7,13 @@
 # o que passa aqui vale para ele. O que fica para o olho no Opera é a
 # sensação do movimento.
 #
-# Confere, nos temas claro e escuro: carregar e recarregar; a entrada do topo
+# Confere: carregar e recarregar; a entrada do topo
 # (texto, foto de pedra, pilha de chapas) e o mouse inclinando a pilha;
 # cabeçalho embaçado sem linha, anel de leitura e aba acesa; números do case
 # contando do zero e a tela do catálogo; os resultados (o carrossel andando); dúvidas abrindo
 # e fechando; botões de agendar e de voltar ao topo; clique nas abas e a roda
 # interrompendo; a cor do cabeçalho sobre cada bloco. E ainda: janela mudando
-# de tamanho (leitura no lugar, colunas, menu), troca de tema com memória e
-# outra aba, o celular (menu, topo, resultados, case e dúvidas), link direto
+# de tamanho (leitura no lugar, colunas, menu), o celular (menu, topo, resultados, case e dúvidas), link direto
 # para uma seção, "reduzir movimento" e abrir direto do disco.
 #
 # Uso (PowerShell 7, de qualquer pasta):
@@ -183,10 +182,9 @@ try {
   $a.Abrir($site)
   $a.Js('localStorage.clear(); sessionStorage.clear(); true') | Out-Null
 
-  # ── Nos dois temas, no computador ──
-  foreach ($tema in 'claro', 'escuro') {
+  # ── No computador (a página é sempre clara desde 15/12/2026) ──
+  foreach ($tema in , 'claro') {
     $onde = "$tema, 1440 px"
-    if ($tema -eq 'escuro') { $a.Js("localStorage.setItem('homio-stones:tema', 'escuro'); true") | Out-Null }
     $a.Abrir($site)
     # A ordem importa: os números do case contam uma vez só por carga, então o
     # case vem antes de quem rola a página inteira (botões, abas e cor do cabeçalho)
@@ -249,28 +247,6 @@ try {
   }
   Test-Redimensionar 'claro, 1440 → 400 → 1440'
 
-  # ── Tema: troca em círculo, memória e outra aba ──
-  $a.Tamanho(1440, 900, $false)
-  $a.Abrir($site)
-  $t1 = $a.Js('__conferir.alternarTema()')
-  $a.Foto((Join-Path $saida 'tema-trocado.png'))
-  Add-Resultado 'Trocar o tema' 'claro → escuro' @{ ok = ($t1.depois -eq 'escuro' -and $t1.circulo -and $t1.marcado -eq 'true'); detalhe = "de $($t1.antes) para $($t1.depois); abriu em círculo: $(if ($t1.circulo) { 'sim' } else { 'NÃO' }); escolha guardada: $($t1.guardado)" }
-  $a.Recarregar()
-  $t2 = $a.Js('__conferir.tema()')
-  Add-Resultado 'Tema guardado ao recarregar' 'escuro' @{ ok = ($t2.tema -eq 'escuro' -and $t2.guardado -eq 'escuro'); detalhe = "depois de recarregar: $($t2.tema) (guardado: $($t2.guardado))" }
-  $nova = Invoke-RestMethod -Method Put "http://127.0.0.1:$PortaChrome/json/new?about:blank"
-  $b = [Aba]::new($nova.webSocketDebuggerUrl, 'segunda aba')
-  $b.Preparar($roteiro)
-  $b.Tamanho(1440, 900, $false)
-  $b.Abrir($site)
-  $tb1 = $b.Js('__conferir.tema()')
-  $t3 = $a.Js('__conferir.alternarTema()')
-  Start-Sleep -Milliseconds 900
-  $tb2 = $b.Js('__conferir.tema()')
-  Add-Resultado 'Voltar ao tema do sistema' 'escuro → claro' @{ ok = ($t3.depois -eq 'claro' -and -not $t3.guardado); detalhe = "de $($t3.antes) para $($t3.depois); escolha guardada: $(if ($t3.guardado) { $t3.guardado } else { 'nenhuma (segue o navegador)' })" }
-  Add-Resultado 'Outra aba troca junto' 'duas abas' @{ ok = ($tb1.tema -eq 'escuro' -and $tb2.tema -eq 'claro'); detalhe = "a outra aba abriu no $($tb1.tema) e, depois da troca na primeira, ficou $($tb2.tema)" }
-  $b.ws.Dispose()
-  Invoke-RestMethod "http://127.0.0.1:$PortaChrome/json/close/$($nova.id)" | Out-Null
   $a.Enviar('Page.bringToFront', @{}) | Out-Null
 
   # ── Celular ──

@@ -17,8 +17,8 @@ HTML, CSS e JavaScript puros, sem biblioteca e sem etapa de build.
 |---|---|
 | `index.html` | a página: seções, textos e a ordem dos scripts |
 | `css/style.css` | layout e componentes |
-| `tema/` | tema claro e escuro: cores, seletor e troca em círculo |
-| `interface/` | sistema de interface: rolagem, navegação, entradas, física, moldura dos Benefícios, adaptação à janela e fundo de partículas |
+| `tema/` | as cores da página, que é sempre clara |
+| `interface/` | sistema de interface: rolagem, navegação, entradas, física, carrossel, dúvidas e adaptação à janela |
 | `assets/marca/` | as imagens da Homio e da Stonera no tamanho de uso: símbolo, selo e ícones da aba ([decisão](decisoes/marca-homio-stonera.md)) |
 | `assets/fontes/` | a Young Serif, que só o PDF do resumo do dia usa |
 | `scripts/` | ferramentas: conferência automática, varredura de defeitos, sondas em Node, fotos da página, contagem de palavras, redução das imagens da marca, o que vai para a Vercel e o PDF do resumo do dia |

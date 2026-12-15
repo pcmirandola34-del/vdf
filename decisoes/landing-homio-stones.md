@@ -87,6 +87,10 @@ preço? O catálogo tira o vendedor da venda? E se o ERP mandar estoque errado?
 Segue o da página do produto no site da Homio.
 
 - **Letra.** Só a Montserrat. A Playfair Display, que era da Stonera, saiu.
+- **Superado em 15/12: a página é sempre clara.** A pedido do usuário saíram o
+  botão de tema, as cenas escuras, a foto do fundo do topo, as partículas e a luz
+  que seguia o mouse. Os três itens seguintes contam como era até 15/12; das
+  coisas do topo, ficou a pilha de chapas em 3D.
 - **Cenas escuras nos dois temas.** O topo, a faixa do case e o cartão de
   agendar são escuros também no tema claro, como no site da Homio. No HTML
   levam `class="cena-escura"`, que dá a eles as cores do tema escuro
@@ -180,8 +184,7 @@ visual de site de escola": o público tem de 40 anos para cima.
 5. **Um desenho por ferramenta, que explica sem ler:** a mesma chapa com três
    preços, a proposta andando no pipeline, o QR que vira contato. Usam a foto de
    pedra da página e não trazem dado real.
-6. **Segue o tema, sem cena escura**, porque o usuário quer a página sempre clara
-   (TAREFAS 0.41).
+6. **Sempre clara**, como a página inteira desde 15/12.
 
 Os textos são os do roteiro. O rótulo em cima do título é "Resultados", o mesmo da aba. Em
 aberto: um botão de pausa à vista, para quem não usa mouse nem teclado (hoje
@@ -222,12 +225,12 @@ Tudo isso continua no branch `site-antes-da-limpa` e no histórico do git.
 
 | Decisão | Como fica |
 |---|---|
-| [Página única e tema](pagina-e-tema.md) | Vale. Mudaram as âncoras, e a página ganhou uma linha de rodapé com o caminho de volta para a Homio |
+| [Página única e tema](pagina-e-tema.md) | Vale a página única. O tema saiu: desde 15/12 ela é sempre clara. Mudaram as âncoras, e a página ganhou uma linha de rodapé com o caminho de volta para a Homio |
 | [Texto curto](texto-curto.md) | Vale para títulos e linhas de apoio. O subtítulo do topo e as respostas das dúvidas são frases inteiras, por pedido |
 | [Marca Homio e Stonera](marca-homio-stonera.md) | Substituída. A marca da página é a da Homio; a Stonera é citada só na linha de prova do topo |
 | [Moldura dos Benefícios](moldura-beneficios.md) | A moldura saiu. A regra de cuidar da interface sem estragar a estrutura continua; esta limpa mudou a estrutura porque o pedido foi esse |
 | [Movimento](movimento.md) | Vale. As peças e o trilho saíram; a mola agora move a pilha de chapas |
-| [Cabeçalho embaçado](cabecalho-embacado.md) | Vale, com a troca de cor sobre as cenas escuras |
+| [Cabeçalho embaçado](cabecalho-embacado.md) | Vale. A troca de cor sobre as cenas escuras saiu com elas, em 15/12 |
 
 ## Ainda aberto
 

@@ -11,7 +11,6 @@
 //                 texto que sumiria no papel; PDF sem os gráficos de fundo, como
 //                 a pessoa imprime (e um com fundos, para comparar)
 //   ancora        endereços com # malformado, # inexistente e # válido
-//   tema-2x       dois cliques seguidos no seletor de tema
 //   mouse         mouse em cima de aba, botão roxo, cartão, dúvida, seletor, botão
 //                 de topo e pilha de chapas (a inclinação)
 //   forcado       cores forçadas (alto contraste do Windows)
@@ -112,9 +111,8 @@ const estadoDaPagina = () => {
     invisiveis: [...document.querySelectorAll('[data-revelar]')].filter((e) => parseFloat(getComputedStyle(e).opacity) < 0.05).length,
     revelaveis: document.querySelectorAll('[data-revelar]').length,
     numeros: [...document.querySelectorAll('[data-contar]')].map((e) => e.textContent.trim()).join(' / '),
-    fiosPorDesenhar: [...document.querySelectorAll('.numero, .agende__passos li, .resultado')].filter((e) => escala(e) < 0.99).length,
+    fiosPorDesenhar: [...document.querySelectorAll('.agende__passos li')].filter((e) => escala(e) < 0.99).length,
     chapasApagadas: [...document.querySelectorAll('.chapa > i')].filter((e) => parseFloat(getComputedStyle(e).opacity) < 0.05).length,
-    fotoDoTopo: getComputedStyle(document.querySelector('.hero__foto')).opacity,
     duvidasAbertas: document.querySelectorAll('.pergunta[open]').length,
     animando: document.getAnimations().filter((a) => a.playState === 'running').length,
   };
@@ -131,7 +129,7 @@ const CASOS = {
         const abas = [...document.querySelectorAll('.nav a')].map((a) => { const b = a.getBoundingClientRect(); return `${a.textContent.trim()}:${Math.round(b.left)}-${Math.round(b.right)}`; });
         const t = document.querySelector('.titulo');
         const linhasDoTitulo = [...t.querySelectorAll('.titulo__linha')].map((l) => Math.round(l.getBoundingClientRect().height / parseFloat(getComputedStyle(l).lineHeight)));
-        return { logo, nav, acoes, inner, abas, sobrepoe: logo.r > nav.l || nav.r > acoes.l, passaDaJanela: acoes.r > innerWidth, folgaLogoNav: nav.l - logo.r, folgaNavAcoes: acoes.l - nav.r, linhasDoTitulo, fonteDoTitulo: getComputedStyle(t).fontSize };
+        return { logo, nav, acoes, inner, abas, /* na barra completa a caixa do botão do menu não existe (largura 0) */ sobrepoe: logo.r > nav.l || (acoes.r > 0 && nav.r > acoes.l), passaDaJanela: Math.max(acoes.r, nav.r) > innerWidth, folgaLogoNav: nav.l - logo.r, folgaNavAcoes: acoes.l - nav.r, linhasDoTitulo, fonteDoTitulo: getComputedStyle(t).fontSize };
       });
       log(`cabecalho ${largura}px: logo ${m.logo.l}-${m.logo.r} | nav ${m.nav.l}-${m.nav.r} | acoes ${m.acoes.l}-${m.acoes.r} | folgas ${m.folgaLogoNav}/${m.folgaNavAcoes} px ${m.sobrepoe ? 'SOBREPOE' : ''} ${m.passaDaJanela ? 'PASSA DA JANELA' : ''}`);
       log(`   abas: ${m.abas.join('  ')}`);
@@ -236,9 +234,9 @@ const CASOS = {
         return {
           html: document.documentElement.className || '(sem classe)', barra: cs('.header', 'position'),
           navVisibilidade: cs('.nav', 'visibility'), navOpacidade: cs('.nav', 'opacity'),
-          toggle: cs('.menu-toggle', 'display'), tema: cs('.tema', 'display'), topo: cs('.topo', 'visibility'),
+          toggle: cs('.menu-toggle', 'display'), topo: cs('.topo', 'visibility'),
           escondidos: [...document.querySelectorAll('[data-revelar]')].filter((e) => parseFloat(getComputedStyle(e).opacity) < 0.05).length,
-          titulo: cs('.titulo__linha', 'opacity'), foto: cs('.hero__foto', 'opacity'),
+          titulo: cs('.titulo__linha', 'opacity'),
           chapasApagadas: [...document.querySelectorAll('.chapa > i')].filter((e) => parseFloat(getComputedStyle(e).opacity) < 0.05).length,
           numeros: [...document.querySelectorAll('[data-contar]')].map((e) => e.textContent.trim()).join(' / '),
           duvidas: document.querySelectorAll('.pergunta').length, abertas: document.querySelectorAll('.pergunta[open]').length,
@@ -311,29 +309,6 @@ const CASOS = {
     }
   },
 
-  async 'tema-2x'(browser) {
-    const { page, erros } = await novaPagina(browser, { largura: 1440 });
-    await page.goto(URL, { waitUntil: 'load' }); await esperarPronto(page); await dormir(1200);
-    const antes = await page.evaluate(() => document.documentElement.dataset.tema);
-    await page.click('.tema'); await dormir(120); await page.click('.tema');
-    const t0 = Date.now();
-    let depois = null;
-    try { depois = await Promise.race([page.evaluate(() => new Promise((r) => setTimeout(() => r({ tema: document.documentElement.dataset.tema, classe: document.documentElement.className, guardado: localStorage.getItem('homio-stones:tema') }), 2500))), dormir(8000).then(() => 'SEM RESPOSTA em 8 s')]); } catch (e) { depois = 'erro: ' + e.message; }
-    log(`tema-2x: antes ${antes}; depois de 2 cliques (${Date.now() - t0} ms): ${JSON.stringify(depois)}`);
-    await page.screenshot({ path: path.join(SAIDA, 'tema-2x.png') });
-    await page.click('.tema'); await dormir(1500);
-    log(`tema-2x: terceiro clique -> ${JSON.stringify(await page.evaluate(() => ({ tema: document.documentElement.dataset.tema, classe: document.documentElement.className })))}`);
-    // Clique no meio do círculo (400 ms depois do primeiro)
-    await page.click('.tema'); await dormir(400); await page.click('.tema'); await dormir(1500);
-    log(`tema-2x: clique no meio do círculo -> ${JSON.stringify(await page.evaluate(() => ({ tema: document.documentElement.dataset.tema, classe: document.documentElement.className, guardado: localStorage.getItem('homio-stones:tema') })))}`);
-    // Troca de tema numa seção clara: a foto mostra o tema novo por inteiro
-    await irPara(page, 'duvidas', 1200);
-    await page.click('.tema'); await dormir(1600);
-    await page.screenshot({ path: path.join(SAIDA, 'tema-2x-duvidas.png') });
-    if (erros.length) log('   erros: ' + erros.join(' | '));
-    await page.close();
-  },
-
   async mouse(browser) {
     for (const tema of ['light', 'dark']) {
       const { page, erros } = await novaPagina(browser, { largura: 1440, tema });
@@ -348,8 +323,6 @@ const CASOS = {
       log(`mouse ${tema}: botão do cabeçalho com mouse ${await page.evaluate(() => window.__contraste(document.querySelector('.nav .btn')))}`);
       await page.hover('.nav a[href="#resultados"]'); await dormir(500);
       await fotoDaJanela(page, `mouse-${tema}-aba.png`, { width: 1440, height: 80 });
-      await page.hover('.tema'); await dormir(700);
-      await fotoDaJanela(page, `mouse-${tema}-tema.png`, { x: 1000, width: 440, height: 80 });
       // A pilha de chapas inclina com o mouse (mola): canto de cima à direita do topo
       await page.mouse.move(1300, 200); await dormir(1200);
       const inclina = await page.evaluate(() => { const p = document.querySelector('.bundle__pilha'); return { bx: p.style.getPropertyValue('--bx'), by: p.style.getPropertyValue('--by') }; });
@@ -400,7 +373,7 @@ const CASOS = {
       const cdpCel = await cel.page.createCDPSession();
       await cdpCel.send('Emulation.setEmulatedMedia', { features: [{ name: 'forced-colors', value: 'active' }, { name: 'prefers-color-scheme', value: tema }] });
       await cel.page.goto(URL, { waitUntil: 'load' }); await esperarPronto(cel.page); await dormir(2000);
-      log(`forcado ${tema} 390px: barras do botão do menu ${await cel.page.evaluate(() => getComputedStyle(document.querySelector('.menu-toggle span')).backgroundColor)}, disco do seletor ${await cel.page.evaluate(() => getComputedStyle(document.querySelector('.tema__botao')).backgroundColor)}`);
+      log(`forcado ${tema} 390px: barras do botão do menu ${await cel.page.evaluate(() => getComputedStyle(document.querySelector('.menu-toggle span')).backgroundColor)}`);
       await cel.page.screenshot({ path: path.join(SAIDA, `forcado-${tema}-390-topo.png`) });
       await cel.page.click('.menu-toggle'); await dormir(900);
       await cel.page.screenshot({ path: path.join(SAIDA, `forcado-${tema}-390-menu.png`) });
