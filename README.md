@@ -17,7 +17,7 @@ HTML, CSS e JavaScript puros, sem biblioteca e sem etapa de build.
 |---|---|
 | `index.html` | a página: seções, textos e a ordem dos scripts |
 | `css/style.css` | layout e componentes |
-| `tema/` | as cores da página, que é sempre clara |
+| `tema/` | as cores da página (um tema só, o claro) e das cenas escuras |
 | `interface/` | sistema de interface: rolagem, navegação, entradas, física, carrossel, dúvidas e adaptação à janela |
 | `assets/marca/` | as imagens da Homio e da Stonera no tamanho de uso: símbolo, selo e ícones da aba ([decisão](decisoes/marca-homio-stonera.md)) |
 | `assets/fontes/` | a Young Serif, que só o PDF do resumo do dia usa |

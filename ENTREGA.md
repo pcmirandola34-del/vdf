@@ -41,12 +41,12 @@ do topo (TAREFAS 2.1).
 |---|---|
 | `index.html` | seções, textos e a ordem dos scripts |
 | `css/style.css` | layout e componentes. Quebras em 960, 860 e 520 px. No fim: reduzir movimento, alto contraste e impressão |
-| `tema/tema.css` | todas as cores da página, que é sempre clara |
+| `tema/tema.css` | as cores da página, que tem um tema só (o claro); `.cena-escura` recebe as cores escuras |
 | `interface/nucleo.js` | base comum |
 | `interface/fisica.js` | molas |
 | `interface/rolagem.js` | recarregar volta ao topo; voltar retoma; rolagem suave |
 | `interface/navegacao.js` | menu do celular e aba acesa |
-| `interface/cena.js` | o que segue a rolagem (cabeçalho, leitura, profundidade das chapas) |
+| `interface/cena.js` | o que segue a rolagem, inclusive a cor do cabeçalho sobre cada bloco |
 | `interface/bundle.js` | o mouse inclina a pilha de chapas do topo |
 | `interface/adaptacao.js` | janela mudando de tamanho sem tranco |
 | `interface/toque.js` | botão ímã e reflexo que acompanha o mouse no botão |
@@ -79,7 +79,7 @@ quando o layout muda), `data-ima` (o botão puxa para o mouse) e `data-contar`
 | O topo desde 15/12 leva o texto de teste pedido pelo usuário ("Esteja à frente das próximas decisões de compra dos seus clientes."); o de 14/12, que dizia numa frase o que é, como resolve e como a gente faz, está no commit `3e92cf9` | Teste pedido em 15/12 ("para ver se vai ficar bom"); falta aprovar (TAREFAS 1.1) |
 | Títulos curtos, sem travessão | [decisão](decisoes/texto-curto.md) |
 | Nada inventado: cada promessa e número tem fonte | Textos do site da Homio e os que o usuário manda prontos |
-| A página é sempre clara, também para quem usa o navegador no escuro: sem botão de tema e sem bloco escuro | Pedido do usuário em 14/12, feito em 15/12 |
+| A página tem um tema só, o claro, também para quem usa o navegador no escuro: sem botão de tema. Topo, case e cartão de agendar são escuros, como no site da Homio | Desenho do site da Homio; pedido do usuário em 14/12, esclarecido em 15/12 |
 | Toda cor nova ganha variável em `tema/tema.css` | Um lugar só para mudar a cor da página |
 | O cabeçalho embaça e some, sem linha | [decisão](decisoes/cabecalho-embacado.md) |
 | Muito movimento, sempre suave; "reduzir movimento" respeitado | [decisão](decisoes/movimento.md) |
@@ -93,20 +93,21 @@ quando o layout muda), `data-ima` (o botão puxa para o mouse) e `data-contar`
 
 ## 4. O que mudou por último
 
-**15/12/2026, às 18h, no computador `opera`: a página sempre clara.** Pedidos
-de 14/12, à noite (0.41 a 0.46). (1) Saíram o botão de tema, o tema escuro e as
-cenas escuras: o case é uma faixa lilás com blocos brancos e um bloco roxo, e o
-cartão de agendar é lilás claro. A página continua clara com o navegador no
-escuro. (2) Saíram a foto de mármore do fundo do topo, as partículas e a luz que
-seguia o mouse; ficaram as chapas em 3D e o botão ímã. (3) As dúvidas abrem e
-fecham com mola, e um clique no meio do caminho inverte o movimento sem salto
-(`interface/duvidas.js`). (4) Fechou a **0.36**: com a página rolada, a primeira
-folha impressa sai inteira. A 0.39 perdeu o sentido (não há mais cartão escuro)
-e a 0.47 era do case antigo. Apagados `tema/tema.js` e
-`interface/particulas.js`, que estão no commit `df15a0b`. Testado no Chrome: 83
-larguras sem transbordo, contraste em 1440 e 390 px, carrossel, dúvidas,
-teclado, mouse e papel. Não testado: Opera, Safari, celular de verdade e as
-ferramentas de PowerShell 7 (TAREFAS 0.49).
+**15/12/2026, às 18h30, no computador `opera`: o modo escuro sai.** Pedidos de
+14/12, à noite (0.41 a 0.46). (1) Saíram o botão de tema e o tema escuro: a
+página tem um tema só, o claro, também com o navegador no escuro. **O topo, o
+case e o cartão de agendar continuam escuros**: a primeira versão do dia tirou
+também esses blocos e o usuário mandou voltar ("apenas excluir a opção de modo
+escuro"). (2) Saíram a foto de mármore do fundo do topo, as partículas e a luz
+que seguia o mouse; ficaram o fundo escuro com brilho roxo, as chapas em 3D e o
+botão ímã. (3) As dúvidas abrem e fecham com mola, e um clique no meio do
+caminho inverte o movimento sem salto (`interface/duvidas.js`). (4) Fechou a
+**0.36**: com a página rolada, a primeira folha impressa sai inteira. A 0.47
+era do case antigo. Apagados `tema/tema.js` e `interface/particulas.js`, que
+estão no commit `df15a0b`. Testado no Chrome: 83 larguras sem transbordo, cor
+do cabeçalho em cada trecho, carrossel, dúvidas, teclado, mouse e papel. Não
+testado: Opera, Safari, celular de verdade e as ferramentas de PowerShell 7
+(TAREFAS 0.49).
 
 **15/12/2026, no computador `opera`: case novo e sete dúvidas.** Os dois
 textos vieram prontos do usuário. (1) O **case** (`#case`; antes era
@@ -360,7 +361,8 @@ No Opera, pelo Live Server:
 - Topo: o texto entra em sequência, as chapas assentam e o mouse inclina a pilha.
 - Plataforma: o fio "Prospecção → Pós-venda" se desenha; cada frente chega com o número, o fio desce até a seguinte e o desenho se monta (linhas, barras que crescem e linha por cima, o botão do catálogo que vira "Reservado" sozinho). Em 960 px o número vai para a esquerda e o desenho desce para baixo do texto.
 - Resultados: as fichas passam sozinhas, devagar, em laço e sem tranco; o mouse em cima para (freia suave); arrastar com o mouse ou o dedo tem impulso e depois de 2,5 s o dedo volta a deixá-las andar; com o foco, as setas do teclado passam uma ficha; redimensionar mantém a ficha que se lia.
-- Navegador no modo escuro: a página continua clara, do topo ao rodapé.
+- Rolar: o cabeçalho fica escuro sobre os blocos escuros e claro sobre as seções claras.
+- Navegador no modo escuro: a página não muda, e não há botão de tema.
 - Case: os cinco números contam do zero até 4.500, 97%, 98%, 3.700 e 63, cada um ao aparecer.
 - Dúvidas: abrem e fecham com mola, com o mouse e com Enter ou espaço; outro clique no meio do caminho inverte sem salto.
 - Botões "Agendar demonstração": rolam até o cartão; o do cartão sai para a agenda.
@@ -403,7 +405,9 @@ Outras: `scripts/contar-palavras.ps1` (roda no 5.1), `scripts/conferir-vercel.ps
 
 ## 6. Armadilhas
 
-- **Sempre clara.** O `<html>` leva `data-tema="claro"` e `color-scheme: only light`, para o navegador no escuro não recolorir a página.
+- **Cena escura no HTML.** O bloco escuro (topo, case e cartão de agendar) leva `class="cena-escura"`, que dá a ele as cores escuras de `tema/tema.css`; o cabeçalho olha para ela. A página só tem o tema claro, então essa classe é o único jeito de ter cor escura.
+- **Cabeçalho sobre blocos.** Faixa de borda a borda: vale a linha do meio da barra. Cartão com margens: só escurece com a barra inteira em cima (`cena-cartao`), senão sobra faixa cinza sobre as margens claras.
+- **Topo sem foto.** O fundo é a cor da cena e um brilho roxo (`.hero__fundo`); a foto de mármore saiu em 15/12 (TAREFAS 0.46). A foto de pedra que sobrou está nas chapas em 3D e nos desenhos.
 - **Dúvidas.** Sem JavaScript valem os `<details>` do navegador. Com ele, o `open` só sai no fim do fechamento; enquanto fecha, o item leva a classe `fechando`.
 - **Pilha em 3D.** Opacidade nas faces (`.chapa > i`), nunca em `.chapa`: opacidade no pai achata o 3D.
 - **Título** medido em `cqw`; há um salto de tamanho em 960 px (TAREFAS 0.35).

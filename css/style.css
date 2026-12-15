@@ -2,13 +2,13 @@
    HOMIO STONES — Landing page do produto
    Quem chega aqui vem de uma chamada dentro do site da Homio. O desenho segue
    o da página do produto no site (ramo landing-homio-stones): Montserrat,
-   roxo da marca, sempre no claro.
+   roxo da marca, cenas escuras no topo, no case e no cartão de agendar.
    Ordem da página: topo, plataforma, resultados, case, dúvidas,
    agendar
    (decisoes/landing-homio-stones.md).
 
    Onde está cada coisa:
-     tema/tema.css           as cores da página
+     tema/tema.css           as cores da página e das cenas escuras
      css/style.css           (este) layout e componentes da página
      interface/interface.css estilos do sistema de interface (revelar, ímã...)
 
@@ -214,20 +214,29 @@ p  { margin: 0 0 16px; color: var(--texto-suave); }
 }
 
 /* ─── Header ─── */
-/* Fica por cima do topo (o hero sobe para baixo dele). No começo da página a
-   barra é transparente. Ao descer, o que passa por baixo fica embaçado, e o
-   embaçado vai sumindo para baixo até
+/* Fica por cima do topo escuro (o hero sobe para baixo dele), com as cores das
+   cenas escuras. No começo da página a barra é transparente. Ao descer, o que
+   passa por baixo fica embaçado, e o embaçado vai sumindo para baixo até
    desaparecer: não há borda, sombra nem fio marcando onde a barra termina.
    São duas camadas de desfoque: a de cima (::before) embaça forte e tinge com
    a cor do fundo, para as abas continuarem legíveis; a de baixo (::after)
    embaça de leve e desce além da barra. Cada uma apaga num degradê (máscara),
-   e as duas acendem por opacidade, sem trocar o filtro de uma vez. */
+   e as duas acendem por opacidade, sem trocar o filtro de uma vez.
+
+   Sobre uma seção clara, o interface/cena.js tira a classe "cena-escura" e a
+   barra passa para as cores claras da página. A troca é uma transição das
+   próprias cores (registradas em tema/tema.css), nunca um corte. */
 .header {
   --embacado: 40px; /* quanto o embaçado desce além da barra antes de sumir */
   position: sticky;
   top: 0;
   z-index: 50;
   color: var(--texto);
+  transition:
+    --texto 0.45s ease, --texto-suave 0.45s ease, --destaque 0.45s ease,
+    --veu 0.45s ease, --menu-fundo 0.45s ease,
+    --superficie 0.45s ease, --borda 0.45s ease, --borda-forte 0.45s ease,
+    --escuro 0.45s ease;
 }
 .header::before,
 .header::after {
@@ -258,6 +267,14 @@ p  { margin: 0 0 16px; color: var(--texto-suave); }
 }
 .header.rolou::before,
 .header.rolou::after { opacity: 1; }
+/* Sobre um cartão escuro que não vai de borda a borda (o de agendar: classe
+   posta pelo interface/cena.js), o véu fica só na largura do cartão, que é a
+   do miolo do contêiner. Por cima das margens claras da página, o véu escuro
+   viraria uma faixa cinza de lado a lado. */
+.header.cena-cartao::before {
+  left: max(var(--margem), (100% - var(--container)) / 2 + var(--margem));
+  right: max(var(--margem), (100% - var(--container)) / 2 + var(--margem));
+}
 /* Menu do celular aberto: a barra vira o topo do painel do menu, sem degradê */
 .header.menu-aberto::before {
   left: 0;
@@ -297,7 +314,7 @@ p  { margin: 0 0 16px; color: var(--texto-suave); }
    da página, com fundo próprio, em vez de andar por cima do texto. O botão
    do menu não faria nada, e não aparece (no
    celular, as abas ficam à vista: ver o menu compacto). */
-html:not(.js) .header { position: static; background: var(--fundo); }
+html:not(.js) .header { position: static; background: var(--cena-hero); }
 html:not(.js) .header__acoes { display: none; }
 
 /* Entrada: o cabeçalho desce ao abrir a página */
@@ -442,8 +459,8 @@ html:not(.js) .header__acoes { display: none; }
 .js .tarja[data-revelar]:not(.visivel)::before { scale: 0; }
 
 /* ─── Topo (hero) ───
-   Sobe para baixo do cabeçalho, que fica transparente por cima dele. O fundo é
-   o da página, com o brilho roxo no canto. */
+   Cena escura: sobe para baixo do cabeçalho, que fica transparente por cima
+   dela. Sem foto: o fundo é o da cena, com um brilho roxo no canto. */
 .hero {
   --hero-rolagem: 0; /* quanto do topo já saiu da tela, de 0 a 1 (interface/cena.js) */
   position: relative;
@@ -454,10 +471,30 @@ html:not(.js) .header__acoes { display: none; }
   /* O respiro de cima encolhe em janela baixa (notebook de 13"), para os
      botões não caírem para fora da primeira tela */
   padding: calc(var(--header-h) + clamp(44px, min(4vw + 44px, 10vh), 96px)) 0 clamp(72px, 4vw + 56px, 112px);
+  background: var(--cena-hero);
   color: var(--texto);
 }
 /* Sem JavaScript a barra não fica por cima: o topo começa logo abaixo dela */
 html:not(.js) .hero { margin-top: 0; padding-top: clamp(48px, 4vw + 32px, 80px); }
+
+.hero__fundo {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+/* Brilho roxo no alto, à esquerda */
+.hero__fundo::after {
+  content: '';
+  position: absolute;
+  left: -200px;
+  top: -80px;
+  width: 760px;
+  height: 760px;
+  border-radius: 50%;
+  background: radial-gradient(circle closest-side, var(--cena-brilho), transparent);
+}
 
 .hero__inner {
   display: grid;
@@ -1340,13 +1377,14 @@ html:not(.js) .hero { margin-top: 0; padding-top: clamp(48px, 4vw + 32px, 80px);
 /* Sem JavaScript fica a barra de rolagem do navegador */
 html:not(.js) .fichas-janela { padding-bottom: 20px; }
 
-/* ─── Case: faixa de lado a lado, num cinza lilás bem claro ───
+/* ─── Case: faixa escura de lado a lado ───
    Três atos: Desafio, Solução implementada e Resultados. */
 .case {
   isolation: isolate;
   overflow: hidden;
   overflow: clip;
-  background: var(--faixa);
+  background: var(--cena-case);
+  border-top: 1px solid var(--borda);
   color: var(--texto);
 }
 /* Brilho roxo atrás do desenho dos depósitos */
@@ -1359,7 +1397,7 @@ html:not(.js) .fichas-janela { padding-bottom: 20px; }
   width: 62%;
   height: min(900px, 40%);
   border-radius: 50%;
-  background: radial-gradient(closest-side, var(--brilho-1), transparent);
+  background: radial-gradient(closest-side, var(--cena-brilho), transparent);
   pointer-events: none;
 }
 .ato + .ato { margin-top: clamp(64px, 6vw + 16px, 112px); }
@@ -1435,11 +1473,11 @@ html:not(.js) .fichas-janela { padding-bottom: 20px; }
   display: grid;
   place-items: center;
   border-radius: inherit;
-  background: var(--veu-foto);
+  background: var(--cena-veu-leve);
   font-size: 0.8125rem;
   font-style: normal;
   font-weight: 700;
-  color: var(--case-claro);
+  color: var(--texto);
 }
 
 /* Solução: os dois estoques entram num catálogo, que alimenta o site */
@@ -1512,7 +1550,7 @@ html:not(.js) .fichas-janela { padding-bottom: 20px; }
 .s-linha .laje { flex: none; width: 58px; height: 38px; }
 .s-linha b { flex: 1; min-width: 0; }
 .s-linha em { padding: 5px 11px; border-radius: 999px; background: var(--desenho-coluna); font-size: 0.8125rem; font-weight: 700; color: var(--desenho-tinta); }
-.s-linha .sim { background: var(--ok); color: var(--case-claro); }
+.s-linha .sim { background: var(--ok); color: var(--cena-case); }
 .s-faixa { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 13px 16px; border-radius: 12px; background: var(--desenho-folha); }
 .s-faixa b { color: var(--texto-suave); }
 .s-faixa i { height: 8px; max-width: 110px; border-radius: 4px; background: var(--desenho-linha); }
@@ -1562,13 +1600,11 @@ html:not(.js) .fichas-janela { padding-bottom: 20px; }
   min-width: 0;
   padding: clamp(20px, 1.8vw, 28px);
   border-radius: var(--raio-xl);
-  background: var(--cartao-fundo);
-  box-shadow: var(--cartao-sombra);
+  background: var(--desenho-fundo-1);
 }
-.numero--grande { grid-row: 1 / span 2; background: linear-gradient(160deg, var(--homio-roxo2), var(--homio-roxo1)); }
+.numero--grande { grid-row: 1 / span 2; justify-content: flex-start; background: linear-gradient(160deg, var(--homio-roxo1), var(--desenho-fundo-2)); }
 .numero dt { font-size: 1.0625rem; font-weight: 500; line-height: 1.5; color: var(--texto-medio); }
-.numero--grande dt { max-width: 17em; font-size: clamp(1.125rem, 0.5vw + 1rem, 1.375rem); line-height: 1.4; }
-.numero--grande :is(dt, dd, .numero__antes) { color: var(--case-claro); }
+.numero--grande dt { max-width: 17em; font-size: clamp(1.125rem, 0.5vw + 1rem, 1.375rem); line-height: 1.4; color: var(--texto); }
 .numero dd {
   margin: 0;
   font-size: clamp(2.5rem, 1.6vw + 1.8rem, 3.5rem);
@@ -1686,7 +1722,7 @@ html:not(.js) .fichas-janela { padding-bottom: 20px; }
 .pergunta__resposta p { margin: 0; font-size: 1.0625rem; font-weight: 500; line-height: 1.65; color: var(--texto-medio); }
 
 /* ─── Agendar ───
-   Cartão lilás claro, no modelo da chamada do fim da home da Homio:
+   Cartão escuro, no modelo da chamada do fim da home da Homio:
    brilho roxo à esquerda, três entregas numeradas e o botão. */
 .agende {
   padding: clamp(40px, 4vw + 24px, 96px) 0 clamp(56px, 4vw + 40px, 112px);
@@ -1698,8 +1734,7 @@ html:not(.js) .fichas-janela { padding-bottom: 20px; }
   overflow: hidden;
   padding: clamp(40px, 4.4vw + 22px, 76px) clamp(22px, 6.4vw - 4px, 80px);
   border-radius: clamp(28px, 2.4vw + 18px, 40px);
-  border: 1px solid var(--agende-borda);
-  background: var(--agende-fundo);
+  background: var(--cena-agende);
   color: var(--texto);
 }
 /* Brilho de fundo: fica atrás de tudo e respira devagar */
@@ -1724,11 +1759,11 @@ html:not(.js) .fichas-janela { padding-bottom: 20px; }
   font-size: clamp(1.875rem, 2.8vw + 1.2rem, 3rem);
   letter-spacing: -0.025em;
 }
-/* O fim do título leva as duas cores do símbolo: roxo e azul */
-.agende__destaque { color: var(--marca-a); }
+/* O fim do título vai do roxo claro ao branco, como na home da Homio */
+.agende__destaque { color: var(--titulo-a); }
 @supports ((-webkit-background-clip: text) or (background-clip: text)) {
   .agende__destaque {
-    background: linear-gradient(90deg, var(--marca-a), var(--marca-b));
+    background: linear-gradient(90deg, var(--titulo-a), var(--titulo-b));
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -2091,6 +2126,7 @@ html:not(.js) .fichas-janela { padding-bottom: 20px; }
     box-shadow: none;
   }
   .bundle__estado::before { forced-color-adjust: none; background: CanvasText; animation: none; }
+  .hero__fundo { display: none; }
   /* O fio e a linha da jornada também são fundo; os desenhos ficam com as cores deles */
   .frente::before,
   .jornada i { forced-color-adjust: none; background: CanvasText; opacity: 1; }
@@ -2100,12 +2136,14 @@ html:not(.js) .fichas-janela { padding-bottom: 20px; }
 }
 
 /* ═══ IMPRESSÃO ═══
-   O véu embaçado do cabeçalho não vai para o papel: com a página rolada, ele
-   deixava a primeira folha em branco (Chrome). */
+   No papel as cenas escuras saem claras (as cores delas só existem na tela: ver
+   tema/tema.css). O véu embaçado do cabeçalho não vai para o papel: com a página
+   rolada, ele deixava a primeira folha em branco (Chrome). */
 @media print {
   .header::before,
   .header::after,
   .fundo-brilho,
+  .hero__fundo,
   .bundle,
   .case::before,
   .agende__cartao::before,
@@ -2140,8 +2178,7 @@ html:not(.js) .fichas-janela { padding-bottom: 20px; }
   .ato--lado { grid-template-columns: minmax(0, 1fr); }
   .ato__texto { max-width: none; }
   .numero,
-  .numero--grande { background: none; box-shadow: none; border: 1px solid var(--borda-forte); }
-  .numero--grande :is(dt, dd, .numero__antes) { color: var(--texto); }
+  .numero--grande { background: none; border: 1px solid var(--borda-forte); }
   .solucao h4 { margin-top: 0; }
 
   /* O papel não rola nem espera: tudo sai como se a página já tivesse sido

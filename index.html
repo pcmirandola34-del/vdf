@@ -5,9 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Homio Stones | Catálogo online do seu estoque de pedra</title>
   <meta name="description" content="O Homio Stones lê o estoque do seu ERP e monta um catálogo online com a foto real de cada bundle, preço por cliente e reserva. Para exportadoras e distribuidoras de mármore, granito e quartzito." />
-  <!-- A página é sempre clara, também para quem usa o navegador no escuro (pedido de 14/12/2026) -->
+  <!-- A página tem um tema só, o claro, também para quem usa o navegador no escuro (pedido de 14/12/2026) -->
   <meta name="color-scheme" content="only light" />
-  <meta name="theme-color" content="#f9fafb" />
+  <!-- O topo da página é a cena escura do hero: a barra do navegador acompanha -->
+  <meta name="theme-color" content="#0a0a12" />
   <!-- Ícone da aba: o símbolo da Homio colorido na aba clara, o branco na escura -->
   <link rel="icon" type="image/png" href="assets/marca/favicon.png" media="(prefers-color-scheme: light)" />
   <link rel="icon" type="image/png" href="assets/marca/favicon-escuro.png" media="(prefers-color-scheme: dark)" />
@@ -63,25 +64,31 @@
     ferramentas num carrossel que passa de lado sozinho.
 
     O desenho segue o da página do produto no site da Homio (ramo
-    landing-homio-stones): Montserrat e roxo da marca, sempre no claro.
+    landing-homio-stones): Montserrat, roxo da marca e cenas escuras.
 
     Pastas:
-      tema/       as cores da página, todas em variáveis
+      tema/       as cores da página e das cenas escuras, todas em variáveis
       interface/  sistema de interface: rolagem, navegação, entradas, física,
                   adaptação ao tamanho da janela, carrossel, dúvidas
       css/        layout e componentes da página
+
+    A página é clara, com um tema só. class="cena-escura": o bloco é escuro
+    (topo, case e cartão de agendar), como no site da Homio. As cores de dentro
+    dele são as das cenas escuras (tema/tema.css).
   -->
 
   <div class="fundo-brilho" aria-hidden="true"></div>
 
   <!-- ═══ NAVEGAÇÃO (âncoras desta página) ═══
-       Ao descer, o que passa por baixo fica embaçado, e o embaçado some em
-       degradê: nenhuma linha marca onde a barra termina. -->
-  <header class="header">
+       Fica por cima do topo escuro, com letra clara. Ao descer, o que passa por
+       baixo fica embaçado, e o embaçado some em degradê: nenhuma linha marca
+       onde a barra termina. Sobre uma seção clara, a barra troca para as cores
+       claras (o interface/cena.js tira a classe "cena-escura"). -->
+  <header class="header cena-escura">
     <!-- data-adaptar="moldura": referência para o que se mexe dentro da barra ao redimensionar -->
     <div class="container header__inner" data-adaptar="moldura">
       <a href="#topo" class="logo" aria-label="Homio Stones, voltar ao topo">
-        <!-- Símbolo da Homio. O branco só aparece no alto contraste escuro do Windows -->
+        <!-- Símbolo da Homio: o colorido sobre fundo claro e o branco sobre fundo escuro, empilhados -->
         <span class="logo__simbolo">
           <img src="assets/marca/homio-simbolo.png" alt="" width="28" height="30" />
           <img src="assets/marca/homio-simbolo-off.png" alt="" width="28" height="30" />
@@ -123,8 +130,11 @@
     <!-- ═══ TOPO ═══
          Título e, logo abaixo, uma frase só que diz o que é o Homio Stones, como
          ele resolve o problema de quem vende pedra e como a gente faz isso.
-         Ao lado, no computador, um bundle de chapas em 3D (interface/bundle.js). -->
-    <section class="hero" aria-labelledby="hero-titulo">
+         Cena escura, sem foto. Ao lado, no computador, um bundle de chapas em 3D
+         (interface/bundle.js). -->
+    <section class="hero cena-escura" aria-labelledby="hero-titulo">
+      <div class="hero__fundo" aria-hidden="true"></div>
+
       <div class="container hero__inner">
         <div class="hero__texto">
           <p class="tarja">Homio Stones</p>
@@ -474,12 +484,12 @@
     </section>
 
     <!-- ═══ CASE ═══
-         Faixa num cinza lilás bem claro, em três atos: Desafio, Solução
+         Faixa escura, em três atos: Desafio, Solução
          implementada e Resultados. O texto é o que o usuário mandou pronto em
          15/12/2026, sem o nome do cliente: não pôr nome, selo nem link aqui.
          Só o título da seção é nosso. Os desenhos são enfeite (aria-hidden), e
          os números contam do zero ao aparecer (interface/revelar.js). -->
-    <section class="secao case" id="case" aria-labelledby="case-titulo">
+    <section class="secao case cena-escura" id="case" aria-labelledby="case-titulo">
       <div class="container">
         <div class="secao__topo" data-adaptar>
           <p class="tarja" data-revelar>Case</p>
@@ -667,12 +677,12 @@
     </section>
 
     <!-- ═══ AGENDAR ═══
-         Cartão lilás claro, no modelo da chamada do fim da home do
+         Cartão escuro, no modelo da chamada do fim da home do
          site da Homio. O botão leva para a agenda oficial da Homio: a página
          não tem formulário nem guarda dado de quem visita. -->
     <section class="agende" id="agendar" aria-labelledby="agendar-titulo">
       <div class="container">
-        <div class="agende__cartao" data-revelar="zoom">
+        <div class="agende__cartao cena-escura" data-revelar="zoom">
           <p class="tarja" data-revelar>Demonstração</p>
           <h2 id="agendar-titulo" data-revelar>Traga o seu estoque <span class="agende__destaque">para a conversa.</span></h2>
           <p class="agende__linha" data-revelar>Quarenta e cinco minutos com quem implanta. Você mostra de onde sai o seu estoque hoje e para quem você vende, e a gente diz o que dá para ligar, em que ordem e em quanto tempo.</p>

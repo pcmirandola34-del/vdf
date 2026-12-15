@@ -6,7 +6,7 @@
 //   fisica.js      molas: movimento que segue o alvo com impulso e balanço (H.mola)
 //   rolagem.js     começo da página e rolagem suave até as seções
 //   navegacao.js   menu do celular, aba da seção na tela e traço que desliza
-//   cena.js        o que acompanha a rolagem (cabeçalho, topo, fundo)
+//   cena.js        o que acompanha a rolagem (cabeçalho e as cores dele, topo, fundo)
 //   bundle.js      a pilha de chapas em 3D do topo, que o mouse inclina
 //   adaptacao.js   janela mudando de tamanho sem trancos
 //   toque.js       botão ímã

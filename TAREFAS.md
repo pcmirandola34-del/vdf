@@ -10,7 +10,7 @@ navegador, `operação` é máquina ou conta.
 
 **Tamanho**: P até 2 horas, M meio dia, G um dia ou mais.
 
-Última atualização: 15/12/2026, às 18h, no computador `opera` (a página ficou sempre clara e fecharam a 0.36, a 0.39 e as 0.41 a 0.48).
+Última atualização: 15/12/2026, às 18h30, no computador `opera` (a página perdeu o modo escuro e o botão de tema; topo, case e agendar seguem escuros; fecharam a 0.36 e as 0.41 a 0.46).
 
 ---
 
@@ -26,14 +26,14 @@ navegador, `operação` é máquina ou conta.
 
 | # | Tarefa | Onde | Tam. | Depende de |
 |---|---|---|---|---|
-| 0.2 | Olhar a landing no Opera, pelo Live Server: a página sempre clara (também com o navegador no escuro), entrada do topo sem a foto, pilha de chapas em 3D, case e cartão de agendar claros, números do case, dúvidas abrindo e fechando, impressão (Ctrl+P) e voltar pelo navegador | conferência | P | livre |
+| 0.2 | Olhar a landing no Opera, pelo Live Server: a página igual com o navegador claro ou escuro, entrada do topo sem a foto, pilha de chapas em 3D, case e cartão de agendar escuros, números do case, dúvidas abrindo e fechando, impressão (Ctrl+P) e voltar pelo navegador | conferência | P | livre |
 | 0.17 | Abrir <https://homiostones.vercel.app/> num Android e num iPhone. O Safari nunca foi testado: cabeçalho embaçado, pilha em 3D, dúvidas abrindo e fechando, números em degradê | conferência | P | livre |
 | 0.32 | Rolagem com processador lento: na sonda de 14/12, em 390 px com o processador 4x mais lento, nenhum quadro passou de 33 ms; em 1440 px 4x, 25 de 336. Confirmar num celular de verdade | conferência | P | 0.17 |
 | 0.35 | Salto de tamanho no título ao cruzar 960 px (38,6 px em 980 e 54,4 px em 960, na troca de duas colunas para uma). Decidir se suaviza | site | P | 0.2 |
 
 ## Pedidos do usuário, 14/12 à noite
 
-As 0.41 a 0.46 foram feitas em 15/12 (ENTREGA, seção 4). A 0.47 (rolar por dez
+As 0.41 a 0.46 foram feitas em 15/12 (ENTREGA, seção 4). Na 0.41, o usuário esclareceu à noite que era só tirar o modo escuro e o botão: as cenas escuras (topo, case e cartão de agendar) ficam como estavam. A 0.47 (rolar por dez
 mármores no case) saiu da lista: era para o case antigo, que mudou em 15/12. Se
 voltar, precisa de fotos de dez pedras, com licença.
 
@@ -49,13 +49,14 @@ pedido do usuário. As ferramentas acusam cada um até ele ser acertado.
 | # | Tarefa | Onde | Tam. | Depende de |
 |---|---|---|---|---|
 | 0.37 | Imprimir enquanto os números do case contam (1,8 s depois que aparecem) põe no papel o número pela metade (por exemplo, 2.319 em vez de 4.500). O caso `imprimir`, medida "contando", acusa | site | P | livre |
+| 0.39 | No tema claro, no fim da página em tela larga (1440 e 1920 px), as abas ficam sobre a beirada do cartão escuro de agendar com a barra ainda clara. A varredura calcula contraste de 4,41 (mínimo 4,5), mas não enxerga o embaçado; medido na foto, dá de 5,3 a 6,4. Olhar no navegador e decidir se fica assim | conferência | P | 0.2 |
 
 ## Ferramentas
 
 | # | Tarefa | Onde | Tam. | Depende de |
 |---|---|---|---|---|
 | 0.26 | O computador `opera` só tem o PowerShell 5.1. Instalar o 7 (`winget install Microsoft.PowerShell`), para rodar lá o `conferir.ps1`, o `casos.ps1` e as varreduras | operação | P | livre |
-| 0.49 | Rodar o `conferir.ps1`, o `casos.ps1` e as duas varreduras num computador com PowerShell 7. Em 15/12 eles foram ajustados (Plataforma, carrossel, case novo, página sempre clara) sem poder rodar: só a sintaxe foi conferida. Acertar o que der alarme falso e anotar no ENTREGA quantos itens o `conferir.ps1` tem agora | conferência | P | PowerShell 7 |
+| 0.49 | Rodar o `conferir.ps1`, o `casos.ps1` e as duas varreduras num computador com PowerShell 7. Em 15/12 eles foram ajustados (Plataforma, carrossel, case novo, sem o botão de tema) sem poder rodar: só a sintaxe foi conferida. Acertar o que der alarme falso e anotar no ENTREGA quantos itens o `conferir.ps1` tem agora | conferência | P | PowerShell 7 |
 | 0.50 | Apagar as imagens que a página não usa mais: `assets/pedra/pedra-1600.webp` (era a foto do topo) e o selo da Stonera em `assets/marca/` | site | P | 2.1 |
 
 ## Documentos

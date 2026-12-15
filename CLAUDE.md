@@ -21,7 +21,7 @@ contexto estão em `decisoes/`.
   texto curto e sem travessão ([decisoes/texto-curto.md](decisoes/texto-curto.md)).
 - **Interface sem estragar a estrutura.** Em toda tarefa, cuidar de como a
   página fica e se mexe, sem quebrar o que existe: mesmo HTML, âncoras e pontos
-  de quebra, página sempre clara, cores por variável, discreto antes de chamativo
+  de quebra, um tema só (o claro), cores por variável, discreto antes de chamativo
   ([decisoes/moldura-beneficios.md](decisoes/moldura-beneficios.md)).
 - **Conferir antes de entregar.** Mudou a página: rodar
   `pwsh scripts/conferir/conferir.ps1` (ajustado em 15/12, falta rodar) e, se mexeu no layout,

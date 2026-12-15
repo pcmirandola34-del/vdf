@@ -332,23 +332,60 @@
       return r(ok, `${internos.length} botões levam ao cartão (esperado 3); o do topo rolou até ${chegada} de ${Math.round(destino)} px, com o foco na seção: ${simNao(foco)}, o cartão à vista: ${simNao(cartaoAVista)} e o botão da barra aceso: ${simNao(halo)}; o do cartão sai para ${final.getAttribute('href')}; o botão do canto voltou ao topo: ${simNao(mostrado && voltou)}`);
     },
 
-    // A página é sempre clara, também com o navegador no escuro: em cada parada,
-    // a letra da barra é escura e nenhuma seção tem fundo escuro
+    // A barra é escura sobre os blocos escuros (topo, case e cartão de agendar) e
+    // das cores do tema sobre as seções claras. Refaz a regra do interface/cena.js
+    // em cada parada e compara com a classe da barra e com a cor da letra.
     async zonas() {
       await pronto();
-      const rever = [];
-      for (const id of ['topo', ...SECOES]) {
-        await rolarAte(id === 'topo' ? 0 : topo(document.getElementById(id)) + 120, 6, 25);
-        await esperar(300);
-        const letra = getComputedStyle($('.logo__nome')).color;
-        const bloco = id === 'topo' ? $('.hero') : document.getElementById(id);
-        const fundo = getComputedStyle(bloco).backgroundColor;
-        if (clara(letra)) rever.push(`${id}: letra ${letra}`);
-        if (!/, 0\)$/.test(fundo) && !clara(fundo)) rever.push(`${id}: fundo ${fundo}`);
+      const h = alturaHeader();
+      const paradas = [['alto da página', 0]];
+      for (const id of SECOES) {
+        const y = topo(document.getElementById(id));
+        paradas.push([`chegando em ${id}`, y - h], [`dentro de ${id}`, y + 120]);
       }
-      const esquema = getComputedStyle(document.documentElement).colorScheme;
-      const semSeletor = !$('[data-tema-alternar]');
-      return r(!rever.length && semSeletor && /light/.test(esquema), `${SECOES.length + 1} paradas, letra da barra escura e fundo claro em todas; esquema "${esquema}"; sem botão de tema: ${simNao(semSeletor)}${rever.length ? '; REVER: ' + rever.join(' | ') : ''}`);
+      const cartao = $('.agende__cartao');
+      const yCartao = topo(cartao);
+      paradas.push(['cartão chegando por baixo da barra', yCartao - 30], ['sobre o cartão', yCartao + 60], ['cartão saindo por cima', yCartao + cartao.offsetHeight - 50]);
+      const temaEscuro = document.documentElement.dataset.tema === 'escuro';
+      // Em janela alta a página acaba antes de a barra chegar em cima do cartão
+      const alcanca = maxRolagem() >= yCartao + 60;
+      const rever = [];
+      let escuras = 0;
+      let noCartao = 0;
+      for (const [nome, y] of paradas) {
+        await rolarAte(y, 6, 25);
+        await esperar(850); // a troca de cor leva 0,45 s
+        const cab = $('.header');
+        const barra = cab.getBoundingClientRect();
+        const linha = barra.top + barra.height / 2;
+        let cena = false;
+        let sobreCartao = false;
+        for (const c of $$('main .cena-escura')) {
+          const cx = c.getBoundingClientRect();
+          if (cx.height <= 0 || cx.bottom <= barra.top || cx.top >= barra.bottom) continue;
+          if (cx.left <= 0.5 && cx.right >= document.documentElement.clientWidth - 0.5) {
+            cena = cx.top <= linha && cx.bottom > linha;
+            sobreCartao = false;
+          } else {
+            const raio = parseFloat(getComputedStyle(c).borderTopLeftRadius) || 0;
+            cena = cx.top + raio <= barra.top && cx.bottom - raio >= barra.bottom;
+            sobreCartao = cena;
+          }
+          if (cena) break;
+        }
+        const escura = cab.classList.contains('cena-escura');
+        const cartaoNaBarra = cab.classList.contains('cena-cartao');
+        const letra = getComputedStyle(cab.querySelector('.logo__nome')).color;
+        const veu = parseFloat(getComputedStyle(cab, '::before').left) || 0;
+        if (escura) escuras++;
+        if (cartaoNaBarra) noCartao++;
+        const certo = escura === cena && cartaoNaBarra === sobreCartao && clara(letra) === (cena || temaEscuro) && (!sobreCartao || veu > 0);
+        if (!certo) rever.push(`${nome} (rolagem ${Math.round(scrollY)}): barra ${escura ? 'escura' : 'do tema'}, esperado ${cena ? 'escura' : 'do tema'}; letra ${letra}`);
+      }
+      const cartaoCerto = alcanca ? noCartao >= 1 : noCartao === 0;
+      return r(!rever.length && cartaoCerto, `${paradas.length} paradas, do alto ao fim do cartão de agendar: barra escura em ${escuras}, das cores do tema nas outras, letra ${temaEscuro ? 'clara em todas' : 'clara sobre o escuro e escura sobre o claro'}; ` +
+        (alcanca ? `sobre o cartão de agendar, escura e com o véu só na largura dele em ${noCartao} parada(s)` : 'nesta janela a página acaba antes de a barra ficar em cima do cartão de agendar') +
+        (rever.length ? '; REVER: ' + rever.join(' | ') : ''));
     },
 
     async abas() {

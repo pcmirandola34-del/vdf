@@ -1,13 +1,40 @@
 /* ═══════════════════════════════════════════════════════
    HOMIO STONES — As cores da página
-   A página é sempre clara, como o site da Homio, também para quem usa o
-   navegador no escuro (pedido de 14/12/2026, feito em 15/12). O tema escuro, o
-   seletor do cabeçalho e as cenas escuras saíram: estão no commit df15a0b.
+   A página tem um tema só, o claro, também para quem usa o navegador no
+   escuro (pedido de 14/12/2026, feito em 15/12). O tema escuro e o seletor
+   do cabeçalho saíram; estão no commit df15a0b.
 
    Toda cor nova da página entra aqui, em variável.
+
+   Cenas escuras: o topo, a faixa do case e o cartão de agendar são escuros,
+   como no site da Homio. Quem tem class="cena-escura" recebe as cores escuras
+   (bloco "Cenas escuras", mais abaixo); o resto da página é clara.
    ═══════════════════════════════════════════════════════ */
 
-/* ─── Marca e desenhos ─── */
+/* Cores com tipo registrado: o cabeçalho passa de uma cena escura para uma
+   seção clara (e de volta) em transição, em vez de trocar de uma vez
+   (css/style.css, .header). */
+@property --fundo          { syntax: "<color>"; inherits: true; initial-value: #f9fafb; }
+@property --superficie     { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --borda          { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --borda-forte    { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --texto          { syntax: "<color>"; inherits: true; initial-value: #191919; }
+@property --texto-medio    { syntax: "<color>"; inherits: true; initial-value: #191919; }
+@property --texto-suave    { syntax: "<color>"; inherits: true; initial-value: #191919; }
+@property --destaque       { syntax: "<color>"; inherits: true; initial-value: #5417b2; }
+@property --veu            { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --menu-fundo     { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --topo-fundo     { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --cartao-fundo   { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --cartao-borda   { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --brilho-1       { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --brilho-2       { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --marca-a        { syntax: "<color>"; inherits: true; initial-value: #5417b2; }
+@property --marca-b        { syntax: "<color>"; inherits: true; initial-value: #1456c9; }
+/* 0 no claro, 1 nas cenas escuras: troca imagens (o símbolo do logo) junto com as cores */
+@property --escuro         { syntax: "<number>"; inherits: true; initial-value: 0; }
+
+/* ─── Cores fixas, iguais nos dois temas ─── */
 :root {
   /* Homio: identidade visual nova (assets/Homio - Nova Id Visual), roxo 1 a 4 e
      azul 1 a 3; o símbolo principal é o roxo 4 com a gota em azul 2 */
@@ -19,16 +46,22 @@
   --homio-azul2: #1456c9;
   --homio-azul3: #0187fe;
 
+  /* Cenas escuras: os mesmos fundos do site da Homio (topo do produto, faixa
+     escura e cartão do fim da home) */
+  --cena-hero: #0a0a12;
+  --cena-case: #050505;
+  --cena-agende: #080808;
+  /* Véus sobre a foto do topo, na cor da cena */
+  --cena-veu-forte: rgba(10, 10, 18, 0.9);
+  --cena-veu: rgba(10, 10, 18, 0.8);
+  --cena-veu-leve: rgba(10, 10, 18, 0.55);
+  /* Brilho roxo no canto das cenas */
+  --cena-brilho: rgba(84, 23, 178, 0.36);
+  --agende-brilho-1: rgba(54, 21, 119, 0.62);
+  --agende-brilho-2: rgba(165, 82, 251, 0.2);
   --botao-brilho: rgba(165, 82, 251, 0.45);   /* halo do botão roxo com o mouse em cima */
-  /* Faixa do case e cartão de agendar */
-  --faixa: #f3f1f7;
-  --agende-fundo: #f1ecfa;
-  --agende-borda: rgba(84, 23, 178, 0.14);
-  --agende-brilho-1: rgba(165, 82, 251, 0.2);
-  --agende-brilho-2: rgba(20, 86, 201, 0.08);
-  --veu-foto: rgba(20, 16, 30, 0.66);         /* por cima da chapa "Vendida", no case */
 
-  /* Bundle 3D do topo: as chapas levam na face uma foto de pedra
+  /* Bundle 3D do topo: as chapas levam na face a mesma foto de pedra do fundo
      (quartzito claro de veio dourado, do site da Homio). Aqui ficam a cor de
      base, as bordas das chapas (a da frente na luz, a do lado na sombra), o
      reflexo, a luz atrás, a sombra no chão e a etiqueta. */
@@ -41,23 +74,24 @@
   --pedra-fio: rgba(255, 255, 255, 0.2);
   --pedra-fio-topo: rgba(255, 255, 255, 0.45);
   --pedra-reflexo: rgba(255, 255, 255, 0.34);
-  --pedra-aura: rgba(84, 23, 178, 0.12);
-  --bundle-luz: rgba(165, 82, 251, 0.2);
-  --bundle-sombra: rgba(40, 30, 62, 0.42);
-  --etiqueta-fundo: rgba(255, 255, 255, 0.95);
-  --etiqueta-borda: rgba(25, 25, 25, 0.09);
-  --etiqueta-sombra: rgba(40, 30, 62, 0.28);
-  --ok: #0b7a53;                               /* "Disponível agora": 5,3:1 no branco */
-  --ok-halo: rgba(11, 122, 83, 0.35);
+  --pedra-aura: rgba(165, 82, 251, 0.22);
+  --bundle-luz: rgba(118, 57, 180, 0.3);
+  --bundle-sombra: rgba(3, 3, 6, 0.85);
+  --etiqueta-fundo: rgba(18, 18, 26, 0.9);
+  --etiqueta-borda: rgba(255, 255, 255, 0.15);
+  --etiqueta-sombra: rgba(0, 0, 0, 0.5);
+  --ok: #34d399;                               /* "Disponível agora": 9,3:1 na etiqueta */
+  --ok-halo: rgba(52, 211, 153, 0.5);
 
-  /* Letra e fio sobre o roxo, nos desenhos do case */
+  /* Letra e fio sobre o roxo, nos desenhos do case (a cena é escura nos dois temas) */
   --case-claro: #ffffff;
   --case-claro-suave: rgba(255, 255, 255, 0.45);
 }
 
-/* ─── Página: brand.off e brand.dark do site ─── */
+/* ─── A página: brand.off e brand.dark do site ─── */
 :root {
   color-scheme: only light;
+  --escuro: 0;
 
   --fundo: #f9fafb;
   --superficie: rgba(25, 25, 25, 0.03);
@@ -72,6 +106,10 @@
      dos Resultados e o traço da aba */
   --marca-a: #5417b2;
   --marca-b: #1456c9;
+  /* Degradê do destaque em título de cena escura (só existe dentro delas) */
+  --titulo-a: #5417b2;
+  --titulo-b: #191919;
+
   /* Cabeçalho ao descer: o que passa por baixo fica embaçado, tingido por este
      véu da cor do fundo, que some em degradê (nenhuma linha marca o fim da barra) */
   --veu: rgba(249, 250, 251, 0.74);
@@ -108,9 +146,71 @@
   --desenho-suave: #e6dcf6;
   --desenho-sombra: rgba(30, 22, 48, 0.16);
 
+
+  transition:
+    --fundo 0.6s ease, --superficie 0.6s ease, --borda 0.6s ease, --borda-forte 0.6s ease,
+    --texto 0.6s ease, --texto-medio 0.6s ease, --texto-suave 0.6s ease, --destaque 0.6s ease,
+    --veu 0.6s ease, --menu-fundo 0.6s ease, --topo-fundo 0.6s ease,
+    --cartao-fundo 0.6s ease, --cartao-borda 0.6s ease, --brilho-1 0.6s ease, --brilho-2 0.6s ease,
+    --marca-a 0.6s ease, --marca-b 0.6s ease,
+    --escuro 0.6s ease;
 }
 
-/* ─── Símbolo do logo: o colorido; o branco só no alto contraste escuro ─── */
+/* ─── Cenas escuras. Base igual à do topo do produto no site ───
+   Só na tela: no papel tudo sai claro, senão o texto claro sairia em folha
+   branca (o navegador imprime sem os fundos). */
+@media screen {
+.cena-escura {
+  color-scheme: dark;
+  --escuro: 1;
+
+  --fundo: #0a0a12;
+  --superficie: rgba(255, 255, 255, 0.04);
+  --borda: rgba(255, 255, 255, 0.1);
+  --borda-forte: rgba(255, 255, 255, 0.18);
+  --texto: #f9fafb;
+  --texto-medio: rgba(249, 250, 251, 0.84);
+  --texto-suave: rgba(249, 250, 251, 0.65);    /* 8:1 nas cenas escuras */
+  --texto-eco: rgba(255, 255, 255, 0.55);
+  --destaque: #a552fb;           /* 4,9:1 no fundo escuro */
+  --marca-a: #a551fb;            /* roxo 4 e azul 3: as versões que leem no escuro */
+  --marca-b: #0187fe;
+  --titulo-a: #a552fb;           /* do roxo claro ao branco, como na home da Homio */
+  --titulo-b: #ffffff;
+
+  --veu: rgba(10, 10, 18, 0.7);
+  --menu-fundo: rgba(12, 11, 22, 0.86);
+  --topo-fundo: rgba(12, 11, 22, 0.55);
+  --topo-sombra: rgba(0, 0, 0, 0.55);
+
+  --cartao-fundo: rgba(255, 255, 255, 0.03);
+  --cartao-borda: rgba(255, 255, 255, 0.1);
+  --cartao-borda-ativa: rgba(165, 82, 251, 0.5);
+  --cartao-sombra: 0 1px 3px rgba(0, 0, 0, 0);
+  --cartao-sombra-ativa: 0 20px 40px rgba(0, 0, 0, 0.45);
+  --toque-fundo: rgba(255, 255, 255, 0.06);
+  --botao-sombra: 0 12px 30px -12px rgba(165, 82, 251, 0.6);
+
+  --aba-hover: rgba(255, 255, 255, 0.05);
+  --aba-sombra: rgba(0, 0, 0, 0.45);
+  --aba-borda: rgba(255, 255, 255, 0.06);
+  --brilho-1: rgba(54, 21, 119, 0.45);
+  --brilho-2: rgba(16, 61, 140, 0.3);      /* azul 1 da Homio */
+
+  --desenho-fundo-1: #1d1b27;
+  --desenho-fundo-2: #13111b;
+  --desenho-folha: #2a2736;
+  --desenho-coluna: #353143;
+  --desenho-linha: #514c62;
+  --desenho-tinta: #cfcbdc;
+  --desenho-cor: #8f45e6;        /* entre o roxo 3 e o 4: o branco por cima dele lê */
+  --desenho-suave: #43315f;
+  --desenho-sombra: rgba(0, 0, 0, 0.4);
+
+}
+} /* fim do @media screen das cenas escuras */
+
+/* ─── Símbolo do logo: as duas versões empilhadas, trocando junto com o fundo ─── */
 .logo__simbolo {
   position: relative;
   display: block;
@@ -124,8 +224,16 @@
   width: 100%;
   height: 100%;
 }
-.logo__simbolo img:last-child { opacity: 0; }
-/* Alto contraste escuro do Windows: o fundo passa a ser o do sistema */
+.logo__simbolo img:first-child { opacity: calc(1 - var(--escuro)); } /* colorido (roxo e azul), para o fundo claro */
+.logo__simbolo img:last-child  { opacity: var(--escuro); }           /* off, para o fundo escuro */
+/* Alto contraste do Windows (cores forçadas): os fundos da página somem e fica
+   o fundo do sistema, inclusive atrás das cenas escuras. O símbolo passa a
+   seguir esse fundo, e não a cena nem o tema da página: sem isto, o símbolo
+   branco ficava sobre fundo branco enquanto a barra passava pelo topo. */
+@media (forced-colors: active) and (prefers-color-scheme: light) {
+  .logo__simbolo img:first-child { opacity: 1; }
+  .logo__simbolo img:last-child  { opacity: 0; }
+}
 @media (forced-colors: active) and (prefers-color-scheme: dark) {
   .logo__simbolo img:first-child { opacity: 0; }
   .logo__simbolo img:last-child  { opacity: 1; }

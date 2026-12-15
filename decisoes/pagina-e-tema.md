@@ -4,7 +4,9 @@
 primeira versão, que era escura, tinha cinco páginas e rodapé próprio.
 
 **Superado em parte em 15/12/2026.** A página única continua valendo. O tema do
-navegador e o seletor saíram, a pedido do usuário: a página é sempre clara. As
+navegador e o seletor saíram, a pedido do usuário: a página tem um tema só, o
+claro, também para quem usa o navegador no escuro. Topo, case e cartão de
+agendar seguem escuros. As
 âncoras de hoje estão no [ENTREGA.md](../ENTREGA.md).
 
 ---
