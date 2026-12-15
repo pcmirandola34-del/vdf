@@ -10,7 +10,9 @@
 //   transbordo  a página rola para o lado, ou algo passa da borda da janela
 //   cortado     texto maior que a própria caixa
 //   escondido   elemento com data-revelar que não apareceu depois da rolagem
-//   contraste   texto com pouco contraste (WCAG AA: 4,5, ou 3 para texto grande)
+//   contraste   texto com pouco contraste (WCAG AA: 4,5, ou 3 para texto grande).
+//               Lê degradê (de fundo e de texto pintado) pela cor mais
+//               desfavorável dele, e o que está atrás de uma barra presa
 //   toque       no celular, link ou botão menor que 40 px
 //   foco        link ou botão sem marca visível ao receber o foco do teclado
 //   estrutura   id repetido, link para #seção que não existe, imagem sem alt
@@ -74,18 +76,89 @@
     return (l1 + 0.05) / (l2 + 0.05);
   };
 
-  // Fundo atrás do elemento: as cores chapadas dos pais, uma sobre a outra, em
-  // cima do fundo da página. Degradês e imagens não entram na conta (aproximação).
-  function fundoDe(el) {
-    const camadas = [];
+  // As cores de um degradê, tiradas do valor calculado de background-image
+  // ("linear-gradient(100deg, rgb(84, 23, 178) 10%, rgb(20, 86, 201))")
+  function coresDoDegrade(imagem) {
+    if (!/gradient\(/.test(imagem || '')) return [];
+    return (imagem.match(/rgba?\([^)]*\)|color\(srgb[^)]*\)/g) || []).map(cor);
+  }
+
+  // Texto pintado com degradê: a letra é transparente e o fundo, recortado na forma dela
+  const pintado = (estilo) => estilo.webkitTextFillColor === 'rgba(0, 0, 0, 0)' &&
+    (estilo.webkitBackgroundClip === 'text' || estilo.backgroundClip === 'text');
+
+  // Preso à janela (o cabeçalho, o botão de voltar ao topo): o fundo é o que
+  // estiver passando por baixo, e não o que os pais pintam
+  function presoEm(el) {
     for (let n = el; n && n.nodeType === 1; n = n.parentElement) {
-      const c = cor(getComputedStyle(n).backgroundColor);
-      if (c[3] > 0) camadas.push(c);
+      const p = getComputedStyle(n).position;
+      if (p === 'fixed' || p === 'sticky') return n;
     }
+    return null;
+  }
+
+  // Quem pinta atrás do elemento, de baixo para cima. No fluxo comum, os pais.
+  // Dentro de um bloco preso que está na tela, o que o navegador diz haver
+  // atrás do meio dele (com os pais de dentro do bloco por cima).
+  function quemPintaAtras(el, desde) {
+    const pais = [];
+    for (let n = desde; n && n.nodeType === 1; n = n.parentElement) pais.push(n);
+    const preso = presoEm(el);
+    if (!preso) return pais.reverse();
+    const r = el.getBoundingClientRect();
+    const x = r.left + r.width / 2;
+    const y = r.top + r.height / 2;
+    if (x < 0 || y < 0 || x > innerWidth || y > innerHeight) return pais.reverse();
+    const atras = document.elementsFromPoint(x, y).filter((n) => !preso.contains(n));
+    const deDentro = pais.filter((n) => preso.contains(n)).reverse();
+    // O bloco preso, o véu dele e só então os pais de dentro
+    return atras.reverse().concat(deDentro.slice(0, 1), veusDe(preso), deDentro.slice(1));
+  }
+
+  // O véu do próprio bloco preso: o cabeçalho clareia (ou escurece) o que passa
+  // por baixo com um ::before e um ::after. Entra por cima do que está atrás,
+  // com a cor mais cheia dele e a opacidade do momento. O embaçado mistura as
+  // cores vizinhas e não dá para calcular: perto do limite, vale olhar a foto.
+  function veusDe(preso) {
+    const veus = [];
+    for (const pseudo of ['::before', '::after']) {
+      const e = getComputedStyle(preso, pseudo);
+      const opacidade = parseFloat(e.opacity);
+      if (e.content === 'none' || e.display === 'none' || !(opacidade > 0.01)) continue;
+      const cores = [cor(e.backgroundColor), ...coresDoDegrade(e.backgroundImage)].filter((c) => c[3] > 0);
+      if (!cores.length) continue;
+      const cheia = cores.reduce((a, b) => (b[3] > a[3] ? b : a));
+      veus.push([cheia[0], cheia[1], cheia[2], cheia[3] * opacidade]);
+    }
+    return veus;
+  }
+
+  // Os fundos possíveis atrás do elemento: as cores chapadas uma sobre a outra,
+  // em cima do fundo da página. Onde há degradê, cada cor dele vira um fundo
+  // possível (a conta do contraste fica com o pior). Imagens e o que é pintado
+  // por ::before e ::after não entram, fora o véu do bloco preso (aproximação).
+  // desde: de onde começa a pilha (o pai, quando o fundo do próprio elemento é a tinta do texto)
+  function fundosDe(el, desde) {
     let base = cor(getComputedStyle(document.body).backgroundColor);
     if (base[3] === 0) base = [255, 255, 255, 1];
-    for (const c of camadas.reverse()) base = sobre(c, base);
-    return base;
+    let fundos = [base];
+    for (const n of quemPintaAtras(el, desde)) {
+      // Um véu (cor já pronta) entra direto por cima
+      if (Array.isArray(n)) { fundos = fundos.map((f) => sobre(n, f)); continue; }
+      const e = getComputedStyle(n);
+      // Fundo recortado na forma da letra (texto em degradê) pinta a letra, não o que está atrás dos filhos
+      if (e.webkitBackgroundClip === 'text' || e.backgroundClip === 'text') continue;
+      const c = cor(e.backgroundColor);
+      if (c[3] > 0) fundos = fundos.map((f) => sobre(c, f));
+      const degrade = coresDoDegrade(e.backgroundImage);
+      if (degrade.length) {
+        const vistos = new Set();
+        fundos = fundos.flatMap((f) => degrade.map((d) => sobre(d, f)))
+          .filter((f) => { const chave = f.map(Math.round).join(); return !vistos.has(chave) && vistos.add(chave); })
+          .slice(0, 16);
+      }
+    }
+    return fundos;
   }
 
   /* ── A varredura ── */
@@ -177,21 +250,28 @@
       if (el.closest('script, style, .visualmente-oculto, [aria-hidden="true"]')) continue;
       vistos.add(el);
       const estilo = getComputedStyle(el);
-      // Texto pintado com degradê (o "à frente" do título): a cor é a do degradê
-      if (estilo.webkitTextFillColor === 'rgba(0, 0, 0, 0)') continue;
+      // Texto pintado com degradê (os números): as cores são as do degradê dele
+      const comDegrade = pintado(estilo);
+      const tintas = comDegrade ? coresDoDegrade(estilo.backgroundImage) : [cor(estilo.color)];
+      if (!tintas.length) continue;
       // Apagando com a rolagem (o hero): não é o estado de leitura
       let apagado = false;
       for (let n = el; n && n.nodeType === 1; n = n.parentElement) {
         if (parseFloat(getComputedStyle(n).opacity) < 0.99) { apagado = true; break; }
       }
       if (apagado) continue;
-      const fundo = fundoDe(el);
-      const frente = sobre(cor(estilo.color), fundo);
-      const taxa = contraste(frente, fundo);
+      // O pior caso entre as tintas do texto e os fundos possíveis atrás dele
+      let taxa = Infinity;
+      for (const fundo of fundosDe(el, comDegrade ? el.parentElement : el)) {
+        for (const tinta of tintas) taxa = Math.min(taxa, contraste(sobre(tinta, fundo), fundo));
+      }
       const tamanho = parseFloat(estilo.fontSize);
       const grande = tamanho >= 24 || (tamanho >= 18.66 && parseInt(estilo.fontWeight, 10) >= 700);
       const minimo = grande ? 3 : 4.5;
-      if (taxa < minimo) achar('contraste', nome(el), `${taxa.toFixed(2)} (mínimo ${minimo}), letra de ${Math.round(tamanho)} px`);
+      // Dentro de um bloco preso com véu, a conta é aproximada (o embaçado clareia mais do que o véu sozinho)
+      const preso = presoEm(el);
+      const sobVeu = !!preso && veusDe(preso).length > 0;
+      if (taxa < minimo) achar('contraste', nome(el), `${taxa.toFixed(2)} (mínimo ${minimo}), letra de ${Math.round(tamanho)} px${comDegrade ? ', texto em degradê' : ''}${sobVeu ? ', sob véu embaçado (conta aproximada: conferir na foto)' : ''}`);
     }
 
     // Alvos de toque

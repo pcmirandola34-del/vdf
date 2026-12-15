@@ -1,10 +1,43 @@
 # Homio Stones — resumo do dia 14/12/2026
 
-Atualizado em 14/12/2026, à noite. Este PDF sai do arquivo `.md` de mesmo nome, na pasta `resumos/`.
+Atualizado em 14/12/2026, às 21h. Este PDF sai do arquivo `.md` de mesmo nome, na pasta `resumos/`.
+
+O dia teve três partes, da mais recente para a mais antiga: a noite (as conferências refeitas), a tarde (a página refeita) e a manhã (defeitos da página antiga).
+
+## A noite: as conferências refeitas
+
+**Pedido:** "retome da parte que você parou hoje, 18:00, aonde você falou que demoraria um pouco mais", depois atualizar este resumo e commitar na `main`.
+
+**O que foi retomado:** a conversa das 18h aconteceu no computador `opera` e não está neste. O que ela deixou para depois, pelo que o commit da tarde registrou, era o que só roda com PowerShell 7: refazer as conferências para a landing (0.34) e a varredura (0.27). Foi isso que se fez, no computador `paulo`. **A página não mudou**: só ferramentas e documentos.
+
+| Ferramenta | O que mudou | Resultado na landing |
+|---|---|---|
+| `conferir.ps1` | Refeita: 39 itens da landing (eram 32, da página antiga) | 39 de 39, nos dois temas |
+| `casos.ps1` | 15 situações de uso da landing; o caso de impressão agora fotografa cada folha do PDF | 28 medidas certas, uma nota e três defeitos, todos da impressão |
+| `varrer.ps1` e `varrer-firefox.ps1` | Leem fundo em degradê, texto em degradê e o que passa atrás da barra presa | 12 achados em cada navegador; eram 16, com 13 alarmes falsos |
+
+**Como rodar:** `pwsh scripts/conferir/conferir.ps1`, `pwsh scripts/varrer/casos.ps1` e `pwsh scripts/varrer/varrer.ps1`. Relatórios, fotos e PDFs saem em `.tmp/`.
+
+**O que apareceu no caminho.** Nada foi corrigido, como combinado de manhã. Está no `TAREFAS.md`, em "Achados de 14/12, à noite".
+
+| # | Achado |
+|---|---|
+| 0.36 | **Imprimir com a página rolada deixa a primeira folha em branco**, só com o logo. Do alto da página sai certa. A causa é o véu embaçado do cabeçalho, que continua ligado no papel (Chrome 158, nos dois temas) |
+| 0.37 | Imprimir enquanto os números do case contam põe no papel o número pela metade (por exemplo, 2.319 em vez de 4.368) |
+| 0.38 | O link "Ver o catálogo no ar" tem 37 px de altura no celular; o mínimo para o dedo é 40 |
+| 0.39 | No tema claro, no fim da página em tela larga, as abas ficam sobre a beirada do cartão escuro. A conta dá contraste de 4,41 (mínimo 4,5); na foto, de 5,3 a 6,4. É para olhar e decidir |
+
+**Erros meus no caminho, já acertados:** quatro medidas novas davam alarme falso na primeira rodada (cor do cabeçalho em 1440 px, letra, clique sem JavaScript e número lido no meio da contagem), e a primeira versão da varredura nova trocou 13 alarmes falsos por 72. Nenhum chegou ao commit.
+
+| Hora | Pedido | O que foi entregue |
+|---|---|---|
+| ~20h06 | "Carrega o último commit de hoje" | A limpa da tarde trazida do GitHub |
+| ~20h10 | "Retome da parte que você parou hoje, 18:00" | Medida de base com as ferramentas antigas, as quatro ferramentas refeitas e a rodada final |
+| ~21h00 | (fim do mesmo pedido) | `TAREFAS.md`, `ENTREGA.md` e `CLAUDE.md` em dia, este resumo e o commit na `main` |
 
 ## A tarde: a limpa da página
 
-**Este é o estado atual.** A parte da manhã, mais abaixo, fala da página que foi substituída.
+**Este é o estado atual da página.** A parte da manhã, mais abaixo, fala da página que foi substituída.
 
 **Pedido:** a página seguia a ideia errada do que é a Homio Stones. Refazer como landing que continua uma chamada do site da Homio, na ordem de um rascunho à mão: topo (título e uma frase), resultados, case Stonera, principais dúvidas e agendar.
 
@@ -22,7 +55,7 @@ Atualizado em 14/12/2026, à noite. Este PDF sai do arquivo `.md` de mesmo nome,
 
 **Acertado no caminho:** cabeçalho sobre o cartão de agendar, alto contraste do Windows, impressão (páginas, controles e números em degradê que sumiam sem os fundos).
 
-**Conferido pelas sondas:** 83 larguras sem transbordo, situações de uso, contagem, entrada, voltar e rolagem. **Não conferido:** Opera, Safari, celular de verdade, impressora e os scripts de PowerShell 7.
+**Conferido pelas sondas:** 83 larguras sem transbordo, situações de uso, contagem, entrada, voltar e rolagem. **Não conferido:** Opera, Safari, celular de verdade e impressora. Os scripts de PowerShell 7 rodaram à noite (seção acima).
 
 **Atenção antes de divulgar:** a página afirma que o catálogo da Stonera roda no Homio Stones e usa o nome, o selo e os números dela. Falta a autorização.
 
@@ -33,8 +66,9 @@ A lista completa, separada por fase, está no `TAREFAS.md`. O guia para continua
 1. Olhar a página no Opera e num celular (0.2 e 0.17).
 2. Autorização da Stonera e resultado de venda (2.1 e 2.2).
 3. Aprovar o texto, o destino do botão e como entra no site da Homio (1.1 a 1.5).
-4. Refazer as conferências antigas no PowerShell 7 (0.26 e 0.34).
-5. Atualizar o README e as decisões antigas (3.6 e 3.7).
+4. Acertar a impressão com a página rolada e os outros achados da noite (0.36 a 0.39).
+5. Instalar o PowerShell 7 no computador `opera` (0.26).
+6. Atualizar o README e as decisões antigas (3.6 e 3.7).
 
 ## A manhã: correção de defeitos
 

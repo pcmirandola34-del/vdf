@@ -10,7 +10,7 @@ navegador, `operação` é máquina ou conta.
 
 **Tamanho**: P até 2 horas, M meio dia, G um dia ou mais.
 
-Última atualização: 14/12/2026, à noite.
+Última atualização: 14/12/2026, à noite, no computador `paulo`.
 
 ---
 
@@ -19,6 +19,7 @@ navegador, `operação` é máquina ou conta.
 1. **0.2**: olhar a landing nova no Opera (é o que mais importa).
 2. **2.1**: autorização da Stonera. Sem ela a página não pode ser divulgada.
 3. **1.1** e **1.3**: aprovar o texto e o destino do botão de agendar.
+4. **0.36**: quem imprime com a página rolada recebe a primeira folha em branco.
 
 ## Fase 0. Conferir
 
@@ -29,13 +30,23 @@ navegador, `operação` é máquina ou conta.
 | 0.32 | Rolagem com processador lento: na sonda de 14/12, em 390 px com o processador 4x mais lento, nenhum quadro passou de 33 ms; em 1440 px 4x, 25 de 336. Confirmar num celular de verdade | conferência | P | 0.17 |
 | 0.35 | Salto de tamanho no título ao cruzar 960 px (38,6 px em 980 e 54,4 px em 960, na troca de duas colunas para uma). Decidir se suaviza | site | P | 0.2 |
 
+## Achados de 14/12, à noite
+
+Apareceram ao refazer as ferramentas de conferência. Não foram corrigidos, a
+pedido do usuário. As ferramentas acusam cada um até ele ser acertado.
+
+| # | Tarefa | Onde | Tam. | Depende de |
+|---|---|---|---|---|
+| 0.36 | **Impressão com a página rolada: a primeira folha sai em branco, só com o logo.** O topo e o começo dos Resultados estão no PDF como texto, mas não são desenhados. No Chrome 158, nos dois temas, com qualquer rolagem (medido em 400, 900 e 1500 px); impressa do alto da página, sai certa. Causa isolada: o véu embaçado do cabeçalho (`.header.rolou::before` e `::after`, com `backdrop-filter`) continua ligado no papel; sem ele, a folha sai inteira. O caso `imprimir` do `casos.ps1` acusa ("FOLHA EM BRANCO") | site | P | livre |
+| 0.37 | Imprimir enquanto os números do case contam (1,8 s depois que aparecem) põe no papel o número pela metade (por exemplo, 2.319 em vez de 4.368). O caso `imprimir`, medida "contando", acusa | site | P | livre |
+| 0.38 | Área de toque do link "Ver o catálogo no ar", no case: 37 px de altura no celular (320, 390 e 520 px, nos dois temas, Chrome e Firefox). O mínimo da varredura é 40 px | site | P | livre |
+| 0.39 | No tema claro, no fim da página em tela larga (1440 e 1920 px), as abas ficam sobre a beirada do cartão escuro de agendar com a barra ainda clara. A varredura calcula contraste de 4,41 (mínimo 4,5), mas não enxerga o embaçado; medido na foto, dá de 5,3 a 6,4. Olhar no navegador e decidir se fica assim | conferência | P | 0.2 |
+
 ## Ferramentas
 
 | # | Tarefa | Onde | Tam. | Depende de |
 |---|---|---|---|---|
-| 0.26 | O computador `opera` só tem o PowerShell 5.1. Instalar o 7 (`winget install Microsoft.PowerShell`) | operação | P | livre |
-| 0.34 | Refazer para a landing o `conferir.ps1`/`roteiro.js` e o `casos.ps1`/`casos.js`, que ainda descrevem a página antiga (hoje só avisam isso no topo). Depois, atualizar a regra "Conferir antes de entregar" do `CLAUDE.md`. Até lá, quem confere são as sondas de `scripts/sonda/` | site | M | 0.26 |
-| 0.27 | Rodar o `varrer.ps1` e o `varrer-firefox.ps1` na landing e ensinar a varredura a ler fundo em degradê, para não acusar contraste à toa | site | M | 0.26 |
+| 0.26 | O computador `opera` só tem o PowerShell 5.1. Instalar o 7 (`winget install Microsoft.PowerShell`), para rodar lá o `conferir.ps1`, o `casos.ps1` e as varreduras, que já são da landing | operação | P | livre |
 
 ## Documentos
 

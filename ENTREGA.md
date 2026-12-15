@@ -3,7 +3,7 @@
 Guia para continuar o projeto: o que existe, as regras, o que mudou por último,
 como testar e as armadilhas. O que falta está no [TAREFAS.md](TAREFAS.md).
 
-Última atualização: 14/12/2026, à noite.
+Última atualização: 14/12/2026, à noite, no computador `paulo`.
 
 ## Para retomar
 
@@ -83,11 +83,31 @@ número no formato brasileiro) e `data-tema-alternar`.
 | Dado interno (briefing, contatos) não entra na página nem no repositório | O repositório é público |
 | Ferramentas em `scripts/`, o que geram em `.tmp/` | Para não se perderem |
 | Conversa, comentários e documentos em português | Pedido do usuário |
-| Antes de entregar: rodar as sondas (seção 5) | O `conferir.ps1` e o `casos.ps1` são da página antiga (TAREFAS 0.34) |
+| Antes de entregar: `conferir.ps1` e, conforme o que mudou, `varrer.ps1` e `casos.ps1` (seção 5) | São da landing desde 14/12, à noite. Sem PowerShell 7, valem as sondas |
 
 ---
 
 ## 4. O que mudou por último
+
+**14/12/2026, à noite, no computador `paulo`: as conferências refeitas.** A
+página não mudou. Fecharam a 0.34 e a 0.27, que esperavam o PowerShell 7:
+
+- `conferir.ps1` e `roteiro.js` refeitos para a landing: 39 itens (eram 32, da
+  página antiga). Passaram os 39, nos dois temas.
+- `casos.ps1` e `casos.js`: 15 situações de uso. Saíram as da página antiga
+  (painel deitado, fonte do título, moldura parada, Esc longe); entraram a
+  barra de 961 a 1200 px, as dúvidas pelo teclado e a letra. O `imprimir`
+  fotografa cada folha do PDF com o leitor do próprio Chrome e mede a tinta
+  dela. De 32 medidas, 28 certas, uma nota e três defeitos, todos achados
+  novos da impressão (0.36 e 0.37).
+- `varredura.js` (Chrome e Firefox): lê fundo em degradê, texto em degradê, o
+  que passa atrás da barra presa e o véu dela. Na medida de base eram 16
+  achados, 13 deles alarme falso no cabeçalho; ficaram 12, iguais nos dois
+  navegadores: 6 da 0.38 e 6 da 0.39.
+
+Achados registrados sem corrigir, a pedido do usuário: 0.36 a 0.39 (TAREFAS).
+O mais sério é o 0.36: impressa com a página rolada, a primeira folha sai em
+branco. As sondas da tarde só imprimiram do alto da página.
 
 **14/12/2026, à tarde e à noite, no computador `opera`: a limpa.** A página foi
 refeita a pedido do usuário, porque a anterior vendia a Homio Stones como
@@ -273,10 +293,23 @@ No Opera, pelo Live Server, nos dois temas:
 - Dúvidas: abrem e fecham com o mouse e com Enter ou espaço.
 - Botões "Agendar demonstração": rolam até o cartão; o do cartão sai para a agenda.
 - Janela cruzando 960, 860 e 520 px: sem tranco.
-- Ctrl+P: sai no claro, com todos os números e sem controles de tela.
+- Ctrl+P: sai no claro, com todos os números e sem controles de tela. Hoje, com a página rolada, a primeira folha sai em branco (TAREFAS 0.36).
 - JavaScript desligado e "reduzir movimento": tudo à vista.
 
-Sondas (`npm install` em `scripts/sonda/`, uma vez; precisam de Node e Chrome):
+Ferramentas de PowerShell 7 e Chrome, sem instalar nada (o que geram vai para `.tmp/`):
+
+| Ferramenta | Para quê |
+|---|---|
+| `scripts/conferir/conferir.ps1` | 39 itens, nos dois temas: abrir, entrada do topo, mouse na pilha, cabeçalho, números do case, resultados, dúvidas, botões de agendar, abas, cor do cabeçalho, recarregar, janela mudando de tamanho, troca de tema, celular, link direto, reduzir movimento e abrir do disco |
+| `scripts/varrer/varrer.ps1` e `varrer-firefox.ps1` | nove larguras e dois temas: transbordo, texto cortado, contraste (lê fundo em degradê, texto em degradê e o que passa atrás da barra presa), toque e foco |
+| `scripts/varrer/casos.ps1` | 15 situações de uso: menu pelo teclado e com o celular deitado, barra de 961 a 1200 px, dúvidas pelo teclado, case no celular, dois cliques no tema, botão com o mouse, alto contraste, letra, imprimir (com foto e tinta de cada folha), voltar pelo navegador, # quebrado, sem JavaScript, peso e rolagem |
+
+O `casos.ps1` acusa hoje três defeitos conhecidos, todos do caso `imprimir`
+(TAREFAS 0.36 e 0.37); as varreduras, 12 achados cada: a área de toque da
+0.38 e as abas da 0.39.
+
+Sondas (`npm install` em `scripts/sonda/`, uma vez; precisam de Node e Chrome),
+para o computador sem PowerShell 7:
 
 | Ferramenta | Para quê |
 |---|---|
@@ -310,6 +343,11 @@ Outras: `scripts/contar-palavras.ps1` (roda no 5.1), `scripts/conferir-vercel.ps
 - **Fonte** vem do Google Fonts: sem internet, muda a letra.
 - **`calc()` sem unidade** em `stroke-dashoffset` quebra no Firefox: terminar em `* 1px`.
 - **Espaço no caminho** (`Desktop\Nova pasta\Homestones`): aspas nos argumentos de `Start-Process`.
-- **PowerShell 5.1** não roda `conferir`, `casos`, `varrer` nem `fotos`. O `pdf-foto.ps1` travou na segunda folha da landing: usar o `pdf-foto.cjs`.
+- **PowerShell 5.1** não roda `conferir`, `casos`, `varrer` nem `fotos`. O `pdf-foto.ps1` (leitor de PDF do Windows) travou na segunda folha da landing no `opera`: lá, usar o `pdf-foto.cjs`. O `casos.ps1` fotografa as folhas com o leitor de PDF do próprio Chrome.
+- **PDF com texto não é folha desenhada.** O `pdftotext` acha o texto de uma folha que sai em branco: só a foto mostra o papel. E imprimir do alto da página não é imprimir com ela rolada (TAREFAS 0.36).
+- **Números do case contam uma vez por carga.** Medida que precisa ver a contagem vem antes de qualquer outra que role até o case: no `roteiro.js`, a ordem dos itens importa.
+- **Barra sobre o cartão de agendar** só acontece em tela baixa ou estreita: em 1440 × 900 a página acaba antes de a barra chegar ao cartão; em 390 px, chega.
+- **Sem JavaScript a página rola macio** (`scroll-behavior: smooth`): medida que rola e lê a posição em seguida lê o lugar antigo. Pedir `behavior: 'instant'`.
+- **Peso de letra não usado não carrega.** O endereço do Google Fonts pede o 600, que nenhum texto usa: perguntar se ele carregou dá alarme falso. Vale o peso do texto à vista.
 - **Na Vercel** maiúscula conta, e só sobe o que está no git. Uma pasta `public/` mudaria o que ela serve.
 - **Identidade visual fora do git:** `assets/Homio - Nova Id Visual/` fica no `.gitignore` (arquivo acima de 100 MB).

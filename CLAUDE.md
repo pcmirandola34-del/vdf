@@ -24,7 +24,9 @@ contexto estão em `decisoes/`.
   de quebra, cores por variável nos dois temas, discreto antes de chamativo
   ([decisoes/moldura-beneficios.md](decisoes/moldura-beneficios.md)).
 - **Conferir antes de entregar.** Mudou a página: rodar
-  `pwsh scripts/conferir/conferir.ps1` (32 itens) e, se mexeu no layout,
+  `pwsh scripts/conferir/conferir.ps1` (39 itens) e, se mexeu no layout,
   `pwsh scripts/varrer/varrer.ps1` (procura transbordo, contraste, toque e
-  foco em nove larguras). Rodada longa vai em segundo plano pelo Bash, porque
-  a janela de PowerShell do Claude corta no meio.
+  foco em nove larguras). Mexeu em teclado, menu, tema ou impressão:
+  `pwsh scripts/varrer/casos.ps1` (15 situações de uso; os defeitos que ele
+  já acusa estão no TAREFAS.md). Rodada longa vai em segundo plano pelo Bash,
+  porque a janela de PowerShell do Claude corta no meio.

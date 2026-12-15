@@ -7,33 +7,26 @@
 # o que passa aqui vale para ele. O que fica para o olho no Opera é a
 # sensação do movimento.
 #
-# Confere, nos temas claro e escuro: carregar e recarregar; cabeçalho
-# embaçado sem linha, anel de leitura e aba acesa; peças do Desafio e o mouse
-# em cima delas; linha do trilho; números e desenhos do case; a moldura dos
-# Benefícios, com um item abrindo e fechando; clique nas abas e a roda
-# interrompendo. E ainda: janela mudando de tamanho (leitura no
-# lugar, colunas, menu), troca de tema com memória e outra aba, menu do
-# celular, link direto para uma seção, "reduzir movimento" e abrir direto do
-# disco.
+# Confere, nos temas claro e escuro: carregar e recarregar; a entrada do topo
+# (texto, foto de pedra, pilha de chapas) e o mouse inclinando a pilha;
+# cabeçalho embaçado sem linha, anel de leitura e aba acesa; números do case
+# contando do zero e a tela do catálogo; os quatro resultados; dúvidas abrindo
+# e fechando; botões de agendar e de voltar ao topo; clique nas abas e a roda
+# interrompendo; a cor do cabeçalho sobre cada bloco. E ainda: janela mudando
+# de tamanho (leitura no lugar, colunas, menu), troca de tema com memória e
+# outra aba, o celular (menu, topo, resultados, case e dúvidas), link direto
+# para uma seção, "reduzir movimento" e abrir direto do disco.
 #
 # Uso (PowerShell 7, de qualquer pasta):
 #   pwsh scripts/conferir/conferir.ps1
 #
 # O relatório sai no terminal e em .tmp/conferir/relatorio.txt; as fotos dos
 # momentos principais, em .tmp/conferir/. Sai com código 1 se algo falhar.
-# O que roda dentro da página está em roteiro.js, nesta pasta.
-#
-# ATENÇÃO (14/12/2026): este roteiro ainda descreve a página de antes da
-# landing (Desafio, Solução, Benefícios, Contato). Não foi refeito porque
-# precisa do PowerShell 7, que o computador `opera` não tem, e roteiro
-# reescrito sem rodar não vale nada. Na página de agora, os itens das peças,
-# do trilho, da moldura e das abas falham por não acharem o que procuram.
-# Até ser refeito (TAREFAS.md, 0.34), quem confere a página são as sondas de
-# scripts/sonda/ (ENTREGA.md, seção 5).
+# O que roda dentro da página está em roteiro.js, nesta pasta: é o roteiro da
+# landing de 14/12/2026 (topo, resultados, case Stonera, dúvidas e agendar).
 
 param([int]$PortaSite = 5599, [int]$PortaChrome = 9334)
 $ErrorActionPreference = 'Stop'
-Write-Warning 'Roteiro da pagina antiga, de antes da landing de 14/12/2026: varios itens vao falhar por nao acharem o que procuram. Quem confere a pagina de agora sao as sondas de scripts/sonda/ (ENTREGA.md, secao 5; TAREFAS.md, 0.34).'
 
 $ferramenta = $PSScriptRoot
 $raiz = Split-Path (Split-Path $ferramenta)
@@ -141,7 +134,7 @@ $servidor = Start-ThreadJob -ArgumentList $ouvinte, $raiz -ScriptBlock {
   param($ouvinte, $raiz)
   $tipos = @{
     '.html' = 'text/html; charset=utf-8'; '.css' = 'text/css; charset=utf-8'; '.js' = 'text/javascript; charset=utf-8'
-    '.png' = 'image/png'; '.ttf' = 'font/ttf'; '.svg' = 'image/svg+xml'; '.json' = 'application/json'
+    '.png' = 'image/png'; '.webp' = 'image/webp'; '.ttf' = 'font/ttf'; '.svg' = 'image/svg+xml'; '.json' = 'application/json'
   }
   $base = [IO.Path]::GetFullPath($raiz).TrimEnd('\') + '\'
   while ($ouvinte.IsListening) {
@@ -195,17 +188,24 @@ try {
     $onde = "$tema, 1440 px"
     if ($tema -eq 'escuro') { $a.Js("localStorage.setItem('homio-stones:tema', 'escuro'); true") | Out-Null }
     $a.Abrir($site)
+    # A ordem importa: os números do case contam uma vez só por carga, então o
+    # case vem antes de quem rola a página inteira (botões, abas e cor do cabeçalho)
     Add-Resultado 'Abrir pelo servidor' $onde ($a.Js('__conferir.carregou()'))
+    Add-Resultado 'Entrada do topo' $onde ($a.Js('__conferir.topo()'))
+    $a.Foto((Join-Path $saida "topo-$tema.png"))
+    Add-Resultado 'Mouse inclina a pilha' $onde ($a.Js('__conferir.pilha()'))
     Add-Resultado 'Cabeçalho, anel e aba' $onde ($a.Js('__conferir.cabecalho()'))
     $a.Foto((Join-Path $saida "cabecalho-$tema.png"))
-    Add-Resultado 'Peças do Desafio' $onde ($a.Js('__conferir.desafio()'))
-    $a.Foto((Join-Path $saida "desafio-$tema.png"))
-    Add-Resultado 'Mouse em cima da peça' $onde ($a.Js('__conferir.mouseNaPeca()'))
-    Add-Resultado 'Linha do trilho' $onde ($a.Js('__conferir.solucao()'))
-    Add-Resultado 'Números e desenhos do case' $onde ($a.Js('__conferir.caso()'))
+    Add-Resultado 'Números do case e tela' $onde ($a.Js('__conferir.caso()'))
     $a.Foto((Join-Path $saida "case-$tema.png"))
-    Add-Resultado 'Moldura dos Benefícios' $onde ($a.Js('__conferir.beneficios()'))
+    Add-Resultado 'Resultados' $onde ($a.Js('__conferir.resultados()'))
+    $a.Foto((Join-Path $saida "resultados-$tema.png"))
+    Add-Resultado 'Dúvidas abrem e fecham' $onde ($a.Js('__conferir.duvidas()'))
+    $a.Foto((Join-Path $saida "duvidas-$tema.png"))
+    Add-Resultado 'Botões de agendar e topo' $onde ($a.Js('__conferir.agendar()'))
     Add-Resultado 'Clique nas abas e roda' $onde ($a.Js('__conferir.abas()'))
+    Add-Resultado 'Cor do cabeçalho' $onde ($a.Js('__conferir.zonas()'))
+    $a.Foto((Join-Path $saida "agendar-$tema.png"))
     Add-Resultado 'Sem erro de JavaScript' $onde ($a.Js('__conferir.semErros()'))
   }
   $a.Js('localStorage.clear(); true') | Out-Null
@@ -231,15 +231,20 @@ try {
       Start-Sleep -Milliseconds 70
       $d = [double]($a.Js('__conferir.desvio()').desvio)
       if ($d -gt $maior) { $maior = $d }
-      if ($l -in 1000, 920, 480 -and -not $layouts.ContainsKey($l)) { $layouts[$l] = $a.Js('__conferir.layout()') }
+      if ($l -in 1000, 920, 840, 480 -and -not $layouts.ContainsKey($l)) { $layouts[$l] = $a.Js('__conferir.layout()') }
     }
     Start-Sleep -Milliseconds 1200
     $final = [double]($a.Js('__conferir.desvio()').desvio)
-    $pecas = "$($layouts[1000].pecas)/$($layouts[920].pecas)/$($layouts[480].pecas)"
-    $menu = "$($layouts[1000].menuBotao)/$($layouts[920].menuBotao)/$($layouts[480].menuBotao)"
-    $okLayout = $pecas -eq '4/2/1' -and $menu -eq 'False/True/True'
+    # As quebras da página: 960 px (menu em botão, pilha fora, resultados em duas
+    # colunas), 860 px (dúvidas numa coluna) e 520 px (resultados numa coluna)
+    $larguras = 1000, 920, 840, 480
+    $resultadosPorFileira = ($larguras | ForEach-Object { $layouts[$_].resultados }) -join '/'
+    $duvidas = ($larguras | ForEach-Object { $layouts[$_].duvidas }) -join '/'
+    $menu = ($larguras | ForEach-Object { $layouts[$_].menuBotao }) -join '/'
+    $pilha = ($larguras | ForEach-Object { $layouts[$_].pilha }) -join '/'
+    $okLayout = $resultadosPorFileira -eq '4/2/2/1' -and $duvidas -eq '2/2/1/1' -and $menu -eq 'False/True/True/True' -and $pilha -eq 'True/False/False/False'
     $ok = $marca.ok -and $maior -le 6 -and $final -le 3 -and $okLayout
-    Add-Resultado 'Janela mudando de tamanho' $onde @{ ok = $ok; detalhe = "$($marca.detalhe); arrastando de 1440 a 400 px e de volta, a leitura saiu no máximo $maior px do lugar e terminou a $final px; peças por fileira em 1000, 920 e 480 px: $pecas; menu em botão: $menu" }
+    Add-Resultado 'Janela mudando de tamanho' $onde @{ ok = $ok; detalhe = "$($marca.detalhe); arrastando de 1440 a 400 px e de volta, a leitura saiu no máximo $maior px do lugar e terminou a $final px; em 1000, 920, 840 e 480 px: resultados por fileira $resultadosPorFileira, colunas das dúvidas $duvidas, menu em botão $menu, pilha de chapas $pilha" }
   }
   Test-Redimensionar 'claro, 1440 → 400 → 1440'
 
@@ -270,10 +275,16 @@ try {
   # ── Celular ──
   $a.Tamanho(390, 844, $true)
   $a.Abrir($site)
+  Add-Resultado 'Entrada do topo' 'claro, 390 px' ($a.Js('__conferir.topo()'))
+  $a.Foto((Join-Path $saida 'celular-topo.png'))
+  Add-Resultado 'Números do case e tela' 'claro, 390 px' ($a.Js('__conferir.caso()'))
+  $a.Foto((Join-Path $saida 'celular-case.png'))
+  Add-Resultado 'Resultados' 'claro, 390 px' ($a.Js('__conferir.resultados()'))
+  Add-Resultado 'Dúvidas abrem e fecham' 'claro, 390 px' ($a.Js('__conferir.duvidas()'))
+  # No celular o cartão de agendar é mais alto que a tela: a barra passa por cima dele
+  Add-Resultado 'Cor do cabeçalho' 'claro, 390 px' ($a.Js('__conferir.zonas()'))
+  $a.Foto((Join-Path $saida 'celular-agendar.png'))
   Add-Resultado 'Menu do celular' 'claro, 390 px' ($a.Js('__conferir.menuCelular()'))
-  Add-Resultado 'Peças no celular' 'claro, 390 px' ($a.Js('__conferir.desafio()'))
-  $a.Foto((Join-Path $saida 'celular-desafio.png'))
-  Add-Resultado 'Moldura dos Benefícios' 'claro, 390 px' ($a.Js('__conferir.beneficios()'))
   Add-Resultado 'Sem erro de JavaScript' 'claro, 390 px' ($a.Js('__conferir.semErros()'))
   $a.Tamanho(1440, 900, $false)
 

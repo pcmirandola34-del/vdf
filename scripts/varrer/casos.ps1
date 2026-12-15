@@ -22,18 +22,10 @@
 # Página que fica -Prazo segundos sem responder (45, por padrão) conta como
 # defeito do caso, e o Chrome abre de novo para o caso seguinte.
 #
-# O relatório sai no terminal e em .tmp/varrer/casos.txt; o PDF da impressão e
-# a foto sem JavaScript, em .tmp/varrer/. Sai com código 1 se houver defeito.
-# O que roda dentro da página está em casos.js, nesta pasta.
-#
-# ATENÇÃO (14/12/2026): os casos foram escritos para a página de antes da
-# landing e não foram refeitos, porque precisam do PowerShell 7, que o
-# computador `opera` não tem. Quatro deixaram de ter o que medir
-# (painel-deitado, moldura-parada, esc-longe e fonte-do-titulo: a moldura dos
-# Benefícios e a Playfair saíram da página) e o imprimir ainda procura o
-# trilho. Os outros são gerais, mas ninguém rodou na página de agora. Falta
-# refazer: TAREFAS.md, 0.34. Enquanto isso, as mesmas situações estão nas
-# sondas (scripts/sonda/sonda2.cjs e sonda3.cjs; ENTREGA.md, seção 5).
+# O relatório sai no terminal e em .tmp/varrer/casos.txt; o PDF da impressão,
+# as fotos das folhas dele e a foto sem JavaScript, em .tmp/varrer/. Sai com código 1 se houver defeito.
+# O que roda dentro da página está em casos.js, nesta pasta: são os casos da
+# landing de 14/12/2026 (topo, resultados, case Stonera, dúvidas e agendar).
 
 param(
   [string]$So,
@@ -46,7 +38,6 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
-Write-Warning 'Casos da pagina antiga, de antes da landing de 14/12/2026: painel-deitado, moldura-parada, esc-longe e fonte-do-titulo nao tem mais o que medir. As mesmas situacoes estao nas sondas de scripts/sonda/ (ENTREGA.md, secao 5; TAREFAS.md, 0.34).'
 
 $ferramenta = $PSScriptRoot
 $raiz = Split-Path (Split-Path $ferramenta)
@@ -205,6 +196,57 @@ function Novo([int]$largura, [int]$altura, [bool]$celular, [string]$tema = 'clar
   }
 }
 
+# Fotografa cada folha de um PDF com o leitor do próprio Chrome e mede a tinta
+# do miolo dela (a fração de pontos que não são brancos; na primeira folha, só
+# abaixo do logo, que sai sempre).
+# O texto pode estar dentro do PDF e não ser desenhado: só a foto mostra o papel.
+# Devolve @{ folhas; emBranco = números das folhas sem tinta; semFoto = as que o leitor não desenhou }
+function FolhasDoPdf([string]$arquivo, [string]$prefixo) {
+  $folhas = [regex]::Matches([Text.Encoding]::Latin1.GetString([IO.File]::ReadAllBytes($arquivo)), '/Type\s*/Page(?![s\w])').Count
+  $emBranco = @(); $semFoto = @()
+  $medir = @'
+(async (dados, folha) => {
+  const img = new Image();
+  img.src = 'data:image/png;base64,' + dados;
+  await img.decode();
+  const tela = document.createElement('canvas');
+  tela.width = img.width; tela.height = img.height;
+  const lapis = tela.getContext('2d');
+  lapis.drawImage(img, 0, 0);
+  const d = lapis.getImageData(0, 0, tela.width, tela.height).data;
+  const branco = (x, y) => { const i = (y * tela.width + x) * 4; return d[i] > 235 && d[i + 1] > 235 && d[i + 2] > 235; };
+  const x0 = Math.round(tela.width * 0.08), x1 = Math.round(tela.width * 0.92);
+  const y0 = Math.round(tela.height * (folha === 1 ? 0.11 : 0.04)), y1 = Math.round(tela.height * 0.93);
+  let tinta = 0, total = 0;
+  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { total++; if (!branco(x, y)) tinta++; }
+  // Folha desenhada: a beirada da foto é o fundo escuro do leitor e, logo ao lado, vem a margem branca do papel
+  const meio = Math.round(tela.height / 2);
+  return { tinta: tinta / total, papel: !branco(2, meio) && branco(30, meio) };
+})
+'@
+  $a.Midia('', @{})
+  $a.Tamanho(900, 1273, $false)
+  $endereco = [Uri]::new($arquivo).AbsoluteUri
+  for ($n = 1; $n -le $folhas; $n++) {
+    $m = $null
+    foreach ($espera in 2500, 5000) {
+      $a.Enviar('Page.navigate', @{ url = 'about:blank' }) | Out-Null
+      Start-Sleep -Milliseconds 300
+      $a.Enviar('Page.navigate', @{ url = "$endereco#page=$n&toolbar=0&navpanes=0&view=FitH" }) | Out-Null
+      Start-Sleep -Milliseconds $espera
+      $foto = $a.Enviar('Page.captureScreenshot', @{ format = 'png' }).result.data
+      [IO.File]::WriteAllBytes((Join-Path $saida "$prefixo-p$n.png"), [Convert]::FromBase64String($foto))
+      $a.Enviar('Page.navigate', @{ url = 'about:blank' }) | Out-Null
+      Start-Sleep -Milliseconds 200
+      $m = $a.Enviar('Runtime.evaluate', @{ expression = "$medir('$foto', $n)"; awaitPromise = $true; returnByValue = $true }).result.result.value
+      if ($m -and $m.papel) { break }
+    }
+    if (-not $m -or -not $m.papel) { $semFoto += $n }
+    elseif ($m.tinta -lt 0.001) { $emBranco += $n }
+  }
+  return @{ folhas = $folhas; emBranco = $emBranco; semFoto = $semFoto }
+}
+
 # ── Os casos ──
 $casos = [ordered]@{}
 function Caso([string]$chave, [string]$oQue, [scriptblock]$corpo) { $casos[$chave] = @{ oQue = $oQue; corpo = $corpo } }
@@ -229,9 +271,36 @@ Caso 'menu-deitado' 'Menu com o celular deitado: todos os itens cabem na tela?' 
   }
 }
 
-Caso 'painel-deitado' 'Benefício aberto com o celular deitado: título e botão de fechar à vista?' {
-  Novo 667 375 $true
-  Resultado 'claro, 667 × 375' ($a.Js('__casos.painelDeitado()'))
+Caso 'barra-apertada' 'Barra completa de 961 a 1200 px: abas, botão e seletor cabem sem encostar?' {
+  foreach ($largura in 961, 1000, 1100, 1200) {
+    Novo $largura 900 $false
+    Resultado "claro, $largura px" ($a.Js('__casos.barraApertada()'))
+  }
+}
+
+Caso 'duvida-teclado' 'Dúvidas pelo teclado: Tab chega, Enter abre, Espaço fecha' {
+  Novo 1440 900 $false
+  if (-not $a.Js('__casos.focarDuvida(0)')) { Resultado 'claro, 1440 px' @{ defeito = $true; detalhe = 'a primeira pergunta não recebeu o foco' }; return }
+  $a.Tecla('Tab'); Start-Sleep -Milliseconds 200
+  $chegou = $a.Js('__casos.duvida(1)')
+  $a.Tecla('Enter'); Start-Sleep -Milliseconds 1000
+  $abriu = $a.Js('__casos.duvida(1)')
+  $a.Tecla('Espaco'); Start-Sleep -Milliseconds 1000
+  $fechou = $a.Js('__casos.duvida(1)')
+  $a.Tecla('Tab'); Start-Sleep -Milliseconds 200
+  $seguinte = $a.Js('__casos.duvida(2)')
+  $falhas = @()
+  if (-not $chegou.focoNela) { $falhas += "o Tab foi para $($chegou.foco), e não para a segunda pergunta" }
+  if (-not $chegou.marca) { $falhas += 'a pergunta recebe o foco sem marca visível' }
+  if (-not $abriu.aberta -or $abriu.resposta -lt 40) { $falhas += 'Enter não abriu a resposta' }
+  if (-not $abriu.focoNela) { $falhas += 'o foco saiu da pergunta ao abrir' }
+  if ($fechou.aberta) { $falhas += 'Espaço não fechou a resposta' }
+  if ($fechou.abertas -ne 1) { $falhas += "ficaram $($fechou.abertas) dúvidas abertas (o certo é só a primeira)" }
+  if (-not $seguinte.focoNela) { $falhas += "o Tab seguinte foi para $($seguinte.foco), e não para a terceira pergunta" }
+  Resultado 'claro, 1440 px' @{
+    defeito = ($falhas.Count -gt 0)
+    detalhe = "o Tab chegou à segunda pergunta, com a marca de foco à vista; Enter abriu $($abriu.resposta) px de resposta e o foco ficou nela; Espaço fechou; o Tab seguinte foi para a terceira$(if ($falhas.Count) { '. FALHAS: ' + ($falhas -join '; ') })"
+  }
 }
 
 Caso 'case-celular' 'Números do case no celular: contam só quando aparecem?' {
@@ -288,29 +357,19 @@ Caso 'alto-contraste' 'Alto contraste do Windows (cores forçadas): algo some?' 
   $a.Midia('', @{})
 }
 
-Caso 'fonte-do-titulo' 'Fonte do título: carrega, e é baixada uma vez só?' {
+Caso 'letra' 'Letra da página (Montserrat): carrega nos pesos que a página usa?' {
   $a.Enviar('Network.clearBrowserCache', @{}) | Out-Null
   Novo 1440 900 $false
-  Resultado 'claro, 1440 px' ($a.Js('__casos.fonteDoTitulo()'))
-}
-
-Caso 'moldura-parada' 'Moldura dos Benefícios com "reduzir movimento"' {
-  Novo 1440 900 $false
-  $a.Midia('', @{ 'prefers-reduced-motion' = 'reduce' })
-  $a.Recarregar()
-  Resultado 'reduzir movimento' ($a.Js('__casos.molduraParada()'))
-  $a.Midia('', @{})
-}
-
-Caso 'esc-longe' 'Esc com um benefício aberto e a leitura em outra seção' {
-  Novo 1440 900 $false
-  Resultado 'claro, 1440 px' ($a.Js('__casos.escLonge()'))
+  Resultado 'claro, 1440 px' ($a.Js('__casos.letra()'))
 }
 
 Caso 'imprimir' 'Imprimir ou salvar em PDF, no meio da leitura' {
   foreach ($tema in 'escuro', 'claro') {
     Novo 1440 900 $false $tema
     $a.Js('__casos.irPara(1500)') | Out-Null
+    # Os números do case contam do zero por 1,8 s quando aparecem: esta medida
+    # espera a contagem acabar (a de quem imprime no meio dela vem depois)
+    Start-Sleep -Milliseconds 2600
     $a.Midia('print', @{})
     Start-Sleep -Milliseconds 400
     $r = $a.Js('__casos.impressao()')
@@ -319,13 +378,26 @@ Caso 'imprimir' 'Imprimir ou salvar em PDF, no meio da leitura' {
     $arquivo = Join-Path $saida "impressao-$tema.pdf"
     [IO.File]::WriteAllBytes($arquivo, [Convert]::FromBase64String($pdf.result.data))
     $a.Midia('', @{})
-    # Uma foto de cada folha, para ver o papel (o leitor de PDF do Windows desenha)
-    $fotos = ''
-    try {
-      $linhas = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'pdf-foto.ps1') $arquivo 2>$null
-      if ($LASTEXITCODE -eq 0) { $fotos = "; fotos das folhas em impressao-$tema-p1.png a -p$(@($linhas).Count - 1).png" }
-    } catch { }
-    Resultado "$tema, 1440 px" @{ defeito = $r.defeito; detalhe = "$($r.detalhe) (PDF em .tmp/varrer/impressao-$tema.pdf$fotos)" }
+    # O papel de verdade: uma foto de cada folha, pelo leitor de PDF do Chrome,
+    # e a tinta de cada uma. O estilo pode estar todo certo e a folha sair em
+    # branco (14/12/2026: a primeira, com a página rolada).
+    $f = FolhasDoPdf $arquivo "impressao-$tema"
+    $defeito = $r.defeito
+    $papel = "$($f.folhas) folhas, todas com tinta"
+    if ($f.emBranco.Count) { $defeito = $true; $papel = "FOLHA EM BRANCO: a $($f.emBranco -join ', a ') de $($f.folhas) (na primeira, sobra só o logo)" }
+    if ($f.semFoto.Count) { $papel += "; o leitor não desenhou a folha $($f.semFoto -join ', ')" }
+    Resultado "$tema, 1440 px" @{ defeito = $defeito; detalhe = "$($r.detalhe); papel: $papel (PDF em .tmp/varrer/impressao-$tema.pdf, fotos em impressao-$tema-p1.png a -p$($f.folhas).png)" }
+  }
+  # Quem manda imprimir bem na hora em que os números do case estão contando
+  Novo 1440 900 $false 'claro'
+  $a.Js('scrollTo(0, 1500); true') | Out-Null
+  if ($a.Esperar('document.querySelector(''[data-contar] [aria-hidden="true"]'')')) {
+    $a.Midia('print', @{})
+    Start-Sleep -Milliseconds 150
+    Resultado 'claro, contando' ($a.Js('__casos.numerosNoPapel()'))
+    $a.Midia('', @{})
+  } else {
+    Resultado 'claro, contando' @{ nota = $true; detalhe = 'a contagem dos números não começou a tempo de medir' }
   }
 }
 
@@ -368,14 +440,17 @@ Caso 'voltar' 'Sair pelo botão final e voltar pelo navegador: a leitura continu
   Desligar; Start-Sleep -Milliseconds 800; Ligar
 }
 
-Caso 'ancora-quebrada' 'Endereço com # malformado (ex.: link colado pela metade)' {
-  Novo 1440 900 $false
-  $a.Abrir($pagina + $(if ($pagina.Contains('?')) { '&' } else { '?' }) + 'a=1#%')
-  $erros = @($a.Js('__casos.pronto().then(() => __casos.erros())'))
-  $classes = $a.Js('document.documentElement.className')
-  Resultado 'claro, 1440 px' @{
-    defeito = ($erros.Count -gt 0)
-    detalhe = "aberta com #% no fim do endereço: $(if ($erros.Count) { "erro de JavaScript ($($erros[0]))" } else { 'nenhum erro' }); a página abriu (classes ""$classes"")"
+Caso 'ancora-quebrada' 'Endereço com # malformado ou que não existe (ex.: link colado pela metade)' {
+  foreach ($ancora in '#%', '#nao-existe') {
+    Novo 1440 900 $false
+    $a.Abrir($pagina + $(if ($pagina.Contains('?')) { '&' } else { '?' }) + "a=$($ancora.Length)$ancora")
+    $erros = @($a.Js('__casos.pronto().then(() => __casos.erros())'))
+    Start-Sleep -Milliseconds 1500
+    $e = $a.Js('({ classes: document.documentElement.className, y: Math.round(scrollY) })')
+    Resultado "claro, 1440 px, $ancora" @{
+      defeito = ($erros.Count -gt 0 -or $e.y -gt 5 -or $e.classes -notmatch '\bpronto\b')
+      detalhe = "aberta com $ancora no fim do endereço: $(if ($erros.Count) { "erro de JavaScript ($($erros[0]))" } else { 'nenhum erro' }); a página abriu (classes ""$($e.classes)"") e ficou em $($e.y) px"
+    }
   }
 }
 
@@ -394,6 +469,10 @@ Caso 'sem-js' 'Sem JavaScript (ou com script bloqueado): dá para ler e navegar?
   return {
     classes: document.documentElement.className,
     escondidos: q('[data-revelar]').filter((el) => parseFloat(getComputedStyle(el).opacity) < 0.99).length,
+    apagados: q('.hero .tarja, .hero .titulo__linha, .hero__sub, .hero__acoes, .hero__prova, .hero__foto, .chapa > i, .bundle__etiqueta')
+      .filter((el) => el.getClientRects().length > 0 && parseFloat(getComputedStyle(el).opacity) < 0.5).length,
+    numeros: q('[data-contar]').map((el) => el.textContent.trim()).join(', '),
+    abertas: q('.pergunta[open]').length,
     abas: q('#menu a').filter((a) => aVista(a) && a.getBoundingClientRect().right <= largura + 1 && a.getBoundingClientRect().left >= -1).length,
     totalDeAbas: q('#menu a').length,
     botaoMenu: aVista(document.querySelector('.menu-toggle')),
@@ -404,16 +483,28 @@ Caso 'sem-js' 'Sem JavaScript (ou com script bloqueado): dá para ler e navegar?
 })()
 '@)
     $a.Foto((Join-Path $saida "sem-js-$($tela[0]).png"))
+    # A dúvida é um <details> do navegador: abre com um clique de verdade, sem script
+    # Sem JavaScript a página rola macio (scroll-behavior: smooth): o salto é
+    # pedido "instant" e o lugar do clique só é lido com a página já parada
+    $a.Js("document.querySelectorAll('.pergunta summary')[2].scrollIntoView({ block: 'center', behavior: 'instant' }); true") | Out-Null
+    Start-Sleep -Milliseconds 400
+    $m = $a.Js("(() => { const c = document.querySelectorAll('.pergunta summary')[2].getBoundingClientRect(); return { x: Math.round(c.left + 40), y: Math.round(c.top + c.height / 2) }; })()")
+    $a.Clique($m.x, $m.y); Start-Sleep -Milliseconds 500
+    $abriu = $a.Js("document.querySelectorAll('.pergunta')[2].open")
     $a.Enviar('Emulation.setScriptExecutionDisabled', @{ value = $false }) | Out-Null
     $partes = @()
     if ($e.escondidos) { $partes += "$($e.escondidos) blocos invisíveis" }
+    if ($e.apagados) { $partes += "$($e.apagados) partes do topo apagadas" }
+    if ($e.numeros -ne '4.368, 617, 108') { $partes += "números do case fora do valor final ($($e.numeros))" }
+    if ($e.abertas -ne 1) { $partes += "$($e.abertas) dúvidas abertas ao chegar (o certo é uma)" }
+    if (-not $abriu) { $partes += 'a dúvida não abre com o clique' }
     if ($e.paraOLado -gt 1) { $partes += "rola $($e.paraOLado) px para o lado" }
     if ($e.abas -lt $e.totalDeAbas) { $partes += "só $($e.abas) de $($e.totalDeAbas) abas à vista" }
     if ($e.botaoMenu) { $partes += 'o botão do menu aparece mas não abre nada' }
     if ($e.tema) { $partes += 'o seletor de tema aparece mas não responde' }
     Resultado "claro, $($tela[0]) px" @{
       defeito = ($partes.Count -gt 0)
-      detalhe = "classes ""$($e.classes)""; $(if ($partes.Count) { $partes -join '; ' } else { "as $($e.totalDeAbas) abas à vista, sem botão de menu nem seletor de tema, nada sobrando" }); cabeçalho $($e.cabecalho) (foto em .tmp/varrer/sem-js-$($tela[0]).png)"
+      detalhe = "classes ""$($e.classes)""; $(if ($partes.Count) { $partes -join '; ' } else { "tudo à vista, com os números do case no valor final; as $($e.totalDeAbas) abas à vista, sem botão de menu nem seletor de tema, nada sobrando; a dúvida abre com o clique" }); cabeçalho $($e.cabecalho) (foto em .tmp/varrer/sem-js-$($tela[0]).png)"
     }
   }
 }
@@ -467,7 +558,7 @@ if (-not $Site) {
     param($ouvinte, $raiz)
     $tipos = @{
       '.html' = 'text/html; charset=utf-8'; '.css' = 'text/css; charset=utf-8'; '.js' = 'text/javascript; charset=utf-8'
-      '.png' = 'image/png'; '.ttf' = 'font/ttf'; '.svg' = 'image/svg+xml'; '.json' = 'application/json'
+      '.png' = 'image/png'; '.webp' = 'image/webp'; '.ttf' = 'font/ttf'; '.svg' = 'image/svg+xml'; '.json' = 'application/json'
     }
     $base = [IO.Path]::GetFullPath($raiz).TrimEnd('\') + '\'
     while ($ouvinte.IsListening) {

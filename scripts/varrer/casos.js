@@ -7,10 +7,8 @@
 // que só o navegador de fora consegue: apertar tecla de verdade, deitar a
 // tela, imitar a impressão, voltar pelo histórico, frear o processador.
 //
-// ATENÇÃO (14/12/2026): escritos para a página de antes da landing. Os casos
-// da moldura dos Benefícios, da Playfair e do trilho não têm mais o que
-// medir. Falta refazer: TAREFAS.md, 0.34. Enquanto isso, as mesmas situações
-// estão nas sondas de scripts/sonda/.
+// São os casos da landing de 14/12/2026 (topo, resultados, case Stonera,
+// dúvidas e agendar).
 (() => {
   'use strict';
 
@@ -34,9 +32,13 @@
   const r = (defeito, detalhe) => ({ defeito: !!defeito, detalhe });
   // Topo na página pelo layout (sem as animações)
   const topo = (el) => { let y = 0; for (let n = el; n; n = n.offsetParent) y += n.offsetTop; return y; };
-  const alturaHeader = () => $('.header').offsetHeight;
   const maxRolagem = () => document.documentElement.scrollHeight - innerHeight;
-  const fmt = (v, casas = 2) => Number(v).toFixed(casas).replace('.', ',');
+  const opacidade = (el) => parseFloat(getComputedStyle(el).opacity);
+  const exibido = (el) => !!el && getComputedStyle(el).display !== 'none' && el.getClientRects().length > 0;
+  // Quanto do fio já se desenhou: a propriedade scale de um ::before ("none" é inteiro)
+  const escala = (el, pseudo) => { const s = getComputedStyle(el, pseudo).scale; return s === 'none' ? 1 : parseFloat(s); };
+  // Uma dúvida: quanto da resposta está aberto, em px (a altura dela menos a da pergunta)
+  const respostaAVista = (pergunta) => Math.round(pergunta.offsetHeight - pergunta.querySelector('summary').offsetHeight);
 
   // Nome curto para achar o elemento no HTML
   function nome(el) {
@@ -72,6 +74,10 @@
     if (/^color\(srgb/.test(texto)) return [n[0] * 255, n[1] * 255, n[2] * 255, n[3] === undefined ? 1 : n[3]];
     return [n[0] || 0, n[1] || 0, n[2] || 0, n[3] === undefined ? 1 : n[3]];
   }
+  const sobre = (cima, baixo) => {
+    const a = cima[3];
+    return [0, 1, 2].map((i) => cima[i] * a + baixo[i] * (1 - a)).concat(1);
+  };
   const luminancia = (c) => {
     const [vr, vg, vb] = c.slice(0, 3).map((v) => {
       v /= 255;
@@ -83,6 +89,31 @@
     const [l1, l2] = [luminancia(a), luminancia(b)].sort((x, y) => y - x);
     return (l1 + 0.05) / (l2 + 0.05);
   };
+  const BRANCO = [255, 255, 255, 1];
+
+  // Os números do case, como estão à vista e como ficam no fim da contagem
+  // (enquanto conta, o interface/revelar.js põe o número que anda num <span
+  // aria-hidden> e o valor final num <span> só para leitor de tela)
+  function numerosDoCase() {
+    return $$('[data-contar]').map((n) => {
+      const andando = n.querySelector('[aria-hidden="true"]');
+      const final = n.querySelector('.visualmente-oculto');
+      return { visivel: (andando || n).textContent.trim(), final: (final || n).textContent.trim() };
+    });
+  }
+
+  // Os elementos que seguram texto à vista (fora o que é só para leitor de tela)
+  function comTexto() {
+    const vistos = new Set();
+    const andador = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let no = andador.nextNode(); no; no = andador.nextNode()) {
+      const el = no.parentElement;
+      if (!no.nodeValue.trim() || vistos.has(el) || !el.getClientRects().length) continue;
+      if (el.closest('script, style, .visualmente-oculto')) continue;
+      vistos.add(el);
+    }
+    return [...vistos];
+  }
 
   window.__casos = {
     async pronto() { await pronto(); return true; },
@@ -169,27 +200,49 @@
           : ', dentro da tela'));
     },
 
-    /* ── Painel dos Benefícios com a tela baixa ── */
-    async painelDeitado() {
+    /* ── Barra completa nas larguras apertadas (961 a 1200 px) ──
+       As abas, o botão e o seletor de tema cabem sem encostar um no outro? */
+    async barraApertada() {
       await pronto();
-      const moldura = $('.quadro');
-      await rolarAte(topo(moldura) - innerHeight * 0.3);
-      await esperar(1200);
-      $$('.beneficios__abrir')[4].click();
-      await esperar(1800);
-      const cabe = (el) => {
-        const c = el.getBoundingClientRect();
-        return c.top >= alturaHeader() - 1 && c.bottom <= innerHeight + 1;
-      };
-      const titulo = cabe($('.quadro__titulo'));
-      const linha = cabe($('.quadro__linha'));
-      const fechar = cabe($('.quadro__fechar'));
-      const painel = $('.quadro__painel').getBoundingClientRect();
-      window.Homio.beneficios.fechar();
+      await esperar(1400);
+      const caixa = (s) => $(s).getBoundingClientRect();
+      const logo = caixa('.logo');
+      const nav = caixa('.nav');
+      const acoes = caixa('.header__acoes');
+      const largura = document.documentElement.clientWidth;
+      const folgas = [Math.round(nav.left - logo.right), Math.round(acoes.left - nav.right)];
+      const sobrepoe = folgas.some((f) => f < 0);
+      const passa = acoes.right > largura + 0.5;
+      const linhas = $$('.titulo__linha').map((l) => Math.round(l.getBoundingClientRect().height / parseFloat(getComputedStyle(l).lineHeight)));
+      return r(sobrepoe || passa,
+        `janela de ${largura} px: folga de ${folgas[0]} px entre o logo e as abas e de ${folgas[1]} px entre o botão e o seletor de tema` +
+        `${sobrepoe ? ' (SOBREPÕE)' : ''}; o fim da barra fica em ${Math.round(acoes.right)} px${passa ? ' (PASSA DA JANELA)' : ''}; ` +
+        `título de ${Math.round(parseFloat(getComputedStyle($('.titulo')).fontSize))} px, em ${linhas.join(' + ')} linha(s)`);
+    },
+
+    /* ── Dúvidas pelo teclado ──
+       O casos.ps1 põe o foco na primeira pergunta, anda com o Tab e aperta
+       Enter e Espaço de verdade. */
+    async focarDuvida(indice) {
+      await pronto();
+      const pergunta = $$('.pergunta summary')[indice];
+      await rolarAte(topo(pergunta) - innerHeight * 0.4);
       await esperar(900);
-      return r(!(titulo && linha && fechar),
-        `tela de ${innerWidth} × ${innerHeight} px, painel de ${Math.round(painel.height)} px de altura: ` +
-        `título à vista: ${titulo ? 'sim' : 'NÃO'}; linha: ${linha ? 'sim' : 'NÃO'}; botão de fechar: ${fechar ? 'sim' : 'NÃO'}`);
+      pergunta.focus({ preventScroll: true });
+      return document.activeElement === pergunta;
+    },
+    // Como está a dúvida de número "indice" e onde está o foco
+    duvida(indice) {
+      const pergunta = $$('.pergunta')[indice];
+      const titulo = pergunta.querySelector('summary');
+      return {
+        aberta: pergunta.open,
+        resposta: respostaAVista(pergunta),
+        focoNela: document.activeElement === titulo,
+        marca: getComputedStyle(titulo).outlineStyle !== 'none' && parseFloat(getComputedStyle(titulo).outlineWidth) > 0,
+        foco: nome(document.activeElement),
+        abertas: $$('.pergunta[open]').length,
+      };
     },
 
     /* ── Números do case no celular ──
@@ -199,6 +252,7 @@
       const caixa = $('.case');
       const numeros = $$('[data-contar]');
       const ultimo = numeros[numeros.length - 1];
+      const bloco = ultimo.closest('.numero');
       // Um quarto do case à vista (o bastante para ele "aparecer"), o resto abaixo da tela
       const aVista = Math.min(caixa.offsetHeight * 0.25, innerHeight * 0.5);
       await rolarAte(topo(caixa) - innerHeight * 0.94 + aVista);
@@ -206,18 +260,18 @@
       const c = ultimo.getBoundingClientRect();
       const fora = c.top >= innerHeight;
       const contou = ultimo.dataset.contado === '1';
-      const desenho = ultimo.closest('.metrica').classList.contains('visivel');
+      const fio = bloco.classList.contains('visivel');
       const texto = ultimo.textContent.trim();
-      // Descendo até ele: aí sim conta, junto com o desenho, e termina no valor do texto
+      // Descendo até ele: aí sim conta, junto com o fio em cima dele, e termina no valor do texto
       await rolarAte(topo(ultimo) - innerHeight * 0.5);
       await esperar(2800);
       const contouDepois = ultimo.dataset.contado === '1' && ultimo.textContent.trim() === texto &&
-        ultimo.closest('.metrica').classList.contains('visivel');
+        bloco.classList.contains('visivel') && escala(bloco, '::before') >= 0.99;
       return r((contou && fora) || !contouDepois,
         `case de ${caixa.offsetHeight} px de altura numa tela de ${innerHeight} px; com ${Math.round(aVista)} px dele à vista, ` +
         `o terceiro número ("${texto}") ${contou ? 'já contou' : 'ainda não contou'}, ` +
-        `${fora ? Math.round(c.top - innerHeight) + ' px abaixo da tela' : 'já na tela'}; o desenho ao lado dele ${desenho ? 'já se completou' : 'ainda espera aparecer'}; ` +
-        `descendo até ele, ${contouDepois ? 'contou junto com o desenho e parou em "' + ultimo.textContent.trim() + '"' : 'NÃO contou'}`);
+        `${fora ? Math.round(c.top - innerHeight) + ' px abaixo da tela' : 'já na tela'}; o fio em cima dele ${fio ? 'já se desenhou' : 'ainda espera aparecer'}; ` +
+        `descendo até ele, ${contouDepois ? 'contou junto com o fio e parou em "' + ultimo.textContent.trim() + '"' : 'NÃO contou'}`);
     },
 
     // Anota em quem cada clique de verdade caiu (o casos.ps1 clica com o mouse)
@@ -279,45 +333,61 @@
     },
 
     /* ── Alto contraste do Windows (cores forçadas) ──
-       O que é desenhado só com cor de fundo some: o sistema troca os fundos. */
+       O sistema troca os fundos: o que é desenhado só com cor de fundo some, e
+       o texto pintado com degradê também (a letra é transparente). */
     async altoContraste() {
       await pronto();
+      await rolarAte(maxRolagem(), 30, 40);
+      await esperar(1200);
       const pagina = getComputedStyle(document.body).backgroundColor;
-      const some = (el) => {
-        if (!el) return false;
-        const e = getComputedStyle(el);
-        const f = cor(e.backgroundColor);
-        const temImagem = e.backgroundImage !== 'none';
-        const temBorda = parseFloat(e.borderTopWidth) > 0 && e.borderTopStyle !== 'none';
-        return !temImagem && !temBorda && (f[3] === 0 || e.backgroundColor === pagina);
+      // Some quem não tem imagem nem borda e ficou sem fundo, ou com o fundo da página
+      const some = (seletor, pseudo) => {
+        const el = $(seletor);
+        if (!el) return true;
+        const e = getComputedStyle(el, pseudo);
+        const temImagem = e.backgroundImage !== 'none' && e.color !== pagina;
+        const temBorda = parseFloat(e.borderTopWidth) > 0 && e.borderTopStyle !== 'none' && e.borderTopColor !== pagina;
+        return !temImagem && !temBorda && (cor(e.backgroundColor)[3] === 0 || e.backgroundColor === pagina);
       };
       const lista = [
         ['as três barras do botão do menu', '.menu-toggle span'],
-        ['o traço do rótulo das seções', null, () => {
-          const e = getComputedStyle($('.rotulo'), '::before');
-          return cor(e.backgroundColor)[3] === 0 || e.backgroundColor === pagina;
-        }],
-        ['a barra "antes" do case', '.arte__barra:not(.arte__barra--depois)'],
         ['o disco do seletor de tema', '.tema__botao'],
+        ['o losango das tarjas', '.tarja', '::before'],
+        ['o fio de marca dos resultados', '.resultado', '::before'],
+        ['o fio em cima dos números do case', '.numero', '::before'],
+        ['o fio em cima dos passos de agendar', '.agende__passos li', '::before'],
+        ['o "+" das dúvidas', '.pergunta summary', '::after'],
+        ['a moldura do cartão de agendar', '.agende__cartao'],
       ];
-      const sumiram = lista.filter(([, seletor, teste]) => (teste ? teste() : some($(seletor)))).map(([oQue]) => oQue);
+      const sumiram = lista.filter(([, seletor, pseudo]) => some(seletor, pseudo)).map(([oQue]) => oQue);
+      const transparentes = comTexto().filter((el) => !el.closest('[aria-hidden="true"]') &&
+        getComputedStyle(el).webkitTextFillColor === 'rgba(0, 0, 0, 0)').map(nome);
+      if (transparentes.length) sumiram.push('texto em degradê com a letra transparente: ' + transparentes.slice(0, 3).join(', '));
       const ativo = matchMedia('(forced-colors: active)').matches;
-      return r(ativo && sumiram.length,
+      return r(!ativo || sumiram.length,
         `cores forçadas ${ativo ? 'ligadas' : 'NÃO ligaram (o navegador não imitou)'}; fundo da página ${pagina}; ` +
-        `${sumiram.length ? 'ficam sem desenho: ' + sumiram.join('; ') : 'nada some'}`);
+        `${sumiram.length ? 'ficam sem desenho: ' + sumiram.join('; ') : lista.length + ' desenhos feitos de fundo continuam à vista e nenhum texto em degradê some'}`);
     },
 
-    /* ── Fonte do título: baixada uma vez só? ── */
-    async fonteDoTitulo() {
+    /* ── Letra da página: carregou nos pesos que o texto à vista usa? ──
+       O navegador só baixa o arquivo de um peso quando algum texto pede esse
+       peso: perguntar por um peso que a página não usa (o 600, por exemplo)
+       dá "não carregou" sem ser defeito. E os arquivos do Google Fonts não
+       aparecem na lista de recursos da página: conta-se a letra carregada. */
+    async letra() {
       await pronto();
       await document.fonts.ready;
       await esperar(800);
-      // A Playfair Display vem do Google Fonts: um arquivo para o normal e um para o itálico
-      const lista = performance.getEntriesByType('resource').filter((e) => /playfairdisplay/i.test(e.name));
-      const carregou = document.fonts.check('500 1em "Playfair Display"');
-      return r(lista.length < 1 || lista.length > 2 || !carregou,
-        `Playfair Display ${carregou ? 'carregada' : 'NÃO carregou'}; pedida ${lista.length} vez(es)` +
-        (lista.length ? ' (' + lista.map((e) => `${e.initiatorType}, ${Math.round((e.transferSize || e.encodedBodySize) / 1024)} KB`).join('; ') + ')' : ''));
+      const pesos = [...new Set(comTexto().map((el) => getComputedStyle(el).fontWeight))].sort();
+      const faltam = pesos.filter((p) => !document.fonts.check(`${p} 1em Montserrat`));
+      const usada = /Montserrat/.test(getComputedStyle(document.body).fontFamily);
+      const carregadas = [...document.fonts].filter((f) => /Montserrat/.test(f.family) && f.status === 'loaded');
+      const pesosCarregados = [...new Set(carregadas.map((f) => f.weight))].sort();
+      return r(faltam.length || !usada || !carregadas.length,
+        `texto à vista nos pesos ${pesos.join(', ')}; ` +
+        (faltam.length ? `Montserrat NÃO carregou nos pesos ${faltam.join(', ')}` : 'Montserrat carregada em todos eles') +
+        `; ${carregadas.length} arquivo(s) de letra carregado(s)${pesosCarregados.length ? ' (pesos ' + pesosCarregados.join(', ') + ')' : ''}` +
+        (usada ? '' : '; o corpo da página NÃO pede a Montserrat'));
     },
 
     /* ── Peso da página (nota, não defeito) ── */
@@ -337,81 +407,52 @@
         `maiores: ${maiores.join(', ')}; página pronta em ${Math.round(nav.domContentLoadedEventEnd)} ms`);
     },
 
-    /* ── Moldura dos Benefícios com "reduzir movimento" ── */
-    async molduraParada() {
-      await pronto();
-      const moldura = $('.quadro');
-      const painel = $('.quadro__painel');
-      scrollTo(0, topo(moldura) - innerHeight * 0.3);
-      await esperar(500);
-      const item = $$('.beneficios__abrir')[2];
-      item.click();
-      await esperar(150);
-      const abriu = !painel.hidden && moldura.classList.contains('aberto') && !$('.quadro__icone').style.transform &&
-        document.activeElement === painel;
-      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-      await esperar(150);
-      const fechou = painel.hidden && !moldura.classList.contains('aberto') && !moldura.classList.contains('fechando') &&
-        document.activeElement === item;
-      return r(!abriu || !fechou,
-        `com "reduzir movimento": abriu direto, com o ícone no lugar e o foco no painel: ${abriu ? 'sim' : 'NÃO'}; ` +
-        `Esc fechou direto e devolveu o foco ao item: ${fechou ? 'sim' : 'NÃO'}`);
-    },
-
-    /* ── Esc com um benefício aberto e a leitura em outro lugar ── */
-    async escLonge() {
-      await pronto();
-      const moldura = $('.quadro');
-      await rolarAte(topo(moldura) - innerHeight * 0.3);
-      await esperar(1200);
-      $$('.beneficios__abrir')[1].click();
-      await esperar(1600);
-      await rolarAte(topo($('#solucao')) - alturaHeader());
-      await esperar(900);
-      const y0 = scrollY;
-      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-      await esperar(1800);
-      const pulo = Math.round(scrollY - y0);
-      return r(Math.abs(pulo) > 100,
-        `com um benefício aberto e a leitura de volta na Solução, o Esc ` +
-        (Math.abs(pulo) > 100 ? `levou a página ${Math.abs(pulo)} px para ${pulo > 0 ? 'baixo' : 'cima'}, até os Benefícios` : 'fechou o painel sem mexer na rolagem'));
-    },
-
-    /* ── Impressão (o casos.ps1 liga a mídia "print" antes) ── */
+    /* ── Impressão (o casos.ps1 liga a mídia "print" antes) ──
+       O papel sai sem os fundos: texto claro e texto pintado com degradê somem.
+       E o papel não rola: tudo tem de estar à vista, desenhado e aberto. */
     impressao() {
       const raiz = document.documentElement;
-      const corpo = getComputedStyle(document.body);
-      const textoClaro = luminancia(cor(corpo.color)) > 0.6;
-      const hero = parseFloat(getComputedStyle($('.hero__inner')).opacity);
-      const escondidos = $$('[data-revelar]').filter((el) => parseFloat(getComputedStyle(el).opacity) < 0.99).length;
-      const semTraco = $$('.traco').filter((svg) =>
-        [...svg.querySelectorAll('path, circle, rect')].some((t) => Math.abs(parseFloat(getComputedStyle(t).strokeDashoffset)) > 0.01)).length;
-      // Os desenhos do case pelo que está de fato desenhado, e não pela classe
-      const aneis = $$('.arte__valor').filter((c) => parseFloat(getComputedStyle(c).strokeDashoffset) > 99.9).length +
-        $$('.arte__barra--depois').filter((b) => !['none', '1'].includes(getComputedStyle(b).scale)).length;
-      const contorno = Math.abs(parseFloat(getComputedStyle($('.quadro__borda rect')).strokeDashoffset)) > 0.01;
+      const textos = comTexto().filter((el) => !el.closest('[aria-hidden="true"]'));
+      // Fora o botão roxo, que leva o fundo junto para o papel (print-color-adjust)
+      const claros = textos.filter((el) => !el.closest('.btn--primary') &&
+        luminancia(sobre(cor(getComputedStyle(el).color), BRANCO)) > 0.6).map(nome);
+      const pintados = textos.filter((el) => getComputedStyle(el).webkitTextFillColor === 'rgba(0, 0, 0, 0)').map(nome);
+      const doTopo = $$('.hero .tarja, .hero .titulo__linha, .hero__sub, .hero__acoes, .hero__prova').filter((el) => opacidade(el) < 0.99).length;
+      const escondidos = $$('[data-revelar]').filter((el) => opacidade(el) < 0.99).length;
+      const fios = $$('.tarja, .numero, .resultado, .agende__passos li').filter((el) => escala(el, '::before') < 0.99).length;
+      const bundles = $$('.tela__bundles li').filter((li) => opacidade(li) < 0.99).length;
+      const controles = ['.nav', '.header__acoes', '.tema', '.topo', '.bundle', '.fundo-particulas'].filter((s) => exibido($(s)));
       const cabecalho = getComputedStyle($('.header')).position;
-      const iconesPequenos = $$('.beneficios__icone').filter((i) => !['none', '1'].includes(getComputedStyle(i).scale)).length;
-      const linha = $('.trilho__linha').getBoundingClientRect().height;
-      const passos = $$('.trilho li');
-      const curso = passos.length > 1
-        ? passos[passos.length - 1].getBoundingClientRect().top - passos[0].getBoundingClientRect().top : 0;
-      const passosApagados = passos.filter((li) => luminancia(cor(getComputedStyle(li, '::before').backgroundColor)) > 0.6).length;
-      const rotulos = $$('.rotulo').filter((el) => getComputedStyle(el, '::before').transform !== 'none').length;
+      const cenas = ['.hero', '.case', '.agende__cartao'].filter((s) => cor(getComputedStyle($(s)).backgroundColor)[3] > 0);
+      const fechadas = $$('.pergunta').filter((p) => respostaAVista(p) < 20).length;
+      const lidos = numerosDoCase();
+      const numeros = lidos.map((l) => l.visivel).join(', ');
+      const contando = lidos.filter((l) => l.visivel !== l.final);
       const partes = [];
-      if (textoClaro) partes.push(`o texto continua claro (${corpo.color}), feito para fundo escuro`);
-      if (hero < 0.99) partes.push(`o título do começo sai com ${fmt(hero * 100, 0)}% de opacidade (apagado pela rolagem)`);
+      if (claros.length) partes.push(`${claros.length} texto(s) claro(s), feitos para fundo escuro: ${claros.slice(0, 3).join(', ')}`);
+      if (pintados.length) partes.push(`${pintados.length} texto(s) em degradê, que somem sem os fundos: ${pintados.slice(0, 3).join(', ')}`);
+      if (doTopo) partes.push(`${doTopo} blocos do topo apagados`);
       if (escondidos) partes.push(`${escondidos} blocos invisíveis`);
-      if (semTraco) partes.push(`${semTraco} ícones sem o desenho (ainda não tinham aparecido na tela)`);
-      if (aneis) partes.push(`${aneis} desenhos do case vazios`);
-      if (contorno) partes.push('a moldura dos Benefícios sem contorno');
-      if (iconesPequenos) partes.push(`${iconesPequenos} ícones dos Benefícios encolhidos`);
-      if (linha < curso * 0.9) partes.push(`a linha do trilho com ${fmt(linha, 0)} px de ${fmt(curso, 0)}`);
-      if (passosApagados) partes.push(`${passosApagados} passos do trilho apagados`);
-      if (rotulos) partes.push(`${rotulos} rótulos de seção sem o traço`);
+      if (fios) partes.push(`${fios} fios e losangos por desenhar`);
+      if (bundles) partes.push(`${bundles} bundles da tela do catálogo apagados`);
+      if (controles.length) partes.push(`controles e enfeites de tela no papel: ${controles.join(', ')}`);
+      if (cabecalho !== 'static') partes.push(`o cabeçalho continua preso ("${cabecalho}")`);
+      if (cenas.length) partes.push(`cena com fundo escuro no papel: ${cenas.join(', ')}`);
+      if (fechadas) partes.push(`${fechadas} dúvidas saem sem a resposta`);
+      if (contando.length) partes.push(`números do case no meio da contagem: ${contando.map((l) => `${l.visivel} em vez de ${l.final}`).join(', ')}`);
       return r(partes.length,
-        `tema ${raiz.dataset.tema}, rolagem em ${Math.round(scrollY)} px, cabeçalho "${cabecalho}": ` +
-        (partes.length ? partes.join('; ') : `tudo sai desenhado e com texto escuro; linha do trilho com ${fmt(linha, 0)} px de ${fmt(curso, 0)}`));
+        `tema ${raiz.dataset.tema}, rolagem em ${Math.round(scrollY)} px: ` +
+        (partes.length ? partes.join('; ') : `${textos.length} textos, todos escuros e sem degradê; nada escondido; as ${$$('.pergunta').length} dúvidas com a resposta à vista; números ${numeros}; só o logo no cabeçalho`));
+    },
+
+    /* ── Impressão no meio da contagem (o casos.ps1 espera a contagem começar
+       e liga a mídia "print"): o papel não espera, sai o número que estiver na tela ── */
+    numerosNoPapel() {
+      const lidos = numerosDoCase();
+      const errados = lidos.filter((l) => l.visivel !== l.final);
+      return r(errados.length, errados.length
+        ? `o papel sai com o número pela metade: ${errados.map((l) => `${l.visivel} em vez de ${l.final}`).join(', ')}`
+        : `os números saem no valor final (${lidos.map((l) => l.visivel).join(', ')})`);
     },
 
     /* ── Custo da rolagem: quadros longos enquanto a página desce ── */
