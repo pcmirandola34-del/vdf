@@ -34,8 +34,16 @@ que essa chamada prometeu.
 | Principais dúvidas | `#duvidas` | Oito perguntas de primeira impressão, que abrem e fecham |
 | Agende | `#agendar` | Cartão no modelo do fim da home da Homio, com o botão para a agenda oficial |
 
-O subtítulo do topo é uma frase só, com as três partes que o usuário pediu,
-nesta ordem:
+**Atualização de 15/12/2026:** o usuário pediu para testar outro texto no topo
+("para ver se vai ficar bom"): o título "Esteja à frente das próximas decisões de
+compra dos seus clientes." e o subtítulo "Conecte informações sobre seus
+compradores, histórico de negociações e processos comerciais para fortalecer
+sua posição como fornecedor e expandir sua atuação no mercado com mais controle
+e previsibilidade." É o que está na página. Ele não diz mais o que é o
+produto; o texto de 14/12, abaixo, continua no commit `3e92cf9`.
+
+O subtítulo do topo de 14/12 era uma frase só, com as três partes que o usuário
+pediu, nesta ordem:
 
 > O Homio Stones é o catálogo online do seu estoque: você deixa de perder
 > venda por planilha desatualizada e resposta atrasada, porque a gente lê o

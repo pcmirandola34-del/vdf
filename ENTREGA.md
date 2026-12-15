@@ -72,7 +72,7 @@ número no formato brasileiro) e `data-tema-alternar`.
 |---|---|
 | Uma página só, seções em âncoras; rodapé só com o caminho de volta à Homio | É uma extensão do site da Homio |
 | A ordem das seções é a do rascunho de 14/12: topo, resultados, case, dúvidas, agendar | Pedido do usuário |
-| O subtítulo do topo é uma frase só: o que é, como resolve e como a gente faz | Pedido do usuário |
+| O topo desde 15/12 leva o texto de teste pedido pelo usuário ("Esteja à frente das próximas decisões de compra dos seus clientes."); o de 14/12, que dizia numa frase o que é, como resolve e como a gente faz, está no commit `3e92cf9` | Teste pedido em 15/12 ("para ver se vai ficar bom"); falta aprovar (TAREFAS 1.1) |
 | Títulos curtos, sem travessão | [decisão](decisoes/texto-curto.md) |
 | Nada inventado: cada promessa e número tem fonte | Textos do site da Homio e catálogo público da Stonera |
 | Topo, case e cartão de agendar são escuros nos dois temas; o resto segue o navegador | Desenho do site da Homio |
