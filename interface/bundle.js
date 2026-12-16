@@ -16,8 +16,8 @@
   'use strict';
 
   const H = window.Homio;
-  const hero = document.querySelector('.hero');
-  const pilha = document.querySelector('.bundle__pilha');
+  const hero = H.achar('.hero');
+  const pilha = H.achar('.bundle__pilha');
   if (!hero || !pilha || !H.mola || !H.midia.comMouse.matches) return;
 
   const mola = (variavel) => H.mola({
@@ -29,15 +29,15 @@
   const molaX = mola('--bx');
   const molaY = mola('--by');
 
-  hero.addEventListener('pointermove', (e) => {
-    // Abaixo do menu compacto o bundle não aparece (css/style.css)
-    if (e.pointerType !== 'mouse' || H.midia.reduzir.matches || H.midia.menuCompacto.matches) return;
+  H.escutar(hero, 'pointermove', (e) => {
+    // Em tela estreita o bundle não aparece (css/style.css)
+    if (e.pointerType !== 'mouse' || H.midia.reduzir.matches || H.midia.estreita.matches) return;
     const r = hero.getBoundingClientRect();
     molaX.ir(H.limitar((e.clientX - r.left) / r.width - 0.5, -0.5, 0.5));
     molaY.ir(H.limitar((e.clientY - r.top) / r.height - 0.5, -0.5, 0.5));
   });
 
-  hero.addEventListener('pointerleave', () => {
+  H.escutar(hero, 'pointerleave', () => {
     molaX.ir(0);
     molaY.ir(0);
   });

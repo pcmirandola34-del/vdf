@@ -271,7 +271,7 @@ try {
         Foto (Join-Path $saida "$tema-$l-0-topo.png")
         $n = 1
         foreach ($secao in 'plataforma', 'resultados', 'case', 'duvidas', 'agendar') {
-          Rodar "const el = document.getElementById('$secao'); scrollTo(0, el.getBoundingClientRect().top + scrollY - document.querySelector('.header').offsetHeight + 1);"
+          Rodar "const el = document.getElementById('$secao'); scrollTo(0, el.getBoundingClientRect().top + scrollY - parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--cabecalho')) + 1);"
           Start-Sleep -Milliseconds 1500
           Foto (Join-Path $saida "$tema-$l-$n-$secao.png")
           $n++

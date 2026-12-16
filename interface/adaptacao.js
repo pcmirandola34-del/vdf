@@ -1,7 +1,7 @@
 // Homio Stones — sistema de interface: adaptação ao tamanho da janela
 //
 // Ao arrastar a borda da janela, maximizar ou girar o celular, o conteúdo se
-// reorganiza: colunas viram linhas, títulos ganham linhas, o menu vira botão.
+// reorganiza: colunas viram linhas, títulos ganham linhas, o índice se solta.
 // Sem cuidado, isso dá trancos: a página "pula" para outra seção (o navegador
 // guarda o número da rolagem, não o trecho que você estava lendo) e os blocos
 // trocam de lugar de uma vez. Este arquivo cuida de três coisas:
@@ -13,22 +13,24 @@
 //      coluna, título que ganhou uma linha), ele sai de onde estava e desliza
 //      até o lugar novo (técnica FLIP), em vez de pular. O que muda aos poucos
 //      (a largura acompanhando o mouse) segue a janela sem atraso.
-//   3. Troca de modo. Quando o menu vira botão, o botão entra girando; quando
-//      volta a ser barra, as abas entram uma a uma.
+//   3. O índice. Em tela larga ele acompanha a rolagem; em tela estreita fica
+//      parado onde nasceu. Cruzando de uma para a outra no meio da página, ele
+//      aparece e some com suavidade, em vez de surgir e sumir de uma vez.
 //
 // Quem acompanha: todo [data-revelar] e todo [data-adaptar]. Um bloco dentro de
 // outro que acompanha é medido em relação a ele: desliza junto com o pai e só
-// se mexe sozinho se mudar de lugar dentro dele. [data-adaptar="moldura"] não
-// se mexe; só serve de referência para os de dentro (ex.: a barra do cabeçalho).
+// se mexe sozinho se mudar de lugar dentro dele.
 //
-// Enquanto a janela muda de tamanho, o <html> fica com a classe "redimensionando".
+// Enquanto a janela muda de tamanho, a raiz (aqui, o <html>) fica com a classe
+// "redimensionando".
 
 (() => {
   'use strict';
 
   const H = window.Homio;
-  const raiz = document.documentElement;
-  const header = document.querySelector('.header');
+  const pagina = document.documentElement;
+  const conteudo = H.achar('main');
+  const indice = H.achar('.indice');
   const reduzir = H.midia.reduzir;
 
   const CFG = {
@@ -44,7 +46,7 @@
   // Onde a âncora da leitura pode cair: de preferência um bloco de conteúdo;
   // se a altura dos olhos estiver num vão, serve a seção inteira.
   const BLOCOS = [
-    'h1, h2, h3, p, li, dt, dd, blockquote, figure, [data-revelar], [data-adaptar]:not([data-adaptar="moldura"])',
+    'h1, h2, h3, p, li, dt, dd, blockquote, figure, [data-revelar], [data-adaptar]',
     'section, main',
   ];
 
@@ -71,22 +73,18 @@
     return false;
   }
 
-  function linhaDeLeitura() {
-    const topo = header ? header.offsetHeight : 0;
-    return topo + (window.innerHeight - topo) * CFG.linha;
-  }
+  const linhaDeLeitura = () => H.fixo() + (window.innerHeight - H.fixo()) * CFG.linha;
 
-  const maximoDaRolagem = () => Math.max(0, raiz.scrollHeight - window.innerHeight);
+  const maximoDaRolagem = () => Math.max(0, pagina.scrollHeight - window.innerHeight);
 
   /* ── Quem acompanha ──────────────────────────────────────────────── */
 
   const itens = []; // em ordem do documento: o pai sempre vem antes dos filhos
   {
     const porElemento = new Map();
-    document.querySelectorAll('[data-revelar], [data-adaptar]').forEach((el) => {
+    H.acharTodos('[data-revelar], [data-adaptar]').forEach((el) => {
       const item = {
         el,
-        moldura: el.dataset.adaptar === 'moldura',
         pai: null,        // item que o contém (referência de posição)
         container: null,  // sem pai: o .container serve de referência na horizontal
         antes: null,      // medidas do quadro anterior
@@ -126,14 +124,14 @@
       } else {
         let c = containers.get(item.container);
         if (!c) {
-          c = item.container ? noDocumento(item.container) : { x: 0, l: raiz.clientWidth };
+          c = item.container ? noDocumento(item.container) : { x: 0, l: pagina.clientWidth };
           containers.set(item.container, c);
         }
         m.fx = c.x;
         m.fl = c.l || 1;
         m.fy = pontoY;
         // Preso na tela (position: sticky): não tem lugar fixo na página, não desliza
-        m.preso = !item.moldura && estaPreso(el);
+        m.preso = estaPreso(el);
       }
       item.agora = m;
     }
@@ -157,7 +155,7 @@
 
   function pontoDaAncora() {
     if (!ancora || ancora.tipo === 'topo') return 0;
-    if (ancora.tipo === 'fim') return raiz.scrollHeight;
+    if (ancora.tipo === 'fim') return pagina.scrollHeight;
     if (!ancora.el.isConnected || !exibido(ancora.el)) return null;
     const m = noDocumento(ancora.el);
     return m.y + (ancora.distancia !== undefined ? ancora.distancia : ancora.proporcao * m.a);
@@ -193,7 +191,7 @@
   // abaixo. Só sem nenhum bloco por perto vale a seção inteira.
   function acharBloco(rolagem) {
     const linha = linhaDeLeitura();
-    const topoUtil = header ? header.offsetHeight : 0;
+    const topoUtil = H.fixo();
     let secao = null;
     for (const dy of [0, 28, -28, 56, -56, 100, -100]) {
       const y = linha + dy;
@@ -205,7 +203,8 @@
       for (const fracao of [0.3, 0.5, 0.7]) {
         const x = window.innerWidth * fracao;
         const tocado = document.elementFromPoint(x, y);
-        if (!tocado || (header && header.contains(tocado))) continue;
+        // Só vale o conteúdo: nem o cabeçalho, nem o índice, nem um aviso por cima
+        if (!tocado || !conteudo.contains(tocado) || (indice && indice.contains(tocado))) continue;
         let bloco = tocado.closest(BLOCOS[0]);
         if (bloco && !estaPreso(bloco)) {
           for (let filho, n = 0; n < 3 && (filho = filhoMaisPerto(bloco, x, y, rolagem)); n++) bloco = filho;
@@ -255,7 +254,7 @@
     else if (ancora.tipo === 'fim') alvo = maximoDaRolagem();
     else alvo = ponto - linhaDeLeitura();
     alvo = H.limitar(Math.round(alvo), 0, maximoDaRolagem());
-    if (Math.abs(alvo - window.scrollY) >= 1) window.scrollTo(0, alvo);
+    if (Math.abs(alvo - window.scrollY) >= 1) H.rolarPara(alvo);
     return ponto;
   }
 
@@ -317,7 +316,6 @@
     const alturaTela = window.innerHeight;
 
     for (const item of itens) {
-      if (item.moldura) continue;
       const a = item.antes;
       const b = item.agora;
       if (!b) {
@@ -384,7 +382,7 @@
 
   function terminarGesto() {
     gesto = 0;
-    raiz.classList.remove('redimensionando');
+    H.raiz.classList.remove('redimensionando');
     H.quadro.pedir();
   }
 
@@ -403,15 +401,15 @@
       return;
     }
 
-    raiz.classList.add('redimensionando');
-    clearTimeout(gesto);
-    gesto = setTimeout(terminarGesto, CFG.fimDoGesto);
+    H.raiz.classList.add('redimensionando');
+    H.desistir(gesto);
+    gesto = H.depois(terminarGesto, CFG.fimDoGesto);
     ajustar();
   }
 
-  window.addEventListener('resize', aoRedimensionar);
+  H.escutar(window, 'resize', aoRedimensionar);
 
-  window.addEventListener('scroll', () => {
+  H.escutar(window, 'scroll', () => {
     if (!gesto) rolagemDoVisitante = performance.now();
   }, { passive: true });
 
@@ -423,62 +421,63 @@
   H.quadro.registrar({
     ler: () => {
       if (gesto) return;
-      clearTimeout(capturaAtrasada);
+      H.desistir(capturaAtrasada);
       if (performance.now() - ultimaCaptura >= CFG.intervaloDaAncora) {
         ultimaCaptura = performance.now();
         capturar();
       } else {
-        capturaAtrasada = setTimeout(H.quadro.pedir, CFG.intervaloDaAncora);
+        capturaAtrasada = H.depois(H.quadro.pedir, CFG.intervaloDaAncora);
       }
     },
   });
 
-  /* ── 3. Troca de modo do cabeçalho ───────────────────────────────── */
+  /* ── 3. O índice ─────────────────────────────────────────────────── */
 
-  const botaoMenu = document.querySelector('.menu-toggle');
-  const menu = document.getElementById('menu');
-
-  // Imprimir também troca o modo: o navegador monta a folha na largura do
-  // papel e desfaz em seguida. No papel nada entra girando (sairia invisível,
-  // no primeiro quadro da animação), e na volta as abas já estavam na tela.
+  // Imprimir também muda a largura: o navegador monta a folha no tamanho do papel
+  // e desfaz em seguida. Na volta o índice já estava na tela: não entra de novo.
   const papel = window.matchMedia('print');
   let imprimindo = false;
   let fimDaImpressao = -Infinity;
-  window.addEventListener('beforeprint', () => { imprimindo = true; });
-  window.addEventListener('afterprint', () => { imprimindo = false; fimDaImpressao = performance.now(); });
+  H.escutar(window, 'beforeprint', () => { imprimindo = true; });
+  H.escutar(window, 'afterprint', () => { imprimindo = false; fimDaImpressao = performance.now(); });
   const naImpressao = () => imprimindo || papel.matches || performance.now() - fimDaImpressao < 400;
 
-  H.midia.menuCompacto.addEventListener('change', (e) => {
-    if (reduzir.matches || document.hidden || naImpressao()) return;
-    if (e.matches) {
-      // Virou menu: o botão entra girando e crescendo
-      if (botaoMenu) {
-        botaoMenu.animate(
-          [{ opacity: 0, transform: 'scale(0.4) rotate(-120deg)' }, { opacity: 1, transform: 'none' }],
-          { duration: 650, easing: H.curva.mola }
-        );
+  // Com a virada do topo ainda à vista, o índice está no mesmo lugar nos dois
+  // modos; na agenda, ele está recolhido (cena.js): não há o que animar
+  const foraDoLugar = () => {
+    if (indice.classList.contains('recolhido')) return false;
+    const virada = indice.previousElementSibling.getBoundingClientRect().bottom;
+    return virada < H.fixo() + indice.offsetHeight;
+  };
+
+  if (indice) {
+    H.escutar(H.midia.indicePreso, 'change', (e) => {
+      indice.classList.remove('saindo');
+      if (reduzir.matches || document.hidden || naImpressao() || !foraDoLugar()) return;
+      const cima = { opacity: 0, transform: 'translateY(-12px)' };
+      const lugar = { opacity: 1, transform: 'none' };
+      if (e.matches) {
+        indice.animate([cima, lugar], { duration: 560, easing: H.curva.saida });
+        return;
       }
-    } else if (menu) {
-      // Voltou a ser barra: as abas e o botão de contato entram um a um
-      // (o traço da aba atual espera a aba dele: ver navegacao.js)
-      [...menu.children]
-        .filter((el) => !el.classList.contains('nav__indicador'))
-        .forEach((el, i) => {
-          el.animate(
-            [{ opacity: 0, transform: 'translateY(-10px)' }, { opacity: 1, transform: 'none' }],
-            { duration: 560, delay: i * 50, easing: H.curva.saida, fill: 'backwards' }
-          );
-        });
-    }
-  });
+      // A classe o segura preso na tela só até ele terminar de sumir
+      indice.classList.add('saindo');
+      indice.animate([lugar, cima], { duration: 260, easing: H.curva.suave })
+        .onfinish = () => indice.classList.remove('saindo');
+    });
+  }
 
   /* ── Começo ──────────────────────────────────────────────────────── */
 
   capturar(true);
-  window.addEventListener('load', () => { if (!gesto) capturar(true); });
-  if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(() => { if (!gesto) capturar(true); });
-  }
+  H.escutar(window, 'load', () => { if (!gesto) capturar(true); });
+  H.comFontes(() => { if (!gesto) capturar(true); });
+
+  H.aoSair(() => {
+    itens.forEach(pararVoo);
+    H.raiz.classList.remove('redimensionando');
+    if (indice) indice.classList.remove('saindo');
+  });
 
   // Para testes e depuração no console
   H.adaptacao = {

@@ -18,3 +18,6 @@
 # Material de referência (um vídeo de 12 MB) e a identidade visual (720 MB, fora do git)
 /referencias/
 /assets/Homio - Nova Id Visual/
+
+# O pacote da landing para o site da Homio (React): vai para lá, não para esta página
+/site-novo/

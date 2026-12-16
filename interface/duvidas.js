@@ -17,7 +17,7 @@
 
   const H = window.Homio;
 
-  document.querySelectorAll('.pergunta').forEach((caixa) => {
+  H.acharTodos('.pergunta').forEach((caixa) => {
     const pergunta = caixa.querySelector('summary');
     const resposta = caixa.querySelector('.pergunta__resposta');
     if (!pergunta || !resposta) return;
@@ -57,7 +57,7 @@
       aoMudar: (f) => (f === (aberta ? 1 : 0) ? assentar() : pintar(f)),
     });
 
-    pergunta.addEventListener('click', (e) => {
+    H.escutar(pergunta, 'click', (e) => {
       e.preventDefault();
       aberta = !aberta;
       caixa.classList.toggle('fechando', !aberta);
@@ -68,11 +68,13 @@
     });
 
     // Abriu ou fechou sem clique (a busca da página, por exemplo)
-    caixa.addEventListener('toggle', () => {
+    H.escutar(caixa, 'toggle', () => {
       if (caixa.open === aberta || caixa.classList.contains('fechando')) return;
       aberta = caixa.open;
       mola.saltar(aberta ? 1 : 0);
       assentar();
     });
+
+    H.aoSair(assentar);
   });
 })();

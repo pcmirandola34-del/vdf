@@ -131,7 +131,7 @@ async function medir(page) {
       for (const id of SECOES) {
         await page.evaluate((id) => {
           const el = document.getElementById(id);
-          const h = document.querySelector('.header').offsetHeight;
+          const h = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--cabecalho')); // até onde vai o cabeçalho
           window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - h);
         }, id);
         await dormir(1800);
@@ -142,13 +142,12 @@ async function medir(page) {
       await dormir(900);
       await page.screenshot({ path: path.join(SAIDA, `${nome}-${SECOES.length + 1}-fim.png`) });
       const medidas = await medir(page);
-      // Menu do celular: por cima do topo escuro e por cima de uma seção clara
-      // (o cabeçalho troca de cor conforme o que está atrás dele)
-      if (largura <= 960) {
+      // O painel do cabeçalho no celular (a prévia do da Homio): no alto da página e já rolada
+      if (largura < 1024) {
         for (const [y, sufixo] of [[0, 'menu-no-topo'], [900, 'menu']]) {
           await page.evaluate((y) => window.scrollTo(0, y), y);
           await dormir(700);
-          await page.click('.menu-toggle');
+          await page.click('.cabecalho__abrir');
           await dormir(900);
           await page.screenshot({ path: path.join(SAIDA, `${nome}-${SECOES.length + 2}-${sufixo}.png`) });
           await page.keyboard.press('Escape');

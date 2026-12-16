@@ -25,7 +25,7 @@
 # O relatório sai no terminal e em .tmp/varrer/casos.txt; o PDF da impressão,
 # as fotos das folhas dele e a foto sem JavaScript, em .tmp/varrer/. Sai com código 1 se houver defeito.
 # O que roda dentro da página está em casos.js, nesta pasta: são os casos da
-# landing de 14/12/2026 (topo, resultados, case, dúvidas e agendar).
+# landing de 16/12/2026 (topo, plataforma, resultados, case, dúvidas e agendar).
 
 param(
   [string]$So,
@@ -251,30 +251,32 @@ function FolhasDoPdf([string]$arquivo, [string]$prefixo) {
 $casos = [ordered]@{}
 function Caso([string]$chave, [string]$oQue, [scriptblock]$corpo) { $casos[$chave] = @{ oQue = $oQue; corpo = $corpo } }
 
-Caso 'menu-teclado' 'Menu compacto pelo teclado: abrir com Enter e seguir com Tab' {
+Caso 'menu-teclado' 'Menu do cabeçalho pelo teclado: abrir com Enter, seguir com Tab, fechar com Esc' {
   Novo 900 800 $false
   if (-not $a.Js('__casos.focarMenu()')) { Resultado 'claro, 900 px' @{ defeito = $true; detalhe = 'o botão do menu não recebeu o foco' }; return }
   $a.Tecla('Enter'); Start-Sleep -Milliseconds 800
   $a.Tecla('Tab'); Start-Sleep -Milliseconds 200
   Resultado 'claro, 900 px' ($a.Js('__casos.menuTeclado()'))
-  # Seguindo com o Tab até sair do cabeçalho: o menu não pode ficar aberto para trás
-  $vezes = 0
-  while ($vezes -lt 12 -and $a.Js('__casos.focoNoCabecalho()')) { $a.Tecla('Tab'); $vezes++ }
+  # Dando voltas com o Tab: o foco não pode parar na página, que está atrás do painel
+  $vezes = 16
+  for ($n = 0; $n -lt $vezes; $n++) { $a.Tecla('Tab') }
   Start-Sleep -Milliseconds 300
-  Resultado 'claro, 900 px, saindo' ($a.Js("__casos.menuAoSair($vezes)"))
+  Resultado 'claro, 900 px, voltas' ($a.Js("__casos.menuDepoisDosTabs($vezes)"))
+  $a.Tecla('Esc'); Start-Sleep -Milliseconds 600
+  Resultado 'claro, 900 px, Esc' ($a.Js('__casos.menuDepoisDoEsc()'))
 }
 
-Caso 'menu-deitado' 'Menu com o celular deitado: todos os itens cabem na tela?' {
+Caso 'menu-deitado' 'Menu com o celular deitado: todos os itens ao alcance?' {
   foreach ($tela in @(@(844, 390), @(667, 375), @(568, 320))) {
     Novo $tela[0] $tela[1] $true
     Resultado "claro, $($tela[0]) × $($tela[1])" ($a.Js('__casos.menuDeitado()'))
   }
 }
 
-Caso 'barra-apertada' 'Barra completa de 961 a 1200 px: abas, botão e seletor cabem sem encostar?' {
+Caso 'indice-apertado' 'Índice da página de 961 a 1200 px: o nome e as abas cabem numa linha?' {
   foreach ($largura in 961, 1000, 1100, 1200) {
     Novo $largura 900 $false
-    Resultado "claro, $largura px" ($a.Js('__casos.barraApertada()'))
+    Resultado "claro, $largura px" ($a.Js('__casos.indiceApertado()'))
   }
 }
 
@@ -312,10 +314,11 @@ Caso 'botao-com-mouse' 'Botão roxo com o mouse em cima: o texto continua legív
   foreach ($tema in , 'claro') {
     Novo 1440 900 $false $tema
     $a.Js('__casos.pronto()') | Out-Null
-    $antes = $a.Js("__casos.contrasteDe('.nav .btn')")
-    $m = $a.Js("__casos.meio('.nav .btn')")
+    Start-Sleep -Milliseconds 1600
+    $antes = $a.Js("__casos.contrasteDe('.hero__acoes .btn--primary')")
+    $m = $a.Js("__casos.meio('.hero__acoes .btn--primary')")
     $a.Mouse($m.x, $m.y); Start-Sleep -Milliseconds 700
-    $c = $a.Js("__casos.contrasteDe('.nav .btn')")
+    $c = $a.Js("__casos.contrasteDe('.hero__acoes .btn--primary')")
     $a.Mouse(5, 500)
     Resultado "$tema, 1440 px" @{
       defeito = ([double]$c.taxa -lt [double]$c.minimo)
@@ -449,10 +452,10 @@ Caso 'sem-js' 'Sem JavaScript (ou com script bloqueado): dá para ler e navegar?
       .filter((el) => el.getClientRects().length > 0 && parseFloat(getComputedStyle(el).opacity) < 0.5).length,
     numeros: q('[data-contar]').map((el) => el.textContent.trim()).join(', '),
     abertas: q('.pergunta[open]').length,
-    abas: q('#menu a').filter((a) => aVista(a) && a.getBoundingClientRect().right <= largura + 1 && a.getBoundingClientRect().left >= -1).length,
-    totalDeAbas: q('#menu a').length,
-    botaoMenu: aVista(document.querySelector('.menu-toggle')),
-    cabecalho: getComputedStyle(document.querySelector('.header')).position + ', ' + document.querySelector('.header').offsetHeight + ' px',
+    abas: q('.nav a').filter((a) => aVista(a) && a.getBoundingClientRect().right <= largura + 1 && a.getBoundingClientRect().left >= -1).length,
+    totalDeAbas: q('.nav a').length,
+    botaoMenu: aVista(document.querySelector('.cabecalho__abrir')),
+    cabecalho: getComputedStyle(document.querySelector('.cabecalho')).position + ', ' + document.querySelector('.cabecalho').offsetHeight + ' px',
     paraOLado: document.documentElement.scrollWidth - largura,
   };
 })()
@@ -478,7 +481,7 @@ Caso 'sem-js' 'Sem JavaScript (ou com script bloqueado): dá para ler e navegar?
     if ($e.botaoMenu) { $partes += 'o botão do menu aparece mas não abre nada' }
     Resultado "claro, $($tela[0]) px" @{
       defeito = ($partes.Count -gt 0)
-      detalhe = "classes ""$($e.classes)""; $(if ($partes.Count) { $partes -join '; ' } else { "tudo à vista, com os números do case no valor final; as $($e.totalDeAbas) abas à vista, sem botão de menu nem seletor de tema, nada sobrando; a dúvida abre com o clique" }); cabeçalho $($e.cabecalho) (foto em .tmp/varrer/sem-js-$($tela[0]).png)"
+      detalhe = "classes ""$($e.classes)""; $(if ($partes.Count) { $partes -join '; ' } else { "tudo à vista, com os números do case no valor final; as $($e.totalDeAbas) abas do índice à vista, sem botão de menu que não faria nada; a dúvida abre com o clique" }); cabeçalho $($e.cabecalho) (foto em .tmp/varrer/sem-js-$($tela[0]).png)"
     }
   }
 }

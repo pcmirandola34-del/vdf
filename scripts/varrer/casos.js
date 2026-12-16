@@ -7,8 +7,8 @@
 // que só o navegador de fora consegue: apertar tecla de verdade, deitar a
 // tela, imitar a impressão, voltar pelo histórico, frear o processador.
 //
-// São os casos da landing de 14/12/2026 (topo, resultados, case,
-// dúvidas e agendar).
+// São os casos da landing de 16/12/2026 (topo, plataforma, resultados, case,
+// dúvidas e agendar), com a prévia do cabeçalho da Homio e o índice da página.
 (() => {
   'use strict';
 
@@ -135,89 +135,74 @@
       return { x: Math.round(c.left + c.width / 2), y: Math.round(c.top + c.height / 2) };
     },
 
-    /* ── Menu compacto pelo teclado ──
-       O casos.ps1 põe o foco no botão do menu, aperta Enter e depois Tab. */
+    /* ── Menu do cabeçalho da Homio pelo teclado, em tela estreita ──
+       O casos.ps1 põe o foco no botão do menu, aperta Enter e depois Tab. O painel
+       cobre a tela e o resto da página para: o foco não pode sair dele por trás. */
     async focarMenu() {
       await pronto();
-      const botao = $('.menu-toggle');
+      const botao = $('.cabecalho__abrir');
       botao.focus();
       return document.activeElement === botao;
     },
     menuTeclado() {
-      const nav = $('#menu');
-      const aberto = nav.classList.contains('aberto');
+      const painel = $('.gaveta');
       const el = document.activeElement;
-      const dentro = nav.contains(el);
-      return r(!aberto || !dentro,
-        `Enter no botão ${aberto ? 'abriu o menu' : 'NÃO abriu o menu'}; o Tab seguinte foi para ${nome(el)}, ` +
-        `${dentro ? 'dentro do menu' : 'fora do menu, que ' + (nav.classList.contains('aberto') ? 'continua aberto' : 'fechou')}`);
+      const dentro = painel.contains(el);
+      return r(painel.hidden || !dentro,
+        `Enter no botão ${painel.hidden ? 'NÃO abriu o menu' : 'abriu o menu'}; o Tab seguinte foi para ${nome(el)}, ` +
+        `${dentro ? 'dentro do menu' : 'fora do menu'}`);
+    },
+    // Depois de várias voltas do Tab: o foco está no painel (ou na barra do navegador), nunca na página parada
+    menuDepoisDosTabs(vezes) {
+      const el = document.activeElement;
+      const naPagina = el && el !== document.body && !$('.gaveta').contains(el);
+      return r($('.gaveta').hidden || naPagina,
+        `mais ${vezes} Tab: o foco ${naPagina ? 'FOI PARAR ATRÁS DO PAINEL, em ' + nome(el) : 'continua no painel, em ' + nome(el)}`);
+    },
+    menuDepoisDoEsc() {
+      const el = document.activeElement;
+      const fechado = $('.gaveta').hidden;
+      const solta = !$('main').inert;
+      return r(!fechado || !solta || el !== $('.cabecalho__abrir'),
+        `Esc ${fechado ? 'fechou o menu' : 'NÃO fechou o menu'}, a página ${solta ? 'voltou a responder' : 'CONTINUA PARADA'} e o foco foi para ${nome(el)}`);
     },
 
-    focoNoCabecalho: () => $('.header').contains(document.activeElement),
-    menuAoSair(vezes) {
-      const nav = $('#menu');
-      const fora = !$('.header').contains(document.activeElement);
-      const aberto = nav.classList.contains('aberto');
-      return r(!fora || aberto,
-        `mais ${vezes} Tab: o foco ${fora ? 'saiu do cabeçalho, para ' + nome(document.activeElement) : 'NÃO saiu do cabeçalho'}; ` +
-        `o menu ${aberto ? 'continua ABERTO' : 'fechou'}`);
-    },
-
-    /* ── Menu com a tela baixa (celular deitado) ── */
+    /* ── Menu com a tela baixa (celular deitado): todos os itens ao alcance? ── */
     async menuDeitado() {
       await pronto();
-      const nav = $('#menu');
-      $('.menu-toggle').click();
+      const painel = $('.gaveta');
+      $('.cabecalho__abrir').click();
       await esperar(900);
-      const itens = [...nav.querySelectorAll('a')];
-      const ultimo = itens[itens.length - 1];
-      const fim = ultimo.getBoundingClientRect().bottom;
-      const cortados = itens.filter((a) => a.getBoundingClientRect().bottom > innerHeight).map((a) => a.textContent.trim());
-      // Dá para rolar até ele? O menu é preso ao cabeçalho: rola a página e mede de novo
-      scrollTo(0, 500);
+      const itens = [...painel.querySelectorAll('a, button')].filter(exibido);
+      const fora = itens.filter((a) => a.getBoundingClientRect().bottom > innerHeight + 1).map((a) => (a.getAttribute('aria-label') || a.textContent).trim());
+      // O que passa da tela se alcança rolando o painel por dentro?
+      const semAlcance = itens.filter((a) => { a.scrollIntoView({ block: 'nearest' }); const c = a.getBoundingClientRect(); return c.bottom > innerHeight + 1 || c.top < -1; }).map((a) => (a.getAttribute('aria-label') || a.textContent).trim());
+      const parada = scrollY;
+      $('.gaveta__fechar').click();
       await esperar(500);
-      const fimDepois = ultimo.getBoundingClientRect().bottom;
-      const aindaAberto = nav.classList.contains('aberto');
-      scrollTo(0, 0);
-      await esperar(200);
-      // E rolando o próprio menu? Se ele rola por dentro, o último item chega à tela
-      nav.scrollTop = nav.scrollHeight;
-      await esperar(300);
-      const fimNoMenu = ultimo.getBoundingClientRect().bottom;
-      const rolouPorDentro = nav.scrollTop > 0;
-      const alcanca = fimNoMenu <= innerHeight + 1;
-      nav.scrollTop = 0;
-      $('.menu-toggle').click();
-      const fora = Math.round(fim - innerHeight);
-      return r(fora > 0 && !alcanca,
-        `tela de ${innerWidth} × ${innerHeight} px: o último item ("${ultimo.textContent.trim()}") termina em ${Math.round(fim)} px` +
-        (fora > 0
-          ? `, ${fora} px abaixo da tela (fora dela: ${cortados.join(', ')}); rolando a página 500 px ele continua em ${Math.round(fimDepois)} px` +
-            `${aindaAberto ? '' : ' (o menu fechou)'}; ` +
-            (alcanca
-              ? `rolando o próprio menu, chega a ${Math.round(fimNoMenu)} px, dentro da tela`
-              : `o menu ${rolouPorDentro ? 'rola por dentro, mas o item para em ' + Math.round(fimNoMenu) + ' px' : 'não rola por dentro'}: não há como chegar nele`)
-          : ', dentro da tela'));
+      return r(semAlcance.length || parada !== 0,
+        `tela de ${innerWidth} × ${innerHeight} px: ${itens.length} itens no painel, ${fora.length ? fora.length + ' abaixo da tela ao abrir (' + fora.join(', ') + ')' : 'todos na tela ao abrir'}; ` +
+        (semAlcance.length ? `NÃO há como chegar em: ${semAlcance.join(', ')}` : 'rolando o painel, todos ao alcance') + (parada ? '; a página atrás rolou junto' : ''));
     },
 
-    /* ── Barra completa nas larguras apertadas (961 a 1200 px) ──
-       As abas, o botão e o seletor de tema cabem sem encostar um no outro? */
-    async barraApertada() {
+    /* ── O índice da página nas larguras apertadas (961 a 1200 px) ──
+       O nome e as quatro abas cabem numa linha, dentro da página? */
+    async indiceApertado() {
       await pronto();
       await esperar(1400);
-      const caixa = (s) => $(s).getBoundingClientRect();
-      const logo = caixa('.logo');
-      const nav = caixa('.nav');
-      const acoes = caixa('.header__acoes');
+      scrollTo(0, innerHeight);
+      await esperar(700);
+      const c = $('.indice').getBoundingClientRect();
       const largura = document.documentElement.clientWidth;
-      const folgas = [Math.round(nav.left - logo.right), Math.round(acoes.left - nav.right)];
-      const sobrepoe = folgas.some((f) => f < 0);
-      const passa = acoes.right > largura + 0.5;
+      const nomeDaPagina = $('.indice__nome').getBoundingClientRect();
+      const abas = $$('.nav a').map((a) => a.getBoundingClientRect());
+      const folga = Math.round(abas[0].left - nomeDaPagina.right);
+      const linhasDoIndice = new Set(abas.map((a) => Math.round(a.top))).size;
+      const passa = c.left < -0.5 || c.right > largura + 0.5;
       const linhas = $$('.titulo__linha').map((l) => Math.round(l.getBoundingClientRect().height / parseFloat(getComputedStyle(l).lineHeight)));
-      return r(sobrepoe || passa,
-        `janela de ${largura} px: folga de ${folgas[0]} px entre o logo e as abas e de ${folgas[1]} px entre o botão e o seletor de tema` +
-        `${sobrepoe ? ' (SOBREPÕE)' : ''}; o fim da barra fica em ${Math.round(acoes.right)} px${passa ? ' (PASSA DA JANELA)' : ''}; ` +
-        `título de ${Math.round(parseFloat(getComputedStyle($('.titulo')).fontSize))} px, em ${linhas.join(' + ')} linha(s)`);
+      return r(folga < 0 || passa || linhasDoIndice !== 1,
+        `janela de ${largura} px: índice de ${Math.round(c.left)} a ${Math.round(c.right)} px${passa ? ' (PASSA DA JANELA)' : ''}, ${abas.length} abas em ${linhasDoIndice} linha(s), ` +
+        `folga de ${folga} px entre o nome e as abas${folga < 0 ? ' (SOBREPÕE)' : ''}; título de ${Math.round(parseFloat(getComputedStyle($('.titulo')).fontSize))} px, em ${linhas.join(' + ')} linha(s)`);
     },
 
     /* ── Dúvidas pelo teclado ──
@@ -311,7 +296,7 @@
         return !temImagem && !temBorda && (cor(e.backgroundColor)[3] === 0 || e.backgroundColor === pagina);
       };
       const lista = [
-        ['as três barras do botão do menu', '.menu-toggle span'],
+        ['a moldura do índice da página', '.indice'],
         ['o losango das tarjas', '.tarja', '::before'],
         ['o fio em cima dos passos de agendar', '.agende__passos li', '::before'],
         ['o "+" das dúvidas', '.pergunta summary', '::after'],
@@ -378,8 +363,8 @@
       const doTopo = $$('.hero .tarja, .hero .titulo__linha, .hero__sub, .hero__acoes, .hero__prova').filter((el) => opacidade(el) < 0.99).length;
       const escondidos = $$('[data-revelar]').filter((el) => opacidade(el) < 0.99).length;
       const fios = $$('.tarja, .agende__passos li').filter((el) => escala(el, '::before') < 0.99).length;
-      const controles = ['.nav', '.header__acoes', '.topo', '.bundle'].filter((s) => exibido($(s)));
-      const cabecalho = getComputedStyle($('.header')).position;
+      const controles = ['.indice', '.cabecalho__menu', '.cabecalho__acoes', '.cabecalho__abrir', '.topo', '.bundle'].filter((s) => exibido($(s)));
+      const cabecalho = getComputedStyle($('.cabecalho')).position;
       const cenas = ['.hero', '.case', '.agende__cartao'].filter((s) => cor(getComputedStyle($(s)).backgroundColor)[3] > 0);
       const fechadas = $$('.pergunta').filter((p) => respostaAVista(p) < 20).length;
       const lidos = numerosDoCase();

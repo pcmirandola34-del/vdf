@@ -1,0 +1,49 @@
+# A landing dentro do site da Homio
+
+**16/12/2026.** O usuário pediu para copiar a estrutura de cima do site da Homio,
+porque a landing vai morar dentro dele, e para deixar o código pronto para entrar
+no site oficial. O destino do nosso menu ficou a critério nosso. O repositório do
+site foi só lido: nada foi enviado para lá.
+
+## O menu virou índice
+
+A página passou a ter o menu da Homio em cima. Dois menus iguais brigariam, então
+o nosso virou um **índice da página**: uma barra menor, logo abaixo do topo, só
+com as seções da landing.
+
+- Não repete nada do menu da Homio: sem logo e sem botão de agendar.
+- Fica abaixo dele e nunca por cima.
+- Some no cartão de agendar, onde só importa o botão.
+- No celular fica parado no lugar dele, sem tomar a tela.
+
+## O menu da Homio daqui é só uma prévia
+
+A pasta `cabecalho-homio/` tem uma réplica, para ver a página como ela vai ficar.
+Ela não vai no pacote: no site quem aparece é o menu de verdade.
+
+## Um gerador, e não duas versões à mão
+
+O site é feito em React e a nossa página é HTML puro. Manter as duas à mão daria
+diferença entre elas em poucos dias. O `scripts/site-novo/gerar.cjs` lê a nossa
+página e escreve a pasta `site-novo/arquivos/`. O original continua sendo o
+`index.html`.
+
+## Como a landing não atrapalha o site
+
+| Escolha | Por quê |
+|---|---|
+| Todo o estilo começa com `.homio-stones` | Nenhuma outra página muda |
+| O estilo vai dentro da própria página | Só quem abre a landing baixa, e ela já chega pronta, sem piscar |
+| Medidas em px, e não em rem | O site usa letra base de 14 px; em rem, tudo encolheria |
+| O movimento liga ao entrar e desliga ao sair | No site se troca de página sem recarregar |
+| O brilho do fundo corre num trilho da altura da landing | Solto, ele passava por cima do rodapé |
+| O marcador de FPS não vai no pacote | É ferramenta nossa, temporária |
+
+O endereço é `/stones`, o mesmo da outra versão da landing que existe num ramo do
+site. Só uma das duas pode ficar (TAREFAS 1.5).
+
+## Como conferir
+
+`node scripts/site-novo/gerar.cjs --conferir` diz se o pacote está em dia com a
+página. `node scripts/site-novo/provar.cjs <pasta do site>` abre o site com a
+landing e compara com a nossa página.

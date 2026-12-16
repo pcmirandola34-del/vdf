@@ -17,6 +17,9 @@
 //   foco        link ou botão sem marca visível ao receber o foco do teclado
 //   estrutura   id repetido, link para #seção que não existe, imagem sem alt
 //               ou quebrada, título fora de ordem
+//
+// A prévia do cabeçalho da Homio (cabecalho-homio/) fica fora do contraste e do
+// toque: as cores e as medidas são as do site de verdade, e não se mexe nelas aqui.
 (() => {
   'use strict';
 
@@ -35,6 +38,7 @@
 
   const esperar = (ms) => new Promise((ok) => setTimeout(ok, ms));
   const $$ = (s, raiz = document) => [...raiz.querySelectorAll(s)];
+  const PREVIA = '.cabecalho, .gaveta, .cabecalho__pular';
 
   // Nome curto para achar o elemento no HTML
   function nome(el) {
@@ -87,7 +91,7 @@
   const pintado = (estilo) => estilo.webkitTextFillColor === 'rgba(0, 0, 0, 0)' &&
     (estilo.webkitBackgroundClip === 'text' || estilo.backgroundClip === 'text');
 
-  // Preso à janela (o cabeçalho, o botão de voltar ao topo): o fundo é o que
+  // Preso à janela (o índice, o botão de voltar ao topo): o fundo é o que
   // estiver passando por baixo, e não o que os pais pintam
   function presoEm(el) {
     for (let n = el; n && n.nodeType === 1; n = n.parentElement) {
@@ -115,7 +119,7 @@
     return atras.reverse().concat(deDentro.slice(0, 1), veusDe(preso), deDentro.slice(1));
   }
 
-  // O véu do próprio bloco preso: o cabeçalho clareia (ou escurece) o que passa
+  // O véu do próprio bloco preso, se ele tiver um: clareia (ou escurece) o que passa
   // por baixo com um ::before e um ::after. Entra por cima do que está atrás,
   // com a cor mais cheia dele e a opacidade do momento. O embaçado mistura as
   // cores vizinhas e não dá para calcular: perto do limite, vale olhar a foto.
@@ -212,7 +216,7 @@
     if (document.documentElement.scrollWidth > largura + 1) {
       achar('transbordo', 'página', `rola ${document.documentElement.scrollWidth - largura} px para o lado`);
     }
-    for (const el of $$('main *, .header *, .topo')) {
+    for (const el of $$('main *, .topo, .cabecalho *')) {
       if (!visivel(el) || el.closest('svg')) continue;
       const r = el.getBoundingClientRect();
       if (r.right > largura + 1 || r.left < -1) {
@@ -247,7 +251,7 @@
     for (let no = andador.nextNode(); no; no = andador.nextNode()) {
       const el = no.parentElement;
       if (!no.nodeValue.trim() || vistos.has(el) || !visivel(el)) continue;
-      if (el.closest('script, style, .visualmente-oculto, [aria-hidden="true"]')) continue;
+      if (el.closest('script, style, .visualmente-oculto, [aria-hidden="true"]') || el.closest(PREVIA)) continue;
       vistos.add(el);
       const estilo = getComputedStyle(el);
       // Texto pintado com degradê (os números): as cores são as do degradê dele
@@ -277,7 +281,7 @@
     // Alvos de toque
     if (celular) {
       for (const el of $$('a, button')) {
-        if (!visivel(el)) continue;
+        if (!visivel(el) || el.closest(PREVIA)) continue;
         // Botão cuja área de toque é um ::after que cobre o cartão: vale o cartão
         const cobre = getComputedStyle(el, '::after');
         const area = cobre.content !== 'none' && cobre.position === 'absolute' && el.offsetParent ? el.offsetParent : el;

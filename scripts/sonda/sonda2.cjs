@@ -1,18 +1,17 @@
 // Precisa do Chrome instalado e de `npm install` dentro de scripts/sonda/ (puppeteer-core).
 // Rodar a partir de qualquer pasta: node scripts/sonda/sonda2.cjs
 //
-// Sonda 2 da Homio Stones: situações de uso que a sonda 1 não cobre.
-//   cabecalho     a barra entre 961 e 1200 px: as abas cabem? algo se sobrepõe?
-//   zonas         a cor da barra em cada trecho da página (escura sobre o topo, o
-//                 case e o cartão de agendar; do tema sobre as seções claras)
+// Sonda 2 da Homio Stones: situações de uso que a sonda 1 não cobre. O alto da
+// tela (o cabeçalho da Homio e o índice) tem sonda própria: cabecalho.cjs.
 //   estreito      280 a 320 px com barra de rolagem clássica (desktop) e sem (celular)
 //   sem-js        JavaScript desligado, em 390 e 1440 px
 //   impressao     mídia de impressão sem rolar antes: o que fica por aparecer e o
 //                 texto que sumiria no papel; PDF sem os gráficos de fundo, como
 //                 a pessoa imprime (e um com fundos, para comparar)
 //   ancora        endereços com # malformado, # inexistente e # válido
-//   mouse         mouse em cima de aba, botão roxo, cartão, dúvida, seletor, botão
-//                 de topo e pilha de chapas (a inclinação)
+//   mouse         mouse em cima de aba, botões, pílulas do fecho da Plataforma, ficha,
+//                 dúvida, botão de topo e pilha de chapas (a inclinação); o botão do
+//                 cartão de agendar fica parado, sem ir atrás do mouse
 //   forcado       cores forçadas (alto contraste do Windows)
 //   reduzido      "reduzir movimento": tudo visível de uma vez, nada se mexendo
 //   teclado       abrir e fechar uma dúvida pelo teclado; ordem do Tab
@@ -81,15 +80,13 @@ async function novaPagina(browser, { largura = 1440, altura = 900, tema = 'light
   colher(page, erros);
   await page.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: tema }, ...midias]);
   await page.setViewport({ width: largura, height: altura, deviceScaleFactor: 1, isMobile: celular, hasTouch: celular });
-  // Cada caso começa sem escolha de tema guardada (um caso não contamina o outro)
-  await page.evaluateOnNewDocument(() => { try { localStorage.removeItem('homio-stones:tema'); } catch (e) { /* sem armazenamento */ } });
   return { page, erros };
 }
 
 async function irPara(page, id, espera = 1500) {
   await page.evaluate((id) => {
     const el = document.getElementById(id);
-    const h = document.querySelector('.header').offsetHeight;
+    const h = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--cabecalho')); // até onde vai o cabeçalho
     window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - h);
   }, id);
   await dormir(espera);
@@ -119,83 +116,6 @@ const estadoDaPagina = () => {
 };
 
 const CASOS = {
-  async cabecalho(browser) {
-    for (const largura of [961, 980, 1000, 1024, 1100, 1200]) {
-      const { page, erros } = await novaPagina(browser, { largura });
-      await page.goto(URL, { waitUntil: 'load' }); await esperarPronto(page); await dormir(1600);
-      const m = await page.evaluate(() => {
-        const r = (s) => { const e = document.querySelector(s); const b = e.getBoundingClientRect(); return { l: Math.round(b.left), r: Math.round(b.right), w: Math.round(b.width) }; };
-        const logo = r('.logo'), nav = r('.nav'), acoes = r('.header__acoes'), inner = r('.header__inner');
-        const abas = [...document.querySelectorAll('.nav a')].map((a) => { const b = a.getBoundingClientRect(); return `${a.textContent.trim()}:${Math.round(b.left)}-${Math.round(b.right)}`; });
-        const t = document.querySelector('.titulo');
-        const linhasDoTitulo = [...t.querySelectorAll('.titulo__linha')].map((l) => Math.round(l.getBoundingClientRect().height / parseFloat(getComputedStyle(l).lineHeight)));
-        return { logo, nav, acoes, inner, abas, /* na barra completa a caixa do botão do menu não existe (largura 0) */ sobrepoe: logo.r > nav.l || (acoes.r > 0 && nav.r > acoes.l), passaDaJanela: Math.max(acoes.r, nav.r) > innerWidth, folgaLogoNav: nav.l - logo.r, folgaNavAcoes: acoes.l - nav.r, linhasDoTitulo, fonteDoTitulo: getComputedStyle(t).fontSize };
-      });
-      log(`cabecalho ${largura}px: logo ${m.logo.l}-${m.logo.r} | nav ${m.nav.l}-${m.nav.r} | acoes ${m.acoes.l}-${m.acoes.r} | folgas ${m.folgaLogoNav}/${m.folgaNavAcoes} px ${m.sobrepoe ? 'SOBREPOE' : ''} ${m.passaDaJanela ? 'PASSA DA JANELA' : ''}`);
-      log(`   abas: ${m.abas.join('  ')}`);
-      log(`   título: ${m.fonteDoTitulo}, linhas por frase ${m.linhasDoTitulo.join(' e ')}`);
-      await fotoDaJanela(page, `cabecalho-${largura}.png`, { width: largura, height: 80 });
-      await page.screenshot({ path: path.join(SAIDA, `cabecalho-${largura}-topo.png`) });
-      if (erros.length) log('   erros: ' + erros.join(' | '));
-      await page.close();
-    }
-  },
-
-  // A barra é clara ou escura conforme o que passa por baixo dela
-  async zonas(browser) {
-    for (const [largura, celular] of [[1440, false], [390, true]]) {
-      for (const tema of ['light', 'dark']) {
-        const { page, erros } = await novaPagina(browser, { largura, altura: celular ? 844 : 900, tema, celular });
-        await page.goto(URL, { waitUntil: 'load' }); await esperarPronto(page); await dormir(1600);
-        // Paradas: o alto da página, o começo de cada seção (a barra ainda sobre a
-        // anterior), 120 px depois (a barra já sobre a seção) e o cartão de agendar
-        const paradas = await page.evaluate((ids) => {
-          const h = document.querySelector('.header').offsetHeight;
-          const lista = [['alto da página', 0]];
-          for (const id of ids) {
-            const y = Math.round(document.getElementById(id).getBoundingClientRect().top + scrollY);
-            lista.push([`chegando em ${id}`, y - h], [`dentro de ${id}`, y + 120]);
-          }
-          // O cartão de agendar tem margem dos lados: a barra só escurece quando
-          // está inteira em cima dele (chegando e saindo, fica com as cores do tema)
-          const cartao = document.querySelector('.agende__cartao').getBoundingClientRect();
-          lista.push(['cartão de agendar chegando por baixo da barra', Math.round(cartao.top + scrollY - 30)]);
-          lista.push(['sobre o cartão de agendar', Math.round(cartao.top + scrollY + 60)]);
-          lista.push(['cartão de agendar saindo por cima', Math.round(cartao.bottom + scrollY - 50)]);
-          return lista;
-        }, SECOES);
-        let n = 0;
-        for (const [nome, y] of paradas) {
-          await page.evaluate((y) => window.scrollTo(0, y), y);
-          await dormir(900); // a troca de cor leva 0,45 s
-          const m = await page.evaluate(() => {
-            const cab = document.querySelector('.header');
-            const lum = (c) => { const [r, g, b] = c.match(/\d+(\.\d+)?/g).map(Number); return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255; };
-            const barra = cab.getBoundingClientRect();
-            const linha = barra.height / 2;
-            // A regra da página, refeita aqui: faixa de borda a borda vale pela linha do
-            // meio da barra; cartão, só com a barra inteira em cima dele (fora os cantos)
-            let cena = false, cartao = false;
-            for (const c of document.querySelectorAll('main .cena-escura')) {
-              const r = c.getBoundingClientRect();
-              if (r.left <= 0.5 && r.right >= document.documentElement.clientWidth - 0.5) { if (r.top <= linha && r.bottom > linha) cena = true; }
-              else { const raio = parseFloat(getComputedStyle(c).borderTopLeftRadius) || 0; if (r.top + raio <= barra.top && r.bottom - raio >= barra.bottom) { cena = true; cartao = true; } }
-            }
-            const letra = getComputedStyle(cab.querySelector('.logo__nome')).color;
-            const veu = getComputedStyle(cab, '::before');
-            return { escura: cab.classList.contains('cena-escura'), noCartao: cab.classList.contains('cena-cartao'), cenaAtras: cena, cartaoAtras: cartao, veuEsquerda: veu.left, letra, letraClara: lum(letra) > 0.5, temaEscuro: document.documentElement.dataset.tema === 'escuro', y: Math.round(scrollY) };
-          });
-          // Letra clara quando há cena escura atrás ou o tema é escuro; escura no resto
-          const esperado = m.cenaAtras || m.temaEscuro;
-          log(`zonas ${largura}px ${tema}: ${nome} (y ${m.y}) -> barra ${m.escura ? 'escura' : 'do tema'}${m.noCartao ? `, véu só no cartão (a ${m.veuEsquerda} da borda)` : ''}, letra ${m.letra} ${m.letraClara === esperado && m.escura === m.cenaAtras && m.noCartao === m.cartaoAtras ? 'ok' : 'REVER'}`);
-          await fotoDaJanela(page, `zonas-${largura}-${tema}-${String(n++).padStart(2, '0')}.png`, { width: largura, height: 150 });
-        }
-        if (erros.length) log('   erros: ' + erros.join(' | '));
-        await page.close();
-      }
-    }
-  },
-
   async estreito(browser) {
     for (const [largura, celular] of [[300, false], [320, false], [320, true], [280, true]]) {
       const { page, erros } = await novaPagina(browser, { largura, altura: 640, celular });
@@ -232,9 +152,9 @@ const CASOS = {
       const m = await page.evaluate(() => {
         const cs = (s, p) => getComputedStyle(document.querySelector(s))[p];
         return {
-          html: document.documentElement.className || '(sem classe)', barra: cs('.header', 'position'),
-          navVisibilidade: cs('.nav', 'visibility'), navOpacidade: cs('.nav', 'opacity'),
-          toggle: cs('.menu-toggle', 'display'), topo: cs('.topo', 'visibility'),
+          html: document.documentElement.className || '(sem classe)', cabecalho: cs('.cabecalho', 'position'),
+          indice: cs('.indice', 'visibility') + ' ' + cs('.indice', 'opacity'),
+          botaoDoMenu: cs('.cabecalho__abrir', 'display'), topo: cs('.topo', 'visibility'),
           escondidos: [...document.querySelectorAll('[data-revelar]')].filter((e) => parseFloat(getComputedStyle(e).opacity) < 0.05).length,
           titulo: cs('.titulo__linha', 'opacity'),
           chapasApagadas: [...document.querySelectorAll('.chapa > i')].filter((e) => parseFloat(getComputedStyle(e).opacity) < 0.05).length,
@@ -301,7 +221,7 @@ const CASOS = {
         const alvo = document.getElementById(nome.replace(/[^\w-]/g, ''));
         return { y: Math.round(scrollY), endereco: location.hash || '(sem #)', aba: (document.querySelector('.nav a[aria-current]') || {}).textContent,
           foco: document.activeElement.id || document.activeElement.tagName,
-          topoDoAlvo: alvo ? Math.round(alvo.getBoundingClientRect().top) : null, barra: document.querySelector('.header').offsetHeight };
+          topoDoAlvo: alvo ? Math.round(alvo.getBoundingClientRect().top) : null, barra: parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--cabecalho')) };
       }, hash).catch(() => null);
       if (!m) { log(`ancora ${hash}: não deu para medir${erros.length ? '  ERROS: ' + erros.join(' | ') : ''}`); await page.close(); continue; }
       log(`ancora ${hash}: rolagem ${m.y} px, endereço ${m.endereco}, aba acesa ${m.aba || 'nenhuma'}, foco ${m.foco}${m.topoDoAlvo === null ? '' : `, alvo a ${m.topoDoAlvo} px do alto (barra ${m.barra})`}${erros.length ? '  ERROS: ' + erros.join(' | ') : ''}`);
@@ -316,13 +236,11 @@ const CASOS = {
       const contraste = await page.evaluate(() => {
         const lum = (c) => { const [r, g, b] = c.match(/\d+(\.\d+)?/g).map(Number); const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
         window.__contraste = (el) => { const cs = getComputedStyle(el); const a = lum(cs.color), b = lum(cs.backgroundColor); return ((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)).toFixed(2) + ':1 (' + cs.color + ' sobre ' + cs.backgroundColor + ')'; };
-        return window.__contraste(document.querySelector('.nav .btn'));
+        return window.__contraste(document.querySelector('.hero__acoes .btn--primary'));
       });
-      log(`mouse ${tema}: botão do cabeçalho em repouso ${contraste}`);
-      await page.hover('.nav .btn'); await dormir(600);
-      log(`mouse ${tema}: botão do cabeçalho com mouse ${await page.evaluate(() => window.__contraste(document.querySelector('.nav .btn')))}`);
-      await page.hover('.nav a[href="#resultados"]'); await dormir(500);
-      await fotoDaJanela(page, `mouse-${tema}-aba.png`, { width: 1440, height: 80 });
+      log(`mouse ${tema}: botão do topo em repouso ${contraste}`);
+      await page.hover('.hero__acoes .btn--primary'); await dormir(600);
+      log(`mouse ${tema}: botão do topo com mouse ${await page.evaluate(() => window.__contraste(document.querySelector('.hero__acoes .btn--primary')))}`);
       // A pilha de chapas inclina com o mouse (mola): canto de cima à direita do topo
       await page.mouse.move(1300, 200); await dormir(1200);
       const inclina = await page.evaluate(() => { const p = document.querySelector('.bundle__pilha'); return { bx: p.style.getPropertyValue('--bx'), by: p.style.getPropertyValue('--by') }; });
@@ -330,14 +248,41 @@ const CASOS = {
       await page.screenshot({ path: path.join(SAIDA, `mouse-${tema}-pilha.png`) });
       await page.hover('.hero__acoes .btn--contorno'); await dormir(600);
       await fotoDaJanela(page, `mouse-${tema}-botao-contorno.png`, { y: 380, width: 900, height: 300 });
+      // A aba do índice, sobre a Plataforma
+      await irPara(page, 'plataforma', 1200);
+      await page.evaluate(() => window.scrollBy(0, 500)); await dormir(900);
+      await page.hover('.nav a[href="#resultados"]'); await dormir(500);
+      await fotoDaJanela(page, `mouse-${tema}-aba.png`, { width: 1440, height: 170 });
+      // As pílulas do fecho da Plataforma: a que está com o mouse sobe e acende; as outras, não
+      await page.evaluate(() => { const l = document.querySelector('.fecho__lista'); window.scrollTo(0, l.getBoundingClientRect().top + window.scrollY - 420); }); await dormir(1800);
+      const pilulas = () => page.evaluate(() => [...document.querySelectorAll('.fecho__lista li')].map((li) => { const m = new DOMMatrix(getComputedStyle(li).transform); return Math.round(m.m42 * 10) / 10; }));
+      const antes = await pilulas();
+      const alvoDaPilula = await (await page.$('.fecho__lista li:nth-child(2)')).boundingBox();
+      await page.mouse.move(alvoDaPilula.x + alvoDaPilula.width / 2, alvoDaPilula.y + alvoDaPilula.height / 2, { steps: 4 }); await dormir(260);
+      await fotoDaJanela(page, `mouse-${tema}-pilulas-no-meio.png`, { x: 80, y: 330, width: 1280, height: 320 });
+      await dormir(700);
+      const durante = await pilulas();
+      await fotoDaJanela(page, `mouse-${tema}-pilulas.png`, { x: 80, y: 330, width: 1280, height: 320 });
+      await page.mouse.move(20, 880); await dormir(800);
+      const depois = await pilulas();
+      log(`mouse ${tema}: pílulas, quanto cada uma subiu (px) -> antes ${antes}; com o mouse na 2ª ${durante}; depois ${depois} ${antes.every((v) => !v) && durante[1] === -3 && durante.filter((v) => v).length === 1 && depois.every((v) => !v) ? 'ok' : 'REVER'}`);
       await irPara(page, 'resultados', 2000);
-      await page.hover('.fichas-janela'); await dormir(900); // o carrossel para com o mouse em cima
+      await page.hover('.fichas-janela'); await dormir(900); // o carrossel segue andando com o mouse em cima
       await page.screenshot({ path: path.join(SAIDA, `mouse-${tema}-resultado.png`) });
       await irPara(page, 'duvidas', 2000);
       await page.hover('.pergunta:nth-of-type(3) summary'); await dormir(700);
       await page.screenshot({ path: path.join(SAIDA, `mouse-${tema}-duvida.png`) });
       await irPara(page, 'agendar', 1800);
-      await page.hover('.agende__acao .btn'); await dormir(700);
+      // O botão do cartão não vai atrás do mouse: com ele em volta, a caixa não sai do lugar;
+      // em cima, só o que todo botão faz (a mesma conta em qualquer ponto dele)
+      const onde = () => page.evaluate(() => { const r = document.querySelector('.agende__acao .btn').getBoundingClientRect(); return [r.left, r.top, r.width].map((v) => Math.round(v * 10) / 10); });
+      const base = await onde();
+      const lugares = [];
+      for (const [dx, dy] of [[-60, -40], [base[2] + 60, -40], [base[2] + 60, 90], [-60, 90]]) { await page.mouse.move(base[0] + dx, base[1] + dy, { steps: 5 }); await dormir(450); lugares.push(await onde()); }
+      const emCima = [];
+      for (const f of [0.1, 0.5, 0.9]) { await page.mouse.move(base[0] + base[2] * f, base[1] + 24, { steps: 4 }); await dormir(700); emCima.push(await onde()); }
+      const igual = (a, b) => a.every((v, i) => Math.abs(v - b[i]) <= 0.2);
+      log(`mouse ${tema}: botão de agendar parado em ${base}; com o mouse em volta ${JSON.stringify(lugares)}; em cima, da esquerda para a direita ${JSON.stringify(emCima)} ${lugares.every((l) => igual(l, base)) && emCima.every((l) => igual(l, emCima[0])) ? 'ok' : 'REVER'}`);
       log(`mouse ${tema}: botão final com mouse ${await page.evaluate(() => window.__contraste(document.querySelector('.agende__acao .btn')))}`);
       await page.screenshot({ path: path.join(SAIDA, `mouse-${tema}-agendar.png`) });
       // Mouse por coordenadas: o hover() do puppeteer rola a página para o elemento fixo
@@ -358,24 +303,23 @@ const CASOS = {
       // 3 s: a etiqueta do bundle é a última a entrar (2,4 s depois de a página ficar pronta)
       await page.goto(URL, { waitUntil: 'load' }); await esperarPronto(page); await dormir(3000);
       log(`forcado ${tema}: forced-colors ativo? ${await page.evaluate(() => matchMedia('(forced-colors: active)').matches)}`);
-      // O símbolo do logo segue o fundo do sistema, e a etiqueta do bundle usa as cores dele
+      // A etiqueta do bundle usa as cores do sistema (o logo do cabeçalho está na cabecalho.cjs)
       log(`forcado ${tema}: ${JSON.stringify(await page.evaluate(() => {
         const cs = (el) => getComputedStyle(el);
-        const [colorido, branco] = document.querySelectorAll('.logo__simbolo img');
         const etiqueta = document.querySelector('.bundle__etiqueta');
-        return { simboloColorido: cs(colorido).opacity, simboloBranco: cs(branco).opacity, etiquetaFundo: cs(etiqueta).backgroundColor, etiquetaLetra: cs(etiqueta.querySelector('.bundle__codigo')).color, etiquetaOpacidade: cs(etiqueta).opacity };
+        return { etiquetaFundo: cs(etiqueta).backgroundColor, etiquetaLetra: cs(etiqueta.querySelector('.bundle__codigo')).color, etiquetaOpacidade: cs(etiqueta).opacity };
       }))}`);
       await page.screenshot({ path: path.join(SAIDA, `forcado-${tema}-hero.png`) });
       for (const id of SECOES) { await irPara(page, id, 1800); await page.screenshot({ path: path.join(SAIDA, `forcado-${tema}-${id}.png`) }); }
       await page.close();
-      // No celular: as três barras do botão do menu aparecem? E o menu aberto?
+      // No celular: o botão do menu aparece? E o painel aberto?
       const cel = await novaPagina(browser, { largura: 390, altura: 844, tema, celular: true });
       const cdpCel = await cel.page.createCDPSession();
       await cdpCel.send('Emulation.setEmulatedMedia', { features: [{ name: 'forced-colors', value: 'active' }, { name: 'prefers-color-scheme', value: tema }] });
       await cel.page.goto(URL, { waitUntil: 'load' }); await esperarPronto(cel.page); await dormir(2000);
-      log(`forcado ${tema} 390px: barras do botão do menu ${await cel.page.evaluate(() => getComputedStyle(document.querySelector('.menu-toggle span')).backgroundColor)}`);
+      log(`forcado ${tema} 390px: traço do botão do menu ${await cel.page.evaluate(() => getComputedStyle(document.querySelector('.cabecalho__abrir svg')).stroke)}`);
       await cel.page.screenshot({ path: path.join(SAIDA, `forcado-${tema}-390-topo.png`) });
-      await cel.page.click('.menu-toggle'); await dormir(900);
+      await cel.page.click('.cabecalho__abrir'); await dormir(900);
       await cel.page.screenshot({ path: path.join(SAIDA, `forcado-${tema}-390-menu.png`) });
       await cel.page.close();
     }
@@ -404,13 +348,13 @@ const CASOS = {
     const foco = () => page.evaluate(() => {
       const a = document.activeElement;
       const nome = (a.getAttribute('aria-label') || a.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 34);
-      // A marca do foco: contorno no próprio elemento, no ::after dele ou num filho (o trilho do seletor de tema)
+      // A marca do foco: contorno no próprio elemento, no ::after dele ou num filho
       const marca = [a, ...a.querySelectorAll('*')].some((e) => getComputedStyle(e).outlineStyle !== 'none') || getComputedStyle(a, '::after').outlineStyle !== 'none';
       return `${a.tagName.toLowerCase()}.${String(a.className).split(' ')[0]}${a.id ? '#' + a.id : ''} "${nome}" marca:${marca}`;
     });
     // Tab a partir do alto: a ordem das paradas até o fim da página
     const paradas = [];
-    for (let i = 0; i < 26; i++) {
+    for (let i = 0; i < 44; i++) {
       await page.keyboard.press('Tab'); await dormir(140);
       const p = await foco();
       if (paradas.length && p === paradas[paradas.length - 1]) break;
@@ -429,7 +373,7 @@ const CASOS = {
     log('teclado: Espaço -> aberta? ' + await page.evaluate(() => document.querySelectorAll('.pergunta')[1].open));
     await page.keyboard.press('Tab'); await dormir(200);
     log('teclado: Tab -> ' + await foco());
-    // Enter numa aba do cabeçalho: a página rola e o foco vai para a seção
+    // Enter numa aba do índice: a página rola e o foco vai para a seção
     await page.evaluate(() => { scrollTo(0, 0); document.querySelector('.nav a[href="#case"]').focus(); }); await dormir(400);
     await page.keyboard.press('Enter'); await dormir(2600);
     log('teclado: Enter na aba "Case" -> rolagem ' + await page.evaluate(() => Math.round(scrollY)) + ' px, foco ' + await foco());

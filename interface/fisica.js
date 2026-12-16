@@ -18,7 +18,7 @@
 // Todas as molas andam num laço só, medido por tempo (igual em telas de 60 e
 // de 144 Hz), que para sozinho quando todas chegam. Quem pede "reduzir
 // movimento" vê o valor ir direto ao alvo. Usado por bundle.js (a inclinação
-// da pilha de chapas do topo).
+// da pilha de chapas do topo), vitrine.js (as setas do teclado) e duvidas.js.
 
 (() => {
   'use strict';
@@ -54,7 +54,7 @@
       try { m.aoMudar(m.valor, m.vel); } catch (e) { console.error(e); }
     }
     if (ativas.size) {
-      quadro = requestAnimationFrame(laco);
+      quadro = H.noQuadro(laco);
     } else {
       quadro = 0;
       ultimo = 0;
@@ -62,7 +62,7 @@
   }
 
   function acordar() {
-    if (!quadro) quadro = requestAnimationFrame(laco);
+    if (!quadro) quadro = H.noQuadro(laco);
   }
 
   H.mola = function mola(opcoes = {}) {

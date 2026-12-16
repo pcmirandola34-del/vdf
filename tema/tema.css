@@ -11,9 +11,9 @@
    (bloco "Cenas escuras", mais abaixo); o resto da página é clara.
    ═══════════════════════════════════════════════════════ */
 
-/* Cores com tipo registrado: o cabeçalho passa de uma cena escura para uma
-   seção clara (e de volta) em transição, em vez de trocar de uma vez
-   (css/style.css, .header). */
+/* Cores com tipo registrado: o índice da página passa de uma cena escura para
+   uma seção clara (e de volta) em transição, em vez de trocar de uma vez
+   (css/style.css, .indice). */
 @property --fundo          { syntax: "<color>"; inherits: true; initial-value: #f9fafb; }
 @property --superficie     { syntax: "<color>"; inherits: true; initial-value: transparent; }
 @property --borda          { syntax: "<color>"; inherits: true; initial-value: transparent; }
@@ -22,8 +22,8 @@
 @property --texto-medio    { syntax: "<color>"; inherits: true; initial-value: #191919; }
 @property --texto-suave    { syntax: "<color>"; inherits: true; initial-value: #191919; }
 @property --destaque       { syntax: "<color>"; inherits: true; initial-value: #5417b2; }
-@property --veu            { syntax: "<color>"; inherits: true; initial-value: transparent; }
-@property --menu-fundo     { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --indice-fundo   { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --indice-sombra  { syntax: "<color>"; inherits: true; initial-value: transparent; }
 @property --topo-fundo     { syntax: "<color>"; inherits: true; initial-value: transparent; }
 @property --cartao-fundo   { syntax: "<color>"; inherits: true; initial-value: transparent; }
 @property --cartao-borda   { syntax: "<color>"; inherits: true; initial-value: transparent; }
@@ -31,8 +31,6 @@
 @property --brilho-2       { syntax: "<color>"; inherits: true; initial-value: transparent; }
 @property --marca-a        { syntax: "<color>"; inherits: true; initial-value: #5417b2; }
 @property --marca-b        { syntax: "<color>"; inherits: true; initial-value: #1456c9; }
-/* 0 no claro, 1 nas cenas escuras: troca imagens (o símbolo do logo) junto com as cores */
-@property --escuro         { syntax: "<number>"; inherits: true; initial-value: 0; }
 
 /* ─── Cores fixas, iguais nos dois temas ─── */
 :root {
@@ -91,7 +89,6 @@
 /* ─── A página: brand.off e brand.dark do site ─── */
 :root {
   color-scheme: only light;
-  --escuro: 0;
 
   --fundo: #f9fafb;
   --superficie: rgba(25, 25, 25, 0.03);
@@ -100,7 +97,6 @@
   --texto: #191919;
   --texto-medio: rgba(25, 25, 25, 0.82);       /* subtítulos e frases de apoio */
   --texto-suave: rgba(25, 25, 25, 0.68);       /* 5,9:1 no fundo */
-  --texto-eco: rgba(25, 25, 25, 0.5);          /* segunda linha do título do topo */
   --destaque: #5417b2;           /* roxo com contraste no fundo claro: 8,9:1 */
   /* As duas cores do símbolo da Homio (roxo e azul), para degradês: os números
      dos Resultados e o traço da aba */
@@ -110,10 +106,10 @@
   --titulo-a: #5417b2;
   --titulo-b: #191919;
 
-  /* Cabeçalho ao descer: o que passa por baixo fica embaçado, tingido por este
-     véu da cor do fundo, que some em degradê (nenhuma linha marca o fim da barra) */
-  --veu: rgba(249, 250, 251, 0.74);
-  --menu-fundo: rgba(249, 250, 251, 0.86);     /* menu do celular, o mesmo embaçado mais denso */
+  /* Índice da página: vidro que acompanha a rolagem por cima do texto. Denso o
+     bastante para as abas lerem sobre qualquer coisa que passe por baixo */
+  --indice-fundo: rgba(255, 255, 255, 0.94);
+  --indice-sombra: rgba(25, 25, 25, 0.18);
   /* Botão de voltar ao topo: vidro pequeno que flutua no canto */
   --topo-fundo: rgba(249, 250, 251, 0.6);
   --topo-sombra: rgba(25, 25, 25, 0.1);
@@ -128,6 +124,7 @@
   --toque-fundo: rgba(84, 23, 178, 0.06);
   /* Sombra do botão roxo */
   --botao-sombra: 0 10px 24px -14px rgba(84, 23, 178, 0.55);
+  --sombra-roxa: rgba(84, 23, 178, 0.5);       /* a das pílulas da Plataforma, com o mouse em cima */
 
   --aba-hover: rgba(25, 25, 25, 0.05);
   --aba-sombra: rgba(25, 25, 25, 0.14);
@@ -150,10 +147,9 @@
   transition:
     --fundo 0.6s ease, --superficie 0.6s ease, --borda 0.6s ease, --borda-forte 0.6s ease,
     --texto 0.6s ease, --texto-medio 0.6s ease, --texto-suave 0.6s ease, --destaque 0.6s ease,
-    --veu 0.6s ease, --menu-fundo 0.6s ease, --topo-fundo 0.6s ease,
+    --indice-fundo 0.6s ease, --indice-sombra 0.6s ease, --topo-fundo 0.6s ease,
     --cartao-fundo 0.6s ease, --cartao-borda 0.6s ease, --brilho-1 0.6s ease, --brilho-2 0.6s ease,
-    --marca-a 0.6s ease, --marca-b 0.6s ease,
-    --escuro 0.6s ease;
+    --marca-a 0.6s ease, --marca-b 0.6s ease;
 }
 
 /* ─── Cenas escuras. Base igual à do topo do produto no site ───
@@ -162,7 +158,6 @@
 @media screen {
 .cena-escura {
   color-scheme: dark;
-  --escuro: 1;
 
   --fundo: #0a0a12;
   --superficie: rgba(255, 255, 255, 0.04);
@@ -171,15 +166,14 @@
   --texto: #f9fafb;
   --texto-medio: rgba(249, 250, 251, 0.84);
   --texto-suave: rgba(249, 250, 251, 0.65);    /* 8:1 nas cenas escuras */
-  --texto-eco: rgba(255, 255, 255, 0.55);
   --destaque: #a552fb;           /* 4,9:1 no fundo escuro */
   --marca-a: #a551fb;            /* roxo 4 e azul 3: as versões que leem no escuro */
   --marca-b: #0187fe;
   --titulo-a: #a552fb;           /* do roxo claro ao branco, como na home da Homio */
   --titulo-b: #ffffff;
 
-  --veu: rgba(10, 10, 18, 0.7);
-  --menu-fundo: rgba(12, 11, 22, 0.86);
+  --indice-fundo: rgba(24, 22, 34, 0.92);
+  --indice-sombra: rgba(0, 0, 0, 0.6);
   --topo-fundo: rgba(12, 11, 22, 0.55);
   --topo-sombra: rgba(0, 0, 0, 0.55);
 
@@ -209,32 +203,3 @@
 
 }
 } /* fim do @media screen das cenas escuras */
-
-/* ─── Símbolo do logo: as duas versões empilhadas, trocando junto com o fundo ─── */
-.logo__simbolo {
-  position: relative;
-  display: block;
-  flex: none;
-  width: 28px;
-  height: 30px;
-}
-.logo__simbolo img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-.logo__simbolo img:first-child { opacity: calc(1 - var(--escuro)); } /* colorido (roxo e azul), para o fundo claro */
-.logo__simbolo img:last-child  { opacity: var(--escuro); }           /* off, para o fundo escuro */
-/* Alto contraste do Windows (cores forçadas): os fundos da página somem e fica
-   o fundo do sistema, inclusive atrás das cenas escuras. O símbolo passa a
-   seguir esse fundo, e não a cena nem o tema da página: sem isto, o símbolo
-   branco ficava sobre fundo branco enquanto a barra passava pelo topo. */
-@media (forced-colors: active) and (prefers-color-scheme: light) {
-  .logo__simbolo img:first-child { opacity: 1; }
-  .logo__simbolo img:last-child  { opacity: 0; }
-}
-@media (forced-colors: active) and (prefers-color-scheme: dark) {
-  .logo__simbolo img:first-child { opacity: 0; }
-  .logo__simbolo img:last-child  { opacity: 1; }
-}

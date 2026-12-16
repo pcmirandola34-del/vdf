@@ -7,3 +7,6 @@ assets/Homio - Nova Id Visual/
 
 # Dependências das sondas com Puppeteer (scripts/sonda/): instalar com npm install
 scripts/sonda/node_modules/
+
+# Dependências do gerador do pacote para o site da Homio: npm install --prefix scripts/site-novo
+scripts/site-novo/node_modules/

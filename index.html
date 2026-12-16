@@ -17,7 +17,7 @@
     Roda antes de a página aparecer:
     - a classe "js" liga as animações de entrada (sem JS, tudo aparece parado e visível);
     - recarregar sempre começa do topo (o navegador não devolve a rolagem antiga;
-      ao voltar pelo navegador, quem devolve é o interface/rolagem.js);
+      ao voltar pelo navegador, quem devolve é o interface/chegada.js);
     - um #âncora vindo de link é guardado e tirado do endereço: a página rola até
       ele com animação, e recarregar depois não pula para lá.
   -->
@@ -45,6 +45,8 @@
   <link rel="stylesheet" href="tema/tema.css" />
   <link rel="stylesheet" href="css/style.css" />
   <link rel="stylesheet" href="interface/interface.css" />
+  <!-- Prévia do cabeçalho do site da Homio: não faz parte da landing -->
+  <link rel="stylesheet" href="cabecalho-homio/cabecalho.css" />
 </head>
 <body>
 
@@ -68,9 +70,15 @@
 
     Pastas:
       tema/       as cores da página e das cenas escuras, todas em variáveis
-      interface/  sistema de interface: rolagem, navegação, entradas, física,
+      interface/  sistema de interface: rolagem, índice, entradas, física,
                   adaptação ao tamanho da janela, carrossel, dúvidas
       css/        layout e componentes da página
+      cabecalho-homio/  prévia do cabeçalho do site, que não é da landing
+
+    A landing vai morar dentro do site da Homio (decisoes/site-da-homio.md). Ela
+    vai do <main> ao botão de voltar ao topo; o cabeçalho e o rodapé daqui são os
+    do site, lá. O pacote pronto para ele, em site-novo/, é gerado a partir deste
+    arquivo: mexeu aqui, rodar  node scripts/site-novo/gerar.cjs
 
     A página é clara, com um tema só. class="cena-escura": o bloco é escuro
     (topo, case e cartão de agendar), como no site da Homio. As cores de dentro
@@ -79,42 +87,74 @@
 
   <div class="fundo-brilho" aria-hidden="true"></div>
 
-  <!-- ═══ NAVEGAÇÃO (âncoras desta página) ═══
-       Fica por cima do topo escuro, com letra clara. Ao descer, o que passa por
-       baixo fica embaçado, e o embaçado some em degradê: nenhuma linha marca
-       onde a barra termina. Sobre uma seção clara, a barra troca para as cores
-       claras (o interface/cena.js tira a classe "cena-escura"). -->
-  <header class="header cena-escura">
-    <!-- data-adaptar="moldura": referência para o que se mexe dentro da barra ao redimensionar -->
-    <div class="container header__inner" data-adaptar="moldura">
-      <a href="#topo" class="logo" aria-label="Homio Stones, voltar ao topo">
-        <!-- Símbolo da Homio: o colorido sobre fundo claro e o branco sobre fundo escuro, empilhados -->
-        <span class="logo__simbolo">
-          <img src="assets/marca/homio-simbolo.png" alt="" width="28" height="30" />
-          <img src="assets/marca/homio-simbolo-off.png" alt="" width="28" height="30" />
-        </span>
-        <span class="logo__nome">Homio <strong>Stones</strong></span>
+  <!-- ═══ CABEÇALHO DO SITE DA HOMIO (prévia) ═══
+       Réplica do cabeçalho de www.homio.com.br, para ver a landing como ela fica
+       dentro do site. Não é da landing: no site aparece o de verdade, e o pacote
+       (site-novo/) não leva este trecho. Estilos, medidas e comportamento na
+       pasta cabecalho-homio/. O botão de agendar leva ao fim desta página, como
+       nas páginas de segmento do site. -->
+  <a href="#conteudo" class="cabecalho__pular">Pular para o conteúdo</a>
+  <header class="cabecalho">
+    <div class="cabecalho__miolo">
+      <a href="https://www.homio.com.br/" class="cabecalho__logo" aria-label="Homio, página inicial">
+        <img src="assets/marca/homio-logo-branco.png" alt="" width="331" height="84" />
+        <img src="assets/marca/homio-logo.png" alt="" width="331" height="84" class="cabecalho__logo-papel" />
       </a>
 
-      <nav class="nav" id="menu" aria-label="Seções da página">
-        <a href="#plataforma">Plataforma</a>
-        <a href="#resultados">Resultados</a>
-        <a href="#case">Case</a>
-        <a href="#duvidas">Dúvidas</a>
-        <!-- Traço que desliza até a aba da seção que está na tela (interface/navegacao.js) -->
-        <span class="nav__indicador" aria-hidden="true"></span>
-        <a href="#agendar" class="btn btn--primary btn--sm">Agendar demonstração</a>
+      <nav class="cabecalho__menu" aria-label="Menu do site da Homio">
+        <div class="cabecalho__produto">
+          <button type="button" class="cabecalho__item" aria-expanded="false" aria-controls="cabecalho-produto">Produto <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></button>
+          <div class="cabecalho__painel" id="cabecalho-produto">
+            <a href="https://www.homio.com.br/saiba-mais"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v11M12 5v6M18 5v14" /></svg>Gestão de Vendas</a>
+            <a href="https://www.homio.com.br/conversas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" /></svg>Central de Conversas</a>
+            <a href="https://www.homio.com.br/ia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8V4H8M6 8h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2zM2 14h2M20 14h2M15 13v2M9 13v2" /></svg>Inteligência Artificial</a>
+            <a href="https://www.homio.com.br/dados-analytics"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18M18 17V9M13 17V5M8 17v-3" /></svg>Dados &amp; Analytics</a>
+          </div>
+        </div>
+        <a href="https://www.homio.com.br/saiba-mais" class="cabecalho__item">Saiba Mais</a>
+        <a href="https://www.homio.com.br/precos" class="cabecalho__item">Preços</a>
+        <a href="https://www.homio.com.br/parceiros" class="cabecalho__item">Parceiros</a>
+        <a href="https://www.homio.com.br/blog" class="cabecalho__item">Blog</a>
       </nav>
 
-      <div class="header__acoes">
-        <button type="button" class="menu-toggle" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu">
-          <span></span><span></span><span></span>
-        </button>
+      <div class="cabecalho__acoes">
+        <a href="https://www.homio.com.br/en" class="cabecalho__idioma" hreflang="en" aria-label="Trocar idioma: English"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20M2 12h20" /></svg>EN</a>
+        <a href="https://app.homio.com.br" class="cabecalho__entrar" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3" /></svg>Entrar</a>
+        <a href="#agendar" class="cabecalho__agendar">Agendar demonstração</a>
       </div>
+
+      <button type="button" class="cabecalho__abrir" aria-label="Abrir menu" aria-expanded="false" aria-controls="cabecalho-gaveta">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M4 6h16M4 18h16" /></svg>
+      </button>
     </div>
   </header>
 
-  <main id="topo">
+  <!-- O mesmo menu, no celular: um painel de tela cheia -->
+  <div class="gaveta" id="cabecalho-gaveta" role="dialog" aria-modal="true" aria-label="Menu do site da Homio" hidden>
+    <div class="gaveta__topo">
+      <a href="https://www.homio.com.br/" aria-label="Homio, página inicial"><img src="assets/marca/homio-logo.png" alt="" width="331" height="84" /></a>
+      <button type="button" class="gaveta__fechar" aria-label="Fechar menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg></button>
+    </div>
+    <div class="gaveta__itens">
+      <button type="button" class="gaveta__item" aria-expanded="false" aria-controls="gaveta-produto">Produto <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></button>
+      <div class="gaveta__sub" id="gaveta-produto" hidden>
+        <a href="https://www.homio.com.br/saiba-mais"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v11M12 5v6M18 5v14" /></svg>Gestão de Vendas</a>
+        <a href="https://www.homio.com.br/conversas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" /></svg>Central de Conversas</a>
+        <a href="https://www.homio.com.br/ia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8V4H8M6 8h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2zM2 14h2M20 14h2M15 13v2M9 13v2" /></svg>Inteligência Artificial</a>
+        <a href="https://www.homio.com.br/dados-analytics"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18M18 17V9M13 17V5M8 17v-3" /></svg>Dados &amp; Analytics</a>
+      </div>
+      <a href="https://www.homio.com.br/saiba-mais" class="gaveta__item">Saiba Mais</a>
+      <a href="https://www.homio.com.br/precos" class="gaveta__item">Preços</a>
+      <a href="https://www.homio.com.br/parceiros" class="gaveta__item">Parceiros</a>
+      <a href="https://www.homio.com.br/blog" class="gaveta__item">Blog</a>
+      <a href="https://app.homio.com.br" class="gaveta__item gaveta__item--entrar" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3" /></svg>Entrar</a>
+      <a href="https://www.homio.com.br/en" class="gaveta__idioma" hreflang="en" aria-label="Trocar idioma: English"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20M2 12h20" /></svg>EN</a>
+    </div>
+    <div class="gaveta__pe"><a href="#agendar" class="gaveta__agendar">Agendar demonstração</a></div>
+  </div>
+
+  <!-- id="conteudo" e tabindex: o alvo do "pular para o conteúdo" em toda página do site -->
+  <main id="conteudo" tabindex="-1">
     <!--
       TEXTO. Regra do site da Homio: sem travessão (vírgula ou ponto no lugar).
       Títulos curtos, de até 6 palavras (decisoes/texto-curto.md). O subtítulo do
@@ -132,7 +172,7 @@
          ele resolve o problema de quem vende pedra e como a gente faz isso.
          Cena escura, sem foto. Ao lado, no computador, um bundle de chapas em 3D
          (interface/bundle.js). -->
-    <section class="hero cena-escura" aria-labelledby="hero-titulo">
+    <section class="hero cena-escura" id="topo" aria-labelledby="hero-titulo">
       <div class="hero__fundo" aria-hidden="true"></div>
 
       <div class="container hero__inner">
@@ -140,7 +180,7 @@
           <p class="tarja">Homio Stones</p>
           <h1 class="titulo" id="hero-titulo" data-adaptar>
             <span class="titulo__linha">Esteja à frente das próximas decisões de</span>
-            <span class="titulo__linha titulo__linha--eco">compra dos seus clientes.</span>
+            <span class="titulo__linha">compra dos seus clientes.</span>
           </h1>
           <!-- TESTE de 15/12/2026, texto pedido pelo usuário "para ver se fica bom".
                O texto de antes (o que é, como resolve e como a gente faz, numa frase
@@ -185,6 +225,25 @@
         </div>
       </div>
     </section>
+
+    <!-- ═══ ÍNDICE DA PÁGINA ═══
+         As âncoras desta página. Era o nosso cabeçalho; dentro do site da Homio o
+         alto da tela é do menu dela, e as abas viraram esta barra menor, que não
+         disputa com ele: começa na virada do topo para a Plataforma e, ao descer,
+         fica logo abaixo do cabeçalho da Homio. No celular não acompanha, para não
+         tirar altura da leitura. Sobre um bloco escuro, troca de cores
+         (interface/cena.js). -->
+    <div class="indice">
+      <a href="#topo" class="indice__nome" aria-label="Homio Stones, voltar ao começo">Homio <strong>Stones</strong></a>
+      <nav class="nav" id="menu" aria-label="Seções desta página">
+        <a href="#plataforma">Plataforma</a>
+        <a href="#resultados">Resultados</a>
+        <a href="#case">Case</a>
+        <a href="#duvidas">Dúvidas</a>
+        <!-- Traço que desliza até a aba da seção que está na tela (interface/navegacao.js) -->
+        <span class="nav__indicador" aria-hidden="true"></span>
+      </nav>
+    </div>
 
     <!-- ═══ PLATAFORMA ═══
          O texto original eram seis parágrafos seguidos. Aqui cada parágrafo virou
@@ -364,9 +423,9 @@
          ferramentas, cada uma
          com o ganho, a explicação e o nome. Em vez de quinze cartões empilhados,
          uma fileira que passa de lado sozinha, como um carrossel, devagar o
-         bastante para ler (interface/vitrine.js): para quando o mouse está em
-         cima ou a fileira recebe o foco, e dá para arrastar com o mouse ou o
-         dedo. Os textos são os do roteiro. Os desenhos são enfeite (aria-hidden)
+         bastante para ler (interface/vitrine.js): para quando a fileira recebe o
+         foco ou é segurada, e dá para arrastar com o mouse ou o dedo; o mouse
+         em cima não a para. Os textos são os do roteiro. Os desenhos são enfeite (aria-hidden)
          e não trazem dado real. Sem JavaScript, ou com "reduzir movimento", a
          fileira fica parada e rola de lado com a barra do navegador; no papel,
          vira uma grade. Estilos: "Resultados" em css/style.css. Ela trocou os
@@ -621,12 +680,14 @@
          agendar. Cada pergunta é um <details> do próprio navegador: abre e
          fecha sem JavaScript (com ele, com mola: interface/duvidas.js), e a primeira
          já vem aberta. As sete
-         perguntas e respostas são as que o usuário mandou prontas em 15/12/2026. -->
+         perguntas e respostas são as que o usuário mandou prontas em 15/12/2026.
+         Modelo 1 (16/12/2026, a classe "duvidas--centro" abaixo): o título fica em
+         cima e as perguntas ocupam a largura toda. Sem a classe, volta ao modelo
+         de duas colunas. -->
     <section class="secao" id="duvidas" aria-labelledby="duvidas-titulo">
-      <div class="container duvidas">
+      <div class="container duvidas duvidas--centro">
         <div class="secao__topo" data-adaptar>
-          <p class="tarja" data-revelar>Principais dúvidas</p>
-          <h2 id="duvidas-titulo" data-revelar="desfoque">O que se pergunta antes de agendar</h2>
+          <h2 id="duvidas-titulo" data-revelar="desfoque">Principais Dúvidas</h2>
         </div>
 
         <div class="perguntas" data-adaptar>
@@ -677,15 +738,34 @@
     </section>
 
     <!-- ═══ AGENDAR ═══
-         Cartão escuro, no modelo da chamada do fim da home do
-         site da Homio. O botão leva para a agenda oficial da Homio: a página
-         não tem formulário nem guarda dado de quem visita. -->
+         Cartão escuro, no modelo da chamada do fim da home do site da Homio. A
+         frase, o botão e o link de dúvida são da folha de 16/12/2026, nessa ordem;
+         o nome da seção não aparece, por pedido. O botão leva para a agenda
+         oficial da Homio: a página não tem formulário nem guarda dado de quem
+         visita. -->
     <section class="agende" id="agendar" aria-labelledby="agendar-titulo">
       <div class="container">
         <div class="agende__cartao cena-escura" data-revelar="zoom">
-          <p class="tarja" data-revelar>Demonstração</p>
-          <h2 id="agendar-titulo" data-revelar>Traga o seu estoque <span class="agende__destaque">para a conversa.</span></h2>
-          <p class="agende__linha" data-revelar>Quarenta e cinco minutos com quem implanta. Você mostra de onde sai o seu estoque hoje e para quem você vende, e a gente diz o que dá para ligar, em que ordem e em quanto tempo.</p>
+          <!-- Uma frase só, em dois tamanhos: o convite grande e o como, menor -->
+          <h2 id="agendar-titulo" data-revelar>
+            Conheça o potencial da Homio&nbsp;Stones <span class="agende__destaque">para sua operação comercial</span>
+            <span class="agende__como">em uma demonstração personalizada com um de nossos especialistas.</span>
+          </h2>
+
+          <div class="agende__acao" data-revelar>
+            <a href="https://www.homio.com.br/agendar-demo" class="btn btn--primary btn--grande">
+              Agende sua demonstração
+              <svg class="btn__seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+            </a>
+            <p class="agende__nota">45 minutos por Google Meet, sem compromisso e sem cartão.</p>
+            <!-- FALTA O NÚMERO (TAREFAS 1.16): sem ele, o WhatsApp abre com a mensagem
+                 pronta e pede para escolher o contato. Com ele, o endereço começa com
+                 https://wa.me/55 + DDD + número, só algarismos, e segue igual do "?" em diante -->
+            <a href="https://wa.me/?text=Ol%C3%A1!%20Vim%20pela%20p%C3%A1gina%20da%20Homio%20Stones%20e%20gostaria%20de%20tirar%20uma%20d%C3%BAvida." class="btn btn--contorno btn--grande" target="_blank" rel="noopener">
+              <svg class="btn__whats" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z" /></svg>
+              <span>Gostaria de tirar uma dúvida<span class="visualmente-oculto"> pelo WhatsApp, em outra aba</span></span>
+            </a>
+          </div>
 
           <!-- As três entregas da conversa, na ordem em que acontecem -->
           <ol class="agende__passos">
@@ -705,20 +785,13 @@
               <p>Integração com ERP é projeto, não plugue.</p>
             </li>
           </ol>
-
-          <div class="agende__acao" data-revelar>
-            <a href="https://www.homio.com.br/agendar-demo" class="btn btn--primary btn--grande" data-ima>
-              Agendar demonstração
-              <svg class="btn__seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-            </a>
-            <p class="agende__nota">45 minutos por Google Meet, sem compromisso e sem cartão.</p>
-          </div>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- Rodapé curto: de quem é o produto e o caminho de volta para o site da Homio -->
+  <!-- Rodapé curto: de quem é o produto e o caminho de volta para o site da Homio.
+       Só nesta página: dentro do site, o rodapé é o dele -->
   <footer class="rodape">
     <div class="container rodape__inner">
       <p>Homio Stones é um produto da Homio.</p>
@@ -740,9 +813,17 @@
   <script src="interface/cena.js"></script>
   <script src="interface/bundle.js"></script>
   <script src="interface/adaptacao.js"></script>
-  <script src="interface/toque.js"></script>
   <script src="interface/vitrine.js"></script>
+  <script src="interface/descanso.js"></script>
   <script src="interface/duvidas.js"></script>
   <script src="interface/revelar.js"></script>
+  <!-- Só nesta página, e sempre por último: recarregar, voltar e a entrada -->
+  <script src="interface/chegada.js"></script>
+  <!-- Prévia do cabeçalho do site da Homio -->
+  <script src="cabecalho-homio/cabecalho.js"></script>
+
+  <!-- TEMPORÁRIO: marcador de quadros por segundo (Ctrl+A mostra e esconde).
+       Para tirar: apagar esta linha e a pasta temporario/ (TAREFAS.md, 0.51). -->
+  <script src="temporario/fps.js"></script>
 </body>
 </html>

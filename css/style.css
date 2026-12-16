@@ -10,7 +10,7 @@
    Onde está cada coisa:
      tema/tema.css           as cores da página e das cenas escuras
      css/style.css           (este) layout e componentes da página
-     interface/interface.css estilos do sistema de interface (revelar, ímã...)
+     interface/interface.css estilos do sistema de interface (revelar, descanso...)
 
    Movimento: as curvas e durações seguem as do site da Homio
    (cubic-bezier(.16, 1, .3, 1), entradas de 0,9 s subindo 32 px).
@@ -32,7 +32,9 @@
   --raio-xl: 16px;
 
   --container: 1240px;
-  --header-h: 72px;
+  /* Até onde vai o cabeçalho da Homio, do alto da tela para baixo: a barra dele
+     fica a 14 px do alto e tem 70 px. As seções e o índice param logo abaixo */
+  --cabecalho: 84px;
   /* Respiro dos lados: 24 px, como no site; aperta aos poucos abaixo de 480 px */
   --margem: clamp(12px, 5vw, 24px);
 
@@ -110,7 +112,7 @@ p  { margin: 0 0 16px; color: var(--texto-suave); }
   margin: -600px 0 0 -600px;
   background: radial-gradient(circle closest-side, var(--brilho-1), transparent 70%);
   translate: 0 calc(var(--rolagem) * -140px);
-  animation: respirar 9s var(--ease-suave) infinite alternate;
+  animation: respirar 9s steps(11) infinite alternate;
 }
 .fundo-brilho::after {
   left: 90%;
@@ -120,11 +122,22 @@ p  { margin: 0 0 16px; color: var(--texto-suave); }
   margin: -500px 0 0 -500px;
   background: radial-gradient(circle closest-side, var(--brilho-2), transparent 70%);
   translate: 0 calc(var(--rolagem) * -240px);
-  animation: respirar 12s var(--ease-suave) -5s infinite alternate-reverse;
+  animation: respirar 12s steps(11) -5s infinite alternate-reverse;
 }
+/* Começa e termina devagar (os pontos abaixo são os da curva --ease-suave), mas em
+   passos de um ou dois pixels, uns dez por segundo: numa mancha de luz deste
+   tamanho ninguém vê o passo, e a tela inteira deixa de ser refeita 60 vezes por
+   segundo (com o embaçado do cabeçalho junto) só por causa dela */
 @keyframes respirar {
-  from { opacity: 0.75; transform: scale(1) translate(0, 0); }
-  to   { opacity: 1;    transform: scale(1.14) translate(2%, 3%); }
+  0%     { opacity: 0.75; transform: scale(1) translate(0%, 0%); }
+  12.5%  { opacity: 0.754; transform: scale(1.002) translate(0.029%, 0.043%); }
+  25%    { opacity: 0.768; transform: scale(1.0099) translate(0.142%, 0.212%); }
+  37.5%  { opacity: 0.802; transform: scale(1.0291) translate(0.416%, 0.624%); }
+  50%    { opacity: 0.875; transform: scale(1.07) translate(1%, 1.5%); }
+  62.5%  { opacity: 0.948; transform: scale(1.1109) translate(1.584%, 2.376%); }
+  75%    { opacity: 0.982; transform: scale(1.1301) translate(1.858%, 2.788%); }
+  87.5%  { opacity: 0.996; transform: scale(1.138) translate(1.971%, 2.957%); }
+  100%   { opacity: 1; transform: scale(1.14) translate(2%, 3%); }
 }
 
 /* Ao abrir, a luz acende devagar */
@@ -152,11 +165,7 @@ p  { margin: 0 0 16px; color: var(--texto-suave); }
     box-shadow 0.4s var(--ease-saida);
 }
 .btn:active { transform: scale(0.97); transition-duration: 0.1s; }
-.btn:focus-visible,
-.nav a:focus-visible,
-.logo:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-/* Link de texto: a marca de foco ganha cantos (o botão já tem os dele) */
-.logo:focus-visible { border-radius: 6px; }
+.btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
 /* Roxo 2 da Homio com letra branca (8,9:1) */
 .btn--primary {
@@ -198,6 +207,7 @@ p  { margin: 0 0 16px; color: var(--texto-suave); }
   stroke-linejoin: round;
   transition: transform 0.45s var(--ease-saida);
 }
+.btn__whats { flex: none; width: 20px; height: 20px; margin-right: 10px; fill: currentColor; }
 
 @media (hover: hover) {
   .btn:hover { transform: translateY(-2px); }
@@ -213,134 +223,93 @@ p  { margin: 0 0 16px; color: var(--texto-suave); }
   .btn:hover .btn__seta--baixo { transform: translateY(3px); }
 }
 
-/* ─── Header ─── */
-/* Fica por cima do topo escuro (o hero sobe para baixo dele), com as cores das
-   cenas escuras. No começo da página a barra é transparente. Ao descer, o que
-   passa por baixo fica embaçado, e o embaçado vai sumindo para baixo até
-   desaparecer: não há borda, sombra nem fio marcando onde a barra termina.
-   São duas camadas de desfoque: a de cima (::before) embaça forte e tinge com
-   a cor do fundo, para as abas continuarem legíveis; a de baixo (::after)
-   embaça de leve e desce além da barra. Cada uma apaga num degradê (máscara),
-   e as duas acendem por opacidade, sem trocar o filtro de uma vez.
+/* ─── Índice da página ───
+   Era o nosso cabeçalho. Dentro do site da Homio, o alto da tela é do menu dela;
+   as âncoras desta página viraram esta barra menor, com o nome do produto, para
+   quem lê saber onde está e pular de uma seção para outra. Ela não repete nada
+   do menu da Homio: nem logo, nem botão de agendar.
 
-   Sobre uma seção clara, o interface/cena.js tira a classe "cena-escura" e a
-   barra passa para as cores claras da página. A troca é uma transição das
-   próprias cores (registradas em tema/tema.css), nunca um corte. */
-.header {
-  --embacado: 40px; /* quanto o embaçado desce além da barra antes de sumir */
-  position: sticky;
-  top: 0;
-  z-index: 50;
+   Nasce na virada do topo para a Plataforma, metade sobre cada um (a margem
+   negativa tira a altura dela do fluxo: nada muda de lugar por causa dela). No
+   computador, acompanha a rolagem logo abaixo do cabeçalho da Homio, 8 px
+   depois. Em tela estreita ou baixa fica parada onde nasceu: as duas barras
+   juntas tirariam altura demais da leitura.
+
+   Sobre um bloco escuro, o interface/cena.js põe a classe "cena-escura", e ela
+   passa para as cores escuras. A troca é uma transição das próprias cores
+   (registradas em tema/tema.css), nunca um corte. Ao chegar ao cartão de
+   agendar, ela se recolhe ("recolhido"): nada fica por cima da chamada final. */
+.indice {
+  --altura: 54px;
+  position: relative;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  max-width: calc(100% - 2 * var(--margem));
+  min-height: var(--altura);
+  margin: calc(var(--altura) / -2) auto;
+  padding: 4px 8px 4px 20px;
+  border: 1px solid var(--borda);
+  border-radius: 14px;
+  background: var(--indice-fundo);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(160%);
+  box-shadow: 0 14px 30px -16px var(--indice-sombra);
   color: var(--texto);
   transition:
     --texto 0.45s ease, --texto-suave 0.45s ease, --destaque 0.45s ease,
-    --veu 0.45s ease, --menu-fundo 0.45s ease,
-    --superficie 0.45s ease, --borda 0.45s ease, --borda-forte 0.45s ease,
-    --escuro 0.45s ease;
+    --borda 0.45s ease, --borda-forte 0.45s ease,
+    --indice-fundo 0.45s ease, --indice-sombra 0.45s ease,
+    opacity 0.35s ease, visibility 0.35s ease, transform 0.45s var(--ease-saida);
 }
-.header::before,
-.header::after {
+.indice.recolhido { opacity: 0; visibility: hidden; transform: translateY(-12px); }
+@media (min-width: 961px) and (min-height: 620px) {
+  .indice { position: sticky; top: calc(var(--cabecalho) + 8px); }
+}
+/* A janela estreitou no meio da página: segue preso só até sumir (interface/adaptacao.js) */
+.indice.saindo { position: sticky; top: calc(var(--cabecalho) + 8px); }
+.indice a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* "Homio" pesado e "Stones" leve, na cor de destaque: o nome do produto. O fio
+   separa o nome das abas. O respiro em cima e embaixo dá 44 px para o dedo */
+.indice__nome {
+  position: relative;
+  margin-right: 12px;
+  padding: 10px 20px 10px 0;
+  border-radius: 6px;
+  font-size: 0.9375rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.indice__nome strong { margin-left: 0.08em; font-weight: 500; color: var(--destaque); }
+.indice__nome::after {
   content: '';
   position: absolute;
-  left: 0;
   right: 0;
-  top: 0;
-  z-index: -1;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.6s var(--ease-saida);
-}
-.header::before {
-  bottom: 0;
-  background: linear-gradient(var(--veu) 50%, transparent);
-  -webkit-backdrop-filter: blur(16px) saturate(160%);
-  backdrop-filter: blur(16px) saturate(160%);
-  -webkit-mask-image: linear-gradient(#000 55%, transparent);
-  mask-image: linear-gradient(#000 55%, transparent);
-}
-.header::after {
-  bottom: calc(var(--embacado) * -1);
-  -webkit-backdrop-filter: blur(6px) saturate(130%);
-  backdrop-filter: blur(6px) saturate(130%);
-  -webkit-mask-image: linear-gradient(#000 35%, transparent);
-  mask-image: linear-gradient(#000 35%, transparent);
-}
-.header.rolou::before,
-.header.rolou::after { opacity: 1; }
-/* Sobre um cartão escuro que não vai de borda a borda (o de agendar: classe
-   posta pelo interface/cena.js), o véu fica só na largura do cartão, que é a
-   do miolo do contêiner. Por cima das margens claras da página, o véu escuro
-   viraria uma faixa cinza de lado a lado. */
-.header.cena-cartao::before {
-  left: max(var(--margem), (100% - var(--container)) / 2 + var(--margem));
-  right: max(var(--margem), (100% - var(--container)) / 2 + var(--margem));
-}
-/* Menu do celular aberto: a barra vira o topo do painel do menu, sem degradê */
-.header.menu-aberto::before {
-  left: 0;
-  right: 0;
-  opacity: 1;
-  background: var(--menu-fundo);
-  -webkit-mask-image: none;
-  mask-image: none;
-}
-.header.menu-aberto::after { opacity: 0; }
-
-/* Abaixo de 320 px de janela (celular dobrável fechado, janela muito estreita),
-   a barra aperta para o botão do menu não sair da tela: o vão entre o logo e
-   os controles e a letra do logo encolhem aos poucos e chegam ao mínimo em
-   300 px. De 320 px para cima, nada muda. */
-.header__inner {
-  height: var(--header-h);
-  display: flex;
-  align-items: center;
-  gap: clamp(4px, 16px - (320px - 100vw) * 0.6, 16px);
-}
-/* O respiro em cima e embaixo dá 44 px de altura para o dedo, sem mudar o desenho */
-.logo { display: flex; align-items: center; gap: clamp(6px, 4vw - 6px, 10px); margin-right: auto; padding: 7px 0; font-size: clamp(0.8125rem, 1.05rem - (320px - 100vw) * 0.19, 1.05rem); white-space: nowrap; }
-/* "Homio" pesado e "Stones" leve, na cor de destaque: o nome do produto */
-.logo__nome { font-weight: 800; letter-spacing: -0.02em; }
-.logo strong { margin-left: 0.08em; font-weight: 500; color: var(--destaque); }
-.logo__simbolo { transition: transform 0.6s var(--ease-mola); }
-@media (hover: hover) {
-  .logo:hover .logo__simbolo { transform: rotate(-12deg) scale(1.08); }
+  top: calc(50% - 10px);
+  width: 1px;
+  height: 20px;
+  background: var(--borda-forte);
 }
 
-/* Ações à direita: o botão de menu. Na barra completa não há nenhuma, e o
-   grupo some (ver o menu compacto). */
-.header__acoes { display: none; }
+/* Entrada: depois do texto do topo */
+.js:not(.pronto) .indice { opacity: 0; }
+.pronto .indice { animation: aparecer 0.9s var(--ease-saida) 1s backwards; }
 
-/* Sem JavaScript não há quem acompanhe a rolagem: a barra fica parada no alto
-   da página, com fundo próprio, em vez de andar por cima do texto. O botão
-   do menu não faria nada, e não aparece (no
-   celular, as abas ficam à vista: ver o menu compacto). */
-html:not(.js) .header { position: static; background: var(--cena-hero); }
-html:not(.js) .header__acoes { display: none; }
-
-/* Entrada: o cabeçalho desce ao abrir a página */
-.js:not(.pronto) .header { opacity: 0; }
-.pronto .header { animation: descer 1s var(--ease-saida) backwards; }
-@keyframes descer {
-  from { opacity: 0; transform: translateY(-20px); }
-  to   { opacity: 1; transform: none; }
-}
-
-.nav { position: relative; display: flex; align-items: center; gap: 6px; font-weight: 500; font-size: 0.95rem; }
-/* Entre 961 e 1100 px a barra completa ainda é a que aparece, e com a aba Plataforma ela ficaria larga demais: o respiro das abas e do seletor aperta um pouco */
-@media (min-width: 961px) and (max-width: 1100px) {
-  .header__inner { gap: 10px; }
-  .nav { gap: 2px; }
-  .nav a:not(.btn) { padding-inline: 10px; }
-}
+.nav { position: relative; display: flex; align-items: center; gap: 2px; font-weight: 600; font-size: 0.9375rem; }
 
 /* Abas (Plataforma, Resultados, Case, Dúvidas).
    Ao passar o mouse, além de acender, a aba "afunda" de leve, como uma tecla
    sendo pressionada: desce 1px, encolhe um pouco e ganha sombra por dentro.
-   No clique, afunda mais um pouco. O logo e o botão de agendar não entram. */
-.nav a:not(.btn) {
+   No clique, afunda mais um pouco. */
+.nav a {
   position: relative;
-  padding: 8px 14px;
+  padding: 10px 14px;
   border-radius: var(--raio-lg);
+  line-height: 1.5;
+  text-align: center;
   color: var(--texto-suave);
   white-space: nowrap;
   transition:
@@ -349,8 +318,8 @@ html:not(.js) .header__acoes { display: none; }
     box-shadow 0.2s ease,
     transform 0.25s cubic-bezier(0.3, 0.7, 0.4, 1);
 }
-.nav a:not(.btn):focus-visible,
-.nav a:not(.btn):active {
+.nav a:focus-visible,
+.nav a:active {
   color: var(--texto);
   background-color: var(--aba-hover);
   transform: translateY(1px) scale(0.97);
@@ -359,7 +328,7 @@ html:not(.js) .header__acoes { display: none; }
     inset 0 0 0 1px var(--aba-borda);
 }
 @media (hover: hover) {
-  .nav a:not(.btn):hover {
+  .nav a:hover {
     color: var(--texto);
     background-color: var(--aba-hover);
     transform: translateY(1px) scale(0.97);
@@ -368,7 +337,7 @@ html:not(.js) .header__acoes { display: none; }
       inset 0 0 0 1px var(--aba-borda);
   }
 }
-.nav a:not(.btn):active {
+.nav a:active {
   transform: translateY(2px) scale(0.94);
   box-shadow:
     inset 0 3px 8px var(--aba-sombra),
@@ -377,7 +346,7 @@ html:not(.js) .header__acoes { display: none; }
 }
 
 /* Aba da seção visível: o texto acende */
-.nav a[aria-current]:not(.btn) { color: var(--texto); }
+.nav a[aria-current] { color: var(--texto); }
 
 /* Traço roxo que desliza até a aba da seção visível.
    Indo para a direita, a ponta da frente sai antes e a de trás vai depois
@@ -412,27 +381,6 @@ html:not(.js) .header__acoes { display: none; }
     opacity 0.35s ease;
 }
 
-/* Na seção de agendar, o botão do cabeçalho ganha um halo */
-.nav .btn[aria-current] {
-  box-shadow: 0 0 0 4px rgba(165, 82, 251, 0.22), 0 0 26px rgba(165, 82, 251, 0.45);
-}
-
-/* 44 × 44 px: o tamanho mínimo confortável para o dedo (a margem devolve o que o respiro ocupou) */
-.menu-toggle { display: none; flex: none; background: none; border: 0; padding: 9px 11px; margin: -1px -3px; cursor: pointer; color: var(--texto); }
-.menu-toggle span {
-  display: block;
-  width: 22px;
-  height: 2px;
-  margin: 5px 0;
-  border-radius: 2px;
-  background: currentColor;
-  transition: transform 0.45s var(--ease-saida), opacity 0.25s ease;
-}
-.menu-toggle[aria-expanded="true"] span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
-.menu-toggle[aria-expanded="true"] span:nth-child(2) { opacity: 0; transform: scaleX(0.2); }
-.menu-toggle[aria-expanded="true"] span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
-.menu-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 8px; }
-
 /* ─── Tarja: o rótulo curto acima dos títulos ───
    Caixa alta espaçada, com um losango na frente, como no site da Homio.
    O losango cresce como mola quando o bloco aparece. */
@@ -459,23 +407,20 @@ html:not(.js) .header__acoes { display: none; }
 .js .tarja[data-revelar]:not(.visivel)::before { scale: 0; }
 
 /* ─── Topo (hero) ───
-   Cena escura: sobe para baixo do cabeçalho, que fica transparente por cima
-   dela. Sem foto: o fundo é o da cena, com um brilho roxo no canto. */
+   Cena escura: passa por baixo do cabeçalho da Homio, que no alto da página é
+   transparente. Sem foto: o fundo é o da cena, com um brilho roxo no canto. */
 .hero {
-  --hero-rolagem: 0; /* quanto do topo já saiu da tela, de 0 a 1 (interface/cena.js) */
   position: relative;
   isolation: isolate;
   overflow: hidden;
   overflow: clip;
-  margin-top: calc(var(--header-h) * -1);
   /* O respiro de cima encolhe em janela baixa (notebook de 13"), para os
-     botões não caírem para fora da primeira tela */
-  padding: calc(var(--header-h) + clamp(44px, min(4vw + 44px, 10vh), 96px)) 0 clamp(72px, 4vw + 56px, 112px);
+     botões não caírem para fora da primeira tela. O de baixo conta com a metade
+     do índice que fica por cima dele */
+  padding: calc(var(--cabecalho) + clamp(32px, min(4vw + 32px, 10vh), 84px)) 0 clamp(80px, 4vw + 64px, 120px);
   background: var(--cena-hero);
   color: var(--texto);
 }
-/* Sem JavaScript a barra não fica por cima: o topo começa logo abaixo dela */
-html:not(.js) .hero { margin-top: 0; padding-top: clamp(48px, 4vw + 32px, 80px); }
 
 .hero__fundo {
   position: absolute;
@@ -521,8 +466,6 @@ html:not(.js) .hero { margin-top: 0; padding-top: clamp(48px, 4vw + 32px, 80px);
   .titulo { font-size: clamp(2.25rem, 7.35cqw, 3.4rem); }
 }
 .titulo__linha { display: block; }
-/* A segunda linha fica mais apagada, como um eco da primeira (6,2:1 na cena) */
-.titulo__linha--eco { margin-top: 8px; color: var(--texto-eco); }
 
 /* O subtítulo: uma frase só. É o texto mais importante da página depois do título */
 .hero__sub {
@@ -577,7 +520,13 @@ html:not(.js) .hero { margin-top: 0; padding-top: clamp(48px, 4vw + 32px, 80px);
    do lado esquerdo, as duas que ficam à vista), que dão a espessura.
    --l é a largura da chapa; --i, a posição dela na pilha (0 é a de baixo);
    --bx e --by, a inclinação que o mouse dá (interface/bundle.js, com mola). */
+/* Variáveis que mudam a cada quadro: valem só para quem as recebe, e o navegador
+   não refaz a conta de tudo o que está dentro */
+@property --hero-rolagem { syntax: "<number>"; inherits: false; initial-value: 0; }
+@property --bx { syntax: "<number>"; inherits: false; initial-value: 0; }
+@property --by { syntax: "<number>"; inherits: false; initial-value: 0; }
 .bundle {
+  --hero-rolagem: 0; /* quanto do topo já saiu da tela, de 0 a 1 (interface/cena.js) */
   --l: clamp(270px, 24vw + 40px, 370px);
   --espessura: 12px;
   /* A pedra das chapas: a foto de pedra, ampliada, no mesmo recorte em todas as
@@ -644,17 +593,19 @@ html:not(.js) .hero { margin-top: 0; padding-top: clamp(48px, 4vw + 32px, 80px);
 }
 /* As três partes da chapa levam a mesma pedra, no mesmo recorte: o veio é
    igual em todas as chapas (é isso que faz parecer um bundle) e dobra da face
-   para as bordas. Por cima da pedra vai a luz de cada parte (--chapa-luz). Se a
-   foto não chegar, fica a cor de base. */
+   para as bordas. Por cima da pedra vai a luz de cada parte (--chapa-luz) e, por
+   cima dela, o escuro (--chapa-escuro): preto transparente, que dá a mesma cor do
+   filtro de brilho que havia aqui, mas a placa não refaz vinte filtros por quadro
+   enquanto a pilha flutua. Se a foto não chegar, fica a cor de base. */
 .chapa__face,
 .chapa__frente,
 .chapa__lado {
   position: absolute;
   display: block;
   background-color: var(--pedra-base);
-  background-image: var(--chapa-luz, none), var(--foto);
-  background-size: auto, var(--foto-l) auto;
-  background-position: 0 0, var(--foto-x) var(--foto-y);
+  background-image: linear-gradient(var(--chapa-escuro, transparent) 0 0), var(--chapa-luz, none), var(--foto);
+  background-size: auto, auto, var(--foto-l) auto;
+  background-position: 0 0, 0 0, var(--foto-x) var(--foto-y);
   background-repeat: no-repeat;
 }
 /* A face: as de baixo um pouco mais escuras */
@@ -663,11 +614,16 @@ html:not(.js) .hero { margin-top: 0; padding-top: clamp(48px, 4vw + 32px, 80px);
   overflow: hidden;
   border-radius: 3px;
   box-shadow: inset 0 0 0 1px var(--pedra-fio);
-  filter: brightness(calc(0.7 + var(--i) * 0.04));
+}
+/* Na face o escuro é uma peça por cima de tudo, para cobrir também o fio da borda */
+.chapa:not(.chapa--topo) .chapa__face::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgb(0 0 0 / calc(0.3 - var(--i) * 0.04));
 }
 .chapa--topo .chapa__face {
   box-shadow: inset 0 0 0 1px var(--pedra-fio-topo), 0 0 40px var(--pedra-aura);
-  filter: none;
 }
 /* Reflexo do polimento: uma luz que atravessa a chapa de cima quando ela se levanta */
 .chapa--topo .chapa__face::after {
@@ -681,6 +637,7 @@ html:not(.js) .hero { margin-top: 0; padding-top: clamp(48px, 4vw + 32px, 80px);
    fica pendurada. Mostra a última faixa da face, dobrada. A luz acaba num fio
    escuro, que é a junta com a chapa de baixo. */
 .chapa__frente {
+  --chapa-escuro: rgb(0 0 0 / calc(0.2 - var(--i) * 0.033));
   --chapa-luz: linear-gradient(0deg, var(--pedra-frente-1), var(--pedra-frente-2) 66%, var(--pedra-junta) 100%);
   left: 0;
   bottom: 0;
@@ -688,11 +645,11 @@ html:not(.js) .hero { margin-top: 0; padding-top: clamp(48px, 4vw + 32px, 80px);
   height: var(--espessura);
   transform-origin: 50% 100%;
   transform: rotateX(90deg);
-  background-position: 0 0, var(--foto-x) calc(var(--foto-y) - var(--l) * 0.6 + var(--espessura));
-  filter: brightness(calc(0.8 + var(--i) * 0.033));
+  background-position: 0 0, 0 0, var(--foto-x) calc(var(--foto-y) - var(--l) * 0.6 + var(--espessura));
 }
 /* Borda do lado esquerdo (a curta, na sombra): gira em volta da aresta da esquerda */
 .chapa__lado {
+  --chapa-escuro: rgb(0 0 0 / calc(0.2 - var(--i) * 0.033));
   --chapa-luz: linear-gradient(90deg, var(--pedra-lado-1), var(--pedra-lado-2) 66%, var(--pedra-junta) 100%);
   left: 0;
   top: 0;
@@ -700,7 +657,6 @@ html:not(.js) .hero { margin-top: 0; padding-top: clamp(48px, 4vw + 32px, 80px);
   height: 100%;
   transform-origin: 0 50%;
   transform: rotateY(90deg);
-  filter: brightness(calc(0.8 + var(--i) * 0.033));
 }
 
 /* A etiqueta da pilha, em 2D, por cima da cena: embaixo, à direita, onde não
@@ -727,7 +683,9 @@ html:not(.js) .hero { margin-top: 0; padding-top: clamp(48px, 4vw + 32px, 80px);
   font-weight: 700;
   color: var(--ok);
 }
-/* O ponto verde pulsa devagar: o estoque está vivo */
+/* O ponto verde pulsa devagar: o estoque está vivo. A onda é um segundo ponto,
+   que cresce e some (escala e opacidade, sem repintar; era uma sombra animada) */
+.bundle__etiqueta .bundle__estado { position: relative; }
 .bundle__estado::before {
   content: '';
   flex: none;
@@ -735,12 +693,23 @@ html:not(.js) .hero { margin-top: 0; padding-top: clamp(48px, 4vw + 32px, 80px);
   height: 6px;
   border-radius: 50%;
   background: currentColor;
+}
+.bundle__estado::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: calc(50% - 3px);
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ok-halo);
+  opacity: 0;
   animation: pulsar 2.6s ease-out 2.4s infinite;
 }
 .bundle__etiqueta .bundle__origem { margin-top: 4px; color: var(--texto-suave); }
 @keyframes pulsar {
-  0%        { box-shadow: 0 0 0 0 var(--ok-halo); }
-  70%, 100% { box-shadow: 0 0 0 7px transparent; }
+  0%        { transform: scale(1); opacity: 1; }
+  70%, 100% { transform: scale(3.33); opacity: 0; }
 }
 
 /* Movimento do bundle: as chapas assentam uma a uma, de baixo para cima; a
@@ -783,9 +752,13 @@ html:not(.js) .hero { margin-top: 0; padding-top: clamp(48px, 4vw + 32px, 80px);
 .secao {
   position: relative;
   padding: clamp(72px, 6vw + 48px, 128px) 0;
-  /* Ao clicar numa aba, a seção não fica escondida atrás da barra fixa */
-  scroll-margin-top: var(--header-h);
+  /* Ao clicar numa aba, a seção não fica escondida atrás do cabeçalho */
+  scroll-margin-top: var(--cabecalho);
 }
+/* Voltando com Shift+Tab, o navegador para o que recebeu o foco abaixo do
+   cabeçalho e do índice, e não escondido atrás deles */
+.secao :is(a, button, summary, [tabindex="0"]),
+.agende :is(a, button) { scroll-margin: calc(var(--cabecalho) + 76px) 0 24px; }
 .secao__topo { max-width: 760px; margin-bottom: clamp(40px, 3.8vw + 7px, 64px); }
 .secao h2,
 .agende h2 {
@@ -1029,6 +1002,7 @@ html:not(.js) .hero { margin-top: 0; padding-top: clamp(48px, 4vw + 32px, 80px);
 .arte__pontos i { width: 8px; height: 8px; border-radius: 50%; background: var(--borda-forte); }
 .arte__titulo { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.06em; color: var(--texto-suave); }
 .arte__estado {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 7px;
@@ -1043,11 +1017,22 @@ html:not(.js) .hero { margin-top: 0; padding-top: clamp(48px, 4vw + 32px, 80px);
   height: 7px;
   border-radius: 50%;
   background: var(--ok);
+}
+.arte__estado::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: calc(50% - 3.5px);
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ok-halo);
+  opacity: 0;
   animation: pulso 2.6s ease-out infinite;
 }
 @keyframes pulso {
-  0%   { box-shadow: 0 0 0 0 var(--ok-halo); }
-  70%, 100% { box-shadow: 0 0 0 8px transparent; }
+  0%        { transform: scale(1); opacity: 1; }
+  70%, 100% { transform: scale(3.29); opacity: 0; }
 }
 .arte__corpo { display: grid; gap: 20px; padding: clamp(16px, 1.4vw + 8px, 26px); }
 /* Linha apagada que faz de texto no desenho */
@@ -1251,6 +1236,19 @@ html:not(.js) .hero { margin-top: 0; padding-top: clamp(48px, 4vw + 32px, 80px);
   color: var(--texto);
 }
 .fecho__lista .marca { margin-top: 0; }
+/* Com o mouse em cima: a pílula sobe um pouco e o visto se escreve de novo, já
+   em roxo cheio. Ela não é um botão: o cursor continua o comum */
+@media (hover: hover) {
+  .fecho__lista li { transition: transform 0.45s var(--ease-saida), border-color 0.3s ease, box-shadow 0.45s var(--ease-saida); }
+  .fecho__lista .marca { transition: background-color 0.3s ease, stroke 0.3s ease, transform 0.5s var(--ease-mola); }
+  .fecho__lista li:hover { transform: translateY(-3px); border-color: var(--cartao-borda-ativa); box-shadow: 0 10px 22px -14px var(--sombra-roxa); }
+  .fecho__lista li:hover .marca { background: var(--system); stroke: #fff; transform: scale(1.1); }
+  .fecho__lista li:hover .marca path { stroke-dasharray: 20; animation: escrever-visto 0.55s var(--ease-saida) 0.08s backwards; }
+}
+@keyframes escrever-visto {
+  from { stroke-dashoffset: 20; }
+  to   { stroke-dashoffset: 0; }
+}
 
 /* ─── Resultados: quinze ferramentas passando de lado, como um carrossel ───
    A fileira vai de borda a borda da janela, mas as fichas começam e terminam no
@@ -1258,10 +1256,12 @@ html:not(.js) .hero { margin-top: 0; padding-top: clamp(48px, 4vw + 32px, 80px);
    em volta do texto: só o desenho tem fundo; letra grande e três fichas por vez.
    Sem JavaScript, ou com "reduzir movimento", é uma rolagem comum do navegador.
    Com JavaScript (interface/vitrine.js), a classe "passa" liga o carrossel: a
-   janela deixa de rolar e o JavaScript desliza a fileira devagar, em laço (as
-   quinze fichas se repetem), parando com o mouse em cima ou com o foco. */
+   janela deixa de rolar e o JavaScript desliza a fileira devagar, em ciclo: a
+   ficha que some no degradê da esquerda volta a entrar pela direita, sem cópias.
+   Para com o foco ou enquanto alguém a segura. */
 .vitrine {
-  --canto: max(var(--margem), calc((100cqw - var(--container)) / 2 + var(--margem)));
+  --fileira: 100cqw;
+  --canto: max(var(--margem), calc((var(--fileira) - var(--container)) / 2 + var(--margem)));
   --vao-fichas: clamp(20px, 2.4vw, 36px);
   /* A largura da fileira (cqw) é a da própria seção, sem a barra de rolagem da página */
   container-type: inline-size;
@@ -1288,12 +1288,16 @@ html:not(.js) .hero { margin-top: 0; padding-top: clamp(48px, 4vw + 32px, 80px);
   width: max-content;
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: calc((100cqw - 2 * var(--canto) - 2 * var(--vao-fichas)) / 3);
+  grid-auto-columns: calc((var(--fileira) - 2 * var(--canto) - 2 * var(--vao-fichas)) / 3);
   grid-template-rows: auto auto 1fr auto;
   column-gap: var(--vao-fichas);
 }
-/* Carrossel ligado: sem barra nem encaixe; o dedo arrasta de lado e a página ainda rola para baixo */
-.passa .fichas-janela { overflow: hidden; scroll-snap-type: none; touch-action: pan-y; }
+/* Carrossel ligado: sem barra nem encaixe; o dedo arrasta de lado e a página ainda rola para baixo.
+   São quinze fichas, e a fileira nunca mostra mais de treze: numa janela larga
+   demais (o navegador com zoom de 25%), ela fica no meio e o degradê das pontas
+   anda junto, em vez de sobrar um buraco onde faltariam fichas */
+.vitrine.passa { --fileira: min(100cqw, calc((var(--container) - 2 * var(--margem) + var(--vao-fichas)) / 3 * 13)); }
+.passa .fichas-janela { width: var(--fileira); margin-inline: auto; overflow: hidden; scroll-snap-type: none; touch-action: pan-y; }
 .passa .fichas { will-change: transform; }
 /* As quatro linhas (desenho, título, texto, ferramenta) são as mesmas em todas
    as fichas: os títulos e os pés ficam na mesma altura */
@@ -1671,6 +1675,8 @@ html:not(.js) .fichas-janela { padding-bottom: 20px; }
 
 /* ─── Principais dúvidas ───
    Título à esquerda, parado enquanto as perguntas passam; perguntas à direita.
+   Com a classe "duvidas--centro" (modelo 1, mais abaixo), o título vai para cima
+   e as perguntas ocupam a largura toda.
    Cada pergunta é um <details> do navegador: funciona sem JavaScript. */
 .duvidas {
   display: grid;
@@ -1678,7 +1684,30 @@ html:not(.js) .fichas-janela { padding-bottom: 20px; }
   align-items: start;
   gap: clamp(32px, 5.6vw, 80px);
 }
-.duvidas .secao__topo { margin-bottom: 0; position: sticky; top: calc(var(--header-h) + 32px); }
+.duvidas .secao__topo { margin-bottom: 0; position: sticky; top: calc(var(--cabecalho) + 80px); }
+/* O cabeçalho é só o título, em negrito: Montserrat 800, como os títulos do site
+   da Homio, com o espaço entre letras fechado. Grande, sem enfeite. */
+.duvidas .secao__topo h2 {
+  margin: 0;
+  font-size: clamp(2.5rem, 4.2vw + 1rem, 5rem);
+  font-weight: 800;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+/* Modelo 1 (16/12/2026), só de 861 px para cima: o título vai para cima das
+   perguntas, e as perguntas ocupam a largura toda,
+   de margem a margem. Para voltar ao modelo de duas colunas (título preso à
+   esquerda, perguntas à direita), tire "duvidas--centro" do index.html.
+   Até 860 px os dois modelos são iguais. */
+@media (min-width: 861px) {
+  .duvidas--centro { display: block; }
+  .duvidas--centro .secao__topo {
+    position: static;
+    max-width: none;
+    margin-bottom: clamp(32px, 3vw + 14px, 64px);
+  }
+}
 .perguntas { border-top: 1px solid var(--borda-forte); }
 .pergunta { border-bottom: 1px solid var(--borda-forte); }
 .pergunta summary {
@@ -1722,11 +1751,11 @@ html:not(.js) .fichas-janela { padding-bottom: 20px; }
 .pergunta__resposta p { margin: 0; font-size: 1.0625rem; font-weight: 500; line-height: 1.65; color: var(--texto-medio); }
 
 /* ─── Agendar ───
-   Cartão escuro, no modelo da chamada do fim da home da Homio:
-   brilho roxo à esquerda, três entregas numeradas e o botão. */
+   Cartão escuro, no modelo da chamada do fim da home da Homio: brilho roxo à
+   esquerda, a frase, os dois botões e, no pé, três entregas numeradas. */
 .agende {
   padding: clamp(40px, 4vw + 24px, 96px) 0 clamp(56px, 4vw + 40px, 112px);
-  scroll-margin-top: var(--header-h);
+  scroll-margin-top: var(--cabecalho);
 }
 .agende__cartao {
   position: relative;
@@ -1749,18 +1778,17 @@ html:not(.js) .fichas-janela { padding-bottom: 20px; }
   border-radius: 50%;
   background: radial-gradient(closest-side, var(--agende-brilho-1), var(--agende-brilho-2) 48%, transparent);
   rotate: 12deg;
-  animation: respirar 11s var(--ease-suave) infinite alternate;
+  animation: respirar 11s steps(11) infinite alternate;
   pointer-events: none;
 }
-.agende__cartao .tarja { margin-bottom: 16px; font-size: 0.6875rem; letter-spacing: 0.18em; }
 .agende h2 {
-  max-width: 18ch;
   margin: 0;
-  font-size: clamp(1.875rem, 2.8vw + 1.2rem, 3rem);
+  font-size: clamp(1.75rem, 2.4vw + 1.15rem, 3rem);
   letter-spacing: -0.025em;
 }
-/* O fim do título vai do roxo claro ao branco, como na home da Homio */
-.agende__destaque { color: var(--titulo-a); }
+/* O fim do título vai do roxo claro ao branco, como na home da Homio. É um
+   bloco: a linha quebra entre as duas partes, e não no meio da parte roxa */
+.agende__destaque { display: block; width: fit-content; color: var(--titulo-a); }
 @supports ((-webkit-background-clip: text) or (background-clip: text)) {
   .agende__destaque {
     background: linear-gradient(90deg, var(--titulo-a), var(--titulo-b));
@@ -1769,16 +1797,22 @@ html:not(.js) .fichas-janela { padding-bottom: 20px; }
     -webkit-text-fill-color: transparent;
   }
 }
-.agende__linha {
-  max-width: 62ch;
-  margin: 20px 0 0;
-  font-size: clamp(1rem, 0.4vw + 0.92rem, 1.125rem);
-  line-height: 1.625;
+/* O resto da mesma frase: menor e mais leve, para o convite ser lido primeiro */
+.agende__como {
+  display: block;
+  max-width: 40ch;
+  margin-top: clamp(14px, 1vw + 8px, 22px);
+  font-size: clamp(1.125rem, 0.6vw + 0.98rem, 1.5rem);
+  font-weight: 500;
+  line-height: 1.45;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+  color: var(--texto-medio);
 }
 /* As três entregas, numeradas: são etapas da conversa, na ordem em que acontecem */
 .agende__passos {
   list-style: none;
-  margin: clamp(36px, 2.4vw + 22px, 48px) 0 0;
+  margin: clamp(40px, 3vw + 24px, 64px) 0 0;
   padding: 0;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1788,14 +1822,15 @@ html:not(.js) .fichas-janela { padding-bottom: 20px; }
 .agende__n { display: block; font-family: var(--fonte-mono); font-size: 0.8125rem; color: var(--destaque); }
 .agende__passos h3 { margin: 8px 0; font-size: 1.125rem; }
 .agende__passos p { margin: 0; font-size: 0.9375rem; line-height: 1.6; }
+/* Os botões lado a lado e a nota embaixo do primeiro, que é de quem ela fala.
+   Empilhados (até 860 px), a nota fica entre os dois */
 .agende__acao {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 16px 24px;
-  margin-top: clamp(36px, 2.4vw + 22px, 48px);
+  display: grid;
+  grid-template-columns: max-content max-content;
+  gap: 14px 16px;
+  margin-top: clamp(28px, 2vw + 18px, 44px);
 }
-.agende__nota { margin: 0; font-size: 0.8125rem; line-height: 1.6; }
+.agende__nota { grid-row: 2; grid-column: 1 / -1; margin: 0; font-size: 0.9375rem; line-height: 1.6; }
 
 /* ─── Rodapé: de quem é o produto e o caminho de volta ───
    Alinhado à esquerda, com folga à direita: o botão de voltar ao topo flutua
@@ -1896,109 +1931,12 @@ html:not(.js) .fichas-janela { padding-bottom: 20px; }
 
 /* ═══ RESPONSIVO ═══
    Os espaçamentos já acompanham a janela (clamp). Aqui ficam só as trocas de
-   arrumação: menu que vira botão, colunas que viram linhas. Quando elas
-   acontecem com a página aberta, o interface/adaptacao.js faz os blocos
-   deslizarem até o lugar novo. */
+   arrumação: colunas que viram linhas. Quando elas acontecem com a página
+   aberta, o interface/adaptacao.js faz os blocos deslizarem até o lugar novo. */
 
-/* Menu compacto: as abas não cabem mais na barra (mesmo valor do interface/nucleo.js) */
+/* Tablet e celular (mesmo valor do interface/nucleo.js). O índice também deixa
+   de acompanhar a rolagem nesta largura: ver .indice */
 @media (max-width: 960px) {
-  .menu-toggle { display: block; }
-  .header__acoes { display: flex; align-items: center; }
-
-  /* Menu: desce se desenhando de cima para baixo, com os links entrando um a um.
-     É do mesmo embaçado do cabeçalho, mais denso, e também some em degradê
-     embaixo, sem borda nem sombra marcando o fim. */
-  .nav {
-    position: absolute;
-    top: 100%;
-    left: 0; right: 0;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 4px;
-    padding: 10px var(--margem) 44px;
-    /* Em tela baixa (celular deitado) o menu não cabe inteiro: rola por
-       dentro, sem levar a página junto */
-    max-height: calc(100vh - var(--header-h));
-    max-height: calc(100dvh - var(--header-h));
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    background-color: var(--menu-fundo);
-    -webkit-backdrop-filter: blur(22px) saturate(180%);
-    backdrop-filter: blur(22px) saturate(180%);
-    -webkit-mask-image: linear-gradient(#000 calc(100% - 32px), transparent);
-    mask-image: linear-gradient(#000 calc(100% - 32px), transparent);
-    visibility: hidden;
-    opacity: 0;
-    clip-path: inset(0 0 100% 0);
-    transform: translateY(-6px);
-    transition:
-      clip-path 0.4s var(--ease-saida),
-      opacity 0.3s ease,
-      transform 0.4s var(--ease-saida),
-      visibility 0s linear 0.4s;
-  }
-  .nav.aberto {
-    visibility: visible;
-    opacity: 1;
-    clip-path: inset(0 0 0 0);
-    transform: none;
-    transition:
-      clip-path 0.55s var(--ease-saida),
-      opacity 0.3s ease,
-      transform 0.55s var(--ease-saida),
-      visibility 0s;
-  }
-  .nav a:not(.btn),
-  .nav .btn {
-    flex: none; /* com o menu rolando por dentro, os itens não encolhem */
-    opacity: 0;
-    translate: 0 -8px;
-    transition:
-      opacity 0.3s ease,
-      translate 0.45s var(--ease-saida),
-      color 0.3s ease,
-      background-color 0.2s ease,
-      box-shadow 0.2s ease,
-      transform 0.25s cubic-bezier(0.3, 0.7, 0.4, 1);
-  }
-  .nav.aberto a:not(.btn),
-  .nav.aberto .btn {
-    opacity: 1;
-    translate: none;
-    transition-delay: calc(var(--i, 0) * 45ms + 80ms), calc(var(--i, 0) * 45ms + 80ms), 0s, 0s, 0s, 0s;
-  }
-  .nav a:not(.btn) { padding: 14px; }
-  .nav__indicador { display: none; }
-  .nav a[aria-current]:not(.btn) { color: var(--destaque); }
-  .nav .btn { margin-top: 16px; padding-block: 14px; }
-
-  /* Sem JavaScript não há quem abra o menu: as abas ficam à vista, numa
-     fileira sob o logo (a barra já está parada no alto: ver .header) */
-  html:not(.js) .header__inner { height: auto; flex-wrap: wrap; row-gap: 0; padding-top: 14px; padding-bottom: 10px; }
-  html:not(.js) .nav {
-    position: static;
-    flex: 1 0 100%;
-    flex-flow: row wrap;
-    align-items: center;
-    gap: 0 4px;
-    max-height: none;
-    margin: 6px -14px 0;
-    padding: 0;
-    overflow: visible;
-    background: none;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    -webkit-mask-image: none;
-    mask-image: none;
-    visibility: visible;
-    opacity: 1;
-    clip-path: none;
-    transform: none;
-  }
-  html:not(.js) .nav a:not(.btn),
-  html:not(.js) .nav .btn { opacity: 1; translate: none; }
-  html:not(.js) .nav .btn { margin: 6px 14px; padding-block: 10px; }
-
   /* Topo: só o texto. O bundle 3D fica para telas com espaço ao lado. */
   .hero__inner { grid-template-columns: minmax(0, 1fr); }
   .bundle { display: none; }
@@ -2028,7 +1966,10 @@ html:not(.js) .fichas-janela { padding-bottom: 20px; }
   .fichas { grid-auto-columns: min(calc((100cqw - 2 * var(--canto)) * 0.88), max(300px, calc((100cqw - 2 * var(--canto) - var(--vao-fichas)) / 2))); }
   .duvidas { grid-template-columns: minmax(0, 1fr); gap: clamp(28px, 4vw, 40px); }
   .duvidas .secao__topo { position: static; }
+  .duvidas .secao__topo h2 { font-size: clamp(2.25rem, 7.4vw, 3.5rem); }
   .agende__passos { grid-template-columns: minmax(0, 1fr); }
+  .agende__acao { grid-template-columns: minmax(0, 340px); }
+  .agende__nota { margin-bottom: 10px; }
 }
 
 /* Telas muito estreitas: o que ficaria apertado vai para uma coluna ou sai */
@@ -2037,16 +1978,26 @@ html:not(.js) .fichas-janela { padding-bottom: 20px; }
   .fusos li { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
   .pedras { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .pedras li:nth-child(3) { display: none; }
+  .agende__acao .btn { font-size: 0.9375rem; }
+  .agende__acao .btn__seta { display: none; }
+  .btn__whats { width: 18px; height: 18px; margin-right: 8px; }
 }
 
 /* Celular */
 @media (max-width: 520px) {
+  /* Índice: só as quatro abas, de ponta a ponta. O nome já está logo acima, no topo */
+  .indice { width: calc(100% - 2 * var(--margem)); padding: 3px 4px; }
+  .indice__nome { display: none; }
+  .nav { flex: 1; gap: 0; font-size: clamp(0.75rem, 3.5vw, 0.875rem); }
+  .nav a { flex: 1 1 auto; padding: 12px 4px; }
   /* Os botões ocupam a largura toda e o texto fica no meio: o respiro dos lados
      pode ser pequeno, e o texto cabe também nas telas mais estreitas (se nem
      assim couber, quebra em duas linhas em vez de sair do botão) */
   .hero__acoes .btn,
   .case__chamada .btn,
   .agende__acao .btn { width: 100%; padding-inline: 8px; white-space: normal; text-align: center; }
+  .agende__acao { grid-template-columns: minmax(0, 1fr); }
+  .agende__acao .btn { text-wrap: balance; }
   .jornada { gap: 10px; font-size: 0.6875rem; letter-spacing: 0.1em; }
   .jornada span { gap: 8px; }
   .frente { grid-template-columns: 34px minmax(0, 1fr); column-gap: 14px; }
@@ -2092,8 +2043,9 @@ html:not(.js) .fichas-janela { padding-bottom: 20px; }
     transition-delay: 0s !important;
   }
   .bundle { translate: none; }
-  .nav a:not(.btn):hover,
-  .nav a:not(.btn):active,
+  .nav a:hover,
+  .nav a:active,
+  .fecho__lista li:hover,
   .arte:hover { transform: none; }
 }
 
@@ -2106,8 +2058,9 @@ html:not(.js) .fichas-janela { padding-bottom: 20px; }
   .tarja::before,
   .agende__passos li::before { forced-color-adjust: none; background: CanvasText; }
   .pergunta summary::after { forced-color-adjust: none; color: CanvasText; border-color: CanvasText; }
-  /* As três barras do botão do menu e o traço da aba acesa também são fundo */
-  .menu-toggle span { forced-color-adjust: none; background: CanvasText; }
+  /* O traço da aba acesa e o fio do índice também são fundo */
+  .indice { border-color: CanvasText; }
+  .indice__nome::after { forced-color-adjust: none; background: CanvasText; }
   .nav__indicador { forced-color-adjust: none; background: Highlight; box-shadow: none; }
   .agende__destaque { background: none; -webkit-text-fill-color: currentColor; }
   .numero { border: 1px solid CanvasText; }
@@ -2125,7 +2078,8 @@ html:not(.js) .fichas-janela { padding-bottom: 20px; }
     background: Canvas;
     box-shadow: none;
   }
-  .bundle__estado::before { forced-color-adjust: none; background: CanvasText; animation: none; }
+  .bundle__estado::before { forced-color-adjust: none; background: CanvasText; }
+  .bundle__estado::after { display: none; }
   .hero__fundo { display: none; }
   /* O fio e a linha da jornada também são fundo; os desenhos ficam com as cores deles */
   .frente::before,
@@ -2137,27 +2091,26 @@ html:not(.js) .fichas-janela { padding-bottom: 20px; }
 
 /* ═══ IMPRESSÃO ═══
    No papel as cenas escuras saem claras (as cores delas só existem na tela: ver
-   tema/tema.css). O véu embaçado do cabeçalho não vai para o papel: com a página
-   rolada, ele deixava a primeira folha em branco (Chrome). */
+   tema/tema.css). O índice é controle da tela: não vai para o papel. */
 @media print {
-  .header::before,
-  .header::after,
+  .indice,
   .fundo-brilho,
   .hero__fundo,
   .bundle,
   .case::before,
   .agende__cartao::before,
   .topo { display: none; }
-  /* No papel a barra é só o logo: abas, botão de agendar e botão do menu são
-     controles da tela (e o botão de agendar já está logo abaixo, no topo) */
-  .nav,
-  .header__acoes { display: none; }
-  .header { position: static; }
-  .hero { margin-top: 0; padding-top: 24px; padding-bottom: 40px; background: none; }
+  .hero { padding-top: 24px; padding-bottom: 40px; background: none; }
   .hero__inner { grid-template-columns: minmax(0, 1fr); }
   .case,
   .agende__cartao { background: none; }
   .agende__cartao { border: 1px solid var(--borda-forte); }
+  /* A folha tem a largura de um tablet, mas o cartão fica deitado: em pé, o
+     rodapé ia sozinho para uma folha a mais */
+  .agende__acao { grid-template-columns: max-content max-content; }
+  .agende__acao .btn { padding-inline: 20px; }
+  .agende__nota { margin-bottom: 0; }
+  .agende__passos { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   /* Quem imprime sem mexer em nada imprime sem os fundos. O botão roxo
      tem cor de fundo que precisa ir junto para o papel, senão
      o texto claro some; os desenhos pequenos (o losango da tarja e os fios)
@@ -2200,8 +2153,7 @@ html:not(.js) .fichas-janela { padding-bottom: 20px; }
   .frente::before { display: none; }
   .frente__n { scale: none !important; }
   /* O papel não passa de lado: as quinze ferramentas saem em grade, só o texto */
-  .desenho,
-  .ficha[data-clone] { display: none; }
+  .desenho { display: none; }
   .fichas-janela { overflow: visible; -webkit-mask-image: none; mask-image: none; }
   .fichas {
     width: auto;
@@ -2213,7 +2165,7 @@ html:not(.js) .fichas-janela { padding-bottom: 20px; }
     padding: 0 var(--margem);
     transform: none !important;
   }
-  .ficha { display: block; grid-row: auto; }
+  .ficha { display: block; grid-row: auto; transform: none !important; }
   .ficha h3 { margin: 0 0 6px; font-size: 1rem; }
   .ficha__texto { margin-bottom: 8px; font-size: 0.875rem; }
   .ficha__ferramenta { padding-top: 6px; font-size: 0.875rem; }

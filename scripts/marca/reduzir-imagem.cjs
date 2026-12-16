@@ -5,8 +5,10 @@
 // máximo metade, para o traço não serrilhar. Sai sempre PNG.
 //
 // Uso (precisa do Chrome e de `npm install` em scripts/sonda/, que tem o puppeteer-core):
-//   node scripts/marca/reduzir-imagem.cjs <entrada.png> <saida.png> <altura em px> [margem em px] [--quadrado]
+//   node scripts/marca/reduzir-imagem.cjs <entrada.png> <saida.png> <altura em px> [margem em px] [--quadrado] [--sem-corte]
 //   --quadrado: a saída fica quadrada (largura = altura), com o desenho centrado. Para o ícone da aba.
+//   --sem-corte: deixa a margem transparente como está (os logos da prévia do cabeçalho da Homio
+//     têm de ocupar o mesmo lugar que no site dela: assets/marca/homio-logo*.png, 84 px de altura).
 //   node scripts/marca/reduzir-imagem.cjs "assets/Homio - Nova Id Visual/PNG/Símbolo-png/símbolo-principal.png" assets/marca/homio-simbolo.png 96
 //
 // Mostra o tamanho final e quantos KB tem o arquivo.
@@ -19,7 +21,8 @@ const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 
 (async () => {
   const quadrado = process.argv.includes('--quadrado');
-  const [entrada, saida, alturaTexto, margemTexto] = process.argv.slice(2).filter((a) => a !== '--quadrado');
+  const semCorte = process.argv.includes('--sem-corte');
+  const [entrada, saida, alturaTexto, margemTexto] = process.argv.slice(2).filter((a) => a !== '--quadrado' && a !== '--sem-corte');
   const altura = parseInt(alturaTexto, 10);
   const margem = parseInt(margemTexto || '0', 10);
   if (!entrada || !saida || !altura) {
@@ -31,7 +34,7 @@ const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 
   const browser = await puppeteer.launch({ executablePath: CHROME, headless: true });
   const page = await browser.newPage();
-  const resultado = await page.evaluate(async (dados, altura, margem, quadrado) => {
+  const resultado = await page.evaluate(async (dados, altura, margem, quadrado, semCorte) => {
     const img = new Image();
     img.src = dados;
     await img.decode();
@@ -54,7 +57,7 @@ const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
         }
       }
     }
-    if (x1 < 0) { x0 = 0; y0 = 0; x1 = c.width - 1; y1 = c.height - 1; }
+    if (x1 < 0 || semCorte) { x0 = 0; y0 = 0; x1 = c.width - 1; y1 = c.height - 1; }
     const cw = x1 - x0 + 1;
     const ch = y1 - y0 + 1;
 
@@ -85,7 +88,7 @@ const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
     fg.imageSmoothingQuality = 'high';
     fg.drawImage(atual, (largura - dw) / 2, (altura - dh) / 2, dw, dh);
     return { url: fim.toDataURL('image/png'), largura, altura, corte: [x0, y0, cw, ch] };
-  }, dados, altura, margem, quadrado);
+  }, dados, altura, margem, quadrado, semCorte);
   await browser.close();
 
   fs.mkdirSync(path.dirname(saida), { recursive: true });

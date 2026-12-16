@@ -7,10 +7,11 @@
 // que só o navegador de fora consegue: recarregar, mudar o tamanho da janela,
 // ligar "reduzir movimento", abrir outra aba.
 //
-// É o roteiro da landing de 14/12/2026 (topo, resultados, case,
-// dúvidas e agendar). A ordem das chamadas importa: os números do case só
-// contam uma vez por carga, então "caso" roda antes de quem rola a página
-// inteira ("zonas", "abas", "agendar").
+// É o roteiro da landing de 16/12/2026 (topo, plataforma, resultados, case,
+// dúvidas e agendar), com a prévia do cabeçalho da Homio e o índice da página. A
+// ordem das chamadas importa: os números do case só contam uma vez por carga,
+// então "caso" roda antes de quem rola a página inteira ("zonas", "abas",
+// "agendar").
 (() => {
   'use strict';
 
@@ -41,7 +42,9 @@
   const r = (ok, detalhe) => ({ ok: !!ok, detalhe });
   // Topo na página pelo layout (sem as animações)
   const topo = (el) => { let y = 0; for (let n = el; n; n = n.offsetParent) y += n.offsetTop; return y; };
-  const alturaHeader = () => $('.header').offsetHeight;
+  // Até onde vai o cabeçalho da Homio, do alto da tela para baixo
+  const alturaHeader = () => num(document.documentElement, '--cabecalho');
+  const indicePreso = () => css($('.indice'), 'position') === 'sticky';
   const maxRolagem = () => document.documentElement.scrollHeight - innerHeight;
   const linhaDosOlhos = () => alturaHeader() + (innerHeight - alturaHeader()) * 0.3;
   const exibido = (el) => !!el && getComputedStyle(el).display !== 'none' && el.getClientRects().length > 0;
@@ -77,20 +80,17 @@
     await esperar(400);
   }
 
-  // A aba que a navegação deve acender: a última seção cujo topo passou de 40% da área visível
+  // A aba que o índice deve acender: a da última seção cujo topo passou de 40% da área
+  // visível. O topo e a agenda não têm aba.
   function abaEsperada() {
-    const abas = $$('#menu a[href^="#"]');
-    if (scrollY + innerHeight >= document.documentElement.scrollHeight - 2) return abas[abas.length - 1].getAttribute('href');
+    const secoes = $$('main > section[id]');
     const linha = alturaHeader() + (innerHeight - alturaHeader()) * 0.4;
-    let atual = null;
-    for (const a of abas) {
-      const el = document.getElementById(a.getAttribute('href').slice(1));
-      if (el && el.getBoundingClientRect().top <= linha) atual = a.getAttribute('href');
-    }
-    return atual;
+    let atual = secoes.filter((s) => s.getBoundingClientRect().top <= linha).pop();
+    if (scrollY + innerHeight >= document.documentElement.scrollHeight - 2) atual = secoes[secoes.length - 1];
+    return atual && $(`.nav a[href="#${atual.id}"]`) ? '#' + atual.id : null;
   }
   const abaAcesa = () => {
-    const a = $('#menu [aria-current]');
+    const a = $('.nav [aria-current]');
     return a ? a.getAttribute('href') : null;
   };
 
@@ -120,10 +120,10 @@
     async carregou() {
       await pronto();
       const classes = document.documentElement.className;
-      const barraEscura = $('.header').classList.contains('cena-escura');
+      const barraSolta = $('.cabecalho').classList.contains('rolou'); // no alto, ele é só uma faixa transparente
       const acesa = abaAcesa();
-      const ok = /\bjs\b/.test(classes) && /\bpronto\b/.test(classes) && scrollY === 0 && !erros.length && barraEscura && !acesa;
-      return r(ok, `classes "${classes}"; rolagem ${scrollY}; barra sobre o topo: ${barraEscura ? 'escura' : 'DO TEMA'}; aba acesa no topo: ${acesa || 'nenhuma'}; erros: ${erros.length}${erros.length ? ' (' + erros[0] + ')' : ''}`);
+      const ok = /\bjs\b/.test(classes) && /\bpronto\b/.test(classes) && scrollY === 0 && !erros.length && !barraSolta && !acesa;
+      return r(ok, `classes "${classes}"; rolagem ${scrollY}; cabeçalho no alto: ${barraSolta ? 'JÁ VIROU BARRA' : 'transparente'}; aba acesa no topo: ${acesa || 'nenhuma'}; erros: ${erros.length}${erros.length ? ' (' + erros[0] + ')' : ''}`);
     },
 
     async irPara(y) {
@@ -148,7 +148,7 @@
       const linhas = $$('.titulo__linha').map((l) => Math.round(l.getBoundingClientRect().height / parseFloat(getComputedStyle(l).lineHeight)));
       const comum = `${blocos.length - apagados} de ${blocos.length} blocos do texto à vista; título em ${linhas.join(' + ')} linha(s)`;
       if (!exibido($('.bundle'))) {
-        // Menu compacto: só o texto, com os botões de lado a lado na tela estreita
+        // Tela estreita: só o texto, com os botões de lado a lado
         const larguras = $$('.hero__acoes .btn').map((b) => Math.round(b.getBoundingClientRect().width));
         const coluna = Math.round($('.hero__acoes').getBoundingClientRect().width);
         const cheios = innerWidth > 520 || larguras.every((l) => Math.abs(l - coluna) <= 1);
@@ -180,24 +180,24 @@
       return r(inclinou && voltou, `com o mouse no canto de cima, à direita, a pilha girou ${com.x || '(nada)'} e levantou ${com.y || '(nada)'} (esperado 0,4 e -0,3); com o mouse fora, voltou para ${sem.x || '(nada)'} e ${sem.y || '(nada)'}`);
     },
 
+    // Rolando, o cabeçalho da Homio vira uma barra escura solta, que acaba em 84 px
+    // (--cabecalho); o índice da página se prende 8 px abaixo dela
     async cabecalho() {
       await pronto();
-      // Uma tela abaixo do alto: já sobre os Resultados, e o case ainda fora da tela
+      // Uma tela abaixo do alto: já sobre a Plataforma ou os Resultados, e o case ainda fora da tela
       await rolarAte(innerHeight);
       await esperar(900);
-      const h = $('.header');
-      const a = getComputedStyle(h, '::before');
-      const b = getComputedStyle(h, '::after');
-      const semLinha = a.borderBottomWidth === '0px' && a.boxShadow === 'none' && b.boxShadow === 'none' && !$('.header__progresso');
-      const embaca = /blur/.test(a.backdropFilter) && /blur/.test(b.backdropFilter) && /gradient/.test(a.maskImage) && /gradient/.test(b.maskImage);
-      const aceso = h.classList.contains('rolou') && parseFloat(a.opacity) > 0.95 && parseFloat(b.opacity) > 0.95;
+      const c = $('.cabecalho').getBoundingClientRect();
+      const barra = $('.cabecalho').classList.contains('rolou') && Math.abs(c.bottom - alturaHeader()) <= 1;
+      const i = $('.indice').getBoundingClientRect();
+      const indice = Math.abs(i.top - alturaHeader() - 8) <= 1 && num($('.indice'), 'opacity') === 1;
       const botao = $('.topo');
       const lido = num(botao, '--lido');
       const anel = botao.classList.contains('mostrar') && lido > 0;
       const esperada = abaEsperada();
       const acesa = abaAcesa();
-      const ok = semLinha && embaca && aceso && anel && esperada === acesa;
-      return r(ok, `embaçado: ${embaca ? 'sim' : 'NÃO'} (${a.backdropFilter} + ${b.backdropFilter}, em degradê); linha: ${semLinha ? 'nenhuma' : 'TEM'}; anel: ${fmt(lido * 100, 0)}% lido; aba acesa: ${acesa} (esperada ${esperada})`);
+      const ok = barra && indice && anel && esperada === acesa;
+      return r(ok, `cabeçalho solto, acabando em ${fmt(c.bottom, 1)} px (esperado ${alturaHeader()}): ${simNao(barra)}; índice a ${fmt(i.top, 1)} px do alto: ${simNao(indice)}; anel: ${fmt(lido * 100, 0)}% lido; aba acesa: ${acesa} (esperada ${esperada})`);
     },
 
     // Números do case: contam do zero quando aparecem e param no valor do texto;
@@ -248,31 +248,32 @@
       return r(ok, `${cedo ? cedo + ' número(s) JÁ TINHAM CONTADO antes de aparecer; ' : ''}contaram a partir de ${menores.map((v) => (v === Infinity ? '(não contou)' : v)).join(', ')} e pararam em ${textos.join(', ')} (esperado ${NUMEROS_DO_CASE.join(', ')}); milhar com ponto no meio da contagem: ${simNao(comMilhar)}; ${solucoes.length} recursos à vista, com ${pecasAVista} de ${pecas.length} peças dos desenhos`);
     },
 
-    // Resultados: o carrossel das quinze ferramentas anda sozinho, em laço, na
-    // velocidade combinada, e para com o mouse em cima (scripts/sonda/vitrine.cjs
-    // faz a conferência completa: arrastar, teclado, dedo e laço)
+    // Resultados: o carrossel das quinze ferramentas anda sozinho, em ciclo e sem cópias, na
+    // velocidade combinada, e segue andando com o mouse em cima (scripts/sonda/vitrine.cjs
+    // faz a conferência completa: arrastar, teclado, dedo e ciclo)
     async resultados() {
       await pronto();
       const janela = $('.fichas-janela');
       await lerBloco($('.vitrine'));
       await esperar(3500);
       const fichas = $$('.ficha');
-      const originais = fichas.filter((f) => !f.hasAttribute('data-clone'));
-      const desenhadas = fichas.filter((f) => f.classList.contains('vista')).length;
+      const borda = janela.getBoundingClientRect();
+      const aVista = fichas.filter((f) => { const q = f.getBoundingClientRect(); return q.right > borda.left && q.left < borda.right; });
+      const desenhadas = aVista.filter((f) => f.classList.contains('vista')).length;
       const andou = (ms) => new Promise((ok) => { const a = window.Homio.vitrine.x(); setTimeout(() => ok(window.Homio.vitrine.x() - a), ms); });
       const velocidade = (await andou(2000)) / 2;
       const esperada = window.Homio.vitrine.passo() / 11;
       janela.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }));
-      await esperar(1800);
+      await esperar(800);
       const comMouse = Math.abs(await andou(800));
       janela.dispatchEvent(new PointerEvent('pointerleave', { pointerType: 'mouse' }));
       const cs = getComputedStyle($('.fichas'));
       const canto = parseFloat(cs.paddingLeft);
       const vao = parseFloat(cs.columnGap);
-      const cabem = Math.floor((janela.clientWidth - 2 * canto + vao + 2) / (originais[0].getBoundingClientRect().width + vao));
+      const cabem = Math.floor((janela.clientWidth - 2 * canto + vao + 2) / (fichas[0].getBoundingClientRect().width + vao));
       const esperadas = innerWidth > 960 ? 3 : innerWidth > 520 ? 2 : 1;
-      const ok = originais.length === 15 && desenhadas === fichas.length && Math.abs(velocidade - esperada) / esperada < 0.15 && comMouse < 1 && cabem === esperadas;
-      return r(ok, `${originais.length} ferramentas (e ${fichas.length - originais.length} cópias do laço), ${desenhadas} de ${fichas.length} desenhos montados; anda a ${fmt(velocidade, 1)} px/s (esperado ${fmt(esperada, 1)}); com o mouse em cima, ${fmt(comMouse, 1)} px em 0,8 s; ${cabem} ficha(s) por tela nesta largura (esperado ${esperadas})`);
+      const ok = fichas.length === 15 && desenhadas === aVista.length && Math.abs(velocidade - esperada) / esperada < 0.15 && comMouse > esperada * 0.8 * 0.5 && cabem === esperadas;
+      return r(ok, `${fichas.length} ferramentas, sem cópias; ${desenhadas} de ${aVista.length} desenhos à vista montados; anda a ${fmt(velocidade, 1)} px/s (esperado ${fmt(esperada, 1)}); com o mouse em cima, segue andando: ${fmt(comMouse, 1)} px em 0,8 s (uns ${fmt(esperada * 0.8, 1)} esperados); ${cabem} ficha(s) por tela nesta largura (esperado ${esperadas})`);
     },
 
     // Dúvidas: a primeira já vem aberta; clicar abre e fecha, sem mexer nas outras nem na rolagem
@@ -317,8 +318,8 @@
       const chegada = Math.round(scrollY);
       const chegou = Math.abs(scrollY - destino) < 3;
       const foco = document.activeElement === alvo;
-      const doMenu = $('#menu .btn');
-      const halo = doMenu.hasAttribute('aria-current');
+      const indice = $('.indice');
+      const recolhido = !indicePreso() || (indice.classList.contains('recolhido') && css(indice, 'visibility') === 'hidden');
       const final = $('.agende__acao a');
       const sai = final.getAttribute('href') === 'https://www.homio.com.br/agendar-demo';
       const cartao = $('.agende__cartao');
@@ -328,70 +329,51 @@
       voltar.click();
       await esperar(2300);
       const voltou = scrollY < 2;
-      const ok = internos.length === 3 && chegou && foco && halo && sai && cartaoAVista && mostrado && voltou;
-      return r(ok, `${internos.length} botões levam ao cartão (esperado 3); o do topo rolou até ${chegada} de ${Math.round(destino)} px, com o foco na seção: ${simNao(foco)}, o cartão à vista: ${simNao(cartaoAVista)} e o botão da barra aceso: ${simNao(halo)}; o do cartão sai para ${final.getAttribute('href')}; o botão do canto voltou ao topo: ${simNao(mostrado && voltou)}`);
+      const ok = internos.length === 4 && chegou && foco && recolhido && sai && cartaoAVista && mostrado && voltou;
+      return r(ok, `${internos.length} botões levam ao cartão (esperado 4, dois deles no cabeçalho); o do topo rolou até ${chegada} de ${Math.round(destino)} px, com o foco na seção: ${simNao(foco)}, o cartão à vista: ${simNao(cartaoAVista)} e o índice recolhido: ${simNao(recolhido)}; o do cartão sai para ${final.getAttribute('href')}; o botão do canto voltou ao topo: ${simNao(mostrado && voltou)}`);
     },
 
-    // A barra é escura sobre os blocos escuros (topo, case e cartão de agendar) e
-    // das cores do tema sobre as seções claras. Refaz a regra do interface/cena.js
-    // em cada parada e compara com a classe da barra e com a cor da letra.
+    // O índice da página: claro sobre as seções claras, escuro sobre o case e recolhido na
+    // agenda. Refaz a regra do interface/cena.js em cada parada e compara com as classes
+    // dele e com a cor da letra.
     async zonas() {
       await pronto();
-      const h = alturaHeader();
-      const paradas = [['alto da página', 0]];
+      const indice = $('.indice');
+      if (!indicePreso()) return r(true, 'nesta tela o índice não acompanha a leitura: não se aplica');
+      const meio = alturaHeader() + 8 + indice.offsetHeight / 2;
+      const paradas = [];
       for (const id of SECOES) {
         const y = topo(document.getElementById(id));
-        paradas.push([`chegando em ${id}`, y - h], [`dentro de ${id}`, y + 120]);
+        paradas.push([`chegando em ${id}`, y - meio - 40], [`dentro de ${id}`, y + 120]);
       }
-      const cartao = $('.agende__cartao');
-      const yCartao = topo(cartao);
-      paradas.push(['cartão chegando por baixo da barra', yCartao - 30], ['sobre o cartão', yCartao + 60], ['cartão saindo por cima', yCartao + cartao.offsetHeight - 50]);
-      const temaEscuro = document.documentElement.dataset.tema === 'escuro';
-      // Em janela alta a página acaba antes de a barra chegar em cima do cartão
-      const alcanca = maxRolagem() >= yCartao + 60;
       const rever = [];
-      let escuras = 0;
-      let noCartao = 0;
+      let escuros = 0;
+      let recolhidos = 0;
       for (const [nome, y] of paradas) {
         await rolarAte(y, 6, 25);
         await esperar(850); // a troca de cor leva 0,45 s
-        const cab = $('.header');
-        const barra = cab.getBoundingClientRect();
-        const linha = barra.top + barra.height / 2;
-        let cena = false;
-        let sobreCartao = false;
-        for (const c of $$('main .cena-escura')) {
-          const cx = c.getBoundingClientRect();
-          if (cx.height <= 0 || cx.bottom <= barra.top || cx.top >= barra.bottom) continue;
-          if (cx.left <= 0.5 && cx.right >= document.documentElement.clientWidth - 0.5) {
-            cena = cx.top <= linha && cx.bottom > linha;
-            sobreCartao = false;
-          } else {
-            const raio = parseFloat(getComputedStyle(c).borderTopLeftRadius) || 0;
-            cena = cx.top + raio <= barra.top && cx.bottom - raio >= barra.bottom;
-            sobreCartao = cena;
-          }
-          if (cena) break;
-        }
-        const escura = cab.classList.contains('cena-escura');
-        const cartaoNaBarra = cab.classList.contains('cena-cartao');
-        const letra = getComputedStyle(cab.querySelector('.logo__nome')).color;
-        const veu = parseFloat(getComputedStyle(cab, '::before').left) || 0;
-        if (escura) escuras++;
-        if (cartaoNaBarra) noCartao++;
-        const certo = escura === cena && cartaoNaBarra === sobreCartao && clara(letra) === (cena || temaEscuro) && (!sobreCartao || veu > 0);
-        if (!certo) rever.push(`${nome} (rolagem ${Math.round(scrollY)}): barra ${escura ? 'escura' : 'do tema'}, esperado ${cena ? 'escura' : 'do tema'}; letra ${letra}`);
+        const c = indice.getBoundingClientRect();
+        const linha = c.top + c.height / 2;
+        const cena = $$('main .cena-escura').filter((el) => el !== indice)
+          .some((el) => { const q = el.getBoundingClientRect(); return q.top < linha - 1 && q.bottom > linha + 1; });
+        const naAgenda = $('.agende').getBoundingClientRect().top < alturaHeader() + indice.offsetHeight;
+        const escuro = indice.classList.contains('cena-escura');
+        const recolhido = indice.classList.contains('recolhido');
+        const sumiu = css(indice, 'visibility') === 'hidden';
+        const letra = css($('.indice__nome'), 'color');
+        if (escuro) escuros++;
+        if (recolhido) recolhidos++;
+        const certo = escuro === cena && recolhido === naAgenda && sumiu === naAgenda && (naAgenda || clara(letra) === cena);
+        if (!certo) rever.push(`${nome} (rolagem ${Math.round(scrollY)}): ${escuro ? 'escuro' : 'claro'}${recolhido ? ', recolhido' : ''}, esperado ${cena ? 'escuro' : 'claro'}${naAgenda ? ', recolhido' : ''}; letra ${letra}`);
       }
-      const cartaoCerto = alcanca ? noCartao >= 1 : noCartao === 0;
-      return r(!rever.length && cartaoCerto, `${paradas.length} paradas, do alto ao fim do cartão de agendar: barra escura em ${escuras}, das cores do tema nas outras, letra ${temaEscuro ? 'clara em todas' : 'clara sobre o escuro e escura sobre o claro'}; ` +
-        (alcanca ? `sobre o cartão de agendar, escura e com o véu só na largura dele em ${noCartao} parada(s)` : 'nesta janela a página acaba antes de a barra ficar em cima do cartão de agendar') +
+      return r(!rever.length && escuros >= 1 && recolhidos >= 1, `${paradas.length} paradas, da virada do topo à agenda: índice escuro em ${escuros}, recolhido em ${recolhidos}, claro nas outras` +
         (rever.length ? '; REVER: ' + rever.join(' | ') : ''));
     },
 
     async abas() {
       await pronto();
-      if (getComputedStyle($('.menu-toggle')).display !== 'none') return r(true, 'menu compacto nesta largura: ver o item do celular');
-      const nav = $('#menu');
+      if (!indicePreso()) return r(true, 'nesta tela o índice não acompanha a leitura: ver o item do celular');
+      const nav = $('.nav');
       await rolarAte(0, 1);
       await esperar(500);
       const alvo = document.getElementById('duvidas');
@@ -458,34 +440,42 @@
         resultados: fichasPorTela(),
         duvidas: colunas('.duvidas'),
         pilha: getComputedStyle($('.bundle')).display !== 'none',
-        menuBotao: getComputedStyle($('.menu-toggle')).display !== 'none',
+        indice: indicePreso(),
       };
     },
 
+    // No celular, o menu é o da Homio (um painel de tela cheia), e o índice fica na virada
+    // do topo para a Plataforma, sem acompanhar a leitura
     async menuCelular() {
       await pronto();
-      const botao = $('.menu-toggle');
-      const nav = $('#menu');
-      if (getComputedStyle(botao).display === 'none') return r(false, 'o botão do menu não apareceu');
+      const botao = $('.cabecalho__abrir');
+      const painel = $('.gaveta');
+      if (css(botao, 'display') === 'none') return r(false, 'o botão do menu não apareceu');
+      await rolarAte(600);
       botao.click();
-      await esperar(800);
-      const abriu = nav.classList.contains('aberto') && botao.getAttribute('aria-expanded') === 'true';
-      const estilo = getComputedStyle(nav);
-      const semLinha = estilo.borderBottomWidth === '0px' && estilo.boxShadow === 'none' && /gradient/.test(estilo.maskImage);
-      const itens = $$('#menu a').filter((a) => opacidade(a) >= 0.99).length;
-      nav.querySelector('a[href="#case"]').click();
-      await esperar(200);
-      const fechouNoLink = !nav.classList.contains('aberto');
-      await esperar(1800);
-      const destino = Math.min(topo(document.getElementById('case')) - alturaHeader(), maxRolagem());
-      const rolou = Math.abs(scrollY - destino) < 3;
+      await esperar(700);
+      const c = painel.getBoundingClientRect();
+      const abriu = !painel.hidden && botao.getAttribute('aria-expanded') === 'true' && $('main').inert;
+      const inteiro = Math.abs(c.top) < 1 && Math.abs(c.left) < 1 && Math.abs(c.width - innerWidth) < 1 && Math.abs(c.height - innerHeight) < 1;
+      const foco = document.activeElement === $('.gaveta__fechar');
+      $('.gaveta__agendar').click();
+      await esperar(500);
+      const fechouNoLink = painel.hidden && !$('main').inert;
+      await esperar(1900);
+      const chegou = (id) => Math.abs(scrollY - Math.min(topo(document.getElementById(id)) - alturaHeader(), maxRolagem())) < 3;
+      const rolou = chegou('agendar');
       botao.click();
       await esperar(600);
       document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-      await esperar(400);
-      const fechouNoEsc = !nav.classList.contains('aberto');
-      const ok = abriu && itens === 4 && semLinha && fechouNoLink && rolou && fechouNoEsc;
-      return r(ok, `abriu: ${simNao(abriu)}, com ${itens} de 4 itens à vista; some em degradê, sem linha: ${simNao(semLinha)}; tocar no link fechou: ${simNao(fechouNoLink)} e rolou até a seção: ${simNao(rolou)}; Esc fechou: ${simNao(fechouNoEsc)}`);
+      await esperar(600);
+      const fechouNoEsc = painel.hidden && document.activeElement === botao;
+      // As abas do índice, na virada do topo
+      await rolarAte(topo($('#plataforma')) - innerHeight / 2);
+      $('.nav a[href="#case"]').click();
+      await esperar(2300);
+      const aba = chegou('case');
+      const ok = abriu && inteiro && foco && fechouNoLink && rolou && fechouNoEsc && aba && !indicePreso();
+      return r(ok, `o painel abriu: ${simNao(abriu)}, na tela inteira: ${simNao(inteiro)}, com o foco no X: ${simNao(foco)}; "Agendar demonstração" o fechou: ${simNao(fechouNoLink)} e rolou até o cartão: ${simNao(rolou)}; Esc fechou e devolveu o foco: ${simNao(fechouNoEsc)}; a aba "Case" do índice levou à seção: ${simNao(aba)}`);
     },
 
     async linkDireto(id) {
@@ -511,7 +501,7 @@
       const pilha = inclinacao();
       // A aba leva direto, sem rolagem animada
       const alvo = document.getElementById('duvidas');
-      $('#menu a[href="#duvidas"]').click();
+      $('.nav a[href="#duvidas"]').click();
       await esperar(200);
       const destino = Math.min(topo(alvo) - alturaHeader(), maxRolagem());
       const direto = Math.abs(scrollY - destino) < 3;

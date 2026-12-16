@@ -32,8 +32,8 @@ que essa chamada prometeu.
 | Plataforma | `#plataforma` | (15/12) O roteiro da subpágina: abertura, o fio "Prospecção → Pós-venda", quatro frentes com desenho e o fecho em pílulas |
 | Resultados | `#resultados` | (15/12) "O que sua empresa pode alcançar com a Homio Stones": quinze ferramentas num carrossel que passa de lado sozinho, em laço. Substituiu os quatro cartões com número |
 | Case | `#case` | (15/12) Três atos: Desafio, Solução implementada (com quatro recursos desenhados) e Resultados (cinco números em blocos). Sem o nome do cliente |
-| Principais dúvidas | `#duvidas` | (15/12) Sete perguntas com o texto mandado pelo usuário, que abrem e fecham |
-| Agende | `#agendar` | Cartão no modelo do fim da home da Homio, com o botão para a agenda oficial |
+| Principais dúvidas | `#duvidas` | (15/12) Sete perguntas com o texto mandado pelo usuário, que abrem e fecham. (16/12) O cabeçalho é só o texto "Principais Dúvidas" e um desenho abstrato, sem rótulo |
+| Agende | `#agendar` | (16/12) Cartão no modelo do fim da home da Homio: a frase da folha, o botão para a agenda oficial e o link de dúvida para o WhatsApp. Sem o nome da seção |
 
 **Atualização de 15/12/2026:** o usuário pediu para testar outro texto no topo
 ("para ver se vai ficar bom"): o título "Esteja à frente das próximas decisões de
@@ -173,12 +173,15 @@ visual de site de escola": o público tem de 40 anos para cima.
    passava quando a pessoa pedia (setas, cinco grupos e a contagem "4 a 6 de
    15"); o usuário mandou tirar essa barra e deixar animado. A velocidade é de
    uma ficha a cada 11 s: no computador, uma ficha leva uns 30 s para atravessar
-   a tela. Para ler sem pressa, o mouse em cima para tudo; o dedo ou o mouse
-   arrastando também, e o dedo espera 2,5 s antes de deixar andar de novo. O
-   foco do teclado também para.
+   a tela. O mouse em cima parava tudo, e o usuário mandou tirar (16/12): o
+   carrossel segue andando; só para enquanto o dedo ou o mouse o seguram ou
+   arrastam, e depois de arrastar ou de um toque espera 1 s antes de voltar a
+   andar. O foco do teclado também para, mas só o de quem usa o teclado:
+   apertar com o mouse dá foco à fileira (ela aceita foco) e isso não a para,
+   senão ela ficaria parada depois de soltar.
 3. **Não é uma rolagem, é uma transformação**, para andar sem tremer em
-   velocidade baixa; as quinze fichas se repetem ao fim para o laço não ter
-   emenda. Com "reduzir movimento" ou sem JavaScript, fica parada e rola de lado.
+   velocidade baixa. Desde 16/12 não há cópias: a ficha que some no degradê da
+   esquerda volta pela direita ([página leve](pagina-leve.md)). Com "reduzir movimento" ou sem JavaScript, fica parada e rola de lado.
 4. **Sem caixa nem ícone infantil.** Só o desenho tem fundo; o texto fica solto
    na página, com título de 21 a 25 px e corpo de 17 px. O cinza é de pedra, com
    um roxo só.
@@ -188,8 +191,9 @@ visual de site de escola": o público tem de 40 anos para cima.
 6. **Parte clara da página, sem cena escura**, como a Plataforma.
 
 Os textos são os do roteiro. O rótulo em cima do título é "Resultados", o mesmo da aba. Em
-aberto: um botão de pausa à vista, para quem não usa mouse nem teclado (hoje
-não há, a pedido de tirar os comandos).
+aberto: um botão de pausa à vista (hoje
+não há, a pedido de tirar os comandos). Sem o mouse em cima para parar, só
+segurando a fileira ela para.
 
 ## O case em três atos (15/12/2026)
 
@@ -211,6 +215,67 @@ de experiência.
    trazem dado real, e as pedras são a foto da página em quatro tons.
 5. **Números em blocos, sem linhas entre eles** (TAREFAS 0.48). O maior leva a
    cor da marca. As barras do 97% e do 98% têm a medida do número.
+
+## O cartão de agendar (16/12/2026)
+
+**Pedido do usuário:** trocar textos do cartão pelos da folha que ele mandou
+(uma frase, o botão e o link de dúvida para o WhatsApp), sem o nome da seção,
+com cuidado de experiência e sem cara de site de escola.
+
+**O que foi feito, e por quê:**
+
+1. **A frase é uma só, em dois tamanhos.** O convite ("Conheça o potencial da
+   Homio Stones para sua operação comercial") é grande; o como ("em uma
+   demonstração personalizada com um de nossos especialistas.") vem menor.
+   Nenhuma palavra mudou.
+2. **Os botões vêm logo depois da frase**, como na folha, e os três passos
+   desceram para o pé. No celular, o botão ficava fora da tela para quem chegava
+   por "Agendar demonstração".
+3. **Um botão cheio e um só de contorno.** Agendar é o principal; a dúvida é o
+   segundo caminho. O ícone do WhatsApp é de uma cor só, branco: diz para onde
+   leva sem pôr verde na página.
+4. **A nota dos 45 minutos fica junto do botão de agendar.** Embaixo do
+   WhatsApp, parecia que a dúvida levava 45 minutos.
+5. **O link de dúvida abre em outra aba**, com a mensagem pronta: quem tem dúvida
+   ainda está lendo a página.
+
+Em aberto: o número do WhatsApp (TAREFAS 1.16) e se os três passos e a nota, que
+não estão na folha, continuam (1.17).
+
+## O cabeçalho das dúvidas (16/12/2026)
+
+**Pedido do usuário:** trocar o rótulo e o título por um texto seco, "Principais
+Dúvidas", em negrito, na tipografia da Homio, "com cara de design abstrato e
+minimalista, porém bem elaborado".
+
+**Onde achei a letra:** o site da Homio carrega só a Montserrat (400 a 900) e os
+títulos de seção dele são extrabold. O PDF da identidade visual só trata do
+logo e não nomeia outra letra. A página já usa a Montserrat; o título vai no
+peso 800.
+
+**O que foi feito, e por quê:**
+
+1. **Só o texto.** Sem rótulo e sem subtítulo: o rótulo repetia o título.
+2. **Letra pesada, apertada e grande.** Montserrat 800, espaço entre letras de
+   -0,035 em, de 40 a 80 px no computador e de 36 a 56 px até 860 px (era de 32
+   a 60; o usuário pediu para aumentar quando o desenho saiu). Em tela estreita
+   quebra em duas linhas ("Principais" e "Dúvidas"), balanceadas.
+3. **O desenho saiu.** A primeira versão tinha um ponto de interrogação
+   desmontado (gancho, haste e ponto) com ondas saindo do ponto, ao lado do
+   título. O usuário achou "ridículo" e mandou tirar (16/12): o HTML, o CSS e as
+   animações dele foram apagados. O título fica sozinho, sem enfeite.
+
+**Modelo 1 (16/12/2026, teste pedido pelo usuário):** as perguntas vão para o
+meio da página e ficam mais largas, "para cobrir as margens", e o texto vai só
+em cima delas. De 861 px para cima, o título fica em cima, e as perguntas
+ocupam a largura do container, do logo ao botão do cabeçalho. As respostas
+continuam com até 64 caracteres por linha: a pergunta é larga, o texto de
+leitura não. Até 860 px os dois modelos são iguais. É ligado pela classe
+`duvidas--centro` no `index.html`; sem ela, volta ao modelo de duas colunas
+(título preso à esquerda, perguntas à direita), que continua no CSS para
+comparar. Quando um modelo for escolhido, apagar o outro.
+
+Em aberto: se o modelo 1 fica (TAREFAS 1.18).
 
 ## O que saiu
 

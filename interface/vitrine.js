@@ -3,33 +3,43 @@
 // A fileira de ferramentas da seção "O que sua empresa pode alcançar"
 // (#resultados): quinze fichas que passam de lado sozinhas, como um carrossel, em
 // laço, devagar o bastante para ler (SEGUNDOS_POR_FICHA, abaixo). Não há setas
-// nem botões: quem quer ler com calma põe o mouse em cima (ela para), e quem
-// quer andar mais depressa arrasta.
+// nem botões, e o mouse em cima não a para: só se mexe com ela quem a segura
+// (ela para enquanto a mão a prende) ou a arrasta.
 //
 //   - Anda sozinha só enquanto a seção está na tela e a aba está à vista.
-//   - Para (suave) com o mouse em cima, com o foco do teclado nela e enquanto o
-//     dedo está nela; depois de um toque, de arrastar ou de girar a roda para o
-//     lado, espera 2,5 s antes de voltar a andar.
+//   - Para (suave) com o foco do teclado nela e enquanto o dedo ou o mouse a
+//     seguram (botão apertado); depois de um toque, de arrastar ou de girar a
+//     roda para o lado, espera 1 s antes de voltar a andar. O mouse em cima,
+//     sem apertar, não a para.
 //   - Arrasta com o mouse ou com o dedo, com impulso. A página ainda rola para
 //     baixo normalmente (touch-action: pan-y). As setas do teclado, com o foco
 //     na fileira, passam uma ficha.
-//   - O laço: as quinze fichas são copiadas ao fim (cópias aria-hidden, que o
-//     leitor de tela não lê duas vezes), e a posição volta ao começo quando
-//     passa de um jogo inteiro, sem se notar.
+//   - O ciclo, sem cópias: são sempre as mesmas quinze fichas. A que some no
+//     degradê da esquerda vai para o fim da fila, do lado direito, e volta a
+//     entrar por lá. (Até 16/12/2026 a fileira era copiada ao fim: o dobro de
+//     elementos e de desenhos, e o site pesava.)
 //   - Quando a fileira para, a posição é arredondada para um pixel inteiro: o
 //     texto parado fica nítido.
 //   - Sem JavaScript ou com "reduzir movimento", nada disto liga: a fileira
 //     fica parada e rola de lado com a barra do navegador (css/style.css).
-//   - Os desenhos se montam, um depois do outro, quando a seção aparece.
+//   - Os desenhos se montam, um depois do outro, quando a ficha entra na
+//     janela: os que ninguém vê ainda não gastam nada.
 //
-// O movimento é uma transformação (transform) do trilho inteiro, quadro a
-// quadro, com velocidade que acelera e freia suave (nada muda de repente).
+// O movimento é uma transformação (transform) do trilho inteiro, com velocidade
+// que acelera e freia suave (nada muda de repente), e tem dois modos:
+//   - no laço, o JavaScript escreve a posição quadro a quadro: para acelerar,
+//     frear, arrastar, girar a roda e usar as setas;
+//   - no cruzeiro, já na velocidade certa, a fileira vira uma animação que a placa
+//     de vídeo leva sozinha. O JavaScript só acorda quando uma ficha sai ou entra
+//     (a cada cinco segundos, mais ou menos). É quase todo o tempo dela.
+// Quem mexe na fileira chama acordar() ANTES de ler x: ela sai do cruzeiro e x
+// volta a valer.
 
 (() => {
   'use strict';
 
   const H = window.Homio;
-  const vitrine = document.querySelector('.vitrine');
+  const vitrine = H.achar('.vitrine');
   const janela = vitrine && vitrine.querySelector('.fichas-janela');
   const trilho = janela && janela.querySelector('.fichas');
   if (!trilho || !H.mola) return;
@@ -37,9 +47,9 @@
   // Quanto tempo uma ficha leva para andar a própria largura. Quanto maior,
   // mais devagar. Onze segundos dão a quem lê (de 40 anos para cima, em letra
   // grande) tempo de ler o título e o texto de uma ficha antes de ela andar um
-  // terço do caminho; com o mouse em cima, para de vez.
+  // terço do caminho.
   const SEGUNDOS_POR_FICHA = 11;
-  const ESPERA_DEPOIS_DE_MEXER = 2500; // ms parada depois de um toque, arrasto ou roda
+  const ESPERA_DEPOIS_DE_MEXER = 1000; // ms parada depois de um toque, arrasto ou roda
 
   const originais = [...trilho.children];
   const total = originais.length;
@@ -58,15 +68,6 @@
     return;
   }
 
-  /* ── O laço: as fichas repetidas ao fim ──────────────────────────── */
-
-  const copias = originais.map((f) => {
-    const c = f.cloneNode(true);
-    c.setAttribute('aria-hidden', 'true');
-    c.setAttribute('data-clone', '');
-    return c;
-  });
-  trilho.append(...copias);
   vitrine.classList.add('passa');
 
   /* ── Estado ──────────────────────────────────────────────────────── */
@@ -75,6 +76,8 @@
   let v = 0;           // velocidade atual, px/s (muda suave até a velocidade alvo)
   let jogo = 1;        // a largura de um jogo de quinze fichas
   let passo = 1;       // a largura de uma ficha mais o vão
+  let canto = 0;       // o recuo da primeira ficha até a borda esquerda da janela
+  let largura = 0;     // a largura da janela da fileira
   let ultimo = 0;
   let quadro = 0;
   let emRepouso = false;
@@ -82,7 +85,6 @@
 
   // O que pode parar o carrossel
   const para = {
-    mouse: false,      // mouse em cima
     foco: false,       // foco do teclado na fileira
     dedo: false,       // dedo ou mouse segurando
     ate: 0,            // depois de mexer, espera até este instante
@@ -91,21 +93,115 @@
   };
   let arrasto = null;
 
-  const parado = (agora) => para.mouse || para.foco || para.dedo || agora < para.ate || para.fora || para.escondida;
+  const parado = (agora) => para.foco || para.dedo || agora < para.ate || para.fora || para.escondida;
   const volta = (valor) => ((valor % jogo) + jogo) % jogo;
+
+  /* ── O ciclo ─────────────────────────────────────────────────────── */
+
+  const voltas = originais.map(() => 0); // quantos jogos cada ficha está à frente (ou atrás) do lugar dela
+  let deslocado = 0;   // o tamanho do jogo usado no último deslocamento escrito
+  let marcoEsquerdo = NaN;
+  let marcoDireito = NaN;
+  let montando = false; // a seção já apareceu: os desenhos podem se montar
 
   function medir() {
     // Pela tela, com as casas decimais: um arredondamento de meio pixel por
-    // ficha viraria um tranco na hora de voltar ao começo
-    const a = originais[0].getBoundingClientRect().left;
-    jogo = copias[0].getBoundingClientRect().left - a;
-    passo = jogo / total;
+    // ficha viraria um tranco na hora de voltar ao começo. Desconta o
+    // deslocamento de quem já foi para o fim da fila
+    const lugar = (i) => originais[i].getBoundingClientRect().left - voltas[i] * deslocado;
+    passo = (lugar(total - 1) - lugar(0)) / (total - 1);
+    jogo = passo * total;
+    canto = parseFloat(getComputedStyle(trilho).paddingLeft) || 0;
+    largura = janela.clientWidth;
+    marcoEsquerdo = NaN;
+    marcoDireito = NaN;
+    escrito = NaN;
+  }
+
+  // Cada ficha fica no primeiro lugar do ciclo que ainda não saiu pela esquerda.
+  // Só depende de x: vale para andar, arrastar para os dois lados e as setas.
+  // Roda quando uma ficha acaba de sair ou de entrar, e não a cada quadro.
+  function ciclar() {
+    const borda = x - canto; // onde está a borda esquerda da janela, na régua da fileira
+    const esquerda = Math.floor(borda / passo);
+    const direita = Math.floor((borda + largura) / passo);
+    if (esquerda === marcoEsquerdo && direita === marcoDireito) return;
+    marcoEsquerdo = esquerda;
+    marcoDireito = direita;
+    const mudouTamanho = deslocado !== jogo;
+    deslocado = jogo;
+    const entrando = [];
+    originais.forEach((f, i) => {
+      const n = Math.floor((borda - (i + 1) * passo) / jogo) + 1;
+      if (n !== voltas[i] || (n && mudouTamanho)) {
+        voltas[i] = n;
+        f.style.transform = n ? `translateX(${n * jogo}px)` : '';
+      }
+      const lugar = i * passo + n * jogo - borda;
+      if (montando && lugar < largura && !f.classList.contains('vista')) entrando.push([lugar, f]);
+    });
+    if (entrando.length) montar(entrando.sort((a, b) => a[0] - b[0]).map((e) => e[1]));
   }
 
   function escrever() {
     if (x === escrito) return;
     escrito = x;
+    ciclar();
     trilho.style.transform = `translate3d(${-x}px, 0, 0)`;
+  }
+
+  /* ── O cruzeiro: a placa leva ────────────────────────────────────── */
+
+  let cruzeiro = null;  // a animação em curso, ou null
+  let partida = 0;      // o x em que ela começou
+  let aviso = 0;
+
+  // Onde a fileira está agora, também no meio do cruzeiro
+  const ondeEsta = () => (cruzeiro ? Math.min(partida + (v * (cruzeiro.currentTime || 0)) / 1000, jogo) : x);
+
+  function entrarEmCruzeiro() {
+    partida = x;
+    const falta = jogo - x;
+    cruzeiro = trilho.animate(
+      [{ transform: `translate3d(${-x}px, 0, 0)` }, { transform: `translate3d(${-jogo}px, 0, 0)` }],
+      { duration: (falta / v) * 1000, easing: 'linear', fill: 'forwards' }
+    );
+    // Fim do ciclo: recomeça do zero, no mesmo quadro em que as fichas voltam ao lugar
+    cruzeiro.onfinish = () => {
+      const velho = cruzeiro;
+      x = 0;
+      escrito = NaN;
+      escrever();
+      entrarEmCruzeiro();
+      velho.cancel();
+    };
+    vigiar();
+  }
+
+  // Dorme até a próxima ficha sair pela esquerda ou entrar pela direita
+  function vigiar() {
+    H.desistir(aviso);
+    const borda = ondeEsta() - canto;
+    const ate = (valor) => (Math.floor(valor / passo) + 1) * passo - valor;
+    const px = Math.min(ate(borda), ate(borda + largura));
+    aviso = H.depois(() => {
+      if (!cruzeiro) return;
+      x = ondeEsta();
+      ciclar();
+      vigiar();
+    }, (px / v) * 1000 + 30);
+  }
+
+  function sairDoCruzeiro() {
+    if (!cruzeiro) return;
+    H.desistir(aviso);
+    x = volta(ondeEsta());
+    const velho = cruzeiro;
+    cruzeiro = null;
+    velho.onfinish = null;
+    escrito = NaN;
+    escrever();
+    velho.cancel();
   }
 
   /* ── O laço de quadros ───────────────────────────────────────────── */
@@ -129,57 +225,74 @@
         emRepouso = false;
       }
       x = volta(x + v * dt);
+      // Chegou na velocidade: daqui em diante a placa leva
+      if (alvo > 0 && Math.abs(alvo - v) < alvo * 0.01 && molaTeclado.parada) {
+        v = alvo;
+        escrever();
+        entrarEmCruzeiro();
+        return;
+      }
     }
     escrever();
 
     // Fora da tela ou com a aba escondida, o laço dorme; quem volta o acorda
-    if (!para.fora && !para.escondida) quadro = requestAnimationFrame(laco);
+    if (!para.fora && !para.escondida) quadro = H.noQuadro(laco);
   }
 
   function acordar() {
+    sairDoCruzeiro();
     if (quadro || para.fora || para.escondida) return;
     ultimo = 0;
-    quadro = requestAnimationFrame(laco);
+    quadro = H.noQuadro(laco);
   }
 
   /* ── Quem está na tela ───────────────────────────────────────────── */
 
-  let montou = false;
-  new IntersectionObserver((entradas) => {
+  H.observar(new IntersectionObserver((entradas) => {
     const e = entradas[entradas.length - 1];
     para.fora = !e.isIntersecting;
-    if (e.isIntersecting && !montou) {
-      montou = true;
-      montar([...originais, ...copias]);
+    if (e.isIntersecting && !montando) {
+      montando = true;
+      marcoEsquerdo = NaN; // refaz a conta: monta as que já estão à vista
+      escrito = NaN;
     }
-    if (para.fora && quadro) { cancelAnimationFrame(quadro); quadro = 0; }
-    acordar();
-  }, { threshold: 0.15 }).observe(vitrine);
+    if (para.fora && quadro) { H.semQuadro(quadro); quadro = 0; }
+    if (para.fora || !cruzeiro) acordar();
+  }, { threshold: 0.15 })).observe(vitrine);
 
-  document.addEventListener('visibilitychange', () => {
+  H.escutar(document, 'visibilitychange', () => {
     para.escondida = document.hidden;
-    if (para.escondida && quadro) { cancelAnimationFrame(quadro); quadro = 0; }
+    if (para.escondida && quadro) { H.semQuadro(quadro); quadro = 0; }
     acordar();
   });
 
-  /* ── Mouse em cima e foco ────────────────────────────────────────── */
+  /* ── Foco ────────────────────────────────────────────────────────── */
 
   const esperar = () => { para.ate = performance.now() + ESPERA_DEPOIS_DE_MEXER; };
 
-  janela.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') para.mouse = true; });
-  janela.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { para.mouse = false; acordar(); } });
-  janela.addEventListener('focus', () => { para.foco = true; });
-  janela.addEventListener('blur', () => { para.foco = false; esperar(); acordar(); });
+  // Só o foco de quem usa o teclado a para. Apertar com o mouse ou com o dedo
+  // também dá foco à fileira (ela aceita foco), e ela ficaria parada depois de
+  // soltar, até se clicar em outro lugar
+  const focoDoTeclado = () => { try { return janela.matches(':focus-visible'); } catch (erro) { return true; } };
+  H.escutar(janela, 'focus', () => { para.foco = focoDoTeclado(); if (para.foco) acordar(); });
+  H.escutar(janela, 'blur', () => {
+    if (!para.foco) return; // só perdeu o foco que o mouse deu: nada a retomar
+    para.foco = false;
+    esperar();
+    acordar();
+  });
 
   /* ── Arrastar com o mouse ou com o dedo ──────────────────────────── */
 
-  janela.addEventListener('pointerdown', (e) => {
+  H.escutar(janela, 'pointerdown', (e) => {
     if (e.button !== 0) return;
+    acordar();
     arrasto = { id: e.pointerId, x0: e.clientX, de: x, andou: false, pontos: [{ x: e.clientX, t: e.timeStamp }], toque: e.pointerType !== 'mouse' };
     para.dedo = true;
+    para.foco = false; // apertou: manda o mouse ou o dedo, não o foco que o teclado deixou
   });
 
-  janela.addEventListener('pointermove', (e) => {
+  H.escutar(janela, 'pointermove', (e) => {
     if (!arrasto || e.pointerId !== arrasto.id) return;
     const dx = e.clientX - arrasto.x0;
     if (!arrasto.andou) {
@@ -209,25 +322,38 @@
       const recente = b && e.timeStamp - b.t < 90 && b.t > a.t;
       v = recente ? H.limitar(-((b.x - a.x) / (b.t - a.t)) * 1000, -2600, 2600) : 0;
     }
-    // O dedo espera um pouco antes de o carrossel voltar; o mouse volta ao sair de cima
+    // Depois de um toque ou de um arrasto, espera um pouco antes de voltar a andar; um clique de mouse sem mover não espera
     if (toque || andou) esperar();
     acordar();
   }
-  janela.addEventListener('pointerup', largar);
-  janela.addEventListener('pointercancel', largar);
-  janela.addEventListener('lostpointercapture', largar);
-  janela.addEventListener('dragstart', (e) => e.preventDefault());
+  H.escutar(janela, 'pointerup', largar);
+  H.escutar(janela, 'pointercancel', largar);
+  H.escutar(janela, 'lostpointercapture', largar);
+  H.escutar(janela, 'dragstart', (e) => e.preventDefault());
+
+  // Procurar uma palavra na página (Ctrl+F) rola a janela por dentro até a ficha
+  // achada: essa rolagem vira posição do carrossel, para ele não ficar torto
+  H.escutar(janela, 'scroll', () => {
+    if (!janela.scrollLeft) return;
+    acordar();
+    x = volta(x + janela.scrollLeft);
+    janela.scrollLeft = 0;
+    v = 0;
+    emRepouso = false;
+    esperar();
+    escrever();
+  });
 
   // Roda ou toque de dois dedos para o lado (no computador): anda a fileira
-  janela.addEventListener('wheel', (e) => {
+  H.escutar(janela, 'wheel', (e) => {
     if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return; // para baixo, é a página que rola
     e.preventDefault();
+    acordar();
     x = volta(x + e.deltaX);
     v = 0;
     emRepouso = false;
     esperar();
     escrever();
-    acordar();
   }, { passive: false });
 
   /* ── Teclado: as setas passam uma ficha ──────────────────────────── */
@@ -247,30 +373,44 @@
     },
   });
 
-  janela.addEventListener('keydown', (e) => {
+  H.escutar(janela, 'keydown', (e) => {
     if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
     if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
     e.preventDefault();
-    molaTeclado.ir(molaTeclado.alvo + (e.key === 'ArrowRight' ? passo : -passo));
+    para.foco = true; // as setas são do teclado: a fileira espera quieta enquanto se lê
     acordar();
+    molaTeclado.ir(molaTeclado.alvo + (e.key === 'ArrowRight' ? passo : -passo));
   });
 
   /* ── Tamanho da janela ───────────────────────────────────────────── */
 
   // A ficha que se lia continua no mesmo ponto: x acompanha o tamanho da ficha
-  new ResizeObserver(() => {
+  H.observar(new ResizeObserver(() => {
+    acordar();
     const fichasAndadas = x / passo;
     medir();
     x = volta(fichasAndadas * passo);
     escrever();
-  }).observe(janela);
+  })).observe(janela);
+
+  // Ligou "reduzir movimento" com a página aberta: o laço freia a fileira
+  H.escutar(H.midia.reduzir, 'change', acordar);
 
   medir();
   escrever();
 
+  // Ao desligar, a fileira volta a ser a que rola com a barra do navegador
+  H.aoSair(() => {
+    sairDoCruzeiro();
+    trilho.style.transform = '';
+    originais.forEach((ficha) => { ficha.style.transform = ''; });
+    vitrine.classList.remove('passa', 'arrastando');
+  });
+
   // Para as sondas (scripts/sonda/vitrine.cjs): só leitura
   H.vitrine = {
-    x: () => x,
+    x: ondeEsta,
+    cruzeiro: () => !!cruzeiro,
     jogo: () => jogo,
     passo: () => passo,
     velocidade: () => v,

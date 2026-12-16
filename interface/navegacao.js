@@ -1,10 +1,10 @@
 // Homio Stones — sistema de interface: navegação
 //
-//   - Menu do celular: desce se desenhando, com os links entrando um a um;
-//     Esc ou tocar fora fecha. Pelo teclado, abrir leva o foco à primeira aba,
-//     e sair do cabeçalho com o Tab fecha o menu.
+// O índice da página (.indice): as abas Plataforma, Resultados, Case e Dúvidas.
+//
 //   - A aba da seção que está na tela acende, e um traço roxo desliza até ela
-//     (estica no caminho e se acomoda: ver .nav__indicador no CSS).
+//     (estica no caminho e se acomoda: ver .nav__indicador no CSS). No topo e na
+//     agenda, que não têm aba, nenhuma fica acesa.
 //   - Durante a rolagem automática até uma seção, a aba vai direto para o
 //     destino, sem acender as seções do caminho.
 
@@ -12,109 +12,62 @@
   'use strict';
 
   const H = window.Homio;
-  const header = document.querySelector('.header');
-  const toggle = document.querySelector('.menu-toggle');
-  const menu = document.getElementById('menu');
-  if (!header || !menu) return;
+  const pagina = document.documentElement;
+  const menu = H.achar('.nav');
+  if (!menu) return;
   const indicador = menu.querySelector('.nav__indicador');
-  const compacto = H.midia.menuCompacto;
 
-  /* ── Menu do celular ─────────────────────────────────────────────── */
+  // As seções da página, em ordem, cada uma com a aba dela (ou sem aba)
+  const abas = [...menu.querySelectorAll('a[href^="#"]')];
+  const secoes = H.acharTodos('main > section[id]').map((el) => ({
+    el,
+    aba: abas.find((a) => H.porId(a.getAttribute('href')) === el) || null,
+  }));
+  const abaDoElemento = (el) => (secoes.find((s) => s.el === el || s.el.contains(el)) || {}).aba || null;
 
-  // Ordem de entrada dos links quando o menu abre
-  [...menu.querySelectorAll('a')].forEach((a, i) => a.style.setProperty('--i', i));
-
-  function definirMenu(aberto, devolverFoco) {
-    if (toggle) {
-      toggle.setAttribute('aria-expanded', String(aberto));
-      toggle.setAttribute('aria-label', aberto ? 'Fechar menu' : 'Abrir menu');
-    }
-    menu.classList.toggle('aberto', aberto);
-    header.classList.toggle('menu-aberto', aberto);
-    // Em tela baixa o menu rola por dentro (css/style.css): abre sempre do começo
-    if (aberto) menu.scrollTop = 0;
-    if (!aberto && devolverFoco && toggle) toggle.focus();
-  }
-  const menuAberto = () => menu.classList.contains('aberto');
-
-  if (toggle) {
-    toggle.addEventListener('click', (e) => {
-      definirMenu(!menuAberto());
-      // Aberto pelo teclado (Enter ou espaço: o clique chega com detail 0), o
-      // foco vai para a primeira aba. O botão vem depois das abas no HTML: sem
-      // isso, o Tab seguinte sairia do menu, que ficaria aberto para trás.
-      if (menuAberto() && e.detail === 0) {
-        const primeira = menu.querySelector('a');
-        if (primeira) primeira.focus({ preventScroll: true });
-      }
-    });
-  }
-
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && menuAberto()) definirMenu(false, true);
-    // Tab com o menu aberto: se o foco foi parar fora do cabeçalho, o menu fecha
-    // (confere depois de o navegador mover o foco)
-    if (e.key === 'Tab' && menuAberto()) {
-      setTimeout(() => {
-        if (menuAberto() && !header.contains(document.activeElement)) definirMenu(false);
-      }, 0);
-    }
-  });
-
-  // Tocar fora do cabeçalho fecha o menu
-  document.addEventListener('pointerdown', (e) => {
-    if (menuAberto() && !header.contains(e.target)) definirMenu(false);
-  });
-
-  /* ── Aba da seção na tela ────────────────────────────────────────── */
-
-  const secoes = [...menu.querySelectorAll('a[href^="#"]')]
-    .map((aba) => ({ aba, el: H.porId(aba.getAttribute('href')), botao: aba.classList.contains('btn') }))
-    .filter((s) => s.el);
-
-  let abaAtual = null;   // seção acesa (null = nenhuma, no hero)
-  let abaTravada = null; // durante a rolagem automática, fica no destino
-
-  function secaoDoElemento(el) {
-    return secoes.find((s) => s.el === el || s.el.contains(el)) || null;
-  }
+  let abaAtual = null;    // a aba acesa (null = nenhuma)
+  let travada = false;    // durante a rolagem automática, fica no destino
 
   // A seção "na tela" é a última cujo topo já passou de 40% da área visível
-  function secaoNaTela() {
-    const raiz = document.documentElement;
-    const linha = header.offsetHeight + (window.innerHeight - header.offsetHeight) * 0.4;
+  function abaNaTela() {
+    const linha = H.fixo() + (window.innerHeight - H.fixo()) * 0.4;
     let atual = null;
     for (const s of secoes) {
       if (s.el.getBoundingClientRect().top <= linha) atual = s;
     }
-    // No fim da página, a última seção acende mesmo sendo curta
-    if (window.scrollY + window.innerHeight >= raiz.scrollHeight - 2) atual = secoes[secoes.length - 1];
-    return atual;
+    // No fim da página, vale a última seção, mesmo sendo curta
+    if (window.scrollY + window.innerHeight >= pagina.scrollHeight - 2) atual = secoes[secoes.length - 1];
+    return atual ? atual.aba : null;
   }
 
-  function marcarAba(secao) {
-    if (secao === abaAtual) return;
+  function marcarAba(aba) {
+    if (aba === abaAtual) return;
     const anterior = abaAtual;
-    abaAtual = secao;
-    for (const s of secoes) {
-      if (s === secao) s.aba.setAttribute('aria-current', 'true');
-      else s.aba.removeAttribute('aria-current');
-    }
-    moverIndicador(anterior, secao);
+    abaAtual = aba;
+    if (anterior) anterior.removeAttribute('aria-current');
+    if (aba) aba.setAttribute('aria-current', 'true');
+    moverIndicador(anterior, aba);
   }
+
+  /* ── O traço ─────────────────────────────────────────────────────── */
 
   // Onde fica o traço embaixo de uma aba (só a largura do texto, sem o respiro)
   function medidasDaAba(aba) {
-    const respiro = parseFloat(getComputedStyle(aba).paddingLeft) || 0;
-    const esquerda = aba.offsetLeft + respiro;
-    const largura = aba.offsetWidth - respiro * 2;
+    const texto = document.createRange();
+    texto.selectNodeContents(aba);
+    const largura = texto.getBoundingClientRect().width / escala(aba);
+    const meio = aba.offsetLeft + aba.offsetWidth / 2;
     return {
-      esquerda,
-      direita: menu.clientWidth - esquerda - largura,
-      meio: esquerda + largura / 2,
+      esquerda: meio - largura / 2,
+      direita: menu.clientWidth - meio - largura / 2,
+      meio,
       topo: aba.offsetTop + aba.offsetHeight - 7,
     };
   }
+
+  // Com o mouse em cima a aba encolhe um pouco (css/style.css): desconta, senão o
+  // traço nasceria mais curto que o texto
+  const escala = (aba) => aba.getBoundingClientRect().width / aba.offsetWidth || 1;
 
   function posicionarTraco(esquerda, direita, topo) {
     indicador.style.left = esquerda + 'px';
@@ -131,14 +84,13 @@
   }
 
   function moverIndicador(anterior, atual) {
-    if (!indicador || compacto.matches) return;
-    const ehAba = (s) => s && !s.botao;
+    if (!indicador) return;
     const largura = menu.clientWidth;
 
-    if (!ehAba(atual)) {
-      // Hero ou contato: o traço encolhe até o meio da aba e some
-      if (ehAba(anterior)) {
-        const m = medidasDaAba(anterior.aba);
+    if (!atual) {
+      // Topo ou agenda: o traço encolhe até o meio da aba e some
+      if (anterior) {
+        const m = medidasDaAba(anterior);
         indicador.removeAttribute('data-direcao');
         posicionarTraco(m.meio, largura - m.meio);
       }
@@ -146,14 +98,14 @@
       return;
     }
 
-    const m = medidasDaAba(atual.aba);
-    if (!ehAba(anterior)) {
+    const m = medidasDaAba(atual);
+    if (!anterior) {
       // Aparecendo: nasce do meio da aba e se abre
       indicador.removeAttribute('data-direcao');
       saltarTraco(m.meio, largura - m.meio, m.topo);
     } else {
       // De uma aba para outra: estica no caminho
-      indicador.dataset.direcao = atual.aba.offsetLeft > anterior.aba.offsetLeft ? 'direita' : 'esquerda';
+      indicador.dataset.direcao = atual.offsetLeft > anterior.offsetLeft ? 'direita' : 'esquerda';
     }
     indicador.classList.add('visivel');
     posicionarTraco(m.esquerda, m.direita, m.topo);
@@ -161,45 +113,19 @@
 
   // Depois de mudar o tamanho da janela ou de a fonte carregar: reposiciona sem animar
   function reposicionarIndicador() {
-    if (!indicador || compacto.matches || !abaAtual || abaAtual.botao) return;
-    const m = medidasDaAba(abaAtual.aba);
+    if (!indicador || !abaAtual) return;
+    const m = medidasDaAba(abaAtual);
     saltarTraco(m.esquerda, m.direita, m.topo);
   }
-
-  // Voltando à barra completa, as abas entram uma a uma (50ms entre elas: ver a
-  // troca de modo em adaptacao.js). O traço espera a aba dele chegar e só então
-  // nasce do meio dela; enquanto isso, a rolagem não acende nenhuma aba.
-  let esperaDoTraco = 0;
-  compacto.addEventListener('change', () => {
-    definirMenu(false);
-    const atual = abaAtual;
-    abaAtual = null;
-    if (indicador) indicador.classList.remove('visivel');
-    clearTimeout(esperaDoTraco);
-    esperaDoTraco = 0;
-    if (compacto.matches || H.midia.reduzir.matches || document.hidden) {
-      marcarAba(atual);
-      return;
-    }
-    const ordem = atual ? secoes.indexOf(atual) : 0;
-    esperaDoTraco = setTimeout(() => {
-      esperaDoTraco = 0;
-      // No meio de uma rolagem automática, o traço vai direto para o destino
-      if (abaTravada) marcarAba(abaTravada === 'nenhuma' ? null : abaTravada);
-      else H.quadro.pedir();
-    }, 140 + ordem * 50);
-  });
 
   /* ── Rolagem automática: a aba vai direto para o destino ─────────── */
 
   H.ouvir('rolagem:inicio', ({ alvo }) => {
-    if (menuAberto()) definirMenu(false);
-    const secao = secaoDoElemento(alvo);
-    abaTravada = secao || 'nenhuma';
-    marcarAba(secao);
+    travada = true;
+    marcarAba(abaDoElemento(alvo));
   });
   const destravar = () => {
-    abaTravada = null;
+    travada = false;
     H.quadro.pedir();
   };
   H.ouvir('rolagem:fim', destravar);
@@ -208,13 +134,16 @@
   /* ── A cada quadro de rolagem ────────────────────────────────────── */
 
   H.quadro.registrar({
-    ler: () => (abaTravada ? undefined : secaoNaTela()),
-    escrever: (secao) => {
-      if (!abaTravada && !esperaDoTraco) marcarAba(secao);
-    },
+    ler: () => (travada ? undefined : abaNaTela()),
+    escrever: (aba) => { if (!travada && aba !== undefined) marcarAba(aba); },
   });
 
-  window.addEventListener('resize', reposicionarIndicador);
-  window.addEventListener('load', reposicionarIndicador);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(reposicionarIndicador);
+  H.escutar(window, 'resize', reposicionarIndicador);
+  H.escutar(window, 'load', reposicionarIndicador);
+  H.comFontes(reposicionarIndicador);
+
+  H.aoSair(() => {
+    if (abaAtual) abaAtual.removeAttribute('aria-current');
+    if (indicador) indicador.classList.remove('visivel');
+  });
 })();

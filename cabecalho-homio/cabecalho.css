@@ -1,0 +1,313 @@
+/* ═══════════════════════════════════════════════════════
+   CABEÇALHO DA HOMIO (prévia)
+   Réplica do cabeçalho de www.homio.com.br, na versão das páginas escuras, para
+   ver a landing aqui como ela fica dentro do site.
+
+   Não faz parte da landing. No site quem aparece é o cabeçalho de verdade, e o
+   pacote em site-novo/ não leva nada desta pasta. É por isso que as cores dele
+   moram aqui, e não em tema/tema.css.
+
+   Medidas tiradas do site em 16/12/2026 (a letra base de lá é de 14 px):
+     no alto da página   transparente, de ponta a ponta, 80 px de altura
+     depois de 20 px     uma barra escura solta, a 14 px do alto, com 70 px de
+                         altura e 95% da janela, até 1240 px. Ela termina em
+                         84 px: é o --cabecalho de css/style.css
+     abaixo de 1024 px   o menu vira um botão, que abre um painel branco de
+                         tela cheia
+
+   Duas diferenças de propósito, porque lá são defeito (no celular, com a página
+   rolada, o ícone do menu some na barra escura e o painel abre preso dentro
+   dela): aqui o ícone fica branco e o painel cobre a tela.
+
+   Ícones: Lucide, os mesmos do site (licença ISC). Comportamento: cabecalho.js.
+   ═══════════════════════════════════════════════════════ */
+
+.cabecalho,
+.gaveta,
+.cabecalho__pular {
+  --cab-texto: #d1d5db;
+  --cab-vivo: #ffffff;
+  --cab-barra: #0a0a0a;
+  --cab-fio: rgba(255, 255, 255, 0.1);
+  --cab-sombra: 0 12px 24px rgba(25, 25, 25, 0.08);
+  --cab-tinta: #191919;
+  --cab-cinza: #6b7280;
+  --cab-cinza-claro: #9ca3af;
+  --cab-linha: #f3f4f6;
+  --cab-toque: #f9fafb;
+  --cab-roxo: #361577;
+  --cab-acento: #a552fb;
+  --cab-acento-2: #8e44dd;
+  --cab-curva: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.cabecalho {
+  position: fixed;
+  z-index: 50;
+  top: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  max-width: 100%;
+  height: 80px;
+  margin: 0 auto;
+  border: 0 solid transparent;
+  border-bottom-width: 1px;
+  font-size: 14px;
+  line-height: 21px;
+  transition: all 0.3s var(--cab-curva);
+}
+.cabecalho.rolou {
+  top: 14px;
+  width: 95%;
+  max-width: 1240px;
+  height: 70px;
+  border-width: 1px;
+  border-color: var(--cab-fio);
+  border-radius: 14px;
+  background: var(--cab-barra);
+  box-shadow: var(--cab-sombra);
+}
+.cabecalho__miolo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  max-width: 1240px;
+  height: 100%;
+  margin: 0 auto;
+  padding: 0 21px;
+}
+
+.cabecalho a:focus-visible,
+.cabecalho button:focus-visible,
+.gaveta a:focus-visible,
+.gaveta button:focus-visible { outline: 2px solid var(--cab-acento); outline-offset: 3px; border-radius: 6px; }
+
+.cabecalho button,
+.gaveta button { margin: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+
+.cabecalho svg,
+.gaveta svg { flex: none; display: block; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ─── Logo: o branco na tela, o roxo no papel ─── */
+.cabecalho__logo { flex: none; display: flex; }
+.cabecalho__logo img { width: auto; height: 28px; }
+.cabecalho__logo .cabecalho__logo-papel { display: none; }
+
+/* ─── Menu ─── */
+.cabecalho__menu { display: none; align-items: center; gap: 35px; }
+.cabecalho__item,
+.cabecalho button.cabecalho__item {
+  display: flex;
+  align-items: center;
+  gap: 3.5px;
+  padding: 7px 0;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 19.5px;
+  white-space: nowrap;
+  color: var(--cab-texto);
+  transition: color 0.2s var(--cab-curva);
+}
+.cabecalho__item svg { width: 12px; height: 12px; opacity: 0.4; transition: transform 0.3s var(--cab-curva); }
+.cabecalho__produto { position: relative; }
+.cabecalho__produto.aberto .cabecalho__item { color: var(--cab-vivo); }
+.cabecalho__produto.aberto .cabecalho__item svg { transform: rotate(180deg); }
+
+/* O painel do Produto */
+.cabecalho__painel {
+  position: absolute;
+  top: calc(100% - 10px);
+  left: 50%;
+  width: 242px;
+  padding: 7px;
+  translate: -50% 0;
+  border: 1px solid var(--cab-linha);
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: var(--cab-sombra);
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(-6px);
+  transition: opacity 0.2s var(--cab-curva), transform 0.2s var(--cab-curva), visibility 0s linear 0.2s;
+}
+.cabecalho__produto.aberto .cabecalho__painel { visibility: visible; opacity: 1; transform: none; transition-delay: 0s; }
+.cabecalho__painel a {
+  display: flex;
+  align-items: center;
+  gap: 10.5px;
+  padding: 10.5px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 19.5px;
+  white-space: nowrap;
+  color: var(--cab-tinta);
+  transition: background-color 0.15s var(--cab-curva);
+}
+.cabecalho__painel svg { width: 16px; height: 16px; color: var(--cab-texto); transition: color 0.15s var(--cab-curva); }
+
+/* ─── Ações ─── */
+.cabecalho__acoes { display: none; align-items: center; gap: 21px; }
+.cabecalho__idioma {
+  display: inline-flex;
+  align-items: center;
+  gap: 5.25px;
+  padding: 5.25px 8.75px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 19.5px;
+  color: var(--cab-texto);
+  transition: color 0.15s var(--cab-curva), background-color 0.15s var(--cab-curva);
+}
+.cabecalho__idioma svg { width: 15px; height: 15px; }
+/* O respiro de cima e de baixo só aumenta a área de toque: a margem devolve o lugar */
+.cabecalho__entrar {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: -8px 0;
+  padding: 8px 0;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 19.5px;
+  color: var(--cab-texto);
+  transition: color 0.15s var(--cab-curva);
+}
+.cabecalho__entrar svg { width: 14px; height: 14px; opacity: 0.4; }
+.cabecalho__agendar {
+  padding: 10.5px 21px;
+  border-radius: 10px;
+  background: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 19.5px;
+  white-space: nowrap;
+  color: var(--cab-tinta);
+  transition: all 0.3s var(--cab-curva);
+}
+.cabecalho.rolou .cabecalho__agendar { background: var(--cab-acento); color: var(--cab-vivo); }
+.cabecalho .cabecalho__agendar:focus-visible { border-radius: 10px; }
+
+/* Três traços: 24 px, com respiro para o dedo (a margem devolve o lugar) */
+.cabecalho button.cabecalho__abrir { display: grid; place-items: center; width: 44px; height: 44px; margin-right: -3px; padding: 0; color: var(--cab-vivo); }
+.cabecalho__abrir svg { width: 24px; height: 24px; }
+
+@media (min-width: 1024px) {
+  .cabecalho__menu,
+  .cabecalho__acoes { display: flex; }
+  .cabecalho button.cabecalho__abrir { display: none; }
+}
+
+@media (hover: hover) {
+  .cabecalho__item:hover,
+  .cabecalho button.cabecalho__item:hover,
+  .cabecalho__entrar:hover { color: var(--cab-vivo); }
+  .cabecalho__painel a:hover { background: var(--cab-toque); }
+  .cabecalho__painel a:hover svg { color: var(--cab-roxo); }
+  .cabecalho__idioma:hover { color: var(--cab-vivo); background: var(--cab-fio); }
+  .cabecalho__agendar:hover { background: var(--cab-linha); }
+  .cabecalho.rolou .cabecalho__agendar:hover { background: var(--cab-acento-2); }
+}
+
+/* ─── O painel do celular ─── */
+.gaveta {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: #fff;
+  color: var(--cab-tinta);
+}
+.gaveta[hidden] { display: none; }
+@media (min-width: 1024px) {
+  .gaveta { display: none; }
+}
+.gaveta__topo { display: flex; align-items: center; justify-content: space-between; padding: 17.5px 21px; border-bottom: 1px solid var(--cab-linha); }
+.gaveta__topo a { margin: -10px 0; padding: 10px 0; }
+.gaveta__topo img { width: auto; height: 24.5px; }
+.gaveta button.gaveta__fechar { display: grid; place-items: center; width: 44px; height: 44px; margin: -3px -3px -3px 0; padding: 0; }
+.gaveta__fechar svg { width: 24px; height: 24px; }
+.gaveta__itens { flex: 1; display: flex; flex-direction: column; gap: 3.5px; padding: 21px; }
+.gaveta__item,
+.gaveta button.gaveta__item {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: 10.5px 0;
+  font-size: 15.75px;
+  font-weight: 700;
+  line-height: 24.5px;
+  text-align: left;
+}
+.gaveta button.gaveta__item { justify-content: space-between; }
+.gaveta__item > svg { width: 18px; height: 18px; color: var(--cab-cinza-claro); transition: transform 0.2s var(--cab-curva); }
+.gaveta__item[aria-expanded="true"] > svg { transform: rotate(180deg); }
+.gaveta__sub { display: flex; flex-direction: column; gap: 3.5px; padding: 0 0 7px 14px; }
+.gaveta__sub[hidden] { display: none; }
+.gaveta__sub a { display: flex; align-items: center; gap: 10.5px; padding: 8.75px 10.5px; border-radius: 16px; font-size: 15px; font-weight: 600; line-height: 22.5px; color: #374151; }
+.gaveta__sub svg { width: 16px; height: 16px; color: var(--cab-cinza-claro); }
+.gaveta__item--entrar { gap: 7px; color: var(--cab-cinza); }
+.gaveta__item--entrar > svg { color: currentColor; opacity: 0.6; }
+.gaveta__idioma { display: inline-flex; align-items: center; align-self: flex-start; gap: 5.25px; padding: 10.5px 0; font-size: 12.25px; font-weight: 700; line-height: 17.5px; color: var(--cab-cinza); }
+.gaveta__idioma svg { width: 15px; height: 15px; }
+.gaveta__pe { padding: 7px 21px 28px; }
+.gaveta__agendar { display: block; padding: 14px; border-radius: 10px; background: var(--cab-roxo); box-shadow: 0 10px 15px -3px rgba(54, 21, 119, 0.2); font-size: 14px; font-weight: 700; line-height: 21px; text-align: center; color: #fff; }
+
+/* ─── Pular para o conteúdo: só aparece com o foco do teclado ─── */
+.cabecalho__pular {
+  position: fixed;
+  z-index: 70;
+  top: 8px;
+  left: 8px;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: var(--cab-roxo);
+  font-size: 14px;
+  font-weight: 700;
+  color: #fff;
+  transform: translateY(-200%);
+}
+.cabecalho__pular:focus { transform: none; outline: 2px solid var(--cab-acento); outline-offset: 2px; }
+
+/* Sem JavaScript não há quem acompanhe a rolagem: o cabeçalho fica no alto da
+   página. O painel do Produto abre com o mouse ou com o foco, e o botão do
+   celular, que não faria nada, não aparece */
+html:not(.js) .cabecalho { position: absolute; }
+html:not(.js) .cabecalho button.cabecalho__abrir { display: none; }
+html:not(.js) .cabecalho__produto:is(:hover, :focus-within) .cabecalho__painel { visibility: visible; opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cabecalho,
+  .cabecalho *,
+  .gaveta * { transition: none !important; }
+}
+
+/* Cores forçadas do Windows: o fundo passa a ser o do sistema, e o logo o segue */
+@media (forced-colors: active) {
+  .cabecalho.rolou { border-color: CanvasText; }
+  .cabecalho__agendar,
+  .gaveta__agendar { border: 1px solid ButtonText; }
+}
+@media (forced-colors: active) and (prefers-color-scheme: light) {
+  .cabecalho__logo img { display: none; }
+  .cabecalho__logo .cabecalho__logo-papel { display: block; }
+}
+
+/* No papel, só o logo */
+@media print {
+  .cabecalho,
+  .cabecalho.rolou { position: static; width: 100%; max-width: 100%; height: 64px; border: 0; background: none; box-shadow: none; }
+  .cabecalho__menu,
+  .cabecalho__acoes,
+  .cabecalho button.cabecalho__abrir,
+  .cabecalho__pular,
+  .gaveta { display: none; }
+  .cabecalho__logo img { display: none; }
+  .cabecalho__logo .cabecalho__logo-papel { display: block; }
+}
