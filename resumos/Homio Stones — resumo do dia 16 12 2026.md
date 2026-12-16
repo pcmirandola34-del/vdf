@@ -82,7 +82,7 @@ Abrir o `index.html` pelo Live Server e olhar o topo, o índice, as pílulas da 
 
 **Conferido**, no Chrome:
 
-- A página: 20 de 23 itens da conferência passaram. Dois dos outros são o teste, que ainda espera o título e as dúvidas como eram antes. O terceiro, o índice em 920 px com a janela mudando de tamanho, falta ver.
+- A página: 20 de 23 itens da conferência passaram. Os outros três são do teste, e não da página: ele ainda espera o título e as dúvidas como eram antes e lê o índice antes de ele terminar de sair da tela. Falta atualizar o teste.
 - O índice e a prévia do menu da Homio: 137 medidas, todas certas.
 - O carrossel em quatro larguras, com mouse, dedo e teclado, com "reduzir movimento", sem JavaScript e no papel.
 - Numa cópia do site da Homio: as 48 páginas montam, nenhuma tem violação de acessibilidade, e a landing sai com o mesmo texto, lugar e medida da nossa em cinco larguras.
