@@ -40,7 +40,7 @@ O instalador:
 | Arquivo | O que é |
 |---|---|
 | `pages/HomioStonesPage.tsx` | a página: título de busca, estilo e blocos |
-| `components/homio-stones/*.tsx` | um arquivo por bloco: topo, plataforma, resultados, case, dúvidas, agendar e voltar ao topo |
+| `components/homio-stones/*.tsx` | um arquivo por bloco: topo, plataforma, diferenciais, depoimento, fecho, resultados, dúvidas, agendar e voltar ao topo |
 | `components/homio-stones/estilo.css` | o estilo da landing |
 | `components/homio-stones/interface/` | o movimento da página |
 | `i18n/homioStones.ts` | os textos em português e inglês |
@@ -52,8 +52,9 @@ O instalador:
   menu próprio.
 - O botão de agendar do menu leva ao cartão do fim da página. O botão do cartão
   abre `/agendar-demo`, sem recarregar.
-- `/stones#plataforma`, `#resultados`, `#case`, `#duvidas` e `#agendar` levam direto à
-  seção, para uma chamada do site ou um link de e-mail.
+- `/stones#plataforma`, `#diferenciais`, `#depoimento`, `#estrutura`, `#resultados`,
+  `#duvidas` e `#agendar` levam direto à seção, para uma chamada do site ou um link de
+  e-mail.
 - O estilo só vale dentro da landing: nenhuma outra página muda.
 - O movimento liga ao entrar na página e desliga ao sair dela.
 - Sem JavaScript, ou com "reduzir movimento" ligado, o texto todo aparece.
@@ -65,6 +66,7 @@ O instalador:
 - **Número do WhatsApp.** O link "Gostaria de tirar uma dúvida" ainda não tem
   número.
 - **Nome da Stonera** no topo: falta a autorização do cliente.
+- **Depoimento do Eduardo:** faltam a autorização, o sobrenome, a empresa e a foto.
 - **Inglês:** a tradução é nossa e ninguém aprovou ainda.
 - **Agenda:** os pedidos caem na agenda geral. Para separar os da Homio Stones,
   falta criar a etiqueta dela.

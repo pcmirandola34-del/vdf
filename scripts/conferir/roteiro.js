@@ -7,11 +7,11 @@
 // que só o navegador de fora consegue: recarregar, mudar o tamanho da janela,
 // ligar "reduzir movimento", abrir outra aba.
 //
-// É o roteiro da landing de 17/12/2026 (topo, plataforma, resultados, case,
-// dúvidas e agendar), com a prévia do cabeçalho da Homio, que é o único menu. A
-// ordem das chamadas importa: os números do case só contam uma vez por carga,
-// então "caso" roda antes de quem rola a página inteira ("menuSo", "rolagem",
-// "agendar").
+// É o roteiro da landing de 17/12/2026 (topo, plataforma com o catálogo único,
+// diferenciais, depoimento, fecho, resultados, dúvidas e agendar), com a prévia do
+// cabeçalho da Homio, que é o único menu. A ordem das chamadas importa: o "+40" só
+// conta uma vez por carga, então "diferenciais" roda antes de quem rola a página
+// inteira ("menuSo", "rolagem", "agendar").
 (() => {
   'use strict';
 
@@ -25,8 +25,11 @@
   };
 
   // As âncoras da página, na ordem
-  const SECOES = ['plataforma', 'resultados', 'case', 'duvidas', 'agendar'];
-  const NUMEROS_DO_CASE = ['4.500', '97%', '98%', '3.700', '63'];
+  const SECOES = ['plataforma', 'diferenciais', 'depoimento', 'estrutura', 'resultados', 'duvidas', 'agendar'];
+  const NUMERO = '+40'; // o único número que conta, nos Diferenciais
+  // A fala do Eduardo, parceiro da Homio, como ela chegou (17/12/2026). Na página ela tem que
+  // sair igual: só o destaque é nosso
+  const FALA = 'O que eu mais vejo no mercado hoje é gente sofrendo com falta de organização e de processo padronizado. Sem monitoramento do que acontece na operação, a venda simplesmente não escala. E o cenário fica ainda mais crítico quando você vê profissional caro da equipe preso em serviço repetitivo, que deveria estar rodando no automático ou em outro nível.';
 
   const esperar = (ms) => new Promise((ok) => setTimeout(ok, ms));
   const quadro = () => new Promise((ok) => requestAnimationFrame(() => ok()));
@@ -99,66 +102,6 @@
     const pilha = $('.bundle__pilha');
     return { x: pilha.style.getPropertyValue('--bx'), y: pilha.style.getPropertyValue('--by') };
   };
-
-  // Lugar de um elemento na página pelo layout, sem as animações. Um fio é um <svg>, que
-  // não tem offsetTop: vale a distância dele até o bloco em que está, que anda junto
-  function lugar(el) {
-    const dono = el instanceof SVGElement ? el.parentElement : el;
-    let x = 0;
-    let y = 0;
-    for (let n = dono; n; n = n.offsetParent) { x += n.offsetLeft; y += n.offsetTop; }
-    let largura = dono.offsetWidth;
-    let altura = dono.offsetHeight;
-    if (dono !== el) {
-      const d = dono.getBoundingClientRect();
-      const s = el.getBoundingClientRect();
-      x += s.left - d.left;
-      y += s.top - d.top;
-      largura = s.width;
-      altura = s.height;
-    }
-    return { esq: x, dir: x + largura, topo: y, pe: y + altura, meioX: x + largura / 2, meioY: y + altura / 2 };
-  }
-
-  // O organograma do case: todo recurso tem um fio só à vista, que sai do pé do catálogo
-  // (ou continua o tronco, no pé do recurso de cima) e acaba na caixa do nome. Os três
-  // arranjos estão em css/style.css (.solucoes); o fio do ramo vira 68 px abaixo de onde
-  // começa, no meio da caixa.
-  function fiosDoOrganograma() {
-    const perto = (a, b) => Math.abs(a - b) <= 2;
-    const recursos = $$('.solucao');
-    const catalogo = lugar($('.rota__catalogo'));
-    const leque = exibido(recursos[0].querySelector('.solucao__leque'));
-    const emPe = !leque && exibido($('.rota > .rota__ramo'));
-    const ligado = (li, i) => {
-      const caixa = lugar(li.querySelector('h4'));
-      const [doLeque, doRamo] = ['.solucao__leque', '.solucao__ramo'].map((s) => li.querySelector(s));
-      if (exibido(doLeque) === exibido(doRamo)) return false;
-      const fio = lugar(leque ? doLeque : doRamo);
-      if (leque) {
-        const [a, b] = [caixa.meioX, catalogo.meioX].sort((p, q) => p - q);
-        return perto(fio.topo, catalogo.pe) && perto(fio.pe, caixa.topo) && perto(fio.esq, a) && perto(fio.dir, b);
-      }
-      const chega = perto(fio.topo + 68, caixa.meioY);
-      const tronco = exibido(doRamo.querySelector('path'));
-      if (emPe) {
-        const deCima = i ? lugar(recursos[i - 1]) : lugar($('.rota__site'));
-        return chega && perto(fio.dir, caixa.esq) && perto(fio.topo, deCima.pe) && perto(fio.esq, lugar($('.rota > .rota__ramo')).esq)
-          && tronco === i < recursos.length - 1;
-      }
-      const naEsquerda = i % 2 === 0;
-      return chega && tronco === (i === 0) && perto(fio.topo, i < 2 ? catalogo.pe : lugar(recursos[i - 2]).pe)
-        && perto(naEsquerda ? fio.esq : fio.dir, naEsquerda ? caixa.dir : caixa.esq)
-        && perto(naEsquerda ? fio.dir - 2 : fio.esq + 2, catalogo.meioX);
-    };
-    const soltos = recursos.filter((li, i) => !ligado(li, i)).map((li) => li.querySelector('h4').textContent);
-    if (emPe) {
-      const fio = lugar($('.rota > .rota__ramo'));
-      const site = lugar($('.rota__site'));
-      if (!(perto(fio.topo, catalogo.pe) && perto(fio.dir, site.esq) && perto(fio.topo + 68, site.meioY) && perto(fio.pe, site.pe))) soltos.push('Site da empresa');
-    }
-    return { arranjo: leque ? 'em leque' : emPe ? 'em pé' : 'dois a dois', soltos, recursos: recursos.length };
-  }
 
   // Uma dúvida: quanto da resposta está aberto, em px (a altura dela menos a da pergunta)
   const respostaAVista = (pergunta) => Math.round(pergunta.offsetHeight - pergunta.querySelector('summary').offsetHeight);
@@ -236,7 +179,7 @@
     // (--cabecalho), e o botão de voltar ao topo aparece com o anel de leitura
     async cabecalho() {
       await pronto();
-      // Uma tela abaixo do alto: já sobre a Plataforma ou os Resultados, e o case ainda fora da tela
+      // Uma tela abaixo do alto: já sobre a Plataforma, e os Diferenciais ainda fora da tela
       await rolarAte(innerHeight);
       await esperar(900);
       const c = $('.cabecalho').getBoundingClientRect();
@@ -247,73 +190,97 @@
       return r(barra && anel, `cabeçalho solto, acabando em ${fmt(c.bottom, 1)} px (esperado ${alturaHeader()}): ${simNao(barra)}; anel: ${fmt(lido * 100, 0)}% lido`);
     },
 
-    // Números do case: contam do zero quando aparecem e param no valor do texto;
-    // antes deles, os desenhos dos quatro recursos se montam peça por peça
-    async caso() {
+    // Catálogo único, na primeira das quatro frentes da Plataforma: os depósitos, a janela do
+    // catálogo e o site, com os fios encostando nas caixas, desenhados e andando. O desenho é
+    // pequeno de propósito (pedido de 17/12/2026): não pode crescer além do das outras frentes
+    async catalogoUnico() {
       await pronto();
-      const lista = $('.case__numeros');
-      const numeros = $$('[data-contar]');
-      // Salto direto para logo acima dos números: nada no caminho aparece antes da hora
-      scrollTo(0, Math.max(0, topo(lista) - innerHeight - 60));
+      const frentes = $$('.frentes > .frente');
+      const frente = frentes[0];
+      const naPrimeira = !!frente.querySelector('.unico') && frentes.length === 4;
+      const frase = frente.querySelector('.frente__texto').textContent.includes('todos os estoques da sua empresa em um catálogo único');
+      await lerBloco(frente);
+      await esperar(2400); // os fios se desenham depois das caixas
+      const nomes = [...frente.querySelectorAll('.unico__origens span, .arte__titulo, .unico__site')].map((n) => n.textContent).join(', ');
+      const nomesOk = nomes === 'Depósito 1, Depósito 2, Catálogo único, Site da empresa';
+      const perto = (a, b) => Math.abs(a - b) <= 2;
+      const meio = (q) => q.left + q.width / 2;
+      const [origens, janela, site] = ['.unico__origens', '.arte--catalogo', '.unico__site'].map((s) => frente.querySelector(s).getBoundingClientRect());
+      const fios = [...frente.querySelectorAll('.pontilhado')];
+      const [cima, baixo] = fios.map((f) => f.getBoundingClientRect());
+      const encostam = fios.length === 2 && perto(cima.top, origens.bottom) && perto(cima.bottom, janela.top) && perto(baixo.top, janela.bottom) && perto(baixo.bottom, site.top)
+        && perto(meio(cima), meio(janela)) && perto(meio(baixo), meio(site));
+      const desenhados = fios.every((f) => opacidade(f) >= 0.99 && !/100%/.test(getComputedStyle(f).clipPath));
+      const andam = fios.every((f) => f.querySelector('path').getAnimations().some((a) => a.playState === 'running'));
+      const altura = Math.round(frente.querySelector('.unico').offsetHeight);
+      const ok = naPrimeira && frase && nomesOk && encostam && desenhados && andam && altura <= 460;
+      return r(ok, `na primeira das quatro frentes: ${simNao(naPrimeira)}; a frase do catálogo único: ${simNao(frase)}; ${nomes}; os fios encostam nas caixas: ${simNao(encostam)}, desenhados: ${simNao(desenhados)}, andando: ${simNao(andam)}; desenho com ${altura} px de altura (no máximo 460)`);
+    },
+
+    // Diferenciais: o "+40" conta do zero quando o cartão dele aparece, e não antes; e os oito
+    // cartões entram, com os degraus e a etiqueta de preço no lugar
+    async diferenciais() {
+      await pronto();
+      const numero = $('[data-contar]');
+      const cartao = numero.closest('[data-revelar]');
+      // Salto direto para logo acima do cartão: nada no caminho aparece antes da hora
+      scrollTo(0, Math.max(0, topo(cartao) - innerHeight - 60));
       await esperar(400);
-      const cedo = numeros.filter((n) => n.dataset.contado).length;
-      const menores = numeros.map(() => Infinity);
-      let comMilhar = false;
+      const cedo = !!numero.dataset.contado;
+      let menor = Infinity;
       let medindo = true;
-      const valorDe = (n) => {
-        const visivel = n.querySelector('span[aria-hidden]');
-        return visivel ? visivel.textContent.trim() : null;
-      };
       (async () => {
         while (medindo) {
-          numeros.forEach((n, i) => {
-            const texto = valorDe(n);
-            if (texto === null) return;
-            menores[i] = Math.min(menores[i], parseInt(texto.replace(/\./g, ''), 10));
-            if (/^\d\.\d{3}$/.test(texto)) comMilhar = true;
-          });
+          const contando = numero.querySelector('span[aria-hidden]');
+          if (contando) menor = Math.min(menor, parseInt(contando.textContent.replace(/\D/g, ''), 10));
           await quadro();
         }
       })();
-      await rolarAte(topo(lista) - innerHeight * 0.45);
-      // No celular os números ficam empilhados, mais altos que a tela: passa por todos
-      for (const n of numeros) await rolarAte(Math.max(scrollY, topo(n) - innerHeight * 0.6));
+      await rolarAte(topo(cartao) - innerHeight * 0.4);
       await esperar(3200);
       medindo = false;
-      const textos = numeros.map((n) => n.textContent.trim());
-      const parados = numeros.every((n) => n.dataset.contado === '1' && !n.querySelector('span'));
-      const certos = textos.join(' / ') === NUMEROS_DO_CASE.join(' / ');
-      const doZero = menores.every((v, i) => v < parseInt(NUMEROS_DO_CASE[i].replace(/\./g, ''), 10) * 0.2);
-      // Os desenhos dos recursos (Vitrine, Reserva, Preço, Ofertas)
-      const solucoes = $$('.solucao');
-      for (const s of solucoes) await lerBloco(s);
-      await esperar(2000);
-      const pecas = $$('.solucao :is(.s-filtros i, .s-chapas .laje, .s-linha, .s-linha em, .s-faixa, .s-link)');
-      const pecasAVista = pecas.filter((p) => opacidade(p) >= 0.99).length;
-      const desenhosOk = solucoes.length === 4 && solucoes.every((s) => s.classList.contains('visivel')) && pecasAVista === pecas.length;
-      const ok = !cedo && parados && certos && doZero && comMilhar && desenhosOk;
-      return r(ok, `${cedo ? cedo + ' número(s) JÁ TINHAM CONTADO antes de aparecer; ' : ''}contaram a partir de ${menores.map((v) => (v === Infinity ? '(não contou)' : v)).join(', ')} e pararam em ${textos.join(', ')} (esperado ${NUMEROS_DO_CASE.join(', ')}); milhar com ponto no meio da contagem: ${simNao(comMilhar)}; ${solucoes.length} recursos à vista, com ${pecasAVista} de ${pecas.length} peças dos desenhos`);
+      const texto = numero.textContent.trim();
+      const contou = !cedo && menor < 8 && texto === NUMERO && numero.dataset.contado === '1' && !numero.querySelector('span');
+      await lerBloco($('#diferenciais'));
+      await esperar(2200);
+      const cartoes = $$('.dif');
+      const acesos = cartoes.filter((c) => c.classList.contains('visivel') && opacidade(c) >= 0.99).length;
+      const pecas = [...$$('.degraus .laje'), $('.preco b')];
+      const montadas = pecas.filter((p) => ['none', '1'].includes(getComputedStyle(p).scale)).length;
+      const ok = contou && cartoes.length === 8 && acesos === 8 && montadas === pecas.length;
+      return r(ok, `${cedo ? 'o número JÁ TINHA CONTADO antes de aparecer; ' : ''}contou a partir de ${menor === Infinity ? '(não contou)' : menor} e parou em ${texto} (esperado ${NUMERO}); ${acesos} de ${cartoes.length} cartões à vista; ${montadas} de ${pecas.length} peças dos desenhos no lugar`);
     },
 
-    // Organograma do case: os fios ligam o catálogo ao site e aos quatro recursos
-    async organograma() {
+    // O problema e a solução: a fala sai palavra por palavra, com as três dores em destaque, e
+    // cada dor tem uma resposta, com o visto escrito. Lado a lado, os dois rótulos ficam na
+    // mesma linha; numa coluna, a solução vem embaixo do problema
+    async depoimento() {
       await pronto();
-      await lerBloco($('.rota'));
-      await lerBloco($('.solucoes'));
-      await esperar(2200); // os fios se desenham depois das caixas
-      const { arranjo, soltos, recursos } = fiosDoOrganograma();
-      const fios = $$('.rota__liga').filter(exibido);
-      const apagados = fios.filter((f) => opacidade(f) < 0.99 || /100%/.test(getComputedStyle(f).clipPath)).length;
-      return r(recursos === 4 && !soltos.length && !apagados, `${recursos} recursos ${arranjo}; ${fios.length} fios à vista${apagados ? `, ${apagados} SEM SE DESENHAR` : ''}; ${soltos.length ? 'FIO SOLTO em ' + soltos.join(', ') : 'todos chegam na caixa certa'}`);
+      await lerBloco($('#depoimento'));
+      await esperar(1800);
+      const fala = $('.depoimento__fala').textContent.replace(/\s+/g, ' ').trim();
+      const igual = fala === FALA;
+      const dores = $$('.depoimento__fala strong').length;
+      const respostas = $$('.respostas__lista li');
+      const prontas = respostas.filter((li) => li.classList.contains('visivel') && opacidade(li) >= 0.99 && Math.abs(num(li.querySelector('.marca path'), 'stroke-dashoffset')) < 0.5).length;
+      const [problema, solucao] = $$('#depoimento .tarja');
+      const rotulos = problema.textContent === 'O problema' && solucao.textContent === 'A solução';
+      const [p, s] = [problema, solucao].map((el) => el.getBoundingClientRect());
+      const doLado = innerWidth > 860;
+      const lugar = doLado ? Math.abs(p.top - s.top) <= 1 && s.left > p.right : s.top > $('.depoimento').getBoundingClientRect().bottom;
+      const ok = igual && dores === 3 && respostas.length === 3 && prontas === 3 && rotulos && lugar;
+      return r(ok, `a fala sai palavra por palavra: ${simNao(igual)}${igual ? '' : ` ("${fala.slice(0, 80)}...")`}; ${dores} dores em destaque e ${prontas} de ${respostas.length} respostas à vista; "O problema" e "A solução" ${doLado ? 'lado a lado, na mesma linha' : 'um embaixo do outro'}: ${simNao(rotulos && lugar)}`);
     },
 
     // Resultados: o carrossel das quinze ferramentas anda sozinho, em ciclo e sem cópias, na
-    // velocidade combinada, e segue andando com o mouse em cima (scripts/sonda/vitrine.cjs
-    // faz a conferência completa: arrastar, teclado, dedo e ciclo)
+    // velocidade combinada; para com o mouse em cima e volta a andar quando ele sai; a seta passa
+    // uma ficha, alinhada com a página (scripts/sonda/vitrine.cjs faz a conferência completa:
+    // arrastar, teclado, dedo e ciclo)
     async resultados() {
       await pronto();
       const janela = $('.fichas-janela');
-      await lerBloco($('.vitrine'));
+      const vitrine = $('.vitrine');
+      await lerBloco(vitrine);
       await esperar(3500);
       const fichas = $$('.ficha');
       const borda = janela.getBoundingClientRect();
@@ -322,17 +289,31 @@
       const andou = (ms) => new Promise((ok) => { const a = window.Homio.vitrine.x(); setTimeout(() => ok(window.Homio.vitrine.x() - a), ms); });
       const velocidade = (await andou(2000)) / 2;
       const esperada = window.Homio.vitrine.passo() / 11;
-      janela.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }));
-      await esperar(800);
+      const mouse = (tipo) => vitrine.dispatchEvent(new PointerEvent(tipo, { pointerType: 'mouse' }));
+      mouse('pointerenter');
+      await esperar(1300);
       const comMouse = Math.abs(await andou(800));
-      janela.dispatchEvent(new PointerEvent('pointerleave', { pointerType: 'mouse' }));
+      mouse('pointerleave');
+      await esperar(2600);
+      const depois = await andou(1000);
+      // A seta: até a ficha seguinte, e para ali, alinhada
+      const setas = $$('.seta').filter(exibido);
+      const alvo = setas.length === 2 && Math.min(...setas.map((s) => s.getBoundingClientRect().width)) >= 44;
+      const passo = window.Homio.vitrine.passo();
+      const de = window.Homio.vitrine.x();
+      $('[data-passar="1"]').click();
+      await esperar(1700);
+      const ate = window.Homio.vitrine.x();
+      const passou = (ate - de + window.Homio.vitrine.jogo()) % window.Homio.vitrine.jogo();
+      const torta = Math.abs(ate / passo - Math.round(ate / passo)) * passo;
+      const setaOk = alvo && passou > 0 && passou < passo + 2 && torta < 1.5;
       const cs = getComputedStyle($('.fichas'));
       const canto = parseFloat(cs.paddingLeft);
       const vao = parseFloat(cs.columnGap);
       const cabem = Math.floor((janela.clientWidth - 2 * canto + vao + 2) / (fichas[0].getBoundingClientRect().width + vao));
       const esperadas = innerWidth > 960 ? 3 : innerWidth > 520 ? 2 : 1;
-      const ok = fichas.length === 15 && desenhadas === aVista.length && Math.abs(velocidade - esperada) / esperada < 0.15 && comMouse > esperada * 0.8 * 0.5 && cabem === esperadas;
-      return r(ok, `${fichas.length} ferramentas, sem cópias; ${desenhadas} de ${aVista.length} desenhos à vista montados; anda a ${fmt(velocidade, 1)} px/s (esperado ${fmt(esperada, 1)}); com o mouse em cima, segue andando: ${fmt(comMouse, 1)} px em 0,8 s (uns ${fmt(esperada * 0.8, 1)} esperados); ${cabem} ficha(s) por tela nesta largura (esperado ${esperadas})`);
+      const ok = fichas.length === 15 && desenhadas === aVista.length && Math.abs(velocidade - esperada) / esperada < 0.15 && comMouse < 1 && depois > esperada * 0.6 && setaOk && cabem === esperadas;
+      return r(ok, `${fichas.length} ferramentas, sem cópias; ${desenhadas} de ${aVista.length} desenhos à vista montados; anda a ${fmt(velocidade, 1)} px/s (esperado ${fmt(esperada, 1)}); com o mouse em cima, parou: ${simNao(comMouse < 1)} (${fmt(comMouse, 1)} px em 0,8 s); quando ele saiu, voltou a andar: ${simNao(depois > esperada * 0.6)}; a seta levou à ficha seguinte, alinhada: ${simNao(setaOk)}; ${cabem} ficha(s) por tela nesta largura (esperado ${esperadas})`);
     },
 
     // Dúvidas: a primeira já vem aberta; clicar abre e fecha, sem mexer nas outras nem na rolagem
@@ -386,8 +367,8 @@
       voltar.click();
       await esperar(2300);
       const voltou = scrollY < 2;
-      const ok = internos.length === 4 && chegou && foco && sai && cartaoAVista && mostrado && voltou;
-      return r(ok, `${internos.length} botões levam ao cartão (esperado 4, dois deles no cabeçalho); o do topo rolou até ${chegada} de ${Math.round(destino)} px, com o foco na seção: ${simNao(foco)} e o cartão à vista: ${simNao(cartaoAVista)}; o do cartão sai para ${final.getAttribute('href')}; o botão do canto voltou ao topo: ${simNao(mostrado && voltou)}`);
+      const ok = internos.length === 3 && chegou && foco && sai && cartaoAVista && mostrado && voltou;
+      return r(ok, `${internos.length} botões levam ao cartão (esperado 3, dois deles no cabeçalho); o do topo rolou até ${chegada} de ${Math.round(destino)} px, com o foco na seção: ${simNao(foco)} e o cartão à vista: ${simNao(cartaoAVista)}; o do cartão sai para ${final.getAttribute('href')}; o botão do canto voltou ao topo: ${simNao(mostrado && voltou)}`);
     },
 
     // O botão "Ver resultados" rola até a seção com a curva da página, e mexer na roda no
@@ -422,7 +403,8 @@
     },
 
     // Só o menu original da Homio (pedido de 17/12/2026): da virada do topo à agenda, nada
-    // mais fica preso no alto da tela, e não sobra outra barra de navegação na página
+    // mais fica preso no alto da tela, e não sobra outra barra de navegação na página. No
+    // caminho, confere também a ordem das seções
     async menuSo() {
       await pronto();
       const presos = new Set();
@@ -436,7 +418,9 @@
       }
       // As barras de navegação da página são as do cabeçalho da Homio: a do computador e a do celular
       const outras = $$('nav').filter((n) => !n.closest('.cabecalho, .gaveta')).length;
-      return r(!presos.size && !outras, `${SECOES.length * 2} paradas: ${presos.size ? 'PRESO NO ALTO: ' + [...presos].join(', ') : 'no alto da tela, só o cabeçalho da Homio'}; outras barras de navegação na página: ${outras}`);
+      const ordem = $$('main > section').map((s) => s.id).join(', ');
+      const naOrdem = ordem === ['topo', ...SECOES].join(', ');
+      return r(!presos.size && !outras && naOrdem, `${SECOES.length * 2} paradas: ${presos.size ? 'PRESO NO ALTO: ' + [...presos].join(', ') : 'no alto da tela, só o cabeçalho da Homio'}; outras barras de navegação na página: ${outras}; seções na ordem combinada: ${naOrdem ? 'sim' : 'NÃO (' + ordem + ')'}`);
     },
 
     async prepararLeitura() {
@@ -484,7 +468,7 @@
         duvidas: colunas('.duvidas'),
         duvidasCentro: $('.duvidas').classList.contains('duvidas--centro'),
         pilha: getComputedStyle($('.bundle')).display !== 'none',
-        organograma: fiosDoOrganograma().soltos.length ? 'FIO SOLTO' : fiosDoOrganograma().arranjo,
+        ouvimos: colunas('.ouvimos__lados'), // o problema e a solução, lado a lado ou não
       };
     },
 
@@ -531,7 +515,7 @@
       const doTopo = $$('.hero .tarja, .hero .titulo__linha, .hero__sub, .hero__acoes, .hero__prova, .chapa > i, .bundle__etiqueta')
         .filter((el) => opacidade(el) < 0.99).length;
       const numeros = $$('[data-contar]').map((n) => n.textContent.trim()).join(' / ');
-      const fios = $$('.numero, .resultado, .agende__passos li').filter((el) => escala(el, '::before') < 0.99).length;
+      const fios = $$('.agende__passos li').filter((el) => escala(el, '::before') < 0.99).length;
       // O mouse não inclina a pilha
       mouseNoTopo(0.9, 0.2);
       await esperar(500);
@@ -550,8 +534,8 @@
       await esperar(700);
       const depois = respostaAVista(pergunta);
       pergunta.querySelector('summary').click();
-      const ok = escondidos === 0 && doTopo === 0 && numeros === NUMEROS_DO_CASE.join(' / ') && fios === 0 && !pilha.x && direto && logo === depois && logo > 40;
-      return r(ok, `elementos esperando para aparecer: ${escondidos}; partes do topo apagadas: ${doTopo}; números já no valor final: ${numeros}; fios por desenhar: ${fios}; a pilha ${pilha.x ? 'INCLINOU com o mouse' : 'não inclina com o mouse'}; "Ver resultados" levou direto à seção: ${simNao(direto)}; a dúvida abriu de uma vez: ${simNao(logo === depois && logo > 40)} (${logo} px)`);
+      const ok = escondidos === 0 && doTopo === 0 && numeros === NUMERO && fios === 0 && !pilha.x && direto && logo === depois && logo > 40;
+      return r(ok, `elementos esperando para aparecer: ${escondidos}; partes do topo apagadas: ${doTopo}; número já no valor final: ${numeros}; fios por desenhar: ${fios}; a pilha ${pilha.x ? 'INCLINOU com o mouse' : 'não inclina com o mouse'}; "Ver resultados" levou direto à seção: ${simNao(direto)}; a dúvida abriu de uma vez: ${simNao(logo === depois && logo > 40)} (${logo} px)`);
     },
 
     async arquivo() {

@@ -200,9 +200,9 @@ const casos = {
       : `o Tab chegou à segunda pergunta, com a marca de foco à vista; Enter abriu ${abriu.resposta} px de resposta e o foco ficou nela; Espaço fechou; o Tab seguinte foi para a terceira` });
   }],
 
-  'case-celular': ['Números do case no celular: contam só quando aparecem?', async () => {
+  'numero-celular': ['O "+40" dos Diferenciais no celular: conta só quando aparece?', async () => {
     await novo(390, 844, true);
-    resultado('claro, 390 px', await js('__casos.caseNoCelular()'));
+    resultado('claro, 390 px', await js('__casos.numeroNoCelular()'));
   }],
 
   'botao-com-mouse': ['Botão roxo com o mouse em cima: o texto continua legível?', async () => {
@@ -237,8 +237,8 @@ const casos = {
   imprimir: ['Imprimir ou salvar em PDF, no meio da leitura', async () => {
     await novo(1440, 900, false);
     await js('__casos.irPara(1500)');
-    // Os números do case contam do zero por 1,8 s quando aparecem: esta medida
-    // espera a contagem acabar (a de quem imprime no meio dela vem depois)
+    // O "+40" conta do zero por 1,8 s quando aparece: esta medida espera a
+    // contagem acabar (a de quem imprime no meio dela vem depois)
     await dormir(2600);
     await midia('print');
     await dormir(400);
@@ -252,10 +252,10 @@ const casos = {
     resultado('claro, 1440 px', { defeito: r.defeito || f.emBranco.length || !f.folhas,
       detalhe: `${r.detalhe}; papel: ${papel} (PDF e fotos em .tmp/varrer/impressao-claro*)` });
 
-    // Quem manda imprimir bem na hora em que os números do case estão contando
+    // Quem manda imprimir bem na hora em que o "+40" está contando
     await novo(1440, 900, false);
     await js('__casos.pronto()');
-    await js('__casos.irAosNumeros()');
+    await js('__casos.irAoNumero()');
     if (await esperar('document.querySelector(\'[data-contar] [aria-hidden="true"]\')')) {
       await midia('print');
       await dormir(150);
@@ -264,7 +264,7 @@ const casos = {
       resultado('claro, contando', n);
       await midia();
     } else {
-      resultado('claro, contando', { defeito: true, detalhe: 'a contagem dos números não começou a tempo de medir' });
+      resultado('claro, contando', { defeito: true, detalhe: 'a contagem não começou a tempo de medir' });
     }
   }],
 
@@ -354,14 +354,14 @@ const casos = {
       const partes = [];
       if (e.escondidos) partes.push(`${e.escondidos} blocos invisíveis`);
       if (e.apagados) partes.push(`${e.apagados} partes do topo apagadas`);
-      if (e.numeros !== '4.500, 97%, 98%, 3.700, 63') partes.push(`números do case fora do valor final (${e.numeros})`);
+      if (e.numeros !== '+40') partes.push(`número fora do valor final (${e.numeros})`);
       if (e.abertas !== 1) partes.push(`${e.abertas} dúvidas abertas ao chegar (o certo é uma)`);
       if (!abriu) partes.push('a dúvida não abre com o clique');
       if (e.paraOLado > 1) partes.push(`rola ${e.paraOLado} px para o lado`);
       if (e.atalhos !== 2) partes.push(`${e.atalhos} botões do topo levando a uma seção (o certo são dois)`);
       if (e.botaoMenu) partes.push('o botão do menu aparece mas não abre nada');
       resultado(`claro, ${l} px`, { defeito: partes.length,
-        detalhe: `classes "${e.classes}"; ${partes.length ? partes.join('; ') : `tudo à vista, com os números do case no valor final; os dois botões do topo levam a uma seção; sem botão de menu que não faria nada; a dúvida abre com o clique`}; cabeçalho ${e.cabecalho} (foto em .tmp/varrer/sem-js-${l}.png)` });
+        detalhe: `classes "${e.classes}"; ${partes.length ? partes.join('; ') : `tudo à vista, com o "+40" no valor final; os dois botões do topo levam a uma seção; sem botão de menu que não faria nada; a dúvida abre com o clique`}; cabeçalho ${e.cabecalho} (foto em .tmp/varrer/sem-js-${l}.png)` });
     }
     await page.setJavaScriptEnabled(true);
   }],

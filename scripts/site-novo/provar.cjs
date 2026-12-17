@@ -192,7 +192,7 @@ const COLHER = (animado) => {
     for (const el of [raiz, ...raiz.querySelectorAll('*')]) {
       const r = el.getBoundingClientRect();
       const fixo = raiz !== main;
-      const movel = animado && (el.closest('.fichas, .bundle, .topo, .rota__liga') || el.getAnimations().length);
+      const movel = animado && (el.closest('.fichas, .bundle, .topo, .pontilhado') || el.getAnimations().length);
       lista.push({
         nome: nome(el),
         texto: el.children.length ? '' : el.textContent.replace(/\s+/g, ' ').trim(),
@@ -359,7 +359,7 @@ async function carga(browser) {
       };
     });
     conferir(`${nome}: tudo entrou`, fim.faltam === 0, fim.faltam);
-    conferir(`${nome}: os números terminaram certos`, JSON.stringify(fim.numeros) === '["4.500","97%","98%","3.700","63"]', fim.numeros);
+    conferir(`${nome}: o número terminou certo`, JSON.stringify(fim.numeros) === '["+40"]', fim.numeros);
     conferir(`${nome}: o brilho do fundo não passa para o rodapé`, fim.brilhoPassa <= 1, fim.brilhoPassa);
     conferir(`${nome}: o voltar ao topo aparece e recebe o clique, mesmo sobre o rodapé`, fim.topoAVista);
     await foto(page, `carga-${largura}-fim`);
@@ -471,7 +471,7 @@ async function menu(browser) {
 /* ── ancora ──────────────────────────────────────────────────────── */
 
 async function ancora(browser) {
-  for (const id of ['plataforma', 'resultados', 'case', 'duvidas', 'agendar']) {
+  for (const id of ['plataforma', 'diferenciais', 'depoimento', 'estrutura', 'resultados', 'duvidas', 'agendar']) {
     const page = await abrir(browser, `${LA}/stones#${id}`, { espera: 4500 });
     conferir(`/stones#${id} para na seção`, perto(await lugar(page, '#' + id), 84, 3), Math.round(await lugar(page, '#' + id)));
     semErros(page, `#${id}`);
@@ -507,9 +507,9 @@ async function idioma(browser) {
   conferir('o seletor do site passa a landing para o inglês', en.caminho === '/en/stones' && /^Stay ahead/.test(en.h1) && en.lang === 'en-US' && en.classe === 'homio-stones js' && en.caixas === 1, en);
   await percorrer(page, 700, 100);
   const numeros = await page.evaluate(() => [...document.querySelectorAll('[data-contar]')].map((n) => n.textContent));
-  conferir('os números contam no jeito do inglês', JSON.stringify(numeros) === '["4,500","97%","98%","3,700","63"]', numeros);
+  conferir('o número conta e termina no jeito do inglês', JSON.stringify(numeros) === '["40+"]', numeros);
   const sobras = await page.evaluate(() => [...document.querySelectorAll('.homio-stones main *, .homio-stones .topo')].filter((e) => !e.children.length && /[ãõçâêôáéíóú]/i.test(e.textContent)).map((e) => e.textContent));
-  conferir('nada ficou em português', sobras.every((t) => t === 'Português'), sobras);
+  conferir('nada ficou em português (fora o "Olá!" do desenho dos três idiomas)', sobras.every((t) => t === 'Olá!'), sobras);
   await foto(page, 'idioma-en');
   await rolar(page, 0, 300);
   await trocar();

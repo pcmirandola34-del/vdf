@@ -88,12 +88,12 @@ async function rodarRoteiro(navegador, nome) {
     return { contexto, page, chamar, conferir };
   };
 
-  // ── No computador ── (a ordem é a do conferir.cjs: os números do case contam uma vez por carga)
+  // ── No computador ── (a ordem é a do conferir.cjs: o "+40" conta uma vez por carga)
   {
     const { contexto, page, chamar, conferir } = await abrirCom(1440, 900);
     await page.goto(SITE);
     const itens = [['Abrir pelo servidor', 'carregou'], ['Entrada do topo', 'topo'], ['Mouse inclina a pilha', 'pilha'], ['Cabeçalho e anel', 'cabecalho'],
-      ['Números do case', 'caso'], ['Organograma do case', 'organograma'], ['Resultados', 'resultados'], ['Dúvidas abrem e fecham', 'duvidas'], ['Botões de agendar e topo', 'agendar'],
+      ['Catálogo único', 'catalogoUnico'], ['Diferenciais', 'diferenciais'], ['Problema e solução', 'depoimento'], ['Resultados', 'resultados'], ['Dúvidas abrem e fecham', 'duvidas'], ['Botões de agendar e topo', 'agendar'],
       ['Rolagem até a seção e roda', 'rolagem'], ['Só o menu da Homio', 'menuSo'], ['Sem erro de JavaScript', 'semErros']];
     for (const [item, funcao] of itens) await conferir(item, '1440 px', funcao);
 
@@ -118,8 +118,8 @@ async function rodarRoteiro(navegador, nome) {
     await dormir(1200);
     const final = (await chamar('desvio')).desvio;
     anotar(nome, 'Janela mudando de tamanho', '1440 → 400 → 1440', { ok: marca.ok && maior <= 6 && final <= 3, detalhe: `${marca.detalhe}; a leitura saiu no máximo ${maior} px do lugar e terminou a ${final} px` });
-    await page.goto(`${SITE}?direto#case`);
-    await conferir('Link direto para uma seção', '#case', 'linkDireto', 'case');
+    await page.goto(`${SITE}?direto#diferenciais`);
+    await conferir('Link direto para uma seção', '#diferenciais', 'linkDireto', 'diferenciais');
     await page.goto(pathToFileURL(path.join(RAIZ, 'index.html')).href);
     await conferir('Abrir direto do arquivo', 'file://', 'arquivo');
     await contexto.close();
@@ -128,7 +128,7 @@ async function rodarRoteiro(navegador, nome) {
   {
     const { contexto, page, conferir } = await abrirCom(390, 844);
     await page.goto(SITE);
-    for (const [item, funcao] of [['Entrada do topo', 'topo'], ['Números do case', 'caso'], ['Organograma do case', 'organograma'], ['Resultados', 'resultados'], ['Dúvidas abrem e fecham', 'duvidas'], ['Menu no celular', 'menuCelular'], ['Sem erro de JavaScript', 'semErros']]) await conferir(item, '390 px', funcao);
+    for (const [item, funcao] of [['Entrada do topo', 'topo'], ['Catálogo único', 'catalogoUnico'], ['Diferenciais', 'diferenciais'], ['Problema e solução', 'depoimento'], ['Resultados', 'resultados'], ['Dúvidas abrem e fecham', 'duvidas'], ['Menu no celular', 'menuCelular'], ['Sem erro de JavaScript', 'semErros']]) await conferir(item, '390 px', funcao);
     await contexto.close();
   }
   // ── Reduzir movimento ──
@@ -153,7 +153,7 @@ async function rodarVarredura(navegador, nome) {
 }
 
 async function fotografar(navegador, nome) {
-  const onde = ['#topo', '.frente:nth-of-type(1)', '.frente:nth-of-type(3)', '#resultados', '#case', '.rota', '.case__numeros', '#duvidas', '#agendar'];
+  const onde = ['#topo', '.frentes > .frente:first-child', '.frentes > .frente:nth-child(2)', '#diferenciais', '.difs--par', '.difs--grade', '#depoimento', '#estrutura', '#resultados', '#duvidas', '#agendar'];
   for (const largura of [1440, 390]) {
     const { contexto, page } = await janela(navegador, nome, largura, largura <= 520 ? 844 : 900, null);
     await page.goto(SITE);

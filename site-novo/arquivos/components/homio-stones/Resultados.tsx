@@ -7,7 +7,8 @@ import { HOMIO_STONES } from '../../i18n/homioStones';
 /**
  * Quinze ferramentas num carrossel que passa de lado sozinho (interface/vitrine.js).
  *
- * Sem JavaScript, ou com "reduzir movimento", é uma fileira que rola de lado.
+ * Com o mouse em cima ele para, e as duas setas passam uma ficha por vez. Sem JavaScript, ou
+ * com "reduzir movimento", é uma fileira que rola de lado.
  */
 const Resultados: React.FC = () => {
   const t = useTextos(HOMIO_STONES).resultados;
@@ -350,6 +351,11 @@ const Resultados: React.FC = () => {
               <p className="ficha__ferramenta"><span>{t.ferramenta}</span> {t.fichas[14].nome}</p>
             </li>
           </ul>
+        </div>
+
+        <div className="setas" role="group" aria-label={t.setas.rotulo}>
+          <button type="button" className="seta seta--volta" data-passar="-1" aria-label={t.setas.anterior}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button>
+          <button type="button" className="seta seta--avanca" data-passar="1" aria-label={t.setas.proxima}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></button>
         </div>
       </div>
     </section>

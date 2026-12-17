@@ -232,7 +232,7 @@ const CASOS = {
       await page.close();
     }
     // As âncoras continuam valendo para quem chega por um link, mesmo sem menu próprio
-    for (const hash of ['#plataforma', '#resultados', '#case', '#duvidas', '#agendar']) {
+    for (const hash of ['#plataforma', '#diferenciais', '#depoimento', '#estrutura', '#resultados', '#duvidas', '#agendar']) {
       const page = await abrir(browser, { hash });
       await dormir(1600);
       const v = await page.evaluate((h) => ({ topo: Math.round(document.querySelector(h).getBoundingClientRect().top), rolagem: Math.round(window.scrollY), endereco: location.hash }), hash);

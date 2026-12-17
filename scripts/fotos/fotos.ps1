@@ -24,7 +24,7 @@
 # Exemplos:
 #   pwsh scripts/fotos/fotos.ps1 "hero|1440|900|y=0|2.5"
 #   pwsh scripts/fotos/fotos.ps1 "resultados|390|844|alvo=.vitrine&na=330|2.5"
-#   pwsh scripts/fotos/fotos.ps1 "case-escuro|1440|900|escuro&alvo=%23case&na=-30|3"
+#   pwsh scripts/fotos/fotos.ps1 "diferenciais|1440|900|alvo=%23diferenciais&na=-30|3"
 #   pwsh scripts/fotos/fotos.ps1 "menu|390|844|y=1500|1.5|0|document.querySelector('.cabecalho__abrir').click()"
 #
 # A cópia de teste (.tmp/fotos/teste.html) é o index.html com um <base> que

@@ -1,7 +1,7 @@
 // Homio Stones — sistema de interface: adaptação ao tamanho da janela
 //
 // Ao arrastar a borda da janela, maximizar ou girar o celular, o conteúdo se
-// reorganiza: colunas viram linhas, títulos ganham linhas, o organograma fica em pé.
+// reorganiza: colunas viram linhas, títulos ganham linhas, desenhos mudam de lugar.
 // Sem cuidado, isso dá trancos: a página "pula" para outra seção (o navegador
 // guarda o número da rolagem, não o trecho que você estava lendo) e os blocos
 // trocam de lugar de uma vez. Este arquivo cuida de duas coisas:

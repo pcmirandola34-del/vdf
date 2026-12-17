@@ -5,13 +5,17 @@
 // Confere, em cada largura:
 //   anda        a fileira anda sozinha na velocidade combinada (uma ficha a cada
 //               11 s) e sem tranco (a pior diferença entre dois quadros)
-//   mouse       com o mouse em cima, sem apertar, ela segue andando (o mouse em
-//               cima não a para)
-//   arrastar    o mouse arrasta; depois de soltar ela espera 1 s e volta a
-//               andar, mesmo com o mouse ainda em cima
+//   mouse       com o mouse em cima, da fileira ou das setas, ela para; quando ele
+//               sai, volta a andar
+//   setas       um clique passa uma ficha e ela para alinhada com a página, esteja
+//               onde estiver; três cliques rápidos passam três; estão à vista, com
+//               56 px, e não encostam nas beiradas da janela
+//   arrastar    o mouse arrasta; solta com o mouse em cima, ela fica parada, e
+//               volta a andar quando ele sai
 //   roda        a roda para o lado (trackpad) anda a fileira
-//   teclado     com o foco do teclado ela para; a seta passa exatamente uma
-//               ficha; um clique de mouse sem mover dá foco mas não a para
+//   teclado     com o foco do teclado na fileira ou numa seta, ela para; a seta do
+//               teclado também passa uma ficha, alinhada; um clique de mouse sem
+//               mover dá foco, mas não a deixa parada depois que o mouse sai
 //   laço        passando de um jogo inteiro, volta ao começo sem salto (a ficha
 //               de baixo da janela é a mesma de antes)
 //   ciclo       são sempre quinze fichas, sem cópias: a que sai pela esquerda
@@ -22,10 +26,12 @@
 //   fora        com a seção fora da tela, ela não anda
 //   janela      mudando a largura da janela, a ficha que se lia continua
 //   dedo        (390 px) arrastar com o dedo anda a fileira, sem mexer na página,
-//               e deslizar para cima rola a página
+//               e deslizar para cima rola a página; tocar na seta passa uma ficha, e
+//               a fileira espera 6 s antes de voltar a andar
 //   reduzido    com "reduzir movimento" não anda, não muda as fichas de lugar e rola de
-//               lado como uma rolagem comum
-//   sem-js      JavaScript desligado: rola de lado e mostra as quinze fichas
+//               lado como uma rolagem comum; as setas passam uma ficha e dão a volta
+//   sem-js      JavaScript desligado: rola de lado, mostra as quinze fichas e não
+//               mostra as setas
 //   papel       no papel, quinze fichas no lugar, sem desenhos
 // Cada linha sai com "ok" ou "REVER". Fotos em .tmp/vitrine/.
 //
@@ -128,6 +134,13 @@ async function darAVolta(page, sentido) {
   }
   return { pior, porMontar, vao };
 }
+// Quanto falta para a próxima ficha ficar alinhada com a página (sentido 1) ou para a anterior (-1)
+const ateAFicha = (e, sentido) => (sentido > 0 ? (Math.floor(e.x / e.passo + 0.02) + 1) : (Math.ceil(e.x / e.passo - 0.02) - 1)) * e.passo - e.x;
+// O meio de uma seta, na tela
+const daSeta = (page, sentido) => page.evaluate((s) => {
+  const r = document.querySelector(`[data-passar="${s}"]`).getBoundingClientRect();
+  return { x: r.left + r.width / 2, y: r.top + r.height / 2, esquerda: r.left, direita: innerWidth - r.right, largura: r.width, altura: r.height };
+}, sentido);
 const centro = (page) => page.evaluate(() => { const r = document.querySelector('.fichas-janela').getBoundingClientRect(); return { x: r.left + r.width / 2, y: Math.min(r.top + 150, innerHeight - 20), largura: r.width }; });
 
 (async () => {
@@ -152,12 +165,36 @@ const centro = (page) => page.evaluate(() => { const r = document.querySelector(
       dizer(await page.evaluate(() => window.Homio.vitrine.cruzeiro()), 'na velocidade, a placa de vídeo leva a fileira');
       await page.screenshot({ path: path.join(SAIDA, `${largura}-${tema}-andando.png`) });
 
-      // Mouse em cima, sem apertar: ela segue andando
+      // Mouse em cima: ela para; saindo, volta a andar
       const m = await centro(page);
-      await page.mouse.move(m.x, m.y); await dormir(1500);
-      const p1 = await andar(page, 1200);
-      dizer(p1.v > esperada * 0.6, `mouse em cima: segue andando (${arred(p1.v)} px/s; esperado ${arred(esperada)})`);
+      await page.mouse.move(m.x, m.y); await dormir(1300);
+      const p1 = await andar(page, 900);
+      dizer(Math.abs(p1.v) < 0.8, `mouse em cima da fileira: parada (${arred(p1.v, 2)} px/s)`);
       await page.screenshot({ path: path.join(SAIDA, `${largura}-${tema}-mouse-em-cima.png`) });
+      await page.mouse.move(m.x, 5); await dormir(2600);
+      const p2 = await andar(page, 1200);
+      dizer(p2.v > esperada * 0.6, `o mouse saiu: voltou a andar (${arred(p2.v)} px/s; esperado ${arred(esperada)})`);
+
+      // As setas
+      const direita = await daSeta(page, 1);
+      const esquerda = await daSeta(page, -1);
+      dizer([direita, esquerda].every((s) => s.largura === 56 && s.altura === 56 && s.esquerda >= 4 && s.direita >= 4), `setas de ${direita.largura} px; da beirada: ${arred(esquerda.esquerda, 0)} px à esquerda e ${arred(direita.direita, 0)} px à direita`);
+      await page.mouse.move(direita.x, direita.y); await dormir(1300);
+      const naSeta = await andar(page, 900);
+      dizer(Math.abs(naSeta.v) < 0.8, `mouse em cima da seta: parada (${arred(naSeta.v, 2)} px/s)`);
+      const soma = (de, para) => ((para - de + e.jogo * 1.5) % e.jogo) - e.jogo / 2; // a volta do fim para o começo não conta
+      for (const [seta, sentido, vezes] of [[direita, 1, 1], [direita, 1, 3], [esquerda, -1, 1], [esquerda, -1, 2]]) {
+        const de = await estado(page);
+        const alvo = ateAFicha(de, sentido) + (vezes - 1) * sentido * de.passo;
+        await page.mouse.move(seta.x, seta.y);
+        for (let i = 0; i < vezes; i += 1) { await page.mouse.down(); await page.mouse.up(); await dormir(90); }
+        await dormir(1900);
+        const foi = soma(de.x, (await estado(page)).x);
+        dizer(Math.abs(foi - alvo) < 1.5, `${vezes} clique(s) na seta da ${sentido > 0 ? 'direita' : 'esquerda'}: andou ${arred(foi)} px (esperado ${arred(alvo)}; uma ficha são ${arred(de.passo)})`);
+      }
+      const alinhada = await estado(page);
+      dizer(Math.abs(alinhada.x / alinhada.passo - Math.round(alinhada.x / alinhada.passo)) * alinhada.passo < 1, 'depois das setas, a fileira está alinhada com a página');
+      await page.screenshot({ path: path.join(SAIDA, `${largura}-${tema}-seta.png`) });
 
       // Arrastar com o mouse
       await page.mouse.move(m.x, m.y); await dormir(1200);
@@ -169,28 +206,25 @@ const centro = (page) => page.evaluate(() => { const r = document.querySelector(
       await dormir(120);
       await page.mouse.up(); await dormir(100);
       const solta = await andar(page, 600);
-      dizer(Math.abs(solta.v) < 0.8, `logo depois de soltar, espera: parada (${arred(solta.v, 2)} px/s)`);
-      await dormir(800);
-      const retoma = await andar(page, 1500);
-      dizer(retoma.v > esperada * 0.5, `passado 1 s de espera, volta a andar com o mouse ainda em cima (${arred(retoma.v)} px/s)`);
-      // Um clique sem mover dá foco à fileira, mas não a para (o arrasto pode ter
-      // deixado o mouse fora da janela: volta ao meio)
+      dizer(Math.abs(solta.v) < 0.8, `solta com o mouse em cima: parada (${arred(solta.v, 2)} px/s)`);
+      // Um clique sem mover dá foco à fileira, mas ela volta a andar quando o mouse sai
       await page.mouse.move(m.x, m.y);
-      await dormir(2500); // já na velocidade cheia: o clique não pode tirar dela
       await page.mouse.down(); await page.mouse.up(); await dormir(300);
-      const clique = await andar(page, 1500);
-      dizer(clique.v > esperada * 0.5, `um clique sem mover não a para (${arred(clique.v)} px/s)`);
+      await page.mouse.move(m.x, 5); await dormir(3400);
+      const retoma = await andar(page, 1200);
+      dizer(retoma.v > esperada * 0.5, `depois de arrastar e de um clique, o mouse saiu: voltou a andar (${arred(retoma.v)} px/s)`);
 
       // Roda para o lado
-      await page.mouse.move(m.x, m.y); await dormir(300);
+      await page.mouse.move(m.x, m.y); await dormir(1300);
       const antesRoda = (await estado(page)).x;
       await page.mouse.wheel({ deltaX: 300, deltaY: 0 }); await dormir(400);
       const depoisRoda = (await estado(page)).x;
-      // A fileira segue andando entre a leitura e a roda (uns 30 px/s), por isso a folga
-      dizer(Math.abs(depoisRoda - antesRoda - 300) < 10, `roda para o lado: andou ${arred(depoisRoda - antesRoda)} px (esperado 300)`);
+      dizer(Math.abs(soma(antesRoda, depoisRoda) - 300) < 3, `roda para o lado: andou ${arred(depoisRoda - antesRoda)} px (esperado 300)`);
       await page.mouse.wheel({ deltaX: 0, deltaY: 120 }); await dormir(400);
       dizer(Math.abs((await estado(page)).x - depoisRoda) < 3, 'roda para baixo não mexe na fileira');
-      await page.mouse.move(m.x, 5); await dormir(500);
+      // A roda para baixo rolou a página: volta a fileira ao meio, senão o ponto
+      // "fora" do mouse, no alto da janela, cai em cima dela
+      await page.mouse.move(m.x, 5); await ver(page);
 
       // O ciclo: uma volta inteira para cada lado, sem buraco
       await page.mouse.move(m.x, m.y);
@@ -200,7 +234,8 @@ const centro = (page) => page.evaluate(() => { const r = document.querySelector(
       }
       // A virada do fim para o começo, andando sozinha: a ficha 2 está à vista e não pode saltar
       const ate = await page.evaluate(() => { const v = window.Homio.vitrine; return v.jogo() - v.x() - v.passo() / 11 * 4; });
-      await page.mouse.wheel({ deltaX: ate, deltaY: 0 }); await dormir(1200);
+      await page.mouse.wheel({ deltaX: ate, deltaY: 0 }); await dormir(300);
+      await page.mouse.move(m.x, 5); await dormir(1500);
       const virada = await page.evaluate(() => new Promise((ok) => {
         const f = document.querySelectorAll('.ficha')[1]; const v = window.Homio.vitrine;
         let antes = null; let maior = 0; let virou = false; let x0 = v.x(); const t0 = performance.now();
@@ -226,14 +261,23 @@ const centro = (page) => page.evaluate(() => { const r = document.querySelector(
       });
       await page.keyboard.press('Tab'); await dormir(1300);
       dizer(await page.evaluate(() => document.activeElement.classList.contains('fichas-janela')), 'o Tab chegou na fileira');
-      const k0 = (await estado(page)).x;
       const parada = await andar(page, 800);
       dizer(Math.abs(parada.v) < 0.8, `com o foco, parou (${arred(parada.v, 2)} px/s)`);
+      const k0 = await estado(page);
       await page.keyboard.press('ArrowRight'); await dormir(1800);
       const k1 = (await estado(page)).x;
-      dizer(Math.abs(k1 - k0 - e.passo) < 1.5, `seta para a direita passou ${arred(k1 - k0)} px (uma ficha: ${arred(e.passo)})`);
+      dizer(Math.abs(soma(k0.x, k1) - ateAFicha(k0, 1)) < 1.5, `seta do teclado para a direita andou ${arred(soma(k0.x, k1))} px, até a ficha seguinte (esperado ${arred(ateAFicha(k0, 1))})`);
       await page.keyboard.press('ArrowLeft'); await dormir(1800);
-      dizer(Math.abs((await estado(page)).x - k0) < 1.5, 'seta para a esquerda voltou ao mesmo lugar');
+      const k2 = (await estado(page)).x;
+      dizer(Math.abs(soma(k1, k2) + e.passo) < 1.5, `seta do teclado para a esquerda voltou uma ficha (${arred(soma(k1, k2))} px)`);
+      // Tab de novo: a seta da página recebe o foco, a fileira continua parada, e Enter passa uma ficha
+      await page.keyboard.press('Tab'); await page.keyboard.press('Tab'); await dormir(1500);
+      const t0 = await estado(page);
+      const comFoco = await andar(page, 800);
+      dizer(await page.evaluate(() => document.activeElement.dataset.passar === '1') && Math.abs(comFoco.v) < 0.8, `com o foco na seta de avançar, parada (${arred(comFoco.v, 2)} px/s)`);
+      await page.keyboard.press('Enter'); await dormir(1800);
+      dizer(Math.abs(soma(t0.x, (await estado(page)).x) - e.passo) < 1.5, 'Enter na seta passou uma ficha');
+      await page.screenshot({ path: path.join(SAIDA, `${largura}-${tema}-foco-na-seta.png`) });
       await page.evaluate(() => document.activeElement.blur());
 
       // O laço: andar um jogo inteiro e conferir que a ficha em cada lugar é a mesma
@@ -320,6 +364,17 @@ const centro = (page) => page.evaluate(() => { const r = document.querySelector(
       await dormir(900);
       const depois = await page.evaluate(() => scrollY);
       dizer(depois > antes + 50, `deslizar para cima sobre a fileira rola a página: ${antes} -> ${depois}`);
+      // Tocar na seta: uma ficha, e seis segundos de calma para ler
+      await page.evaluate(() => document.querySelector('.setas').scrollIntoView({ block: 'center' })); await dormir(1800);
+      const s = await daSeta(page, 1);
+      await page.touchscreen.tap(s.x, s.y); await dormir(1500);
+      const t1 = await estado(page);
+      dizer(Math.abs(t1.x / t1.passo - Math.round(t1.x / t1.passo)) * t1.passo < 1, 'tocar na seta leva à ficha seguinte, alinhada');
+      const lendo = await andar(page, 3300);
+      dizer(Math.abs(lendo.v) < 0.8, `de 1,5 s a 4,8 s depois do toque, parada para ler (${arred(lendo.v, 2)} px/s)`);
+      await dormir(3400);
+      const retoma = await andar(page, 1200);
+      dizer(retoma.v > 0.5 * t1.passo / SEGUNDOS_POR_FICHA, `passados os 6 s, volta a andar (${arred(retoma.v)} px/s)`);
       await page.close();
     }
 
@@ -336,6 +391,10 @@ const centro = (page) => page.evaluate(() => { const r = document.querySelector(
           transform: getComputedStyle(document.querySelector('.fichas')).transform };
       });
       dizer(!r.passa && r.fichas === 15 && r.rola && r.foi > 300 && r.vistas === 15 && r.transform === 'none', JSON.stringify(r));
+      await page.evaluate(() => { document.querySelector('.fichas-janela').scrollLeft = 0; }); await dormir(400);
+      const rolar = async (sentido) => { await page.click(`[data-passar="${sentido}"]`); await dormir(300); return page.evaluate(() => { const j = document.querySelector('.fichas-janela'); const f = document.querySelectorAll('.ficha'); return { x: j.scrollLeft, fim: j.scrollWidth - j.clientWidth, ficha: f[1].getBoundingClientRect().left - f[0].getBoundingClientRect().left }; }); };
+      const r1 = await rolar(1); const r2 = await rolar(-1); const r3 = await rolar(-1); const r4 = await rolar(1);
+      dizer(Math.abs(r1.x - r1.ficha) < 2 && r2.x < 2 && r3.fim - r3.x < 2 && r4.x < 2, `as setas rolam uma ficha (${arred(r1.x)} px), voltam (${arred(r2.x)}) e dão a volta nas duas pontas (${arred(r3.x)} de ${arred(r3.fim)}, e ${arred(r4.x)})`);
       await page.screenshot({ path: path.join(SAIDA, 'reduzido.png') });
       await page.close();
     }
@@ -352,9 +411,10 @@ const centro = (page) => page.evaluate(() => { const r = document.querySelector(
       const e = await page.evaluate(() => {
         const j = document.querySelector('.fichas-janela');
         return { fichas: document.querySelectorAll('.ficha').length, rola: j.scrollWidth > j.clientWidth,
-          escondidos: [...document.querySelectorAll('.d-entra')].filter((x) => getComputedStyle(x).opacity !== '1').length };
+          escondidos: [...document.querySelectorAll('.d-entra')].filter((x) => getComputedStyle(x).opacity !== '1').length,
+          setas: getComputedStyle(document.querySelector('.setas')).display };
       });
-      dizer(e.fichas === 15 && e.rola && e.escondidos === 0, JSON.stringify(e));
+      dizer(e.fichas === 15 && e.rola && e.escondidos === 0 && e.setas === 'none', JSON.stringify(e));
       await page.close();
     }
 

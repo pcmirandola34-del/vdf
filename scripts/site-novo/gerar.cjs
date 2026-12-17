@@ -32,9 +32,11 @@ const ler = (nome) => fs.readFileSync(path.join(RAIZ, nome), 'utf8').replace(/\r
 
 const COMPONENTES = [
   ['Topo', '#topo', 'O topo: título, subtítulo, os dois botões e, no computador, o bundle em 3D.\n *\n * A pilha de chapas é enfeite, feita com CSS; a etiqueta dela é um exemplo.'],
-  ['Plataforma', '#plataforma', 'A plataforma em quatro frentes, com um desenho ao lado de cada uma, e o fecho em pílulas.\n *\n * Os desenhos são enfeite (aria-hidden): não trazem dado real.'],
-  ['Resultados', '#resultados', 'Quinze ferramentas num carrossel que passa de lado sozinho (interface/vitrine.js).\n *\n * Sem JavaScript, ou com "reduzir movimento", é uma fileira que rola de lado.'],
-  ['Case', '#case', 'O case em três atos: desafio, solução e resultados.\n *\n * O cliente não é nomeado aqui.'],
+  ['Plataforma', '#plataforma', 'A plataforma em quatro frentes, com um desenho ao lado de cada uma.\n *\n * O da primeira mostra o catálogo único, que a Homio faz para toda empresa: os depósitos\n * entram no catálogo, que alimenta o site. Os desenhos são enfeite (aria-hidden): não\n * trazem dado real.'],
+  ['Diferenciais', '#diferenciais', 'Os diferenciais, numa faixa escura: o que é feito para rochas, as integrações e a operação.\n *\n * Os desenhos são enfeite (aria-hidden). O "+40" conta do zero ao aparecer.'],
+  ['Depoimento', '#depoimento', 'O problema, na fala de um parceiro da Homio, e a solução, em três respostas.\n *\n * A fala é dele, palavra por palavra: não mudar o texto em português.'],
+  ['Fecho', '#estrutura', 'O que a empresa ganha com essa estrutura, em pílulas.'],
+  ['Resultados', '#resultados', 'Quinze ferramentas num carrossel que passa de lado sozinho (interface/vitrine.js).\n *\n * Com o mouse em cima ele para, e as duas setas passam uma ficha por vez. Sem JavaScript, ou\n * com "reduzir movimento", é uma fileira que rola de lado.'],
   ['Duvidas', '#duvidas', 'As dúvidas, em <details> do navegador: abrem e fecham também sem JavaScript.'],
   ['Agendar', '#agendar', 'O cartão final: o convite, o botão para a agenda do site e o WhatsApp.'],
   ['VoltarAoTopo', '.topo', 'O botão de voltar ao topo. O anel em volta mostra quanto da página já foi lido.'],

@@ -59,18 +59,20 @@ function anotar(item, onde, r) {
     await tamanho(1440, 900, false);
     let onde = 'claro, 1440 px';
     await abrir(SITE);
-    // A ordem importa: os números do case contam uma vez só por carga, então o case
-    // vem antes de quem rola a página inteira (botões, rolagem e menu)
+    // A ordem importa: o "+40" conta uma vez só por carga, então os Diferenciais
+    // vêm antes de quem rola a página inteira (botões, rolagem e menu)
     await conferir('Abrir pelo servidor', onde, 'carregou');
     await conferir('Entrada do topo', onde, 'topo');
     await foto('topo-claro');
     await conferir('Mouse inclina a pilha', onde, 'pilha');
     await conferir('Cabeçalho e anel', onde, 'cabecalho');
     await foto('cabecalho-claro');
-    await conferir('Números do case e tela', onde, 'caso');
-    await foto('case-claro');
-    await conferir('Organograma do case', onde, 'organograma');
-    await foto('organograma-claro');
+    await conferir('Catálogo único', onde, 'catalogoUnico');
+    await foto('catalogo-claro');
+    await conferir('Diferenciais', onde, 'diferenciais');
+    await foto('diferenciais-claro');
+    await conferir('Problema e solução', onde, 'depoimento');
+    await foto('depoimento-claro');
     await conferir('Resultados', onde, 'resultados');
     await foto('resultados-claro');
     await conferir('Dúvidas abrem e fecham', onde, 'duvidas');
@@ -110,12 +112,12 @@ function anotar(item, onde, r) {
       }
       await dormir(1200);
       const final = (await rodar('desvio')).desvio;
-      // As quebras da página: 960 px (a pilha sai, o carrossel com duas fichas por tela), 860 px (dúvidas
-      // numa coluna, no modelo de duas colunas), 640 px (o organograma fica em pé) e 520 px (uma ficha)
+      // As quebras da página: 960 px (a pilha sai, o carrossel com duas fichas por tela), 860 px (a solução
+      // embaixo do problema e as dúvidas numa coluna, no modelo de duas colunas) e 520 px (uma ficha)
       const por = (campo) => [1000, 920, 840, 480].map((l) => layouts[l][campo]).join('/');
-      const certo = por('resultados') === '3/2/2/1' && por('duvidas') === (layouts[1000].duvidasCentro ? '1/1/1/1' : '2/2/1/1') && por('pilha') === 'true/false/false/false' && por('organograma') === 'dois a dois/dois a dois/dois a dois/em pé';
+      const certo = por('resultados') === '3/2/2/1' && por('duvidas') === (layouts[1000].duvidasCentro ? '1/1/1/1' : '2/2/1/1') && por('pilha') === 'true/false/false/false' && por('ouvimos') === '2/2/1/1';
       anotar('Janela mudando de tamanho', nome, { ok: marca.ok && maior <= 6 && final <= 3 && certo,
-        detalhe: `${marca.detalhe}; arrastando de 1440 a 400 px e de volta, a leitura saiu no máximo ${maior} px do lugar e terminou a ${final} px; em 1000, 920, 840 e 480 px: fichas por tela ${por('resultados')}, colunas das dúvidas ${por('duvidas')}, pilha de chapas ${por('pilha')}, organograma ${por('organograma')}` });
+        detalhe: `${marca.detalhe}; arrastando de 1440 a 400 px e de volta, a leitura saiu no máximo ${maior} px do lugar e terminou a ${final} px; em 1000, 920, 840 e 480 px: fichas por tela ${por('resultados')}, colunas das dúvidas ${por('duvidas')}, pilha de chapas ${por('pilha')}, colunas do problema e da solução ${por('ouvimos')}` });
     }
     await redimensionar('claro, 1440 → 400 → 1440');
 
@@ -125,9 +127,12 @@ function anotar(item, onde, r) {
     await abrir(SITE);
     await conferir('Entrada do topo', onde, 'topo');
     await foto('celular-topo');
-    await conferir('Números do case e tela', onde, 'caso');
-    await foto('celular-case');
-    await conferir('Organograma do case', onde, 'organograma');
+    await conferir('Catálogo único', onde, 'catalogoUnico');
+    await foto('celular-catalogo');
+    await conferir('Diferenciais', onde, 'diferenciais');
+    await foto('celular-diferenciais');
+    await conferir('Problema e solução', onde, 'depoimento');
+    await foto('celular-depoimento');
     await conferir('Resultados', onde, 'resultados');
     await conferir('Dúvidas abrem e fecham', onde, 'duvidas');
     await conferir('Menu no celular', onde, 'menuCelular');
@@ -136,8 +141,8 @@ function anotar(item, onde, r) {
 
     // ── Link direto para uma seção ──
     await tamanho(1440, 900, false);
-    await abrir(`${SITE}?direto#case`);
-    await conferir('Link direto para uma seção', '#case', 'linkDireto', 'case');
+    await abrir(`${SITE}?direto#diferenciais`);
+    await conferir('Link direto para uma seção', '#diferenciais', 'linkDireto', 'diferenciais');
 
     // ── Reduzir movimento ──
     await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);

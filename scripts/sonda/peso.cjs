@@ -30,7 +30,7 @@ const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const RAIZ = path.resolve(__dirname, '..', '..');
 const [largura = '1440', lento = '1', pasta = '.'] = process.argv.slice(2);
 const PAGINA = pathToFileURL(path.resolve(RAIZ, pasta, 'index.html')).href;
-const PARADAS = ['topo', 'plataforma', 'resultados', 'case', 'duvidas', 'agendar'];
+const PARADAS = ['topo', 'plataforma', 'diferenciais', 'depoimento', 'resultados', 'duvidas', 'agendar'];
 const MEDIR = 4000;
 const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
 

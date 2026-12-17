@@ -22,15 +22,16 @@ aprovação, de um material ou de um aparelho.**
 1. **0.40, prioridade máxima**: as próximas seções do roteiro da Juliane, quando o usuário mandar.
 2. **1.16**: o número do WhatsApp. Sem ele, o link de dúvida não chega a ninguém.
 3. **2.1**: a linha do topo que cita a Stonera: ter a autorização ou tirar o nome. Sem isso a página não pode ser divulgada.
-4. **1.1**, **1.12**, **1.14**, **1.15**, **1.17**, **1.18** e **1.20**: aprovar os textos e as seções.
-5. **1.5**: qual das duas versões da landing fica no site e de onde vem a chamada.
-6. **0.17**: olhar a página num iPhone e num Android de verdade.
+4. **1.22**: a autorização do Eduardo, com sobrenome, empresa e foto. **1.23**: as três afirmações fortes dos Diferenciais.
+5. **1.1**, **1.12**, **1.14**, **1.17**, **1.18** e **1.20**: aprovar os textos e as seções.
+6. **1.5**: qual das duas versões da landing fica no site e de onde vem a chamada.
+7. **0.17**: olhar a página num iPhone e num Android de verdade.
 
 ## Fase 0. Conferir
 
 | # | Tarefa | Onde | Tam. | Depende de |
 |---|---|---|---|---|
-| 0.2 | Olhar a landing no Opera, que não está instalado no `opera`. Ele usa o mesmo motor do Chrome, onde tudo passa; o que falta é o olhar de gente no topo, no organograma do case, nas dúvidas e na impressão (Ctrl+P) | conferência | P | livre |
+| 0.2 | Olhar a landing no Opera, que não está instalado no `opera`. Ele usa o mesmo motor do Chrome, onde tudo passa; o que falta é o olhar de gente no topo, nos Diferenciais, nas dúvidas e na impressão (Ctrl+P) | conferência | P | livre |
 | 0.17 | Abrir <https://homiostones.vercel.app/> num Android e num iPhone. O motor do Safari já foi testado no computador (`scripts/navegadores/`); falta o aparelho: a barra de endereço que encolhe, o toque e a letra | conferência | P | livre |
 | 0.32 | Rolagem num celular simples, de verdade. Na sonda de 17/12, com o processador 4x mais lento, a média foi de 17 ms por quadro em 390 px (o ideal é 16,7) | conferência | P | 0.17 |
 
@@ -38,7 +39,7 @@ aprovação, de um material ou de um aparelho.**
 
 | # | Tarefa | Onde | Tam. | Depende de |
 |---|---|---|---|---|
-| 0.40 | **Prioridade máxima, em andamento**: trazer os roteiros da Juliane para a página. O usuário confirmou em 15/12 que são os textos que ele manda seção a seção. Já entraram: o topo, a Plataforma, os Resultados (em carrossel), o case, as sete dúvidas e o agendamento (16/12). Falta: as próximas seções do roteiro, quando ele mandar | texto e site | a definir | o usuário mandar |
+| 0.40 | **Prioridade máxima, em andamento**: trazer os roteiros da Juliane para a página. O usuário confirmou em 15/12 que são os textos que ele manda seção a seção. Já entraram: o topo, a Plataforma, os Resultados (em carrossel), as sete dúvidas, o agendamento (16/12), os Diferenciais e o depoimento (17/12). Falta: as próximas seções do roteiro, quando ele mandar | texto e site | a definir | o usuário mandar |
 
 ## Fase 1. Decisões com o time
 
@@ -47,26 +48,27 @@ aprovação, de um material ou de um aparelho.**
 | 0.18 | Decidir se o repositório do GitHub fica privado. Hoje é público | decisão | P | livre |
 | 1.1 | Aprovar o texto da landing: título, subtítulo e as sete dúvidas (o texto delas veio pronto em 15/12) | texto | P | livre |
 | 1.3 | Confirmar o destino do botão. Hoje é a agenda geral, <https://www.homio.com.br/agendar-demo>; o site da Homio tem etiquetas de agenda (demo, parceiros, granito, construtora) e nenhuma é da Stones: para separar os pedidos desta página, falta criar a etiqueta | decisão | P | livre |
-| 1.5 | Pôr a landing no site da Homio. O ramo `pagina-homio-stones` subiu em 17/12, conferido (no `opera`, fica em `Nova pasta\sitenovo-oficial`). Falta: (a) decidir de que lugar do site vem a chamada; (b) decidir qual landing fica, porque um ramo do site já tem outra versão no mesmo endereço, `/stones`; (c) abrir o pull request quando a página estiver aprovada | decisão | M | 1.16, 1.20, 2.1 |
-| 1.11 | Confirmar a origem e a licença da foto de pedra, que veio da página de granito do site da Homio. Ela está nas chapas em 3D do topo e nos desenhos da Plataforma, dos Resultados e do case | decisão | P | livre |
-| 1.12 | Aprovar a seção Plataforma (15/12): o texto dividido em abertura, quatro frentes e fecho; os títulos e rótulos novos (o roteiro original não tinha); e a frase da reserva, escrita de novo porque estava truncada | texto | P | livre |
+| 1.5 | Pôr a landing no site da Homio. O ramo `pagina-homio-stones` subiu em 17/12 de manhã, conferido, ainda com o case (no `opera`, fica em `Nova pasta\sitenovo-oficial`). Falta: levar a versão da tarde (`instalar.cjs`, `provar.cjs` e o envio, com o ok do usuário); (a) decidir de que lugar do site vem a chamada; (b) decidir qual landing fica, porque um ramo do site já tem outra versão no mesmo endereço, `/stones`; (c) abrir o pull request quando a página estiver aprovada | decisão | M | 1.16, 1.20, 2.1 |
+| 1.11 | Confirmar a origem e a licença da foto de pedra, que veio da página de granito do site da Homio. Ela está nas chapas em 3D do topo e nos desenhos da Plataforma, dos Diferenciais e dos Resultados | decisão | P | livre |
+| 1.12 | Aprovar a seção Plataforma (15/12): o texto dividido em abertura, quatro frentes e fecho; os títulos e rótulos novos (o roteiro original não tinha); a frase da reserva, escrita de novo porque estava truncada; e a frase do catálogo único na frente 01 (17/12), que é adaptação nossa da frase do case | texto | P | livre |
 | 1.13 | Trocar os desenhos da Plataforma por imagens reais, se houver: prints do painel e do CRM, foto da equipe ou do pátio. Os desenhos de hoje não trazem dado real; os horários dos fusos (Brasil 09:00, EUA 07:00, Europa 13:00) são só um exemplo | texto e site | M | 1.12 |
-| 1.14 | Aprovar a seção Resultados em carrossel (15/12): os quinze desenhos; a velocidade do carrossel (uma ficha a cada 11 s: ver se dá para ler, e se o usuário quer um botão de pausa à vista, que hoje não existe: desde 16/12 o mouse em cima não para o carrossel, e só segurando a fileira ela para); e se os quatro números antigos (1h, 24h, 2 idiomas, 0) que saíram devem voltar em algum lugar (estão no commit 692b0bb) | texto | P | livre |
-| 1.15 | Aprovar o case novo: o título "Dois depósitos, um catálogo só", que é nosso; a frase do 98%, que saiu na ordem número, legenda e explicação; e a solução em organograma (17/12) | texto | P | livre |
+| 1.14 | Aprovar a seção Resultados em carrossel (15/12): os quinze desenhos; a velocidade do carrossel (uma ficha a cada 11 s: ver se dá para ler; desde 17/12 ele para com o mouse em cima e tem setas); e se os quatro números antigos (1h, 24h, 2 idiomas, 0) que saíram devem voltar em algum lugar (estão no commit 692b0bb) | texto | P | livre |
 | 1.16 | Pôr o número do WhatsApp da Homio no link "Gostaria de tirar uma dúvida" (`index.html`, seção `#agendar`, no comentário "FALTA O NÚMERO"). O site da Homio não publica nenhum (procurado de novo em 17/12). Hoje o link abre o WhatsApp com a mensagem pronta, mas sem destinatário. Aprovar também a mensagem: "Olá! Vim pela página da Homio Stones e gostaria de tirar uma dúvida." | texto e site | P | o usuário mandar |
 | 1.17 | Decidir se ficam no cartão de agendar os três passos ("O seu ERP na mesa", "Uma oferta de exemplo", "Escopo e prazo por escrito") e a linha "45 minutos por Google Meet, sem compromisso e sem cartão.". Não estão na folha de 16/12; ficaram porque o pedido era trocar só alguns textos | decisão | P | livre |
 | 1.18 | Aprovar o cabeçalho das dúvidas (16/12): o texto "Principais Dúvidas", em Montserrat 800, grande e sem desenho (o ponto de interrogação saiu a pedido). Escolher também o modelo: o 1 (título em cima, perguntas de margem a margem, que está no ar) ou o de duas colunas (tirar `duvidas--centro` do `index.html`) | texto e site | P | livre |
 | 1.19 | Decidir o plano de redesenho dos tópicos (16/12, [decisoes/plano-redesign-topicos.md](decisoes/plano-redesign-topicos.md)): o usuário acha os textos "muito IA". Sobraram quatro decisões da seção 6 do plano (a de cortar os rótulos perdeu o motivo com a saída do índice): nas frentes da Plataforma, nome do módulo como título; em Resultados, nome da ferramenta como título e o ganho no pé; o fecho da Plataforma; e mandar sugestões de redação à Juliane. Nada foi aplicado | decisão e texto | M | livre |
 | 1.20 | Aprovar a versão em inglês da landing (`scripts/site-novo/textos.cjs`). A tradução é nossa | texto | P | livre |
 | 1.21 | Avisar quem cuida do site da Homio de três defeitos que já estavam lá (lista no fim do [LEIA-ME](site-novo/LEIA-ME.md) do pacote). O texto do aviso está pronto com o usuário; falta mandar | decisão | P | o usuário mandar |
+| 1.22 | Depoimento do Eduardo (17/12): ter a autorização para publicar a fala e trazer sobrenome, empresa e foto (a foto entra no lugar da letra E). Aprovar as três respostas de "A solução", que são nossas | decisão e texto | P | o usuário mandar |
+| 1.23 | Aprovar os Diferenciais (17/12). Duas palavras estavam cobertas na foto do roteiro e foram deduzidas: "Gestão de reservas" e "Divulgação automatizada de materiais". E ter como provar três afirmações: "único sistema do mercado", "melhor preço do mercado" e "mais de 40 ferramentas" | texto | P | livre |
 
 ## Fase 2. Cliente citado
 
 | # | Tarefa | Onde | Tam. | Depende de |
 |---|---|---|---|---|
-| 2.1 | Decidir a linha de prova do topo, que ainda cita a Stonera pelo nome ("No ar hoje na Stonera, com mais de 4 mil chapas à venda"): pedir a autorização ou tirar o nome. O case já não diz o nome de ninguém | decisão | P | livre |
-| 2.2 | Trazer resultado de venda aprovado. Os números do case medem o catálogo e a operação, não o que se vendeu a mais | cliente | M | livre |
-| 2.3 | Trazer um depoimento de até 20 palavras, com nome e cargo, se o cliente autorizar | cliente | P | 2.1 |
+| 2.1 | Decidir a linha de prova do topo, que ainda cita a Stonera pelo nome ("No ar hoje na Stonera, com mais de 4 mil chapas à venda"): pedir a autorização ou tirar o nome. É o único lugar da página que cita um cliente | decisão | P | livre |
+| 2.2 | Trazer resultado de venda aprovado. Com a saída do case (17/12), a página não mostra mais nenhum resultado de cliente | cliente | M | livre |
+| 2.3 | Trazer um depoimento de cliente, de até 20 palavras, com nome e cargo, se ele autorizar (o do Eduardo é de parceiro) | cliente | P | 2.1 |
 | 2.5 | Decidir o destino da página avulsa quando a do site da Homio for ao ar: continuar fora da busca, levar para `homio.com.br/stones` ou desligar. Duas páginas iguais na busca atrapalham uma à outra ([decisão](decisoes/vercel.md)) | decisão | P | 1.5 |
 
 ## Opcional

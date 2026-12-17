@@ -25,7 +25,8 @@
 # O relatório sai no terminal e em .tmp/varrer/casos.txt; o PDF da impressão,
 # as fotos das folhas dele e a foto sem JavaScript, em .tmp/varrer/. Sai com código 1 se houver defeito.
 # O que roda dentro da página está em casos.js, nesta pasta: são os casos da
-# landing de 17/12/2026 (topo, plataforma, resultados, case, dúvidas e agendar).
+# landing de 17/12/2026 (topo, plataforma, diferenciais, depoimento, fecho,
+# resultados, dúvidas e agendar).
 #
 # Sem PowerShell 7: o casos.cjs, nesta pasta, roda os mesmos casos em Node.
 # Mudou um caso aqui, mude lá também.
@@ -301,9 +302,9 @@ Caso 'duvida-teclado' 'Dúvidas pelo teclado: Tab chega, Enter abre, Espaço fec
   }
 }
 
-Caso 'case-celular' 'Números do case no celular: contam só quando aparecem?' {
+Caso 'numero-celular' 'O "+40" dos Diferenciais no celular: conta só quando aparece?' {
   Novo 390 844 $true
-  Resultado 'claro, 390 px' ($a.Js('__casos.caseNoCelular()'))
+  Resultado 'claro, 390 px' ($a.Js('__casos.numeroNoCelular()'))
 }
 
 Caso 'botao-com-mouse' 'Botão roxo com o mouse em cima: o texto continua legível?' {
@@ -342,8 +343,8 @@ Caso 'imprimir' 'Imprimir ou salvar em PDF, no meio da leitura' {
   foreach ($tema in , 'claro') {
     Novo 1440 900 $false $tema
     $a.Js('__casos.irPara(1500)') | Out-Null
-    # Os números do case contam do zero por 1,8 s quando aparecem: esta medida
-    # espera a contagem acabar (a de quem imprime no meio dela vem depois)
+    # O "+40" conta do zero por 1,8 s quando aparece: esta medida espera a
+    # contagem acabar (a de quem imprime no meio dela vem depois)
     Start-Sleep -Milliseconds 2600
     $a.Midia('print', @{})
     Start-Sleep -Milliseconds 400
@@ -363,17 +364,17 @@ Caso 'imprimir' 'Imprimir ou salvar em PDF, no meio da leitura' {
     if ($f.semFoto.Count) { $papel += "; o leitor não desenhou a folha $($f.semFoto -join ', ')" }
     Resultado "$tema, 1440 px" @{ defeito = $defeito; detalhe = "$($r.detalhe); papel: $papel (PDF em .tmp/varrer/impressao-$tema.pdf, fotos em impressao-$tema-p1.png a -p$($f.folhas).png)" }
   }
-  # Quem manda imprimir bem na hora em que os números do case estão contando
+  # Quem manda imprimir bem na hora em que o "+40" está contando
   Novo 1440 900 $false 'claro'
   $a.Js('__casos.pronto()') | Out-Null
-  $a.Js('__casos.irAosNumeros()') | Out-Null
+  $a.Js('__casos.irAoNumero()') | Out-Null
   if ($a.Esperar('document.querySelector(''[data-contar] [aria-hidden="true"]'')')) {
     $a.Midia('print', @{})
     Start-Sleep -Milliseconds 150
     Resultado 'claro, contando' ($a.Js('__casos.numerosNoPapel()'))
     $a.Midia('', @{})
   } else {
-    Resultado 'claro, contando' @{ defeito = $true; detalhe = 'a contagem dos números não começou a tempo de medir' }
+    Resultado 'claro, contando' @{ defeito = $true; detalhe = 'a contagem não começou a tempo de medir' }
   }
 }
 
@@ -469,7 +470,7 @@ Caso 'sem-js' 'Sem JavaScript (ou com script bloqueado): dá para ler e navegar?
     $partes = @()
     if ($e.escondidos) { $partes += "$($e.escondidos) blocos invisíveis" }
     if ($e.apagados) { $partes += "$($e.apagados) partes do topo apagadas" }
-    if ($e.numeros -ne '4.500, 97%, 98%, 3.700, 63') { $partes += "números do case fora do valor final ($($e.numeros))" }
+    if ($e.numeros -ne '+40') { $partes += "número fora do valor final ($($e.numeros))" }
     if ($e.abertas -ne 1) { $partes += "$($e.abertas) dúvidas abertas ao chegar (o certo é uma)" }
     if (-not $abriu) { $partes += 'a dúvida não abre com o clique' }
     if ($e.paraOLado -gt 1) { $partes += "rola $($e.paraOLado) px para o lado" }
@@ -477,7 +478,7 @@ Caso 'sem-js' 'Sem JavaScript (ou com script bloqueado): dá para ler e navegar?
     if ($e.botaoMenu) { $partes += 'o botão do menu aparece mas não abre nada' }
     Resultado "claro, $($tela[0]) px" @{
       defeito = ($partes.Count -gt 0)
-      detalhe = "classes ""$($e.classes)""; $(if ($partes.Count) { $partes -join '; ' } else { "tudo à vista, com os números do case no valor final; os dois botões do topo levam a uma seção; sem botão de menu que não faria nada; a dúvida abre com o clique" }); cabeçalho $($e.cabecalho) (foto em .tmp/varrer/sem-js-$($tela[0]).png)"
+      detalhe = "classes ""$($e.classes)""; $(if ($partes.Count) { $partes -join '; ' } else { "tudo à vista, com o número +40 no valor final; os dois botões do topo levam a uma seção; sem botão de menu que não faria nada; a dúvida abre com o clique" }); cabeçalho $($e.cabecalho) (foto em .tmp/varrer/sem-js-$($tela[0]).png)"
     }
   }
 }

@@ -8,8 +8,9 @@
 // consegue: apertar tecla de verdade, deitar a tela, imitar a impressão, voltar
 // pelo histórico, frear o processador.
 //
-// São os casos da landing de 17/12/2026 (topo, plataforma, resultados, case,
-// dúvidas e agendar), com a prévia do cabeçalho da Homio, que é o único menu.
+// São os casos da landing de 17/12/2026 (topo, plataforma, diferenciais,
+// depoimento, fecho, resultados, dúvidas e agendar), com a prévia do cabeçalho da
+// Homio, que é o único menu.
 (() => {
   'use strict';
 
@@ -92,12 +93,13 @@
   };
   const BRANCO = [255, 255, 255, 1];
 
-  // Os números do case, como estão à vista e como ficam no fim da contagem
+  // Os números que contam, como estão à vista e como ficam no fim da contagem
   // (enquanto conta, o interface/revelar.js põe o número que anda num <span
   // aria-hidden> e o valor final num <span> só para leitor de tela; no papel,
-  // é este que aparece)
-  function numerosDoCase() {
-    return $$('[data-contar]').map((n) => {
+  // é este que aparece). Número que não aparece não entra: o "+40" dos
+  // Diferenciais é desenho e fica fora do papel, porque o título dele já o diz
+  function numerosQueContam() {
+    return $$('[data-contar]').filter(exibido).map((n) => {
       const andando = n.querySelector('[aria-hidden="true"]');
       const final = n.querySelector('.visualmente-oculto');
       const aVista = [andando, final].filter((s) => s && exibido(s) && s.offsetWidth > 1).map((s) => s.textContent.trim()).join(' ');
@@ -132,8 +134,8 @@
       return Math.round(scrollY);
     },
 
-    // Direto aos números do case, sem rolar: eles começam a contar na hora
-    irAosNumeros() {
+    // Direto ao número que conta, sem rolar: ele começa na hora
+    irAoNumero() {
       $('[data-contar]').scrollIntoView({ block: 'center', behavior: 'instant' });
       return true;
     },
@@ -219,33 +221,30 @@
       };
     },
 
-    /* ── Números do case no celular ──
-       Com só o alto do case na tela, o terceiro número não devia ter contado. */
-    async caseNoCelular() {
+    /* ── O "+40" dos Diferenciais no celular ──
+       Com só o alto da faixa na tela, ele não devia ter contado. */
+    async numeroNoCelular() {
       await pronto();
-      const caixa = $('.case');
-      const numeros = $$('[data-contar]');
-      const ultimo = numeros[numeros.length - 1];
-      const bloco = ultimo.closest('.numero');
-      // Um quarto do case à vista (o bastante para ele "aparecer"), o resto abaixo da tela
-      const aVista = Math.min(caixa.offsetHeight * 0.25, innerHeight * 0.5);
-      await rolarAte(topo(caixa) - innerHeight * 0.94 + aVista);
+      const faixa = $('.diferenciais');
+      const numero = $('[data-contar]');
+      const cartao = numero.closest('[data-revelar]');
+      // Um quarto da faixa à vista, ou meia tela; o resto abaixo dela
+      const aVista = Math.min(faixa.offsetHeight * 0.25, innerHeight * 0.5);
+      await rolarAte(topo(faixa) - innerHeight + aVista);
       await esperar(2800);
-      const c = ultimo.getBoundingClientRect();
+      const c = numero.getBoundingClientRect();
       const fora = c.top >= innerHeight;
-      const contou = ultimo.dataset.contado === '1';
-      const fio = bloco.classList.contains('visivel');
-      const texto = ultimo.textContent.trim();
-      // Descendo até ele: aí sim conta, junto com o fio em cima dele, e termina no valor do texto
-      await rolarAte(topo(ultimo) - innerHeight * 0.5);
+      const contou = numero.dataset.contado === '1';
+      const texto = numero.textContent.trim();
+      // Descendo até ele: aí sim conta, e termina no valor do texto
+      await rolarAte(topo(numero) - innerHeight * 0.5);
       await esperar(2800);
-      const contouDepois = ultimo.dataset.contado === '1' && ultimo.textContent.trim() === texto &&
-        bloco.classList.contains('visivel') && escala(bloco, '::before') >= 0.99;
+      const contouDepois = numero.dataset.contado === '1' && numero.textContent.trim() === texto && cartao.classList.contains('visivel');
       return r((contou && fora) || !contouDepois,
-        `case de ${caixa.offsetHeight} px de altura numa tela de ${innerHeight} px; com ${Math.round(aVista)} px dele à vista, ` +
-        `o terceiro número ("${texto}") ${contou ? 'já contou' : 'ainda não contou'}, ` +
-        `${fora ? Math.round(c.top - innerHeight) + ' px abaixo da tela' : 'já na tela'}; o fio em cima dele ${fio ? 'já se desenhou' : 'ainda espera aparecer'}; ` +
-        `descendo até ele, ${contouDepois ? 'contou junto com o fio e parou em "' + ultimo.textContent.trim() + '"' : 'NÃO contou'}`);
+        `faixa de ${faixa.offsetHeight} px de altura numa tela de ${innerHeight} px; com ${Math.round(aVista)} px dela à vista, ` +
+        `o número ("${texto}") ${contou ? 'já contou' : 'ainda não contou'}, ` +
+        `${fora ? Math.round(c.top - innerHeight) + ' px abaixo da tela' : 'já na tela'}; ` +
+        `descendo até ele, ${contouDepois ? 'contou e parou em "' + numero.textContent.trim() + '"' : 'NÃO contou'}`);
     },
 
     // Anota em quem cada clique de verdade caiu (o casos.ps1 clica com o mouse)
@@ -353,10 +352,10 @@
       const fios = $$('.tarja, .agende__passos li').filter((el) => escala(el, '::before') < 0.99).length;
       const controles = ['.cabecalho__menu', '.cabecalho__acoes', '.cabecalho__abrir', '.topo', '.bundle'].filter((s) => exibido($(s)));
       const cabecalho = getComputedStyle($('.cabecalho')).position;
-      const cenas = ['.hero', '.case', '.agende__cartao'].filter((s) => cor(getComputedStyle($(s)).backgroundColor)[3] > 0);
+      const cenas = ['.hero', '.diferenciais', '.agende__cartao'].filter((s) => cor(getComputedStyle($(s)).backgroundColor)[3] > 0);
       const fechadas = $$('.pergunta').filter((p) => respostaAVista(p) < 20).length;
-      const lidos = numerosDoCase();
-      const numeros = lidos.map((l) => l.visivel).join(', ');
+      const lidos = numerosQueContam();
+      const numeros = lidos.length ? 'números ' + lidos.map((l) => l.visivel).join(', ') : 'o "+40", que é desenho, fica de fora';
       const contando = lidos.filter((l) => l.visivel !== l.final);
       const partes = [];
       if (claros.length) partes.push(`${claros.length} texto(s) claro(s), feitos para fundo escuro: ${claros.slice(0, 3).join(', ')}`);
@@ -368,20 +367,21 @@
       if (cabecalho !== 'static') partes.push(`o cabeçalho continua preso ("${cabecalho}")`);
       if (cenas.length) partes.push(`cena com fundo escuro no papel: ${cenas.join(', ')}`);
       if (fechadas) partes.push(`${fechadas} dúvidas saem sem a resposta`);
-      if (contando.length) partes.push(`números do case no meio da contagem: ${contando.map((l) => `${l.visivel} em vez de ${l.final}`).join(', ')}`);
+      if (contando.length) partes.push(`número no meio da contagem: ${contando.map((l) => `${l.visivel} em vez de ${l.final}`).join(', ')}`);
       return r(partes.length,
         `tema ${raiz.dataset.tema}, rolagem em ${Math.round(scrollY)} px: ` +
-        (partes.length ? partes.join('; ') : `${textos.length} textos, todos escuros e sem degradê; nada escondido; as ${$$('.pergunta').length} dúvidas com a resposta à vista; números ${numeros}; só o logo no cabeçalho`));
+        (partes.length ? partes.join('; ') : `${textos.length} textos, todos escuros e sem degradê; nada escondido; as ${$$('.pergunta').length} dúvidas com a resposta à vista; ${numeros}; só o logo no cabeçalho`));
     },
 
     /* ── Impressão no meio da contagem (o casos.ps1 espera a contagem começar
        e liga a mídia "print"): o papel não espera, sai o número que estiver na tela ── */
     numerosNoPapel() {
-      const lidos = numerosDoCase();
+      const lidos = numerosQueContam();
       const errados = lidos.filter((l) => l.visivel !== l.final);
       return r(errados.length, errados.length
         ? `o papel sai com o número pela metade: ${errados.map((l) => `${l.visivel} em vez de ${l.final}`).join(', ')}`
-        : `os números saem no valor final (${lidos.map((l) => l.visivel).join(', ')})`);
+        : lidos.length ? `os números saem no valor final (${lidos.map((l) => l.visivel).join(', ')})`
+          : `o número que conta é desenho e não vai para o papel; o título do cartão o diz: "${$('[data-contar]').closest('.dif').querySelector('h3').textContent}"`);
     },
 
     /* ── Custo da rolagem: quadros longos enquanto a página desce ── */

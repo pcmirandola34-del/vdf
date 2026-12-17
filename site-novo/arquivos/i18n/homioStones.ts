@@ -107,28 +107,147 @@ const pt = {
       destaque: 'catálogo digital de rochas conectado ao seu estoque',
       nota: 'À medida que um novo produto chega, o seu cliente já pode reservá-lo, nos preços e padrões que você definir.',
       desenho: {
-        titulo: 'Catálogo',
         estado: 'Estoque conectado',
         novo: 'Novo',
         reservar: 'Reservar',
         reservado: 'Reservado',
       },
     },
-    fecho: {
-      titulo: 'Com essa estrutura, sua empresa:',
+    unico: {
+      texto1: 'A Homio integra todos os estoques da sua empresa em um',
+      destaque: 'catálogo único',
+      texto2: ', que alimenta o seu site.',
+      desenho: {
+        deposito1: 'Depósito 1',
+        deposito2: 'Depósito 2',
+        catalogo: 'Catálogo único',
+        site: 'Site da empresa',
+      },
+    },
+  },
+  diferenciais: {
+    titulo: 'Diferenciais Homio',
+    frase: 'Todas as mais fortes ferramentas de vendas, atendimento e marketing em um único sistema.',
+    rochas: {
+      titulo: 'Tecnologia especializada no setor de rochas ornamentais',
+      texto: 'Recursos desenvolvidos para atender às particularidades da comercialização de rochas, incluindo:',
       itens: [
-        'amplia o domínio sobre sua operação comercial',
-        'ganha velocidade frente à concorrência',
-        'constrói maior previsibilidade de receita',
-        'desenvolve sua capacidade de vender mais, tanto para novos clientes quanto para os atuais',
+        'Catálogo digital próprio inteligente',
+        'Gestão de reservas',
+        'Políticas de preços por comprador',
+        'Divulgação automatizada de materiais',
       ],
     },
+    unico: {
+      frase: 'Único sistema do mercado com possibilidade de ativação de catálogo digital inteligente conectado ao estoque de rochas em tempo real.',
+      desenho: {
+        vendida: 'Vendida',
+        estoque: 'Estoque',
+        catalogo: 'Catálogo',
+      },
+    },
+    sistemas: {
+      titulo: 'Integração com sistemas de gestão do setor',
+      texto: 'Possibilidade de integração com sistemas como Mobgran e ERPs próprios, conectando informações operacionais à gestão comercial sem exigir a substituição das ferramentas existentes.',
+      desenho: {
+        mobgran: 'Mobgran',
+        proprio: 'ERP próprio',
+        homio: 'Homio Stones',
+      },
+    },
+    ferramentas: {
+      numero: '+40',
+      titulo: 'Integração com mais de 40 ferramentas do mercado',
+      texto1: 'Conexão com ferramentas como',
+      lista: [
+        'WhatsApp',
+        'Google Agenda',
+        'Google Ads',
+        'Instagram',
+        'Facebook',
+        'Shopify',
+        'WooCommerce',
+        'Stripe',
+      ],
+      texto2: 'e outras soluções que fazem parte da operação empresarial.',
+    },
+    internacional: {
+      titulo: 'Plataforma preparada para operações internacionais',
+      texto: 'Atuação em diferentes idiomas, canais de comunicação e fusos horários, com acesso via computador e aplicativo para dispositivos móveis.',
+      desenho: {
+        portugues: 'Olá!',
+        ingles: 'Hello!',
+        espanhol: 'Hola!',
+      },
+    },
+    jornada: {
+      titulo: 'Centralização de toda a jornada comercial',
+      texto: 'Uma única plataforma para conectar prospecção, atendimento, negociações, relacionamento, marketing, automação e inteligência artificial.',
+    },
+    escala: {
+      titulo: 'Escalabilidade sem cobrança por volume de contatos',
+      texto: 'Carteiras de clientes e automações ilimitadas, sem acréscimo de valor.',
+    },
+    preco: {
+      moeda: 'R$',
+      frase: 'Sistema com o melhor preço do mercado e maior conhecimento sobre a área de rochas ornamentais.',
+    },
+    apoio: {
+      titulo: 'Acompanhamento especializado',
+      texto: 'Possibilidade de apoio na implantação, migração de dados, treinamento da equipe e evolução da utilização da plataforma.',
+    },
+  },
+  depoimento: {
+    titulo1: 'Nós ouvimos o mercado',
+    titulo2: 'e trouxemos a',
+    titulo3: 'solução',
+    problema: {
+      tarja: 'O problema',
+      fala1: 'O que eu mais vejo no mercado hoje é gente sofrendo com',
+      dor1: 'falta de organização e de processo padronizado',
+      dor2: 'Sem monitoramento',
+      fala2: 'do que acontece na operação, a venda simplesmente não escala. E o cenário fica ainda mais crítico quando você vê profissional caro da equipe',
+      dor3: 'preso em serviço repetitivo',
+      fala3: ', que deveria estar rodando no automático ou em outro nível.',
+      inicial: 'E',
+      nome: 'Eduardo',
+      papel: 'Parceiro da Homio',
+    },
+    solucao: {
+      tarja: 'A solução',
+      processo: {
+        titulo: 'Processo padronizado',
+        texto: 'Toda a gestão comercial em um único sistema, com processos replicáveis por toda a equipe.',
+      },
+      operacao: {
+        titulo: 'Operação monitorada',
+        texto: 'Indicadores de conversão, volume de negociações e desempenho por vendedor, carteira e mercado.',
+      },
+      rotina: {
+        titulo: 'Rotina no automático',
+        texto: 'Follow-ups e tarefas automatizados, com agentes de IA na qualificação de novas demandas.',
+      },
+    },
+  },
+  fecho: {
+    titulo: 'Com essa estrutura, sua empresa:',
+    itens: [
+      'amplia o domínio sobre sua operação comercial',
+      'ganha velocidade frente à concorrência',
+      'constrói maior previsibilidade de receita',
+      'desenvolve sua capacidade de vender mais, tanto para novos clientes quanto para os atuais',
+    ],
   },
   resultados: {
     tarja: 'Resultados',
     titulo: 'O que sua empresa pode alcançar com a Homio Stones',
     rotulo: 'Ferramentas da Homio Stones',
     ferramenta: 'Ferramenta',
+    setas: {
+      rotulo: 'Passar as ferramentas',
+      anterior: 'Ferramenta anterior',
+      proxima: 'Próxima ferramenta',
+    },
     fichas: [
       {
         titulo: 'Mais autonomia de compra para seus clientes',
@@ -211,102 +330,6 @@ const pt = {
         nome: 'Gestão de mídias sociais',
       },
     ],
-  },
-  case: {
-    tarja: 'Case',
-    titulo: 'Dois depósitos, um catálogo só',
-    desafio: {
-      titulo: 'Desafio',
-      frase: 'Uma distribuidora de pedras naturais tinha milhares de chapas espalhadas em dois depósitos, cada um com um sistema diferente.',
-      texto1: 'Para saber o que havia disponível, o cliente precisava ligar ou visitar o depósito.',
-      texto2: 'Como cada chapa é uma peça única, com medida, acabamento e foto próprios, um estoque desatualizado significa',
-      destaque: 'oferecer uma pedra que já foi vendida',
-      desenho: {
-        pergunta: 'Esta chapa ainda está disponível?',
-        deposito1: 'Depósito 1',
-        sistemaA: 'Sistema A',
-        vendida: 'Vendida',
-        deposito2: 'Depósito 2',
-        sistemaB: 'Sistema B',
-      },
-    },
-    solucao: {
-      titulo: 'Solução implementada',
-      frase: 'A Homio integrou os dois estoques em um catálogo único, que alimenta o site da empresa.',
-      desenho: {
-        catalogo: 'Catálogo único',
-        site: 'Site da empresa',
-      },
-    },
-    vitrine: {
-      titulo: 'Vitrine',
-      texto: 'Busca por tipo de pedra, acabamento e espessura, com fotos e medidas.',
-      filtros: [
-        'Quartzito',
-        'Polido',
-        '2 cm',
-      ],
-    },
-    reserva: {
-      titulo: 'Reserva',
-      texto: 'O comprador monta um carrinho de bundles e a equipe aprova ou recusa cada pedido.',
-      bundles: [
-        'Bundle 1',
-        'Bundle 2',
-        'Bundle 3',
-      ],
-      aprovado: 'Aprovado',
-      recusado: 'Recusado',
-    },
-    preco: {
-      titulo: 'Preço',
-      texto: 'Cada cliente cadastrado vê o preço da sua faixa.',
-      faixas: [
-        'Faixa A',
-        'Faixa B',
-        'Faixa C',
-      ],
-      deste: 'Preço deste cliente',
-    },
-    ofertas: {
-      titulo: 'Ofertas',
-      texto1: 'A equipe seleciona bundles, define a margem, gera um link e envia por',
-      email: 'e-mail',
-      texto2: ', em português ou inglês.',
-      oferta: 'Oferta',
-      portugues: 'Português',
-      ingles: 'English',
-      link: 'Link da oferta',
-    },
-    resultados: {
-      titulo: 'Resultados',
-      chapas: {
-        antes: 'Cerca de',
-        numero: '4.500',
-        texto: 'chapas disponíveis (27 mil m²) reunidas em um só catálogo.',
-      },
-      fotos: {
-        numero: '97%',
-        texto: 'dos bundles disponíveis com foto.',
-      },
-      leituras: {
-        numero: '98%',
-        texto: 'das leituras concluídas nos últimos 30 dias. Um dos depósitos é relido de hora em hora. O outro envia as próprias atualizações.',
-      },
-      vendidas: {
-        antes: 'Mais de',
-        numero: '3.700',
-        texto: 'chapas marcadas como vendidas e fora da vitrine desde outubro.',
-      },
-      compradores: {
-        numero: '63',
-        texto: 'compradores cadastrados, e ofertas comerciais já criadas na plataforma.',
-      },
-    },
-    chamada: {
-      texto: 'Quer ver o seu estoque numa vitrine assim?',
-      botao: 'Agendar demonstração',
-    },
   },
   duvidas: {
     titulo: 'Principais Dúvidas',
@@ -471,28 +494,147 @@ const en: typeof pt = {
       destaque: 'digital stone catalog connected to your inventory',
       nota: 'As soon as a new product arrives, your customer can reserve it, at the prices and terms you set.',
       desenho: {
-        titulo: 'Catalog',
         estado: 'Inventory connected',
         novo: 'New',
         reservar: 'Reserve',
         reservado: 'Reserved',
       },
     },
-    fecho: {
-      titulo: 'With this structure, your company:',
+    unico: {
+      texto1: 'Homio brings all of your company’s inventories into a',
+      destaque: 'single catalog',
+      texto2: ', which feeds your website.',
+      desenho: {
+        deposito1: 'Warehouse 1',
+        deposito2: 'Warehouse 2',
+        catalogo: 'Single catalog',
+        site: 'Company website',
+      },
+    },
+  },
+  diferenciais: {
+    titulo: 'What sets Homio apart',
+    frase: 'All the strongest sales, service and marketing tools in a single system.',
+    rochas: {
+      titulo: 'Technology built for the natural stone industry',
+      texto: 'Features designed for the particular ways stone is sold, including:',
       itens: [
-        'gains more command of its sales operation',
-        'moves faster than the competition',
-        'builds more predictable revenue',
-        'grows its ability to sell more, to new customers as well as current ones',
+        'Your own smart digital catalog',
+        'Reservation management',
+        'Pricing policies by buyer',
+        'Automated material promotion',
       ],
     },
+    unico: {
+      frase: 'The only system on the market that can activate a smart digital catalog connected to your stone inventory in real time.',
+      desenho: {
+        vendida: 'Sold',
+        estoque: 'Inventory',
+        catalogo: 'Catalog',
+      },
+    },
+    sistemas: {
+      titulo: 'Integration with the industry’s management systems',
+      texto: 'Possible integration with systems such as Mobgran and in-house ERPs, connecting operational information to sales management without replacing the tools you already have.',
+      desenho: {
+        mobgran: 'Mobgran',
+        proprio: 'In-house ERP',
+        homio: 'Homio Stones',
+      },
+    },
+    ferramentas: {
+      numero: '40+',
+      titulo: 'Integration with more than 40 market tools',
+      texto1: 'Connection with tools such as',
+      lista: [
+        'WhatsApp',
+        'Google Calendar',
+        'Google Ads',
+        'Instagram',
+        'Facebook',
+        'Shopify',
+        'WooCommerce',
+        'Stripe',
+      ],
+      texto2: 'and other solutions that are part of running a business.',
+    },
+    internacional: {
+      titulo: 'A platform ready for international operations',
+      texto: 'Works across languages, communication channels and time zones, with access on the computer and a mobile app.',
+      desenho: {
+        portugues: 'Olá!',
+        ingles: 'Hello!',
+        espanhol: 'Hola!',
+      },
+    },
+    jornada: {
+      titulo: 'The whole sales journey in one place',
+      texto: 'A single platform to connect prospecting, service, negotiations, relationships, marketing, automation and artificial intelligence.',
+    },
+    escala: {
+      titulo: 'Scale with no charge per contact volume',
+      texto: 'Unlimited customer lists and automations, at no extra cost.',
+    },
+    preco: {
+      moeda: 'US$',
+      frase: 'The best price on the market and the deepest knowledge of the natural stone industry.',
+    },
+    apoio: {
+      titulo: 'Specialized support',
+      texto: 'Support available for implementation, data migration, team training and the evolution of how you use the platform.',
+    },
+  },
+  depoimento: {
+    titulo1: 'We listened to the market',
+    titulo2: 'and brought the',
+    titulo3: 'solution',
+    problema: {
+      tarja: 'The problem',
+      fala1: 'What I see most in the market today is people struggling with',
+      dor1: 'a lack of organization and of standardized processes',
+      dor2: 'Without monitoring',
+      fala2: 'what happens in the operation, sales simply don’t scale. And the picture gets even more critical when you see an expensive professional on the team',
+      dor3: 'stuck in repetitive work',
+      fala3: ', which should be running on autopilot or at another level.',
+      inicial: 'E',
+      nome: 'Eduardo',
+      papel: 'Homio partner',
+    },
+    solucao: {
+      tarja: 'The solution',
+      processo: {
+        titulo: 'Standardized process',
+        texto: 'All of your sales management in a single system, with processes the whole team can repeat.',
+      },
+      operacao: {
+        titulo: 'Monitored operation',
+        texto: 'Metrics for conversion, deal volume and performance by rep, account book and market.',
+      },
+      rotina: {
+        titulo: 'Routine on autopilot',
+        texto: 'Automated follow-ups and tasks, with AI agents qualifying new inquiries.',
+      },
+    },
+  },
+  fecho: {
+    titulo: 'With this structure, your company:',
+    itens: [
+      'gains more command of its sales operation',
+      'moves faster than the competition',
+      'builds more predictable revenue',
+      'grows its ability to sell more, to new customers as well as current ones',
+    ],
   },
   resultados: {
     tarja: 'Results',
     titulo: 'What your company can achieve with Homio Stones',
     rotulo: 'Homio Stones tools',
     ferramenta: 'Tool',
+    setas: {
+      rotulo: 'Browse the tools',
+      anterior: 'Previous tool',
+      proxima: 'Next tool',
+    },
     fichas: [
       {
         titulo: 'More buying autonomy for your customers',
@@ -575,102 +717,6 @@ const en: typeof pt = {
         nome: 'Social media management',
       },
     ],
-  },
-  case: {
-    tarja: 'Case study',
-    titulo: 'Two warehouses, a single catalog',
-    desafio: {
-      titulo: 'Challenge',
-      frase: 'A natural stone distributor had thousands of slabs spread across two warehouses, each one on a different system.',
-      texto1: 'To find out what was available, the customer had to call or visit the warehouse.',
-      texto2: 'Since each slab is a one-of-a-kind piece, with its own size, finish and photo, outdated inventory means',
-      destaque: 'offering a stone that has already been sold',
-      desenho: {
-        pergunta: 'Is this slab still available?',
-        deposito1: 'Warehouse 1',
-        sistemaA: 'System A',
-        vendida: 'Sold',
-        deposito2: 'Warehouse 2',
-        sistemaB: 'System B',
-      },
-    },
-    solucao: {
-      titulo: 'The solution',
-      frase: 'Homio brought both inventories into a single catalog, which feeds the company’s website.',
-      desenho: {
-        catalogo: 'Single catalog',
-        site: 'Company website',
-      },
-    },
-    vitrine: {
-      titulo: 'Showroom',
-      texto: 'Search by stone type, finish and thickness, with photos and sizes.',
-      filtros: [
-        'Quartzite',
-        'Polished',
-        '2 cm',
-      ],
-    },
-    reserva: {
-      titulo: 'Reservations',
-      texto: 'The buyer fills a cart with bundles and the team approves or declines each request.',
-      bundles: [
-        'Bundle 1',
-        'Bundle 2',
-        'Bundle 3',
-      ],
-      aprovado: 'Approved',
-      recusado: 'Declined',
-    },
-    preco: {
-      titulo: 'Pricing',
-      texto: 'Each registered customer sees the price for their own tier.',
-      faixas: [
-        'Tier A',
-        'Tier B',
-        'Tier C',
-      ],
-      deste: 'This customer’s price',
-    },
-    ofertas: {
-      titulo: 'Offers',
-      texto1: 'The team picks bundles, sets the margin, creates a link and sends it by',
-      email: 'email',
-      texto2: ', in Portuguese or English.',
-      oferta: 'Offer',
-      portugues: 'Português',
-      ingles: 'English',
-      link: 'Offer link',
-    },
-    resultados: {
-      titulo: 'Results',
-      chapas: {
-        antes: 'About',
-        numero: '4,500',
-        texto: 'available slabs (27,000 m²) brought together in a single catalog.',
-      },
-      fotos: {
-        numero: '97%',
-        texto: 'of available bundles have a photo.',
-      },
-      leituras: {
-        numero: '98%',
-        texto: 'of readings completed in the last 30 days. One warehouse is read again every hour. The other sends its own updates.',
-      },
-      vendidas: {
-        antes: 'More than',
-        numero: '3,700',
-        texto: 'slabs marked as sold and taken off the showroom since October.',
-      },
-      compradores: {
-        numero: '63',
-        texto: 'registered buyers, with sales offers already created on the platform.',
-      },
-    },
-    chamada: {
-      texto: 'Want to see your inventory in a showroom like this?',
-      botao: 'Book a demo',
-    },
   },
   duvidas: {
     titulo: 'Common questions',

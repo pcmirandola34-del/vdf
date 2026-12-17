@@ -17,7 +17,7 @@ const RAIZ = path.join(__dirname, '..', '..');
 const DESTINO = path.join(RAIZ, '.tmp', 'prova-instalador');
 const PACOTE = path.join(DESTINO, 'pacote');
 const COPIA = path.join(DESTINO, 'site');
-const ALVO = 'components/homio-stones/Case.tsx';
+const ALVO = 'components/homio-stones/Duvidas.tsx';
 
 // Do site, só o que o instalador lê
 fs.rmSync(DESTINO, { recursive: true, force: true });

@@ -31,9 +31,13 @@ que essa chamada prometeu.
 | Topo | `#topo` | Título e um subtítulo de uma frase só. Dois botões e a linha "para quem é" |
 | Plataforma | `#plataforma` | (15/12) O roteiro da subpágina: abertura, o fio "Prospecção → Pós-venda", quatro frentes com desenho e o fecho em pílulas |
 | Resultados | `#resultados` | (15/12) "O que sua empresa pode alcançar com a Homio Stones": quinze ferramentas num carrossel que passa de lado sozinho, em laço. Substituiu os quatro cartões com número |
-| Case | `#case` | (15/12) Três atos: Desafio, Solução implementada (desde 17/12 um organograma, com quatro recursos desenhados) e Resultados (cinco números em blocos). Sem o nome do cliente |
+| Case | `#case` | Saiu em 17/12. A ideia do catálogo único ficou, comprimida, na primeira frente da Plataforma |
 | Principais dúvidas | `#duvidas` | (15/12) Sete perguntas com o texto mandado pelo usuário, que abrem e fecham. (16/12) O cabeçalho é só o texto "Principais Dúvidas", sem rótulo e sem desenho |
 | Agende | `#agendar` | (16/12) Cartão no modelo do fim da home da Homio: a frase da folha, o botão para a agenda oficial e o link de dúvida para o WhatsApp. Sem o nome da seção |
+
+**Atualização de 17/12/2026:** a ordem mudou. O case saiu, o Catálogo virou a frente 01, e
+entre a Plataforma e os Resultados entraram os Diferenciais, o problema e a solução e o
+fecho, que ganhou seção própria: [a página sem o case](pagina-sem-case.md).
 
 **Atualização de 15/12/2026:** o usuário pediu para testar outro texto no topo
 ("para ver se vai ficar bom"): o título "Esteja à frente das próximas decisões de
@@ -92,7 +96,7 @@ Segue o da página do produto no site da Homio.
   14/12). A página tem um tema só, o claro, também com o navegador no escuro. As
   cenas escuras abaixo continuam: o usuário esclareceu que só o modo escuro
   devia sair.
-- **Cenas escuras.** O topo, a faixa do case e o cartão de
+- **Cenas escuras.** O topo, a faixa dos Diferenciais (até 17/12, a do case) e o cartão de
   agendar são escuros também no tema claro, como no site da Homio. No HTML
   levam `class="cena-escura"`, que dá a eles as cores escuras
   (`tema/tema.css`). As seções entre eles (Plataforma, Resultados e Dúvidas) são
@@ -104,7 +108,7 @@ Segue o da página do produto no site da Homio.
   as chapas levam a foto de pedra do site da Homio (`assets/pedra/`) na face e nas
   bordas, assentam uma a uma, a de cima se levanta de tempos em tempos e o mouse
   inclina a pilha, com mola (`interface/bundle.js`).
-- **Case.** Desde 15/12, desenhos neutros, nas cores da página (ver "O case em
+- **Case (saiu em 17/12).** Desde 15/12, desenhos neutros,
   três atos"). Antes era a tela do catálogo da Stonera, nas cores do site dela.
 
 ## A Plataforma (15/12/2026)
@@ -189,12 +193,15 @@ visual de site de escola": o público tem de 40 anos para cima.
    pedra da página e não trazem dado real.
 6. **Parte clara da página, sem cena escura**, como a Plataforma.
 
-Os textos são os do roteiro. O rótulo em cima do título é "Resultados". Em
-aberto: um botão de pausa à vista (hoje
-não há, a pedido de tirar os comandos). Sem o mouse em cima para parar, só
-segurando a fileira ela para.
+Os textos são os do roteiro. O rótulo em cima do título é "Resultados".
 
-## O case em três atos (15/12/2026)
+**Desde 17/12/2026**, também a pedido, o carrossel volta a parar com o mouse em cima e
+ganhou duas setas ([como](pagina-sem-case.md)).
+
+## O case em três atos (15/12/2026; saiu em 17/12/2026)
+
+O case saiu da página ([por quê](pagina-sem-case.md)). Fica aqui o contexto: o desenho
+dele é o dos Diferenciais de hoje.
 
 **Pedido do usuário:** trocar o case pelo texto que ele mandou pronto (Desafio,
 Solução implementada e Resultados), "visualmente melhor" e com bastante design
@@ -320,13 +327,12 @@ Tudo isso continua no branch `site-antes-da-limpa` e no histórico do git.
 
 Estão no [TAREFAS.md](../TAREFAS.md), fases 1 e 2. Os que travam a publicação:
 
-- **A Stonera.** O case já não diz nome nenhum, mas a linha de prova do topo
+- **A Stonera.** O case saiu, mas a linha de prova do topo
   ainda cita a Stonera e o tamanho do catálogo dela. O texto do site da
   Homio, de propósito, não cita o cliente pelo nome: "citar nome exige
   autorização de quem é dono do dado". Falta a autorização.
-- **Resultado de venda.** Os números do case medem o catálogo e a operação, não
-  o que se vendeu a mais. Quando houver resultado de venda aprovado,
-  ele entra no lugar ou junto.
+- **Resultado de venda.** A página não mostra mais nenhum resultado de cliente.
+  Quando houver um aprovado, decidir onde ele entra.
 - **Stone Profits.** Resolvido: a página não cita esse sistema (conferido em 17/12).
   Os que ela cita são o RedSIS e o Mobgran, na primeira dúvida, no texto que o
   usuário mandou.

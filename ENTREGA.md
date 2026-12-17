@@ -9,7 +9,7 @@ como testar e as armadilhas. O que falta está no [TAREFAS.md](TAREFAS.md).
 
 1. Leia o `CLAUDE.md`, este arquivo e o `TAREFAS.md` (começa em "Por onde continuar").
 2. Abra o `index.html` pelo Live Server e role a página inteira.
-3. O contexto da landing está em [decisoes/landing-homio-stones.md](decisoes/landing-homio-stones.md). O plano de redesenho dos textos e tópicos (proposta de 16/12, ainda sem aplicar) está em [decisoes/plano-redesign-topicos.md](decisoes/plano-redesign-topicos.md).
+3. O contexto da landing está em [decisoes/landing-homio-stones.md](decisoes/landing-homio-stones.md), e o da ordem de hoje em [decisoes/pagina-sem-case.md](decisoes/pagina-sem-case.md). O plano de redesenho dos textos e tópicos (proposta de 16/12, ainda sem aplicar) está em [decisoes/plano-redesign-topicos.md](decisoes/plano-redesign-topicos.md).
 4. Voltar para a página de antes: `git switch site-antes-da-limpa` (branch local, commit `9cb1769`).
 
 ---
@@ -20,12 +20,12 @@ Landing page do **Homio Stones**, o produto que lê o estoque do ERP do cliente
 e monta um catálogo online, com foto real de cada bundle, preço por cliente,
 reserva e oferta em português e inglês. É para exportadoras e distribuidoras de
 mármore, granito e quartzito. Quem chega vem de uma chamada dentro do site da
-Homio. O case não diz o nome do cliente; a Stonera é citada só na linha de prova
+Homio. A página não tem case desde 17/12; a Stonera é citada só na linha de prova
 do topo (TAREFAS 2.1).
 
 | | |
 |---|---|
-| Página | `index.html`, uma só: topo (`#topo`), `#plataforma`, `#resultados`, `#case`, `#duvidas` e `#agendar` |
+| Página | `index.html`, uma só: topo (`#topo`), `#plataforma`, `#diferenciais`, `#depoimento`, `#estrutura`, `#resultados`, `#duvidas` e `#agendar` |
 | Código | HTML, CSS e JavaScript puros, sem biblioteca e sem build |
 | Fonte | Montserrat, do Google Fonts |
 | Abrir | Live Server do VS Code ou o `index.html` direto do disco |
@@ -40,7 +40,7 @@ do topo (TAREFAS 2.1).
 | Arquivo | O que faz |
 |---|---|
 | `index.html` | seções, textos e a ordem dos scripts |
-| `css/style.css` | layout e componentes. Quebras em 960, 860 e 520 px; o organograma do case tem as dele, em 1200 e 640 px. No fim: reduzir movimento, alto contraste e impressão |
+| `css/style.css` | layout e componentes. Quebras em 960, 860, 640, 520 e 380 px. No fim: reduzir movimento, alto contraste e impressão |
 | `tema/tema.css` | as cores da página, que tem um tema só (o claro); `.cena-escura` recebe as cores escuras |
 | `interface/nucleo.js` | base comum |
 | `interface/fisica.js` | molas |
@@ -50,7 +50,7 @@ do topo (TAREFAS 2.1).
 | `interface/bundle.js` | o mouse inclina a pilha de chapas do topo |
 | `interface/adaptacao.js` | janela mudando de tamanho sem tranco |
 | `interface/revelar.js` | entradas e números que contam |
-| `interface/vitrine.js` | o carrossel de ferramentas da seção Resultados: anda sozinho em ciclo, sem cópias das fichas, para com o foco ou quando o seguram (o mouse em cima não o para), arrasta com mouse e dedo e monta os desenhos |
+| `interface/vitrine.js` | o carrossel de ferramentas da seção Resultados: anda sozinho em ciclo, sem cópias das fichas; para com o mouse em cima, com o foco ou quando o seguram; as duas setas passam uma ficha por vez; arrasta com mouse e dedo e monta os desenhos |
 | `interface/descanso.js` | pausa as animações sem fim que estão fora da tela |
 | `interface/duvidas.js` | as dúvidas abrem e fecham com mola; sem ele, o navegador abre e fecha sozinho |
 | `interface/interface.css` | estilos das entradas e do movimento |
@@ -75,13 +75,16 @@ quando o layout muda) e `data-contar` (conta do zero, número no formato brasile
 | Regra | Por quê |
 |---|---|
 | Uma página só, seções em âncoras; rodapé só com o caminho de volta à Homio | É uma extensão do site da Homio |
-| A ordem das seções é a do rascunho de 14/12 (topo, resultados, case, dúvidas, agendar) com a Plataforma, de 15/12, logo depois do topo. Os Resultados são o carrossel de ferramentas | Pedido do usuário |
+| A ordem das seções é a de 17/12: topo, Plataforma (com o Catálogo em primeiro), Diferenciais, o problema e a solução, "Com essa estrutura", Resultados, Dúvidas e Agendar. Não há case ([decisão](decisoes/pagina-sem-case.md)) | Pedido do usuário |
 | Texto longo vira blocos: um parágrafo, uma ideia, com número, título, frase de abertura, lista curta e um desenho ao lado; o último parágrafo vira o fecho em pílulas ([decisão](decisoes/landing-homio-stones.md)) | Pedido do usuário em 15/12: texto confortável de ler, sem fadiga |
-| Lista longa passa de lado, e não empilhada: poucas fichas por vez, letra grande, andando sozinha devagar e parando com o foco ou quando a seguram (o mouse em cima não para) ([decisão](decisoes/landing-homio-stones.md)) | Pedido do usuário em 15/12. O público é de 40 anos para cima |
+| Lista longa passa de lado, e não empilhada: poucas fichas por vez, letra grande, andando sozinha devagar. Para com o mouse em cima, e duas setas passam uma ficha por vez ([decisão](decisoes/pagina-sem-case.md)) | Pedidos do usuário em 15 e 17/12. O público é de 40 anos para cima |
+| Ideia que entra ou muda de lugar vem comprimida: uma frase e um desenho pequeno, do tamanho dos vizinhos ([decisão](decisoes/pagina-sem-case.md)) | Correção do usuário em 17/12: "não era pra literalmente colar tudo" |
+| A tipografia é a da Homio: Montserrat; título em 800 com -0,03 em; parágrafo em 500 com 1,6; rótulo em caixa alta; destaque em negrito roxo ([medidas](decisoes/pagina-sem-case.md)) | Pedido do usuário em 17/12 |
+| A fala do Eduardo sai palavra por palavra | É depoimento. A conferência acusa qualquer mudança |
 | O topo desde 15/12 leva o texto de teste pedido pelo usuário ("Esteja à frente das próximas decisões de compra dos seus clientes."); o de 14/12, que dizia numa frase o que é, como resolve e como a gente faz, está no commit `3e92cf9` | Teste pedido em 15/12 ("para ver se vai ficar bom"); falta aprovar (TAREFAS 1.1) |
 | Títulos curtos, sem travessão | [decisão](decisoes/texto-curto.md) |
 | Nada inventado: cada promessa e número tem fonte | Textos do site da Homio e os que o usuário manda prontos |
-| A página tem um tema só, o claro, também para quem usa o navegador no escuro: sem botão de tema. Topo, case e cartão de agendar são escuros, como no site da Homio | Desenho do site da Homio; pedido do usuário em 14/12, esclarecido em 15/12 |
+| A página tem um tema só, o claro, também para quem usa o navegador no escuro: sem botão de tema. Topo, Diferenciais e cartão de agendar são escuros, como no site da Homio | Desenho do site da Homio; pedido do usuário em 14/12, esclarecido em 15/12 |
 | Toda cor nova ganha variável em `tema/tema.css` | Um lugar só para mudar a cor da página |
 | Um menu só, o do site da Homio. A landing não tem menu nem índice próprio | Pedido do usuário em 17/12 ([decisão](decisoes/site-da-homio.md)) |
 | Muito movimento, sempre suave; "reduzir movimento" respeitado | [decisão](decisoes/movimento.md) |
@@ -96,7 +99,45 @@ quando o layout muda) e `data-contar` (conta do zero, número no formato brasile
 
 ## 4. O que mudou por último
 
-**17/12/2026, no computador `opera`: a landing roda dentro do site da Homio, num ramo do repositório do site.** Pedido do usuário: um ramo dele no repositório do site, com a nossa página rodando lá dentro ([decisão](decisoes/site-da-homio.md)). O ramo é o `pagina-homio-stones`, saído da `main` do site de 17/12, com um commit só: 26 arquivos, em `/stones` e `/en/stones`, com o menu e o rodapé de verdade. O ramo está no GitHub e, neste computador, em `Nova pasta\sitenovo-oficial`. **O trabalho na landing segue direto nele**: não instalar o pacote de novo por cima, porque apagaria as edições. A `main` do site não foi tocada e nenhum pull request foi aberto (TAREFAS 1.5).
+**17/12/2026, à tarde, no computador `opera`: o case sai; entram os Diferenciais, o
+problema e a solução e as setas do carrossel.** Pedidos do usuário; o porquê de cada
+escolha está em [decisoes/pagina-sem-case.md](decisoes/pagina-sem-case.md).
+
+- **O case saiu inteiro.** A ideia do catálogo único ficou, comprimida, na frente 01 da
+  Plataforma, como algo que a Homio faz para toda empresa.
+- **Diferenciais Homio:** faixa escura com o texto do roteiro e o desenho que era do case.
+- **"Nós ouvimos o mercado e trouxemos a solução":** a fala do Eduardo, palavra por
+  palavra, e uma resposta para cada dor que ele cita.
+- **"Com essa estrutura, sua empresa:"** virou seção própria, depois do depoimento.
+- **O carrossel** ganhou duas setas, perto dos cantos da janela, e voltou a parar com o
+  mouse em cima.
+- **A tipografia do site da Homio** em tudo: o parágrafo passou de 400 para 500.
+
+Conferido: a conferência inteira (27 de 27), e a mesma no Firefox e no motor do Safari
+(62 de 62); o carrossel em quatro larguras, no dedo e no papel; 23 medidas de uso sem
+defeito; 83 larguras sem transbordo nem texto cortado; contraste, toque e foco em nove
+larguras (três delas de novo depois dos últimos ajustes); 60 quadros por segundo em
+todas as seções. No papel, três acertos: um cartão com metade em branco, um vazio no
+lugar do desenho e a fala que ia sozinha para outra folha. Não conferido: Opera, celular
+de verdade, as gêmeas em `.ps1` e a página nova dentro do site da Homio (o pacote está
+gerado; falta instalar e provar, TAREFAS 1.5).
+
+Para voltar ao que era: ramo local `antes-de-tirar-o-case` (commit `8ca8bcd`).
+
+**17/12/2026, no começo da tarde, no computador `opera`: a lista de pendências e a saída
+do índice.** Commits `78f7843` a `8ca8bcd`.
+
+- O índice da página saiu: fica só o menu da Homio (pedido do usuário).
+- O título do topo não dá mais o salto de 60 para 46 px logo depois de 960 px de largura.
+- No papel sai o número final, mesmo no meio da contagem.
+- Prévia do link, ícone do celular e cabeçalhos de segurança.
+- Dois consertos: os recortes de pedra do catálogo no Safari e o pé do "ç" no cartão de
+  agendar.
+- O instalador do pacote para quando um arquivo da landing foi editado no site.
+- `casos.cjs` e `navegadores.cjs`, em Node.
+- O organograma do case, feito no mesmo dia, durou até o case sair.
+
+**17/12/2026, no computador `opera`: a landing roda dentro do site da Homio, num ramo do repositório do site.** Pedido do usuário: um ramo dele no repositório do site, com a nossa página rodando lá dentro ([decisão](decisoes/site-da-homio.md)). O ramo é o `pagina-homio-stones`, saído da `main` do site de 17/12, com um commit só: 26 arquivos, em `/stones` e `/en/stones`, com o menu e o rodapé de verdade. O ramo está no GitHub e, neste computador, em `Nova pasta\sitenovo-oficial`. À tarde a landing voltou a ser mudada aqui e a ir para lá pelo instalador, que para se um arquivo dela tiver sido editado no ramo. A `main` do site não foi tocada e nenhum pull request foi aberto (TAREFAS 1.5).
 
 Conferido: as verificações da casa (tipos, testes, montagem com 48 páginas, acessibilidade e contraste); a prova no navegador inteira, 134 de 134; o site montado do zero, a partir do commit, numa pasta limpa; e o modo `npm run dev`, nos dois idiomas, em 1440 e 390 px, sem aviso no console. As páginas que já existiam no site saíram iguais às de antes. Não testado: Opera, Safari e celular de verdade. No gerador, só os comentários mudaram: os arquivos que vão para o site não citam mais folhas de estilo que lá não existem.
 
@@ -446,16 +487,17 @@ No Opera, pelo Live Server:
 
 - Recarregar no meio: volta ao topo.
 - Topo: o texto entra em sequência, as chapas assentam e o mouse inclina a pilha.
-- Plataforma: o fio "Prospecção → Pós-venda" se desenha; cada frente chega com o número, o fio desce até a seguinte e o desenho se monta (linhas, barras que crescem e linha por cima, o botão do catálogo que vira "Reservado" sozinho). Em 960 px o número vai para a esquerda e o desenho desce para baixo do texto.
-- Resultados: as fichas passam sozinhas, devagar, em laço e sem tranco; o mouse em cima não as para; segurar ou arrastar com o mouse ou o dedo as para, e arrastar tem impulso; depois de arrastar ou de um toque, esperam 1 s antes de voltar a andar; com o foco, as setas do teclado passam uma ficha; redimensionar mantém a ficha que se lia.
+- Plataforma: o fio "Prospecção → Pós-venda" se desenha; cada frente chega com o número, o fio desce até a seguinte e o desenho se monta (linhas, barras que crescem e linha por cima, o botão do catálogo que vira "Reservado" sozinho). Na 01, os pontos andam dos depósitos para o catálogo único e dele para o site. Em 960 px o número vai para a esquerda e o desenho desce para baixo do texto.
+- Diferenciais: a chapa vendida no estoque aparece vendida no catálogo; o "+40" conta do zero ao aparecer; os fios andam; a luz dá a volta no infinito. Até 960 px os cartões vão de dois em dois; até 520 px, um embaixo do outro.
+- O problema e a solução: a fala de um lado, as três respostas do outro, e os vistos se escrevem. Até 860 px, a solução vem embaixo.
+- Resultados: as fichas passam sozinhas, devagar, em laço e sem tranco. Com o mouse em cima (da fileira ou das setas) elas param, e voltam a andar quando ele sai. Cada clique na seta passa uma ficha, que para alinhada; no celular as setas ficam embaixo, e a fileira espera 6 s depois de uma. Arrastar com o mouse ou o dedo tem impulso; com o foco, as setas do teclado passam uma ficha; redimensionar mantém a ficha que se lia.
 - Rolar: o único menu na tela é o da Homio. No canto, o botão de voltar ao topo, com o anel que enche com a leitura.
-- Pílulas do fecho da Plataforma: com o mouse em cima, sobem um pouco e o visto se desenha.
+- "Com essa estrutura": com o mouse em cima, a pílula sobe um pouco e o visto se desenha.
 - Botão final: fica parado quando o mouse passa.
 - Navegador no modo escuro: a página não muda, e não há botão de tema.
-- Case: os fios do organograma saem do "Catálogo único" e chegam no site e nos quatro recursos; com o mouse em cima de um recurso, o caminho até ele acende. Até 1200 px os recursos ficam dois a dois; até 640 px, um embaixo do outro, com o tronco à esquerda. Os cinco números contam do zero até 4.500, 97%, 98%, 3.700 e 63, cada um ao aparecer.
 - Dúvidas: abrem e fecham com mola, com o mouse e com Enter ou espaço; outro clique no meio do caminho inverte sem salto.
 - Botões "Agendar demonstração": rolam até o cartão, com os dois botões dele à vista. "Agende sua demonstração" sai para a agenda; "Gostaria de tirar uma dúvida" abre o WhatsApp em outra aba, com a mensagem pronta.
-- Janela cruzando 1200, 960, 860, 640 e 520 px: sem tranco.
+- Janela cruzando 960, 860, 640 e 520 px: sem tranco.
 - Ctrl+P: sai no claro, com todos os números no valor final, mesmo no meio da contagem, e sem controles de tela. Vale também com a página rolada.
 - JavaScript desligado e "reduzir movimento": tudo à vista.
 
@@ -464,9 +506,9 @@ As quatro de todo dia, em Node (precisam do Chrome e, uma vez, de `npm install` 
 
 | Ferramenta | Para quê |
 |---|---|
-| `scripts/conferir/conferir.cjs` | o combinado funciona? Abrir, entrada do topo, mouse na pilha, cabeçalho, números do case, organograma, resultados, dúvidas, botões de agendar, rolagem até a seção, só o menu da Homio, recarregar, janela mudando de tamanho, celular, link direto, reduzir movimento e abrir do disco. 25 itens |
+| `scripts/conferir/conferir.cjs` | o combinado funciona? Abrir, entrada do topo, mouse na pilha, cabeçalho, catálogo único, Diferenciais, a fala do Eduardo e as respostas, carrossel com as setas, dúvidas, botões de agendar, rolagem até a seção, só o menu da Homio, recarregar, janela mudando de tamanho, celular, link direto, reduzir movimento e abrir do disco. 27 itens |
 | `scripts/varrer/varrer.cjs [larguras]` | nove larguras: transbordo, texto cortado, contraste (lê fundo em degradê, texto em degradê e o que passa atrás da barra presa), toque e foco |
-| `scripts/varrer/casos.cjs [casos]` | situações de uso: menu pelo teclado e com o celular deitado, dúvidas pelo teclado, case no celular, botão com o mouse, alto contraste, letra, imprimir (com foto e tinta de cada folha), voltar pelo navegador, # quebrado, sem JavaScript, peso e rolagem |
+| `scripts/varrer/casos.cjs [casos]` | situações de uso: menu pelo teclado e com o celular deitado, dúvidas pelo teclado, o "+40" no celular, botão com o mouse, alto contraste, letra, imprimir (com foto e tinta de cada folha), voltar pelo navegador, # quebrado, sem JavaScript, peso e rolagem |
 | `scripts/navegadores/navegadores.cjs [navegador] [parte]` | a conferência e a varredura no Firefox e no motor do Safari, com fotos. Preparar uma vez: ver o comentário no topo dele |
 
 As três primeiras têm gêmeas em `.ps1`, para computador com PowerShell 7 (e há a
@@ -479,7 +521,7 @@ Sondas, com o mesmo `npm install`:
 | `sonda.cjs [larguras] [temas]` | fotos por seção e medida de transbordo, corte e erros |
 | `sonda2.cjs [casos]` | estreito, sem-js, impressao, ancora, mouse, forcado, reduzido, teclado |
 | `sonda3.cjs [casos]` | entrada, contagem, larguras, voltar, rolagem |
-| `vitrine.cjs [larguras] [tema]` | usa o carrossel da seção Resultados de todo jeito (velocidade, tranco, mouse em cima sem parar, arrastar, roda, teclado, ciclo sem buraco nem salto, janela mudando, fora da tela, dedo, reduzir movimento, sem JavaScript, papel) e fotografa andando e parado |
+| `vitrine.cjs [larguras] [tema]` | usa o carrossel da seção Resultados de todo jeito (velocidade, tranco, parada com o mouse em cima, setas, arrastar, roda, teclado, ciclo sem buraco nem salto, janela mudando, fora da tela, dedo, reduzir movimento, sem JavaScript, papel) e fotografa andando e parado |
 | `peso.cjs [largura] [lentidão] [pasta]` | quanto cada seção pesa: quadros por segundo, trabalho por tipo, animações rodando à toa. Compara com outra cópia da página |
 | `comparar-arte.cjs [pasta de antes] [larguras]` | compara a arte de duas cópias da página, pixel a pixel, com as animações congeladas |
 | `fluidez.cjs [largura] [lentidão]` | quadros por segundo do carrossel andando, com e sem o que pode pesar (sombra, degradê das bordas) |
@@ -511,16 +553,16 @@ compartilhar o link: rodar quando o topo mudar), `scripts/contar-palavras.ps1` e
 
 ## 6. Armadilhas
 
-- **Cena escura no HTML.** O bloco escuro (topo, case e cartão de agendar) leva `class="cena-escura"`, que dá a ele as cores escuras de `tema/tema.css`. A página só tem o tema claro, então essa classe é o único jeito de ter cor escura.
-- **Organograma do case.** Cada fio é um SVG esticado (`preserveAspectRatio="none"`, com traço que não engrossa), e a largura dele é uma porcentagem da coluna, que conta com o vão entre elas: mudou o `gap` de `.solucoes`, as colunas da `.rota` ou a ordem dos recursos, refazer as contas no comentário do `css/style.css`. O item "Organograma do case" da conferência acusa o fio que não chega na caixa. Os desenhos seguem a largura da coluna (`@container solucao`), e não a da tela.
+- **Cena escura no HTML.** O bloco escuro (topo, Diferenciais e cartão de agendar) leva `class="cena-escura"`, que dá a ele as cores escuras de `tema/tema.css`. A página só tem o tema claro, então essa classe é o único jeito de ter cor escura.
+- **Fio pontilhado** (`.pontilhado`). O curvo é um SVG esticado até as caixas (`preserveAspectRatio="none"`, com traço que não engrossa). O reto em pé não pode ser esticado: numa tela comum (1x), os pontos dele saem borrados para os lados. O item "Catálogo único" da conferência acusa o fio que não encosta na caixa.
 - **Topo sem foto.** O fundo é a cor da cena e um brilho roxo (`.hero__fundo`); a foto de mármore saiu em 15/12 (TAREFAS 0.46). A foto de pedra que sobrou está nas chapas em 3D e nos desenhos.
 - **Dúvidas.** Sem JavaScript valem os `<details>` do navegador. Com ele, o `open` só sai no fim do fechamento; enquanto fecha, o item leva a classe `fechando`.
 - **Pilha em 3D.** Opacidade nas faces (`.chapa > i`), nunca em `.chapa`: opacidade no pai achata o 3D.
 - **Título** medido em `cqw`, a largura da coluna dele. Entre 961 e 1200 px a coluna do texto cresce junto com a janela: sem isso, a letra encolhia de 60 para 46 px de uma vez quando a pilha de chapas aparecia.
-- **Plataforma.** Os estados escondidos (`.js .frente:not(.visivel) ...`) valem só com JavaScript; no papel os desenhos, o fio e a jornada saem (`display: none`) e o número volta inteiro. Os três recortes de pedra do catálogo usam a foto das chapas (`assets/pedra/pedra-900.webp`): se ela não tiver licença (TAREFAS 1.11), trocar também ali. Em 380 px o fuso horário vira uma coluna e o catálogo mostra duas pedras: abaixo disso não cabia. A luz atrás de cada desenho (`.frente__arte::before`) não pode passar dos lados (`inset: -14% 0`), senão alarga a página inteira.
+- **Plataforma.** Os estados escondidos (`.js .frente:not(.visivel) ...`) valem só com JavaScript; no papel os desenhos, o fio e a jornada saem (`display: none`) e o número volta inteiro. O desenho da frente 01 não passa de 460 px de altura: é a ideia do case comprimida, e não o case ([decisão](decisoes/pagina-sem-case.md)). Os três recortes de pedra do catálogo usam a foto das chapas (`assets/pedra/pedra-900.webp`): se ela não tiver licença (TAREFAS 1.11), trocar também ali. Em 380 px o fuso horário vira uma coluna e o catálogo mostra duas pedras, sem o "Estoque conectado": abaixo disso não cabia. A luz atrás de cada desenho (`.frente__arte::before`) não pode passar dos lados (`inset: -14% 0`), senão alarga a página inteira.
 - **Resultados (o carrossel).** É uma transformação (`translate3d`) do trilho inteiro, e não uma rolagem: rolar com `scrollLeft` anda de pixel em pixel inteiro e treme em velocidade baixa. São sempre quinze fichas: quem saiu pela esquerda ganha um `translateX` de um jogo inteiro e vai para o fim da fila (função `ciclar`). Por isso a ordem na tela não é a do HTML, e a fileira nunca pode mostrar mais de catorze: o CSS limita a treze (`--fileira`). Na velocidade certa o movimento é uma animação (`trilho.animate`) e a variável `x` fica parada no tempo: quem for mexer chama `acordar()` antes de ler `x`. O jogo se mede com as casas decimais, senão a volta dá um tranco de um pixel; parado, a posição é arredondada (texto nítido). Sem JavaScript ou com reduzir movimento, a `.fichas-janela` é uma rolagem comum com encaixe (`scroll-snap`); a classe `passa`, posta pelo `vitrine.js`, liga o carrossel. A largura das fichas usa `cqw` (a seção `.vitrine` é um `container-type: inline-size`); `%` não serve, porque o trilho tem a largura do conteúdo. As fichas usam `subgrid` para alinhar títulos e pés. O que passa da borda dentro de `.ficha` é de propósito, e as sondas pulam. No papel vira uma grade de três colunas, sem os desenhos. Quatro desenhos e as miniaturas usam a mesma foto de pedra (ver a Plataforma, acima). A velocidade é uma decisão de leitura (TAREFAS 1.14): trocar `SEGUNDOS_POR_FICHA` no `vitrine.js` e na `scripts/sonda/vitrine.cjs`.
 - **Medir com o Chrome sem janela.** Ele abre com 800 px de largura real e nem desenha o que passa disso: as sondas de peso precisam de `--window-size`. E a foto por bloco (`element.screenshot`) perde as chapas em 3D do topo; ali, fotografar a janela.
-- **Animação sem fim nova.** Só `transform` e `opacity` (sombra e traço animados refazem a página a cada quadro), e o bloco dela entra em `BLOCOS`, no `interface/descanso.js`. A exceção são os fios do organograma, que andam pelo traço: são finos, poucos e param fora da tela.
+- **Animação sem fim nova.** Só `transform` e `opacity` (sombra e traço animados refazem a página a cada quadro), e o bloco dela entra em `BLOCOS`, no `interface/descanso.js`. A exceção são os fios pontilhados e o infinito dos Diferenciais, que andam pelo traço: são finos, poucos e param fora da tela.
 - **Degradê em texto some no papel** sem os fundos: texto novo com `background-clip: text` precisa voltar a cor comum no `@media print` (o caso `impressao` acusa).
 - **Impressão** muda os pontos de quebra: `adaptacao.js` ignora a troca de modo nessa hora.
 - **Foto com o Puppeteer.** `clip` com `captureBeyondViewport` (o padrão) perde o 3D, fotografa o topo do documento e atrapalha a foto seguinte: usar `false` e coordenadas do documento. `waitForFunction` não resolve neste Chrome.
@@ -530,7 +572,7 @@ compartilhar o link: rodar quando o topo mudar), `scripts/contar-palavras.ps1` e
 - **Espaço no caminho** (`Desktop\Nova pasta\Homestones`): aspas nos argumentos de `Start-Process`.
 - **PowerShell 5.1** não roda as `.ps1` de `conferir`, `varrer` nem `fotos`: usar as de Node. O `pdf-foto.ps1` (leitor de PDF do Windows) travou na segunda folha da landing no `opera`: lá, usar o `pdf-foto.cjs`. O `casos.ps1` fotografa as folhas com o leitor de PDF do próprio Chrome.
 - **PDF com texto não é folha desenhada.** O `pdftotext` acha o texto de uma folha que sai em branco: só a foto mostra o papel. E imprimir do alto da página não é imprimir com ela rolada (TAREFAS 0.36).
-- **Números do case contam uma vez por carga.** Medida que precisa ver a contagem vem antes de qualquer outra que role até o case: no `roteiro.js`, a ordem dos itens importa.
+- **O "+40" dos Diferenciais conta uma vez por carga.** Medida que precisa ver a contagem vem antes de qualquer outra que role até ele: no `roteiro.js`, a ordem dos itens importa.
 - **Sem JavaScript a página rola macio** (`scroll-behavior: smooth`): medida que rola e lê a posição em seguida lê o lugar antigo. Pedir `behavior: 'instant'`.
 - **Peso de letra não usado não carrega.** O endereço do Google Fonts pede o 600, que nenhum texto usa: perguntar se ele carregou dá alarme falso. Vale o peso do texto à vista.
 - **Na Vercel** maiúscula conta, e só sobe o que está no git. Uma pasta `public/` mudaria o que ela serve.

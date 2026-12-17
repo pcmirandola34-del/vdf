@@ -2,26 +2,30 @@
 //
 // A fileira de ferramentas da seção "O que sua empresa pode alcançar"
 // (#resultados): quinze fichas que passam de lado sozinhas, como um carrossel, em
-// laço, devagar o bastante para ler (SEGUNDOS_POR_FICHA, abaixo). Não há setas
-// nem botões, e o mouse em cima não a para: só se mexe com ela quem a segura
-// (ela para enquanto a mão a prende) ou a arrasta.
+// laço, devagar o bastante para ler (SEGUNDOS_POR_FICHA, abaixo). Quem quer ler
+// com calma põe o mouse em cima, e ela para; quem quer passar usa as duas setas
+// (as duas coisas: pedido de 17/12/2026).
 //
 //   - Anda sozinha só enquanto a seção está na tela e a aba está à vista.
-//   - Para (suave) com o foco do teclado nela e enquanto o dedo ou o mouse a
-//     seguram (botão apertado); depois de um toque, de arrastar ou de girar a
-//     roda para o lado, espera 1 s antes de voltar a andar. O mouse em cima,
-//     sem apertar, não a para.
+//   - Para (suave) com o mouse em cima, com o foco do teclado nela ou nas setas e
+//     enquanto o dedo a segura. Volta a andar quando o mouse sai, e 1 s depois de
+//     um toque, de arrastar com o dedo ou de girar a roda para o lado.
+//   - As setas: um clique, uma ficha, e ela para sempre alinhada com a página,
+//     esteja onde estiver. Cliques seguidos se somam. Quem passa pelas setas está
+//     lendo no seu ritmo: sem o mouse em cima (no celular), a fileira espera
+//     ESPERA_DEPOIS_DA_SETA antes de voltar a andar. As setas do teclado, com o
+//     foco na fileira, fazem o mesmo.
 //   - Arrasta com o mouse ou com o dedo, com impulso. A página ainda rola para
-//     baixo normalmente (touch-action: pan-y). As setas do teclado, com o foco
-//     na fileira, passam uma ficha.
+//     baixo normalmente (touch-action: pan-y).
 //   - O ciclo, sem cópias: são sempre as mesmas quinze fichas. A que some no
 //     degradê da esquerda vai para o fim da fila, do lado direito, e volta a
 //     entrar por lá. (Até 16/12/2026 a fileira era copiada ao fim: o dobro de
 //     elementos e de desenhos, e o site pesava.)
 //   - Quando a fileira para, a posição é arredondada para um pixel inteiro: o
 //     texto parado fica nítido.
-//   - Sem JavaScript ou com "reduzir movimento", nada disto liga: a fileira
-//     fica parada e rola de lado com a barra do navegador (css/style.css).
+//   - Com "reduzir movimento", ela não anda sozinha: rola de lado com a barra do
+//     navegador (css/style.css), e as setas passam uma ficha por vez, sem deslizar.
+//     Sem JavaScript, só a barra: as setas não aparecem.
 //   - Os desenhos se montam, um depois do outro, quando a ficha entra na
 //     janela: os que ninguém vê ainda não gastam nada.
 //
@@ -50,10 +54,13 @@
   // terço do caminho.
   const SEGUNDOS_POR_FICHA = 11;
   const ESPERA_DEPOIS_DE_MEXER = 1000; // ms parada depois de um toque, arrasto ou roda
+  const ESPERA_DEPOIS_DA_SETA = 6000;  // ms parada depois de uma seta: o tempo de ler a ficha que chegou
 
   const originais = [...trilho.children];
   const total = originais.length;
   if (total < 2) return;
+
+  const setas = [...vitrine.querySelectorAll('[data-passar]')];
 
   /* ── Os desenhos se montam quando a seção aparece ────────────────── */
 
@@ -62,9 +69,18 @@
     f.classList.add('vista');
   });
 
-  // "Reduzir movimento" ou sem IntersectionObserver: nada anda, tudo à vista
+  // "Reduzir movimento" ou sem IntersectionObserver: nada anda, tudo à vista. As
+  // setas levam a barra do navegador de ficha em ficha e, no fim, dão a volta
   if (H.midia.reduzir.matches || !('IntersectionObserver' in window)) {
     montar(originais);
+    setas.forEach((seta) => H.escutar(seta, 'click', () => {
+      const sentido = Number(seta.dataset.passar);
+      const ficha = originais[1].getBoundingClientRect().left - originais[0].getBoundingClientRect().left;
+      const fim = janela.scrollWidth - janela.clientWidth;
+      const noFim = sentido > 0 ? janela.scrollLeft > fim - 2 : janela.scrollLeft < 2;
+      const alvo = noFim ? (sentido > 0 ? 0 : fim) : janela.scrollLeft + sentido * ficha;
+      janela.scrollTo({ left: alvo, behavior: 'instant' });
+    }));
     return;
   }
 
@@ -85,7 +101,8 @@
 
   // O que pode parar o carrossel
   const para = {
-    foco: false,       // foco do teclado na fileira
+    mouse: false,      // mouse em cima, da fileira ou das setas
+    foco: false,       // foco do teclado na fileira ou nas setas
     dedo: false,       // dedo ou mouse segurando
     ate: 0,            // depois de mexer, espera até este instante
     fora: true,        // a seção não está na tela
@@ -93,7 +110,7 @@
   };
   let arrasto = null;
 
-  const parado = (agora) => para.foco || para.dedo || agora < para.ate || para.fora || para.escondida;
+  const parado = (agora) => para.mouse || para.foco || para.dedo || agora < para.ate || para.fora || para.escondida;
   const volta = (valor) => ((valor % jogo) + jogo) % jogo;
 
   /* ── O ciclo ─────────────────────────────────────────────────────── */
@@ -217,7 +234,7 @@
       v += (alvo - v) * (1 - Math.exp(-dt * (alvo === 0 ? 6 : 1.6)));
       if (alvo === 0 && Math.abs(v) < 0.4) {
         v = 0;
-        if (!emRepouso && molaTeclado.parada) {
+        if (!emRepouso && molaDasSetas.parada) {
           emRepouso = true;
           x = volta(Math.round(x));
         }
@@ -226,7 +243,7 @@
       }
       x = volta(x + v * dt);
       // Chegou na velocidade: daqui em diante a placa leva
-      if (alvo > 0 && Math.abs(alvo - v) < alvo * 0.01 && molaTeclado.parada) {
+      if (alvo > 0 && Math.abs(alvo - v) < alvo * 0.01 && molaDasSetas.parada) {
         v = alvo;
         escrever();
         entrarEmCruzeiro();
@@ -266,16 +283,22 @@
     acordar();
   });
 
+  /* ── Mouse em cima ───────────────────────────────────────────────── */
+
+  // Vale para a fileira e para as setas. Só o mouse: o dedo não fica "em cima"
+  H.escutar(vitrine, 'pointerenter', (e) => { if (e.pointerType === 'mouse') { para.mouse = true; acordar(); } });
+  H.escutar(vitrine, 'pointerleave', (e) => { if (e.pointerType === 'mouse') { para.mouse = false; acordar(); } });
+
   /* ── Foco ────────────────────────────────────────────────────────── */
 
-  const esperar = () => { para.ate = performance.now() + ESPERA_DEPOIS_DE_MEXER; };
+  const esperar = (ms = ESPERA_DEPOIS_DE_MEXER) => { para.ate = performance.now() + ms; };
 
   // Só o foco de quem usa o teclado a para. Apertar com o mouse ou com o dedo
-  // também dá foco à fileira (ela aceita foco), e ela ficaria parada depois de
-  // soltar, até se clicar em outro lugar
-  const focoDoTeclado = () => { try { return janela.matches(':focus-visible'); } catch (erro) { return true; } };
-  H.escutar(janela, 'focus', () => { para.foco = focoDoTeclado(); if (para.foco) acordar(); });
-  H.escutar(janela, 'blur', () => {
+  // também dá foco à fileira (ela aceita foco) ou à seta, e ela ficaria parada
+  // depois de soltar, até se clicar em outro lugar
+  const focoDoTeclado = (el) => { try { return el.matches(':focus-visible'); } catch (erro) { return true; } };
+  H.escutar(vitrine, 'focusin', (e) => { para.foco = focoDoTeclado(e.target); if (para.foco) acordar(); });
+  H.escutar(vitrine, 'focusout', () => {
     if (!para.foco) return; // só perdeu o foco que o mouse deu: nada a retomar
     para.foco = false;
     esperar();
@@ -356,12 +379,12 @@
     escrever();
   }, { passive: false });
 
-  /* ── Teclado: as setas passam uma ficha ──────────────────────────── */
+  /* ── As setas, da página e do teclado: uma ficha por vez ─────────── */
 
   // A mola leva um deslocamento (que só cresce ou diminui, nunca volta a zero)
   // até o alvo; a cada quadro, a diferença para o quadro anterior é somada a x
   let anterior = 0;
-  const molaTeclado = H.mola({
+  const molaDasSetas = H.mola({
     rigidez: 110,
     amortecimento: 21,
     precisao: 0.3,
@@ -373,13 +396,30 @@
     },
   });
 
+  // Vai até a próxima ficha (ou a anterior) que fica no alinhamento da página. A
+  // conta parte de onde a fileira vai parar, e não de onde ela está: três cliques
+  // rápidos passam três fichas
+  function passar(sentido) {
+    acordar();
+    v = 0;
+    emRepouso = false;
+    const chegada = (x + molaDasSetas.alvo - molaDasSetas.valor) / passo;
+    const folga = 0.02; // a posição parada é arredondada para um pixel inteiro
+    const alvo = sentido > 0 ? Math.floor(chegada + folga) + 1 : Math.ceil(chegada - folga) - 1;
+    molaDasSetas.ir(molaDasSetas.alvo + (alvo - chegada) * passo);
+  }
+
+  setas.forEach((seta) => H.escutar(seta, 'click', () => {
+    esperar(ESPERA_DEPOIS_DA_SETA);
+    passar(Number(seta.dataset.passar));
+  }));
+
   H.escutar(janela, 'keydown', (e) => {
     if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
     if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
     e.preventDefault();
     para.foco = true; // as setas são do teclado: a fileira espera quieta enquanto se lê
-    acordar();
-    molaTeclado.ir(molaTeclado.alvo + (e.key === 'ArrowRight' ? passo : -passo));
+    passar(e.key === 'ArrowRight' ? 1 : -1);
   });
 
   /* ── Tamanho da janela ───────────────────────────────────────────── */

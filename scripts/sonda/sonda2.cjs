@@ -9,7 +9,7 @@
 //                 texto que sumiria no papel; PDF sem os gráficos de fundo, como
 //                 a pessoa imprime (e um com fundos, para comparar)
 //   ancora        endereços com # malformado, # inexistente e # válido
-//   mouse         mouse em cima de botões, pílulas do fecho da Plataforma, ficha,
+//   mouse         mouse em cima de botões, pílulas do fecho ("Com essa estrutura"), ficha,
 //                 dúvida, botão de topo e pilha de chapas (a inclinação); o botão do
 //                 cartão de agendar fica parado, sem ir atrás do mouse
 //   forcado       cores forçadas (alto contraste do Windows)
@@ -32,7 +32,7 @@ const PORTA = 5592;
 fs.mkdirSync(SAIDA, { recursive: true });
 const URL = `http://127.0.0.1:${PORTA}/index.html`;
 // As âncoras da página, na ordem
-const SECOES = ['plataforma', 'resultados', 'case', 'duvidas', 'agendar'];
+const SECOES = ['plataforma', 'diferenciais', 'depoimento', 'estrutura', 'resultados', 'duvidas', 'agendar'];
 
 const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.png': 'image/png',
   '.webp': 'image/webp', '.jpg': 'image/jpeg', '.ttf': 'font/ttf', '.svg': 'image/svg+xml', '.json': 'application/json',
@@ -209,7 +209,7 @@ const CASOS = {
   },
 
   async ancora(browser) {
-    for (const hash of ['#%E0%A4%A', '#nao-existe', '#resultados', '#case', '#duvidas', '#agendar']) {
+    for (const hash of ['#%E0%A4%A', '#nao-existe', '#diferenciais', '#resultados', '#duvidas', '#agendar']) {
       const { page, erros } = await novaPagina(browser, { largura: 1440 });
       await page.goto(URL + hash, { waitUntil: 'load' });
       try { await esperarPronto(page); } catch (e) { log(`ancora ${hash}: ${e.message}`); }
@@ -247,7 +247,7 @@ const CASOS = {
       await page.screenshot({ path: path.join(SAIDA, `mouse-${tema}-pilha.png`) });
       await page.hover('.hero__acoes .btn--contorno'); await dormir(600);
       await fotoDaJanela(page, `mouse-${tema}-botao-contorno.png`, { y: 380, width: 900, height: 300 });
-      // As pílulas do fecho da Plataforma: a que está com o mouse sobe e acende; as outras, não
+      // As pílulas do fecho ("Com essa estrutura"): a que está com o mouse sobe e acende; as outras, não
       await page.evaluate(() => { const l = document.querySelector('.fecho__lista'); window.scrollTo(0, l.getBoundingClientRect().top + window.scrollY - 420); }); await dormir(1800);
       const pilulas = () => page.evaluate(() => [...document.querySelectorAll('.fecho__lista li')].map((li) => { const m = new DOMMatrix(getComputedStyle(li).transform); return Math.round(m.m42 * 10) / 10; }));
       const antes = await pilulas();
@@ -261,7 +261,7 @@ const CASOS = {
       const depois = await pilulas();
       log(`mouse ${tema}: pílulas, quanto cada uma subiu (px) -> antes ${antes}; com o mouse na 2ª ${durante}; depois ${depois} ${antes.every((v) => !v) && durante[1] === -3 && durante.filter((v) => v).length === 1 && depois.every((v) => !v) ? 'ok' : 'REVER'}`);
       await irPara(page, 'resultados', 2000);
-      await page.hover('.fichas-janela'); await dormir(900); // o carrossel segue andando com o mouse em cima
+      await page.hover('.fichas-janela'); await dormir(900); // o carrossel para com o mouse em cima
       await page.screenshot({ path: path.join(SAIDA, `mouse-${tema}-resultado.png`) });
       await irPara(page, 'duvidas', 2000);
       await page.hover('.pergunta:nth-of-type(3) summary'); await dormir(700);

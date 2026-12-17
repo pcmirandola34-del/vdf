@@ -5,9 +5,11 @@ import { useTextos } from '../../i18n';
 import { HOMIO_STONES } from '../../i18n/homioStones';
 
 /**
- * A plataforma em quatro frentes, com um desenho ao lado de cada uma, e o fecho em pílulas.
+ * A plataforma em quatro frentes, com um desenho ao lado de cada uma.
  *
- * Os desenhos são enfeite (aria-hidden): não trazem dado real.
+ * O da primeira mostra o catálogo único, que a Homio faz para toda empresa: os depósitos
+ * entram no catálogo, que alimenta o site. Os desenhos são enfeite (aria-hidden): não
+ * trazem dado real.
  */
 const Plataforma: React.FC = () => {
   const t = useTextos(HOMIO_STONES).plataforma;
@@ -27,9 +29,47 @@ const Plataforma: React.FC = () => {
         </div>
 
         <ol className="frentes" data-adaptar="">
-          {/* 01 · O histórico de cada cliente */}
           <li className="frente" data-revelar="">
             <span className="frente__n" aria-hidden="true">01</span>
+            <div className="frente__texto">
+              <p className="tarja">{t.catalogo.tarja}</p>
+              <h3>{t.catalogo.titulo}</h3>
+              <p className="frente__lead">{t.catalogo.texto} <strong>{t.catalogo.destaque}</strong>.</p>
+              <p className="frente__lead">{t.unico.texto1} <strong>{t.unico.destaque}</strong>{t.unico.texto2}</p>
+              <p className="frente__nota"><svg className="marca" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>{t.catalogo.nota}</p>
+            </div>
+            <div className="frente__arte" aria-hidden="true">
+              <div className="unico">
+                <div className="unico__origens"><span>{t.unico.desenho.deposito1}</span><span>{t.unico.desenho.deposito2}</span></div>
+                <svg className="pontilhado" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M25 0C25 60 50 40 50 100M75 0C75 60 50 40 50 100" /></svg>
+                <div className="arte arte--catalogo">
+                  <div className="arte__barra"><span className="arte__pontos"><i /><i /><i /></span><span className="arte__titulo">{t.unico.desenho.catalogo}</span><span className="arte__estado">{t.catalogo.desenho.estado}</span></div>
+                  <div className="arte__corpo">
+                    <ul className="pedras">
+                      <li className="pedras__novo" style={{ '--k': 0 } as React.CSSProperties}>
+                        <span className="pedra" style={{ '--x': '14%', '--y': '34%' } as React.CSSProperties}><em>{t.catalogo.desenho.novo}</em></span>
+                        <span className="reserva"><span>{t.catalogo.desenho.reservar}</span><span>{t.catalogo.desenho.reservado}</span></span>
+                      </li>
+                      <li style={{ '--k': 1 } as React.CSSProperties}>
+                        <span className="pedra" style={{ '--x': '68%', '--y': '72%' } as React.CSSProperties} />
+                        <span className="reserva"><span>{t.catalogo.desenho.reservar}</span></span>
+                      </li>
+                      <li style={{ '--k': 2 } as React.CSSProperties}>
+                        <span className="pedra" style={{ '--x': '42%', '--y': '6%' } as React.CSSProperties} />
+                        <span className="reserva"><span>{t.catalogo.desenho.reservar}</span></span>
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+                <svg className="pontilhado" viewBox="0 0 4 36"><path d="M2 0V36" /></svg>
+                <span className="unico__site">{t.unico.desenho.site}</span>
+              </div>
+            </div>
+          </li>
+
+          {/* 02 · O histórico de cada cliente */}
+          <li className="frente" data-revelar="">
+            <span className="frente__n" aria-hidden="true">02</span>
             <div className="frente__texto">
               <p className="tarja">{t.relacionamento.tarja}</p>
               <h3>{t.relacionamento.titulo}</h3>
@@ -60,9 +100,9 @@ const Plataforma: React.FC = () => {
             </div>
           </li>
 
-          {/* 02 · Agentes de IA */}
+          {/* 03 · Agentes de IA */}
           <li className="frente" data-revelar="">
-            <span className="frente__n" aria-hidden="true">02</span>
+            <span className="frente__n" aria-hidden="true">03</span>
             <div className="frente__texto">
               <p className="tarja">{t.atendimento.tarja}</p>
               <h3>{t.atendimento.titulo}</h3>
@@ -92,9 +132,9 @@ const Plataforma: React.FC = () => {
             </div>
           </li>
 
-          {/* 03 · Gestão */}
+          {/* 04 · Gestão */}
           <li className="frente" data-revelar="">
-            <span className="frente__n" aria-hidden="true">03</span>
+            <span className="frente__n" aria-hidden="true">04</span>
             <div className="frente__texto">
               <p className="tarja">{t.gestao.tarja}</p>
               <h3>{t.gestao.titulo}</h3>
@@ -128,53 +168,7 @@ const Plataforma: React.FC = () => {
               </div>
             </div>
           </li>
-
-          {/* 04 · Catálogo */}
-          <li className="frente" data-revelar="">
-            <span className="frente__n" aria-hidden="true">04</span>
-            <div className="frente__texto">
-              <p className="tarja">{t.catalogo.tarja}</p>
-              <h3>{t.catalogo.titulo}</h3>
-              <p className="frente__lead">{t.catalogo.texto} <strong>{t.catalogo.destaque}</strong>.</p>
-              <p className="frente__nota"><svg className="marca" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>{t.catalogo.nota}</p>
-            </div>
-            <div className="frente__arte" aria-hidden="true">
-              <div className="arte arte--catalogo">
-                <div className="arte__barra"><span className="arte__pontos"><i /><i /><i /></span><span className="arte__titulo">{t.catalogo.desenho.titulo}</span><span className="arte__estado">{t.catalogo.desenho.estado}</span></div>
-                <div className="arte__corpo">
-                  <ul className="pedras">
-                    <li className="pedras__novo" style={{ '--k': 0 } as React.CSSProperties}>
-                      <span className="pedra" style={{ '--x': '14%', '--y': '34%' } as React.CSSProperties}><em>{t.catalogo.desenho.novo}</em></span>
-                      <span className="esq" style={{ '--w': '80%' } as React.CSSProperties} /><span className="esq" style={{ '--w': '52%' } as React.CSSProperties} />
-                      <span className="reserva"><span>{t.catalogo.desenho.reservar}</span><span>{t.catalogo.desenho.reservado}</span></span>
-                    </li>
-                    <li style={{ '--k': 1 } as React.CSSProperties}>
-                      <span className="pedra" style={{ '--x': '68%', '--y': '72%' } as React.CSSProperties} />
-                      <span className="esq" style={{ '--w': '70%' } as React.CSSProperties} /><span className="esq" style={{ '--w': '46%' } as React.CSSProperties} />
-                      <span className="reserva"><span>{t.catalogo.desenho.reservar}</span></span>
-                    </li>
-                    <li style={{ '--k': 2 } as React.CSSProperties}>
-                      <span className="pedra" style={{ '--x': '42%', '--y': '6%' } as React.CSSProperties} />
-                      <span className="esq" style={{ '--w': '84%' } as React.CSSProperties} /><span className="esq" style={{ '--w': '58%' } as React.CSSProperties} />
-                      <span className="reserva"><span>{t.catalogo.desenho.reservar}</span></span>
-                    </li>
-                  </ul>
-                </div>
-              </div>
-            </div>
-          </li>
         </ol>
-
-        {/* O sexto parágrafo: o que a empresa ganha, em pílulas */}
-        <div className="fecho" data-revelar="zoom">
-          <p className="fecho__lead">{t.fecho.titulo}</p>
-          <ul className="fecho__lista">
-            <li><svg className="marca" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>{t.fecho.itens[0]}</li>
-            <li><svg className="marca" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>{t.fecho.itens[1]}</li>
-            <li><svg className="marca" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>{t.fecho.itens[2]}</li>
-            <li><svg className="marca" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>{t.fecho.itens[3]}</li>
-          </ul>
-        </div>
       </div>
     </section>
   );

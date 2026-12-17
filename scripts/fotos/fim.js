@@ -36,7 +36,7 @@
     if (q.has('medir')) {
       setTimeout(function () {
         document.title = JSON.stringify({
-          resultados: topo('#resultados'), caso: topo('#case'),
+          diferenciais: topo('#diferenciais'), depoimento: topo('#depoimento'), resultados: topo('#resultados'),
           duvidas: topo('#duvidas'), agendar: topo('#agendar'),
           altura: document.documentElement.scrollHeight, rolagem: Math.round(window.scrollY),
           classes: document.documentElement.className

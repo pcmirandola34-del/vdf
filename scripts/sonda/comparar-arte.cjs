@@ -21,7 +21,7 @@ const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const RAIZ = path.resolve(__dirname, '..', '..');
 const SAIDA = path.join(RAIZ, '.tmp', 'arte');
 const [antes = '.tmp/antes', larguras = '1440,390'] = process.argv.slice(2);
-const SECOES = ['.hero', '#plataforma', '#resultados', '#case', '#duvidas', '#agendar'];
+const SECOES = ['.hero', '#plataforma', '#diferenciais', '#depoimento', '#estrutura', '#resultados', '#duvidas', '#agendar'];
 // Instantes da animação em que se compara (ms): começo, e com a onda e a chapa no alto
 const INSTANTES = [0, 4200];
 const dormir = (ms) => new Promise((r) => setTimeout(r, ms));

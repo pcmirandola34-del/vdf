@@ -16,7 +16,7 @@ ramo do site.
   dela e a troca de cor sobre cada bloco.
 - **Ficou o caminho.** "Agendar demonstração" está no menu da Homio, no topo e no
   celular; "Ver resultados" está no topo; o botão do canto volta ao começo.
-- **Os endereços continuam valendo:** `/stones#case`, `#plataforma` e os outros
+- **Os endereços continuam valendo:** `/stones#plataforma`, `#resultados` e os outros
   levam à seção. Servem para uma chamada do site ou um link de e-mail.
 - **O pé do topo ficou mais curto**, porque metade da barra ficava ali.
 - **Não pôr outro menu na landing.** A conferência acusa: item "Só o menu da Homio".
@@ -68,8 +68,9 @@ dentro. É o `pagina-homio-stones`, no padrão de nome da casa (`pagina-granito`
   pelo instalador. Se um arquivo da landing tiver sido editado no ramo, o
   instalador para e diz qual, e aí a mudança entra à mão. Ele sabe disso pelo
   `site-novo/instalados.json`, que guarda a marca de cada versão que saiu daqui.
-- **Na tarde do mesmo dia** o organograma do case, a saída do índice e os consertos
-  foram feitos aqui e levados ao ramo, que ainda não tinha edição própria.
+- **Na tarde do mesmo dia** a página mudou aqui: saíram o índice e o case, e entraram
+  seções novas ([decisão](pagina-sem-case.md)). O ramo no GitHub ainda tem a versão da
+  manhã. A nova está no pacote: falta instalar, provar e enviar, com o ok do usuário.
 - **Só o ramo subiu.** A `main` do site não foi tocada e nenhum pull request foi
   aberto.
 

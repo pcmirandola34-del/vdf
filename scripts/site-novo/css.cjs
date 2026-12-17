@@ -26,9 +26,9 @@ const DO_SITE = `
 /* A caixa da landing: letra de 16 px (a do site é 14) e camadas próprias. O
    voltar ao topo (z-index 40) fica sempre abaixo do menu do site */
 .homio-stones { position: relative; z-index: 0; isolation: isolate; font-size: 16px; }
-/* Desfaz o que o site pede para todo p, h1, h2 e h3. O :where não pesa: qualquer
-   regra da landing continua ganhando destas */
-:where(.homio-stones) p { font-weight: 400; line-height: inherit; }
+/* Desfaz o que o site pede para todo p, h1, h2 e h3 (o peso 500 dos parágrafos é o
+   mesmo aqui e lá). O :where não pesa: qualquer regra da landing continua ganhando destas */
+:where(.homio-stones) p { line-height: inherit; }
 :where(.homio-stones) :is(h1, h2, h3) { font-weight: 700; line-height: inherit; letter-spacing: inherit; }
 `;
 

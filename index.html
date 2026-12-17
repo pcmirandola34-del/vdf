@@ -70,16 +70,17 @@
     Landing page do Homio Stones: o produto que lê o estoque do ERP do cliente
     e monta um catálogo online, com foto real de cada bundle, preço por cliente,
     reserva e oferta. Quem chega aqui vem de uma chamada dentro do site da
-    Homio. A ordem das seções é a do rascunho de 14/12/2026
-    (decisoes/landing-homio-stones.md):
+    Homio. A ordem das seções (decisoes/landing-homio-stones.md):
 
-      topo (título e subtítulo)  →  plataforma  →  resultados  →  case  →
+      topo (título e subtítulo)  →  plataforma  →  diferenciais  →
+      ouvimos o mercado (depoimento)  →  com essa estrutura  →  resultados  →
       principais dúvidas  →  agendar
 
-    A plataforma (texto de 15/12/2026) é a primeira seção da subpágina: seis
-    parágrafos em quatro frentes, com um desenho ao lado de cada uma. Os resultados
-    ("O que sua empresa pode alcançar com a Homio Stones") são a segunda: quinze
-    ferramentas num carrossel que passa de lado sozinho.
+    A ordem é a pedida em 17/12/2026, quando o case saiu. A plataforma é a
+    primeira seção da subpágina: quatro frentes, com um desenho ao lado de cada
+    uma, e o catálogo único na primeira. Os resultados ("O que sua empresa pode
+    alcançar com a Homio Stones") são quinze ferramentas num carrossel que passa
+    de lado sozinho.
 
     O desenho segue o da página do produto no site da Homio (ramo
     landing-homio-stones): Montserrat, roxo da marca e cenas escuras.
@@ -97,7 +98,7 @@
     arquivo: mexeu aqui, rodar  node scripts/site-novo/gerar.cjs
 
     A página é clara, com um tema só. class="cena-escura": o bloco é escuro
-    (topo, case e cartão de agendar), como no site da Homio. As cores de dentro
+    (topo, diferenciais e cartão de agendar), como no site da Homio. As cores de dentro
     dele são as das cenas escuras (tema/tema.css).
   -->
 
@@ -210,8 +211,8 @@
               <svg class="btn__seta btn__seta--baixo" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
             </a>
           </div>
-          <!-- Para quem é e a prova. Os números da Stonera são os do catálogo público
-               dela (ver o case); usar o nome depende da autorização da TAREFAS.md, 2.1 -->
+          <!-- Para quem é e a prova. O número é o do catálogo público dela; usar o
+               nome depende da autorização da TAREFAS.md, 2.1 -->
           <p class="hero__prova" data-adaptar>Para exportadoras e distribuidoras de mármore, granito e quartzito. No ar hoje na Stonera, com mais de 4 mil chapas à venda.</p>
         </div>
 
@@ -247,8 +248,9 @@
          um bloco de uma ideia só (número, rótulo, título, frase de abertura e
          lista curta), com um desenho do que a frase diz ao lado, alternando de
          lado, e um fio ligando um número ao seguinte. O sexto parágrafo virou o
-         fecho, em pílulas. Os desenhos são enfeite (aria-hidden): não trazem dado
-         real, só a ideia. Estilos: "Plataforma" em css/style.css. -->
+         fecho, em pílulas, que hoje é uma seção à parte (#estrutura). Os desenhos
+         são enfeite (aria-hidden): não trazem dado real, só a ideia. Estilos:
+         "Plataforma" e "Catálogo único" em css/style.css. -->
     <section class="secao plataforma" id="plataforma" aria-labelledby="plataforma-titulo">
       <div class="container">
         <div class="secao__topo" data-adaptar>
@@ -264,9 +266,51 @@
 
         <ol class="frentes" data-adaptar>
 
-          <!-- 01 · O histórico de cada cliente -->
+          <!-- 01 · Catálogo: vem primeiro por pedido de 17/12/2026. Traz, reduzida ao
+               essencial, a ideia do catálogo único, que era do case: os depósitos
+               entram no catálogo, que alimenta o site. Aqui ela vale para toda
+               empresa. O segundo parágrafo é a frase do case, adaptada por nós -->
           <li class="frente" data-revelar>
             <span class="frente__n" aria-hidden="true">01</span>
+            <div class="frente__texto">
+              <p class="tarja">Apresentação de produtos</p>
+              <h3>Catálogo digital de rochas ligado ao estoque</h3>
+              <p class="frente__lead">Na apresentação de produtos, tenha o seu <strong>catálogo digital de rochas conectado ao seu estoque</strong>.</p>
+              <p class="frente__lead">A Homio integra todos os estoques da sua empresa em um <strong>catálogo único</strong>, que alimenta o seu site.</p>
+              <p class="frente__nota"><svg class="marca" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>À medida que um novo produto chega, o seu cliente já pode reservá-lo, nos preços e padrões que você definir.</p>
+            </div>
+            <div class="frente__arte" aria-hidden="true">
+              <div class="unico">
+                <div class="unico__origens"><span>Depósito 1</span><span>Depósito 2</span></div>
+                <svg class="pontilhado" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M25 0C25 60 50 40 50 100M75 0C75 60 50 40 50 100" /></svg>
+                <div class="arte arte--catalogo">
+                  <div class="arte__barra"><span class="arte__pontos"><i></i><i></i><i></i></span><span class="arte__titulo">Catálogo único</span><span class="arte__estado">Estoque conectado</span></div>
+                  <div class="arte__corpo">
+                    <ul class="pedras">
+                      <li class="pedras__novo" style="--k: 0">
+                        <span class="pedra" style="--x: 14%; --y: 34%"><em>Novo</em></span>
+                        <span class="reserva"><span>Reservar</span><span>Reservado</span></span>
+                      </li>
+                      <li style="--k: 1">
+                        <span class="pedra" style="--x: 68%; --y: 72%"></span>
+                        <span class="reserva"><span>Reservar</span></span>
+                      </li>
+                      <li style="--k: 2">
+                        <span class="pedra" style="--x: 42%; --y: 6%"></span>
+                        <span class="reserva"><span>Reservar</span></span>
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+                <svg class="pontilhado" viewBox="0 0 4 36"><path d="M2 0V36" /></svg>
+                <span class="unico__site">Site da empresa</span>
+              </div>
+            </div>
+          </li>
+
+          <!-- 02 · O histórico de cada cliente -->
+          <li class="frente" data-revelar>
+            <span class="frente__n" aria-hidden="true">02</span>
             <div class="frente__texto">
               <p class="tarja">Relacionamento</p>
               <h3>O histórico de cada cliente trabalhando por você</h3>
@@ -297,9 +341,9 @@
             </div>
           </li>
 
-          <!-- 02 · Agentes de IA -->
+          <!-- 03 · Agentes de IA -->
           <li class="frente" data-revelar>
-            <span class="frente__n" aria-hidden="true">02</span>
+            <span class="frente__n" aria-hidden="true">03</span>
             <div class="frente__texto">
               <p class="tarja">Atendimento</p>
               <h3>Atendimento ativo em diferentes fusos horários</h3>
@@ -329,9 +373,9 @@
             </div>
           </li>
 
-          <!-- 03 · Gestão -->
+          <!-- 04 · Gestão -->
           <li class="frente" data-revelar>
-            <span class="frente__n" aria-hidden="true">03</span>
+            <span class="frente__n" aria-hidden="true">04</span>
             <div class="frente__texto">
               <p class="tarja">Gestão</p>
               <h3>Indicadores que viram processo replicável</h3>
@@ -366,45 +410,175 @@
             </div>
           </li>
 
-          <!-- 04 · Catálogo -->
-          <li class="frente" data-revelar>
-            <span class="frente__n" aria-hidden="true">04</span>
-            <div class="frente__texto">
-              <p class="tarja">Apresentação de produtos</p>
-              <h3>Catálogo digital de rochas ligado ao estoque</h3>
-              <p class="frente__lead">Na apresentação de produtos, tenha o seu <strong>catálogo digital de rochas conectado ao seu estoque</strong>.</p>
-              <p class="frente__nota"><svg class="marca" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>À medida que um novo produto chega, o seu cliente já pode reservá-lo, nos preços e padrões que você definir.</p>
-            </div>
-            <div class="frente__arte" aria-hidden="true">
-              <div class="arte arte--catalogo">
-                <div class="arte__barra"><span class="arte__pontos"><i></i><i></i><i></i></span><span class="arte__titulo">Catálogo</span><span class="arte__estado">Estoque conectado</span></div>
-                <div class="arte__corpo">
-                  <ul class="pedras">
-                    <li class="pedras__novo" style="--k: 0">
-                      <span class="pedra" style="--x: 14%; --y: 34%"><em>Novo</em></span>
-                      <span class="esq" style="--w: 80%"></span><span class="esq" style="--w: 52%"></span>
-                      <span class="reserva"><span>Reservar</span><span>Reservado</span></span>
-                    </li>
-                    <li style="--k: 1">
-                      <span class="pedra" style="--x: 68%; --y: 72%"></span>
-                      <span class="esq" style="--w: 70%"></span><span class="esq" style="--w: 46%"></span>
-                      <span class="reserva"><span>Reservar</span></span>
-                    </li>
-                    <li style="--k: 2">
-                      <span class="pedra" style="--x: 42%; --y: 6%"></span>
-                      <span class="esq" style="--w: 84%"></span><span class="esq" style="--w: 58%"></span>
-                      <span class="reserva"><span>Reservar</span></span>
-                    </li>
-                  </ul>
-                </div>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ═══ DIFERENCIAIS ═══
+         Os "Diferenciais Homio" do roteiro (17/12/2026), entre a última frente da
+         Plataforma e o fecho, por pedido. O texto é o do roteiro, sem os números
+         da lista; a ordem também é a dele, menos as duas frases soltas, que
+         viraram a abertura e o cartão roxo. Faixa escura, com o desenho do case,
+         que saiu no mesmo dia. Os desenhos são enfeite (aria-hidden) e o "+40"
+         conta do zero ao aparecer (interface/revelar.js). Estilos:
+         "Diferenciais" em css/style.css. -->
+    <section class="secao diferenciais cena-escura" id="diferenciais" aria-labelledby="diferenciais-titulo">
+      <div class="container">
+        <div class="secao__topo" data-adaptar>
+          <h2 id="diferenciais-titulo" data-revelar="desfoque">Diferenciais Homio</h2>
+          <p class="diferenciais__frase" data-revelar>Todas as mais fortes ferramentas de vendas, atendimento e marketing em um único sistema.</p>
+        </div>
+
+        <!-- O que é feito para rochas, com a frase do catálogo em destaque ao lado -->
+        <div class="difs difs--lado">
+          <div class="dif-aberto" data-adaptar>
+            <h3 class="diferenciais__frase" data-revelar>Tecnologia especializada no setor de rochas ornamentais</h3>
+            <p data-revelar>Recursos desenvolvidos para atender às particularidades da comercialização de rochas, incluindo:</p>
+            <ul class="frente__lista" role="list" data-revelar>
+              <li><svg class="marca" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>Catálogo digital próprio inteligente</li>
+              <li><svg class="marca" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>Gestão de reservas</li>
+              <li><svg class="marca" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>Políticas de preços por comprador</li>
+              <li><svg class="marca" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>Divulgação automatizada de materiais</li>
+            </ul>
+          </div>
+
+          <!-- A chapa vendida no estoque aparece vendida no catálogo, no mesmo instante -->
+          <div class="dif dif--roxo" data-revelar="zoom">
+            <div class="espelho" aria-hidden="true">
+              <div class="espelho__lado">
+                <span class="espelho__chapas"><i class="laje laje--4"></i><i class="laje"><em>Vendida</em></i><i class="laje laje--3"></i><i class="laje laje--2"></i></span>
+                <b>Estoque</b>
+              </div>
+              <svg class="pontilhado" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 50H100" /></svg>
+              <div class="espelho__lado">
+                <span class="espelho__chapas"><i class="laje laje--4"></i><i class="laje"><em>Vendida</em></i><i class="laje laje--3"></i><i class="laje laje--2"></i></span>
+                <b>Catálogo</b>
               </div>
             </div>
-          </li>
-        </ol>
+            <p class="diferenciais__frase">Único sistema do mercado com possibilidade de ativação de catálogo digital inteligente conectado ao estoque de rochas em tempo real.</p>
+          </div>
+        </div>
 
-        <!-- O sexto parágrafo: o que a empresa ganha, em pílulas -->
+        <!-- As integrações -->
+        <div class="difs difs--par" data-adaptar>
+          <div class="dif" data-revelar>
+            <div class="dif__sinal sistemas" aria-hidden="true">
+              <div class="sistemas__origens"><span>Mobgran</span><span>ERP próprio</span></div>
+              <svg class="pontilhado" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 24C55 24 45 50 100 50M0 76C55 76 45 50 100 50" /></svg>
+              <span class="sistemas__homio">Homio Stones</span>
+            </div>
+            <h3>Integração com sistemas de gestão do setor</h3>
+            <p>Possibilidade de integração com sistemas como Mobgran e ERPs próprios, conectando informações operacionais à gestão comercial sem exigir a substituição das ferramentas existentes.</p>
+          </div>
+          <div class="dif" data-revelar>
+            <p class="dif__sinal dif__numero" aria-hidden="true"><span data-contar>+40</span></p>
+            <h3>Integração com mais de 40 ferramentas do mercado</h3>
+            <p>Conexão com ferramentas como</p>
+            <ul class="chips" role="list">
+              <li>WhatsApp</li>
+              <li>Google Agenda</li>
+              <li>Google Ads</li>
+              <li>Instagram</li>
+              <li>Facebook</li>
+              <li>Shopify</li>
+              <li>WooCommerce</li>
+              <li>Stripe</li>
+            </ul>
+            <p>e outras soluções que fazem parte da operação empresarial.</p>
+          </div>
+        </div>
+
+        <!-- O dia a dia da operação: um cartão grande e quatro pequenos -->
+        <div class="difs difs--grade" data-adaptar>
+          <div class="dif" data-revelar>
+            <svg class="dif__sinal desenho" viewBox="0 0 460 424" aria-hidden="true"><g class="d-sombra"><rect class="d-folha" x="22" y="8" width="416" height="262" rx="14" /></g><circle class="d-linha" cx="42" cy="26" r="4" /><circle class="d-linha" cx="55" cy="26" r="4" /><circle class="d-linha" cx="68" cy="26" r="4" /><rect class="d-linha" x="98" y="22" width="150" height="8" rx="4" /><rect class="d-risco" x="22" y="44" width="416" height="1" /><g class="d-entra" style="--k: 0"><svg x="42" y="60" width="118" height="82" viewBox="30 20 300 208"><image href="assets/pedra/pedra-900.webp" width="900" height="675" /></svg><rect class="d-tinta" x="42" y="152" width="74" height="7" rx="3.5" /><rect class="d-linha" x="42" y="165" width="48" height="7" rx="3.5" /></g><g class="d-entra" style="--k: 1"><svg x="170" y="60" width="118" height="82" viewBox="470 40 300 208"><image href="assets/pedra/pedra-900.webp" width="900" height="675" /></svg><rect class="d-tinta" x="170" y="152" width="86" height="7" rx="3.5" /><rect class="d-linha" x="170" y="165" width="48" height="7" rx="3.5" /></g><g class="d-entra" style="--k: 2"><svg x="298" y="60" width="118" height="82" viewBox="560 330 300 208"><image href="assets/pedra/pedra-900.webp" width="900" height="675" /></svg><rect class="d-tinta" x="298" y="152" width="66" height="7" rx="3.5" /></g><g class="d-entra" style="--k: 2"><svg x="42" y="188" width="118" height="68" viewBox="120 400 300 173"><image href="assets/pedra/pedra-900.webp" width="900" height="675" /></svg></g><g class="d-entra" style="--k: 3"><svg x="170" y="188" width="118" height="68" viewBox="330 330 300 173"><image href="assets/pedra/pedra-900.webp" width="900" height="675" /></svg></g><path class="d-coluna" d="M0 270h460v6a14 14 0 0 1-14 14H14a14 14 0 0 1-14-14z" /><g class="d-entra" style="--k: 4"><g class="d-sombra"><rect class="d-coluna" x="300" y="174" width="128" height="242" rx="22" /></g><rect class="d-tela" x="307" y="181" width="114" height="228" rx="16" /><svg x="318" y="198" width="92" height="78" viewBox="560 20 280 237"><image href="assets/pedra/pedra-900.webp" width="900" height="675" /></svg><rect class="d-tinta" x="318" y="288" width="64" height="7" rx="3.5" /><rect class="d-linha" x="318" y="301" width="42" height="7" rx="3.5" /><rect class="d-cor" x="318" y="324" width="92" height="30" rx="10" /><rect class="d-branca" x="341" y="335" width="46" height="7" rx="3.5" /><rect class="d-linha" x="346" y="394" width="36" height="4" rx="2" /></g><g class="d-entra" style="--k: 6"><path class="d-cor" d="M40 308h54a12 12 0 0 1 12 12v12a12 12 0 0 1-12 12H42l-14 9v-33a12 12 0 0 1 12-12z" /><text class="d-texto d-texto--claro" x="67" y="332">Olá!</text></g><g class="d-entra" style="--k: 9"><path class="d-coluna" d="M164 324h74a12 12 0 0 1 12 12v33l-14-9h-72a12 12 0 0 1-12-12v-12a12 12 0 0 1 12-12z" /><text class="d-texto" x="201" y="348">Hello!</text></g><g class="d-entra" style="--k: 12"><path class="d-cor" d="M74 370h62a12 12 0 0 1 12 12v12a12 12 0 0 1-12 12H76l-14 9v-33a12 12 0 0 1 12-12z" /><text class="d-texto d-texto--claro" x="105" y="394">Hola!</text></g></svg>
+            <h3>Plataforma preparada para operações internacionais</h3>
+            <p>Atuação em diferentes idiomas, canais de comunicação e fusos horários, com acesso via computador e aplicativo para dispositivos móveis.</p>
+          </div>
+
+          <!-- Sete fios, um por etapa da frase, entrando numa peça só -->
+          <div class="dif" data-revelar>
+            <svg class="dif__sinal" viewBox="0 0 216 64" aria-hidden="true"><g class="pontilhado"><path d="M12 5C84 5 80 32 148 32M12 14C84 14 84 32 148 32M12 23C84 23 88 32 148 32M12 32H148M12 41C84 41 88 32 148 32M12 50C84 50 84 32 148 32M12 59C84 59 80 32 148 32" /></g><path class="d-tinta" d="M2 5a3.5 3.5 0 1 0 7 0 3.5 3.5 0 1 0-7 0M2 14a3.5 3.5 0 1 0 7 0 3.5 3.5 0 1 0-7 0M2 23a3.5 3.5 0 1 0 7 0 3.5 3.5 0 1 0-7 0M2 32a3.5 3.5 0 1 0 7 0 3.5 3.5 0 1 0-7 0M2 41a3.5 3.5 0 1 0 7 0 3.5 3.5 0 1 0-7 0M2 50a3.5 3.5 0 1 0 7 0 3.5 3.5 0 1 0-7 0M2 59a3.5 3.5 0 1 0 7 0 3.5 3.5 0 1 0-7 0" /><rect class="dif__peca" x="152" y="8" width="62" height="48" rx="14" /><path class="dif__visto" d="M171 32.5l8 8 16-17" /></svg>
+            <h3>Centralização de toda a jornada comercial</h3>
+            <p>Uma única plataforma para conectar prospecção, atendimento, negociações, relacionamento, marketing, automação e inteligência artificial.</p>
+          </div>
+          <div class="dif" data-revelar>
+            <svg class="dif__sinal infinito" viewBox="0 0 132 64" aria-hidden="true"><path d="M66 32C54 14 44 8 33 8a24 24 0 0 0 0 48C44 56 54 50 66 32C78 14 88 8 99 8a24 24 0 0 1 0 48C88 56 78 50 66 32" /><path class="infinito__volta" pathLength="1" d="M66 32C54 14 44 8 33 8a24 24 0 0 0 0 48C44 56 54 50 66 32C78 14 88 8 99 8a24 24 0 0 1 0 48C88 56 78 50 66 32" /></svg>
+            <h3>Escalabilidade sem cobrança por volume de contatos</h3>
+            <p>Carteiras de clientes e automações ilimitadas, sem acréscimo de valor.</p>
+          </div>
+          <div class="dif" data-revelar>
+            <div class="dif__sinal preco" aria-hidden="true"><i class="laje"></i><b>R$</b></div>
+            <p class="dif__frase">Sistema com o melhor preço do mercado e maior conhecimento sobre a área de rochas ornamentais.</p>
+          </div>
+          <div class="dif" data-revelar>
+            <div class="dif__sinal degraus" aria-hidden="true"><i class="laje laje--3"></i><i class="laje laje--4"></i><i class="laje laje--2"></i><i class="laje"></i></div>
+            <h3>Acompanhamento especializado</h3>
+            <p>Possibilidade de apoio na implantação, migração de dados, treinamento da equipe e evolução da utilização da plataforma.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ OUVIMOS O MERCADO ═══
+         O problema e a solução, entre os Diferenciais e o fecho (pedido de
+         17/12/2026). O problema é a fala do Eduardo, parceiro da Homio, palavra por
+         palavra: só o destaque em roxo é nosso, e o texto não se mexe. A solução
+         responde às três dores que ele cita, com o que a página já diz nas outras
+         seções (texto nosso). Quando vier a foto dele, ela entra no lugar da letra
+         E, dentro de .depoimento__foto. Estilos: "Ouvimos o mercado" em
+         css/style.css. -->
+    <section class="secao ouvimos" id="depoimento" aria-labelledby="depoimento-titulo">
+      <div class="container">
+        <div class="secao__topo" data-adaptar>
+          <h2 id="depoimento-titulo" data-revelar="desfoque">Nós ouvimos o mercado <span class="ouvimos__fim">e trouxemos a <span class="ouvimos__destaque">solução</span></span></h2>
+        </div>
+
+        <div class="ouvimos__lados" data-adaptar>
+          <figure class="depoimento" data-revelar>
+            <p class="tarja">O problema</p>
+            <svg class="depoimento__aspas" viewBox="0 0 64 48" aria-hidden="true"><path d="M0 48V28C0 11 9 2 26 0v10c-8 2-12 6-12 13h12v25zM36 48V28C36 11 45 2 62 0v10c-8 2-12 6-12 13h12v25z" /></svg>
+            <blockquote class="depoimento__fala">
+              <p>O que eu mais vejo no mercado hoje é gente sofrendo com <strong>falta de organização e de processo padronizado</strong>. <strong>Sem monitoramento</strong> do que acontece na operação, a venda simplesmente não escala. E o cenário fica ainda mais crítico quando você vê profissional caro da equipe <strong>preso em serviço repetitivo</strong>, que deveria estar rodando no automático ou em outro nível.</p>
+            </blockquote>
+            <figcaption class="depoimento__quem">
+              <span class="depoimento__foto" aria-hidden="true">E</span>
+              <span class="depoimento__nome">Eduardo<span>Parceiro da Homio</span></span>
+            </figcaption>
+          </figure>
+
+          <div class="respostas">
+            <p class="tarja" data-revelar>A solução</p>
+            <ul class="respostas__lista" role="list">
+              <li data-revelar>
+                <svg class="marca" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+                <h3>Processo padronizado</h3>
+                <p>Toda a gestão comercial em um único sistema, com processos replicáveis por toda a equipe.</p>
+              </li>
+              <li data-revelar>
+                <svg class="marca" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+                <h3>Operação monitorada</h3>
+                <p>Indicadores de conversão, volume de negociações e desempenho por vendedor, carteira e mercado.</p>
+              </li>
+              <li data-revelar>
+                <svg class="marca" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+                <h3>Rotina no automático</h3>
+                <p>Follow-ups e tarefas automatizados, com agentes de IA na qualificação de novas demandas.</p>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ COM ESSA ESTRUTURA ═══
+         O sexto parágrafo do texto da Plataforma: o que a empresa ganha, em
+         pílulas. Vinha logo depois das frentes; desde 17/12/2026 vem depois dos
+         Diferenciais e do depoimento. -->
+    <section class="secao secao--fecho" id="estrutura" aria-labelledby="estrutura-titulo">
+      <div class="container">
         <div class="fecho" data-revelar="zoom">
-          <p class="fecho__lead">Com essa estrutura, sua empresa:</p>
+          <h2 class="fecho__lead" id="estrutura-titulo">Com essa estrutura, sua empresa:</h2>
           <ul class="fecho__lista">
             <li><svg class="marca" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>amplia o domínio sobre sua operação comercial</li>
             <li><svg class="marca" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>ganha velocidade frente à concorrência</li>
@@ -420,12 +594,13 @@
          ferramentas, cada uma
          com o ganho, a explicação e o nome. Em vez de quinze cartões empilhados,
          uma fileira que passa de lado sozinha, como um carrossel, devagar o
-         bastante para ler (interface/vitrine.js): para quando a fileira recebe o
-         foco ou é segurada, e dá para arrastar com o mouse ou o dedo; o mouse
-         em cima não a para. Os textos são os do roteiro. Os desenhos são enfeite (aria-hidden)
-         e não trazem dado real. Sem JavaScript, ou com "reduzir movimento", a
-         fileira fica parada e rola de lado com a barra do navegador; no papel,
-         vira uma grade. Estilos: "Resultados" em css/style.css. Ela trocou os
+         bastante para ler (interface/vitrine.js). Ela para com o mouse em cima,
+         com o foco do teclado ou enquanto é segurada. Quem quer passar usa as
+         duas setas, ou arrasta com o mouse ou o dedo (setas e parada com o mouse:
+         pedido de 17/12/2026). Os textos são os do roteiro. Os desenhos são
+         enfeite (aria-hidden) e não trazem dado real. Sem JavaScript, ou com
+         "reduzir movimento", a fileira não anda sozinha e rola de lado com a
+         barra do navegador; no papel, vira uma grade. Estilos: "Resultados" em css/style.css. Ela trocou os
          quatro cartões de número ("O que muda na sua venda"), que estão no
          commit 692b0bb. -->
     <section class="secao" id="resultados" aria-labelledby="resultados-titulo">
@@ -536,149 +711,13 @@
             </li>
           </ul>
         </div>
-      </div>
-    </section>
 
-    <!-- ═══ CASE ═══
-         Faixa escura, em três atos: Desafio, Solução
-         implementada e Resultados. O texto é o que o usuário mandou pronto em
-         15/12/2026, sem o nome do cliente: não pôr nome, selo nem link aqui.
-         Só o título da seção é nosso. Os desenhos são enfeite (aria-hidden), e
-         os números contam do zero ao aparecer (interface/revelar.js). -->
-    <section class="secao case cena-escura" id="case" aria-labelledby="case-titulo">
-      <div class="container">
-        <div class="secao__topo" data-adaptar>
-          <p class="tarja" data-revelar>Case</p>
-          <h2 id="case-titulo" data-revelar="desfoque">Dois depósitos, um catálogo só</h2>
-        </div>
-
-        <!-- Desafio -->
-        <div class="ato ato--lado">
-          <div class="ato__texto" data-adaptar>
-            <h3 class="ato__nome" data-revelar>Desafio</h3>
-            <p class="ato__frase" data-revelar>Uma distribuidora de pedras naturais tinha milhares de chapas espalhadas em dois depósitos, cada um com um sistema diferente.</p>
-            <p data-revelar>Para saber o que havia disponível, o cliente precisava ligar ou visitar o depósito.</p>
-            <p data-revelar>Como cada chapa é uma peça única, com medida, acabamento e foto próprios, um estoque desatualizado significa <strong>oferecer uma pedra que já foi vendida</strong>.</p>
-          </div>
-          <div class="patio" aria-hidden="true" data-revelar="zoom">
-            <span class="patio__balao">Esta chapa ainda está disponível?</span>
-            <div class="patio__depositos">
-              <div class="deposito">
-                <span class="deposito__chapas"><i class="laje"></i><i class="laje laje--2"></i><i class="laje laje--3"></i><i class="laje laje--4"></i></span>
-                <b>Depósito 1</b><small>Sistema A</small>
-              </div>
-              <div class="deposito deposito--2">
-                <span class="deposito__chapas"><i class="laje laje--4"></i><i class="laje laje--3 vendida"><em>Vendida</em></i><i class="laje"></i><i class="laje laje--2"></i></span>
-                <b>Depósito 2</b><small>Sistema B</small>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Solução implementada -->
-        <div class="ato">
-          <div class="ato__texto" data-adaptar>
-            <h3 class="ato__nome" data-revelar>Solução implementada</h3>
-            <p class="ato__frase" data-revelar>A Homio integrou os dois estoques em um catálogo único, que alimenta o site da empresa.</p>
-          </div>
-
-          <!-- Organograma: os depósitos entram no catálogo, que alimenta o site e os quatro
-               recursos. Os fios vão dentro de cada recurso: o leque (quatro em fileira)
-               ou o ramo do tronco (dois a dois, ou um embaixo do outro). -->
-          <div class="rota" aria-hidden="true" data-revelar>
-            <div class="rota__origens"><span>Depósito 1</span><span>Depósito 2</span></div>
-            <svg class="rota__liga rota__liga--deitada" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 24C55 24 45 50 100 50M0 76C55 76 45 50 100 50" /></svg>
-            <svg class="rota__liga rota__liga--em-pe" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M25 0C25 55 50 45 50 100M75 0C75 55 50 45 50 100" /></svg>
-            <span class="rota__catalogo">Catálogo único</span>
-            <svg class="rota__liga rota__liga--deitada" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 50H100" /></svg>
-            <svg class="rota__liga rota__ramo"><path d="M2 0V1200" /><path d="M2 0V48Q2 68 20 68H34" /></svg>
-            <span class="rota__site">Site da empresa</span>
-          </div>
-
-          <ul class="solucoes" role="list" data-adaptar>
-            <li class="solucao" data-revelar>
-              <svg class="rota__liga solucao__leque" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M100 0V20Q100 50 95 50H5Q0 50 0 80V100" /></svg>
-              <svg class="rota__liga solucao__ramo" aria-hidden="true"><path d="M2 0V1200" /><path d="M2 0V48Q2 68 20 68H34" /></svg>
-              <h4>Vitrine</h4>
-              <div class="solucao__arte s-vitrine" aria-hidden="true">
-                <span class="s-filtros"><i>Quartzito</i><i>Polido</i><i>2 cm</i></span>
-                <span class="s-chapas"><i class="laje"></i><i class="laje laje--2"></i><i class="laje laje--3"></i><i class="laje laje--4"></i></span>
-              </div>
-              <p>Busca por tipo de pedra, acabamento e espessura, com fotos e medidas.</p>
-            </li>
-            <li class="solucao" data-revelar>
-              <svg class="rota__liga solucao__leque" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M100 0V20Q100 50 85 50H15Q0 50 0 80V100" /></svg>
-              <svg class="rota__liga solucao__ramo" aria-hidden="true"><path d="M2 0V1200" /><path d="M2 0V48Q2 68 20 68H34" /></svg>
-              <h4>Reserva</h4>
-              <div class="solucao__arte s-reserva" aria-hidden="true">
-                <span class="s-linha"><i class="laje laje--3"></i><b>Bundle 1</b><em class="sim">Aprovado</em></span>
-                <span class="s-linha"><i class="laje"></i><b>Bundle 2</b><em class="sim">Aprovado</em></span>
-                <span class="s-linha"><i class="laje laje--2"></i><b>Bundle 3</b><em>Recusado</em></span>
-              </div>
-              <p>O comprador monta um carrinho de bundles e a equipe aprova ou recusa cada pedido.</p>
-            </li>
-            <li class="solucao" data-revelar>
-              <svg class="rota__liga solucao__leque" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M100 0V20Q100 50 85 50H15Q0 50 0 80V100" /></svg>
-              <svg class="rota__liga solucao__ramo" aria-hidden="true"><path d="M2 0V1200" /><path d="M2 0V48Q2 68 20 68H34" /></svg>
-              <h4>Preço</h4>
-              <div class="solucao__arte s-preco" aria-hidden="true">
-                <span class="s-faixa"><b>Faixa A</b><i></i></span>
-                <span class="s-faixa s-faixa--sua"><b>Faixa B</b><i></i><em>Preço deste cliente</em></span>
-                <span class="s-faixa"><b>Faixa C</b><i></i></span>
-              </div>
-              <p>Cada cliente cadastrado vê o preço da sua faixa.</p>
-            </li>
-            <li class="solucao" data-revelar>
-              <svg class="rota__liga solucao__leque" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M100 0V20Q100 50 95 50H5Q0 50 0 80V100" /></svg>
-              <svg class="rota__liga solucao__ramo" aria-hidden="true"><path d="M2 0V1200" /><path d="M2 0V48Q2 68 20 68H34" /></svg>
-              <h4>Ofertas</h4>
-              <div class="solucao__arte s-oferta" aria-hidden="true">
-                <span class="s-carta">
-                  <span class="s-carta__topo"><b>Oferta</b><i>Português</i><i>English</i></span>
-                  <span class="s-chapas"><i class="laje laje--4"></i><i class="laje"></i><i class="laje laje--3"></i></span>
-                  <span class="s-link"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3A4 4 0 0 0 13 5.3l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 11 18.7l1-1" /></svg>Link da oferta</span>
-                </span>
-              </div>
-              <p>A equipe seleciona bundles, define a margem, gera um link e envia por <span>e-mail</span>, em português ou inglês.</p>
-            </li>
-          </ul>
-        </div>
-
-        <!-- Resultados do case -->
-        <div class="ato">
-          <div class="ato__texto">
-            <h3 class="ato__nome" data-revelar>Resultados</h3>
-          </div>
-          <dl class="case__numeros" data-adaptar>
-            <div class="numero numero--grande" data-revelar>
-              <dt>chapas disponíveis (27 mil m²) reunidas em um só catálogo.</dt>
-              <dd><span class="numero__lajes" aria-hidden="true"><i class="laje"></i><i class="laje laje--2"></i><i class="laje laje--3"></i><i class="laje laje--4"></i></span><span class="numero__antes">Cerca de</span> <span data-contar>4.500</span></dd>
-            </div>
-            <div class="numero" data-revelar>
-              <dt>dos bundles disponíveis com foto.</dt>
-              <dd><span data-contar>97%</span><span class="numero__barra" aria-hidden="true"><i style="--parte: 97%"></i></span></dd>
-            </div>
-            <div class="numero" data-revelar>
-              <dt>das leituras concluídas nos últimos 30 dias. Um dos depósitos é relido de hora em hora. O outro envia as próprias atualizações.</dt>
-              <dd><span data-contar>98%</span><span class="numero__barra" aria-hidden="true"><i style="--parte: 98%"></i></span></dd>
-            </div>
-            <div class="numero" data-revelar>
-              <dt>chapas marcadas como vendidas e fora da vitrine desde outubro.</dt>
-              <dd><span class="numero__antes">Mais de</span> <span data-contar>3.700</span></dd>
-            </div>
-            <div class="numero" data-revelar>
-              <dt>compradores cadastrados, e ofertas comerciais já criadas na plataforma.</dt>
-              <dd><span data-contar>63</span></dd>
-            </div>
-          </dl>
-        </div>
-      </div>
-
-      <!-- Chamada para quem já decidiu antes do fim da página -->
-      <div class="container">
-        <div class="case__chamada" data-revelar>
-          <p>Quer ver o seu estoque numa vitrine assim?</p>
-          <a href="#agendar" class="btn btn--primary">Agendar demonstração</a>
+        <!-- As setas: uma ficha por clique, sempre parando alinhada com a página.
+             Só aparecem com JavaScript. Dos lados da fileira no computador, e
+             embaixo dela, ao alcance do polegar, no celular -->
+        <div class="setas" role="group" aria-label="Passar as ferramentas">
+          <button type="button" class="seta seta--volta" data-passar="-1" aria-label="Ferramenta anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button>
+          <button type="button" class="seta seta--avanca" data-passar="1" aria-label="Próxima ferramenta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></button>
         </div>
       </div>
     </section>

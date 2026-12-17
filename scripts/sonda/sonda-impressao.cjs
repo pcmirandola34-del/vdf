@@ -35,8 +35,8 @@ const dormir = (ms) => new Promise(r => setTimeout(r, ms));
         colorScheme: cs(document.documentElement).colorScheme,
         cabecalho: cs(document.querySelector('.cabecalho')).position,
         foraDoPapel: ['.cabecalho__menu', '.topo'].map((s) => s + ': ' + cs(document.querySelector(s)).display),
-        // As cenas escuras (topo, case e cartão de agendar) saem claras no papel
-        cenas: [...document.querySelectorAll('.hero, .case, .agende__cartao')].map(e => ({ el: e.className.split(' ').slice(0, 2).join('.'), fundo: cs(e).backgroundColor, texto: cs(e).color })),
+        // As cenas escuras (topo, diferenciais e cartão de agendar) saem claras no papel
+        cenas: [...document.querySelectorAll('.hero, .diferenciais, .agende__cartao')].map(e => ({ el: e.className.split(' ').slice(0, 2).join('.'), fundo: cs(e).backgroundColor, texto: cs(e).color })),
         titulo: cs(document.querySelector('.titulo')).color,
       };
     });

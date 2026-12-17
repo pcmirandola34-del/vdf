@@ -4,8 +4,10 @@ import Header from '../components/Header';
 import Footer from '../components/Footer';
 import Topo from '../components/homio-stones/Topo';
 import Plataforma from '../components/homio-stones/Plataforma';
+import Diferenciais from '../components/homio-stones/Diferenciais';
+import Depoimento from '../components/homio-stones/Depoimento';
+import Fecho from '../components/homio-stones/Fecho';
 import Resultados from '../components/homio-stones/Resultados';
-import Case from '../components/homio-stones/Case';
 import Duvidas from '../components/homio-stones/Duvidas';
 import Agendar from '../components/homio-stones/Agendar';
 import VoltarAoTopo from '../components/homio-stones/VoltarAoTopo';
@@ -102,8 +104,10 @@ const Landing: React.FC = () => {
         <main id="conteudo" tabIndex={-1}>
           <Topo />
           <Plataforma />
+          <Diferenciais />
+          <Depoimento />
+          <Fecho />
           <Resultados />
-          <Case />
           <Duvidas />
           <Agendar />
         </main>

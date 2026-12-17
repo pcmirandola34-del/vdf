@@ -45,7 +45,7 @@ const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
 const larguras = (process.argv[2] || '1440,390').split(',').map(Number);
 const temas = (process.argv[3] || 'claro,escuro').split(',');
 // As âncoras da página, na ordem (o topo é fotografado antes, sem rolar)
-const SECOES = ['plataforma', 'resultados', 'case', 'duvidas', 'agendar'];
+const SECOES = ['plataforma', 'diferenciais', 'depoimento', 'estrutura', 'resultados', 'duvidas', 'agendar'];
 
 async function esperarPronto(page) {
   // Laço próprio: o waitForFunction do puppeteer-core 23 não enxergou o estado da página aqui

@@ -3,7 +3,7 @@
 //
 // Sonda 3 da Homio Stones: dúvidas pontuais de movimento e de janela.
 //   entrada    a entrada do topo, quadro a quadro: título, texto e a pilha de chapas se montando
-//   contagem   os números do case contando do zero: quadros no meio e o valor do fim
+//   contagem   o "+40" dos Diferenciais contando do zero: quadros no meio e o valor do fim
 //   larguras   a janela encolhe de 1920 a 280 px de 20 em 20, sem recarregar: em que
 //              largura a página transborda, e onde algum tamanho dá um salto (tranco)
 //   voltar     sai para outra página e volta pelo navegador: a leitura continua no lugar?
@@ -74,17 +74,17 @@ const CASOS = {
     const page = await browser.newPage();
     await page.setViewport({ width: 1440, height: 900, deviceScaleFactor: 2 });
     await page.goto(URL, { waitUntil: 'load' }); await esperarPronto(page); await dormir(1200);
-    await page.evaluate(() => { const c = document.querySelector('.case__numeros'); scrollTo(0, c.getBoundingClientRect().top + scrollY - 260); });
+    await page.evaluate(() => { const c = document.querySelector('.difs--par'); scrollTo(0, c.getBoundingClientRect().top + scrollY - 260); });
     const t1 = Date.now();
     const lidos = [];
     for (const t of [250, 700, 1200, 1800, 3200]) {
       await dormir(Math.max(0, t - (Date.now() - t1)));
       lidos.push(`${t} ms: ` + await page.evaluate(() => [...document.querySelectorAll('[data-contar]')].map((e) => e.textContent.trim()).join(' / ')));
-      await (await page.$('.case__numeros')).screenshot({ path: path.join(SAIDA, `contagem-${String(t).padStart(4, '0')}ms.png`) });
+      await (await page.$('.difs--par')).screenshot({ path: path.join(SAIDA, `contagem-${String(t).padStart(4, '0')}ms.png`) });
     }
     log('contagem:\n   ' + lidos.join('\n   '));
-    const larguras = await page.evaluate(() => [...document.querySelectorAll('.numero dd')].map((d) => `${d.textContent.trim()}: ${Math.round(d.scrollWidth)} em ${Math.round(d.clientWidth)} px`));
-    log('contagem: largura de cada número no fim -> ' + larguras.join('; '));
+    const larguras = await page.evaluate(() => [...document.querySelectorAll('.dif__numero')].map((d) => `${d.textContent.trim()}: ${Math.round(d.scrollWidth)} em ${Math.round(d.clientWidth)} px`));
+    log('contagem: largura do número no fim -> ' + larguras.join('; '));
     await page.close();
   },
 
@@ -113,11 +113,12 @@ const CASOS = {
         const cortado = [...document.querySelectorAll('h1, h2, h3, h4, p, a, summary, dd, dt, .tarja')].filter((e) => !e.closest('.visualmente-oculto') && getComputedStyle(e).overflow !== 'visible' && e.scrollWidth > e.clientWidth + 1).map((e) => `${e.tagName.toLowerCase()}.${String(e.className).split(' ')[0]}`);
         return {
           largura, transborda: raiz.scrollWidth > raiz.clientWidth, fora: [...new Set(fora)].slice(0, 6), cortado: [...new Set(cortado)].slice(0, 6),
-          titulo: px('.titulo', 'fontSize'), h2: px('.secao h2', 'fontSize'), numero: px('.numero--grande dd', 'fontSize'),
+          titulo: px('.titulo', 'fontSize'), h2: px('.secao h2', 'fontSize'), numero: px('.dif__numero', 'fontSize'),
           hero: Math.round(document.querySelector('.hero').getBoundingClientRect().height),
           colunas: (() => { const f = document.querySelector('.fichas'); const cs = getComputedStyle(f); const canto = parseFloat(cs.paddingLeft); const vao = parseFloat(cs.columnGap); return Math.floor((document.querySelector('.fichas-janela').clientWidth - 2 * canto + vao + 2) / (document.querySelector('.ficha').getBoundingClientRect().width + vao)); })(), // fichas à vista, por tela
           bundle: getComputedStyle(document.querySelector('.bundle')).display !== 'none',
-          organograma: getComputedStyle(document.querySelector('.solucoes')).gridTemplateColumns.split(' ').length, // recursos do case lado a lado
+          ouvimos: getComputedStyle(document.querySelector('.ouvimos__lados')).gridTemplateColumns.split(' ').length, // o problema e a solução lado a lado
+          pequenos: getComputedStyle(document.querySelector('.difs--grade')).gridTemplateColumns.split(' ').length, // cartões dos Diferenciais lado a lado
         };
       }, largura));
     }
@@ -138,7 +139,8 @@ const CASOS = {
       const a = medidas[i - 1], b = medidas[i];
       if (a.colunas !== b.colunas) trocas.push(`resultados ${a.colunas} -> ${b.colunas} fichas por tela em ${b.largura}px`);
       if (a.bundle !== b.bundle) trocas.push(`pilha de chapas ${b.bundle ? 'aparece' : 'some'} em ${b.largura}px`);
-      if (a.organograma !== b.organograma) trocas.push(`organograma do case ${a.organograma} -> ${b.organograma} recursos lado a lado em ${b.largura}px`);
+      if (a.ouvimos !== b.ouvimos) trocas.push(`problema e solução ${a.ouvimos} -> ${b.ouvimos} colunas em ${b.largura}px`);
+      if (a.pequenos !== b.pequenos) trocas.push(`diferenciais ${a.pequenos} -> ${b.pequenos} cartões lado a lado em ${b.largura}px`);
     }
     log('larguras: trocas de arranjo -> ' + trocas.join('; '));
     log('larguras: título em px por largura -> ' + medidas.filter((m, i) => i % 6 === 0).map((m) => `${m.largura}:${m.titulo.toFixed(0)}`).join('  '));

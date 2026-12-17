@@ -6,7 +6,7 @@
 
    Toda cor nova da página entra aqui, em variável.
 
-   Cenas escuras: o topo, a faixa do case e o cartão de agendar são escuros,
+   Cenas escuras: o topo, a faixa dos diferenciais e o cartão de agendar são escuros,
    como no site da Homio. Quem tem class="cena-escura" recebe as cores escuras
    (bloco "Cenas escuras", mais abaixo); o resto da página é clara.
    ═══════════════════════════════════════════════════════ */
@@ -26,12 +26,11 @@
   /* Cenas escuras: os mesmos fundos do site da Homio (topo do produto, faixa
      escura e cartão do fim da home) */
   --cena-hero: #0a0a12;
-  --cena-case: #050505;
+  --cena-faixa: #050505;
   --cena-agende: #080808;
   /* Véus sobre a foto do topo, na cor da cena */
   --cena-veu-forte: rgba(10, 10, 18, 0.9);
   --cena-veu: rgba(10, 10, 18, 0.8);
-  --cena-veu-leve: rgba(10, 10, 18, 0.55);
   /* Brilho roxo no canto das cenas */
   --cena-brilho: rgba(84, 23, 178, 0.36);
   --agende-brilho-1: rgba(54, 21, 119, 0.62);
@@ -60,9 +59,9 @@
   --ok: #34d399;                               /* "Disponível agora": 9,3:1 na etiqueta */
   --ok-halo: rgba(52, 211, 153, 0.5);
 
-  /* Letra e fio sobre o roxo, nos desenhos do case (a cena é escura nos dois temas) */
-  --case-claro: #ffffff;
-  --case-claro-suave: rgba(255, 255, 255, 0.45);
+  /* Letra e fio sobre o roxo cheio, nos desenhos: iguais na parte clara e na escura */
+  --sobre-roxo: #ffffff;
+  --sobre-roxo-suave: rgba(255, 255, 255, 0.45);
 }
 
 /* ─── A página: brand.off e brand.dark do site ─── */
@@ -104,7 +103,8 @@
   --brilho-1: rgba(165, 82, 251, 0.16);
   --brilho-2: rgba(20, 86, 201, 0.08);     /* o azul do símbolo, no canto de baixo */
 
-  /* Desenhos das ferramentas (Resultados) e do case: cinza de pedra, folha branca e um roxo só */
+  /* Desenhos das ferramentas, do catálogo único e dos diferenciais: cinza de pedra,
+     folha branca e um roxo só */
   --desenho-fundo-1: #f0eef2;
   --desenho-fundo-2: #dedbe3;
   --desenho-folha: #ffffff;
