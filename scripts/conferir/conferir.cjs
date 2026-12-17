@@ -69,6 +69,8 @@ function anotar(item, onde, r) {
     await foto('cabecalho-claro');
     await conferir('Números do case e tela', onde, 'caso');
     await foto('case-claro');
+    await conferir('Organograma do case', onde, 'organograma');
+    await foto('organograma-claro');
     await conferir('Resultados', onde, 'resultados');
     await foto('resultados-claro');
     await conferir('Dúvidas abrem e fecham', onde, 'duvidas');
@@ -111,9 +113,9 @@ function anotar(item, onde, r) {
       // As quebras da página: 960 px (o índice deixa de acompanhar a leitura, a pilha sai, o
       // carrossel com duas fichas por tela), 860 px (dúvidas numa coluna, no modelo de duas colunas) e 520 px (uma ficha)
       const por = (campo) => [1000, 920, 840, 480].map((l) => layouts[l][campo]).join('/');
-      const certo = por('resultados') === '3/2/2/1' && por('duvidas') === (layouts[1000].duvidasCentro ? '1/1/1/1' : '2/2/1/1') && por('indice') === 'true/false/false/false' && por('pilha') === 'true/false/false/false';
+      const certo = por('resultados') === '3/2/2/1' && por('duvidas') === (layouts[1000].duvidasCentro ? '1/1/1/1' : '2/2/1/1') && por('indice') === 'true/false/false/false' && por('pilha') === 'true/false/false/false' && por('organograma') === 'dois a dois/dois a dois/dois a dois/em pé';
       anotar('Janela mudando de tamanho', nome, { ok: marca.ok && maior <= 6 && final <= 3 && certo,
-        detalhe: `${marca.detalhe}; arrastando de 1440 a 400 px e de volta, a leitura saiu no máximo ${maior} px do lugar e terminou a ${final} px; em 1000, 920, 840 e 480 px: fichas por tela ${por('resultados')}, colunas das dúvidas ${por('duvidas')}, índice preso ${por('indice')}, pilha de chapas ${por('pilha')}` });
+        detalhe: `${marca.detalhe}; arrastando de 1440 a 400 px e de volta, a leitura saiu no máximo ${maior} px do lugar e terminou a ${final} px; em 1000, 920, 840 e 480 px: fichas por tela ${por('resultados')}, colunas das dúvidas ${por('duvidas')}, índice preso ${por('indice')}, pilha de chapas ${por('pilha')}, organograma ${por('organograma')}` });
     }
     await redimensionar('claro, 1440 → 400 → 1440');
 
@@ -125,6 +127,7 @@ function anotar(item, onde, r) {
     await foto('celular-topo');
     await conferir('Números do case e tela', onde, 'caso');
     await foto('celular-case');
+    await conferir('Organograma do case', onde, 'organograma');
     await conferir('Resultados', onde, 'resultados');
     await conferir('Dúvidas abrem e fecham', onde, 'duvidas');
     await conferir('Menu e índice no celular', onde, 'menuCelular');

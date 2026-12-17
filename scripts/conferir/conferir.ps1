@@ -198,6 +198,8 @@ try {
     $a.Foto((Join-Path $saida "cabecalho-$tema.png"))
     Add-Resultado 'Números do case e tela' $onde ($a.Js('__conferir.caso()'))
     $a.Foto((Join-Path $saida "case-$tema.png"))
+    Add-Resultado 'Organograma do case' $onde ($a.Js('__conferir.organograma()'))
+    $a.Foto((Join-Path $saida "organograma-$tema.png"))
     Add-Resultado 'Resultados' $onde ($a.Js('__conferir.resultados()'))
     $a.Foto((Join-Path $saida "resultados-$tema.png"))
     Add-Resultado 'Dúvidas abrem e fecham' $onde ($a.Js('__conferir.duvidas()'))
@@ -243,10 +245,11 @@ try {
     $duvidas = ($larguras | ForEach-Object { $layouts[$_].duvidas }) -join '/'
     $indice = ($larguras | ForEach-Object { $layouts[$_].indice }) -join '/'
     $pilha = ($larguras | ForEach-Object { $layouts[$_].pilha }) -join '/'
+    $organograma = ($larguras | ForEach-Object { $layouts[$_].organograma }) -join '/'
     $duvidasEsperado = if ($layouts[1000].duvidasCentro) { '1/1/1/1' } else { '2/2/1/1' }
-    $okLayout = $resultadosPorFileira -eq '3/2/2/1' -and $duvidas -eq $duvidasEsperado -and $indice -eq 'True/False/False/False' -and $pilha -eq 'True/False/False/False'
+    $okLayout = $resultadosPorFileira -eq '3/2/2/1' -and $duvidas -eq $duvidasEsperado -and $indice -eq 'True/False/False/False' -and $pilha -eq 'True/False/False/False' -and $organograma -eq 'dois a dois/dois a dois/dois a dois/em pé'
     $ok = $marca.ok -and $maior -le 6 -and $final -le 3 -and $okLayout
-    Add-Resultado 'Janela mudando de tamanho' $onde @{ ok = $ok; detalhe = "$($marca.detalhe); arrastando de 1440 a 400 px e de volta, a leitura saiu no máximo $maior px do lugar e terminou a $final px; em 1000, 920, 840 e 480 px: fichas dos resultados por tela $resultadosPorFileira, colunas das dúvidas $duvidas, índice preso $indice, pilha de chapas $pilha" }
+    Add-Resultado 'Janela mudando de tamanho' $onde @{ ok = $ok; detalhe = "$($marca.detalhe); arrastando de 1440 a 400 px e de volta, a leitura saiu no máximo $maior px do lugar e terminou a $final px; em 1000, 920, 840 e 480 px: fichas dos resultados por tela $resultadosPorFileira, colunas das dúvidas $duvidas, índice preso $indice, pilha de chapas $pilha, organograma $organograma" }
   }
   Test-Redimensionar 'claro, 1440 → 400 → 1440'
 
@@ -259,6 +262,7 @@ try {
   $a.Foto((Join-Path $saida 'celular-topo.png'))
   Add-Resultado 'Números do case e tela' 'claro, 390 px' ($a.Js('__conferir.caso()'))
   $a.Foto((Join-Path $saida 'celular-case.png'))
+  Add-Resultado 'Organograma do case' 'claro, 390 px' ($a.Js('__conferir.organograma()'))
   Add-Resultado 'Resultados' 'claro, 390 px' ($a.Js('__conferir.resultados()'))
   Add-Resultado 'Dúvidas abrem e fecham' 'claro, 390 px' ($a.Js('__conferir.duvidas()'))
   Add-Resultado 'Menu e índice no celular' 'claro, 390 px' ($a.Js('__conferir.menuCelular()'))

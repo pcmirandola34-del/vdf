@@ -56,38 +56,47 @@ const Case: React.FC = () => {
             <svg className="rota__liga rota__liga--em-pe" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M25 0C25 55 50 45 50 100M75 0C75 55 50 45 50 100" /></svg>
             <span className="rota__catalogo">{t.solucao.desenho.catalogo}</span>
             <svg className="rota__liga rota__liga--deitada" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 50H100" /></svg>
-            <svg className="rota__liga rota__liga--em-pe" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M50 0V100" /></svg>
+            <svg className="rota__liga rota__ramo"><path d="M2 0V1200" /><path d="M2 0V48Q2 68 20 68H34" /></svg>
             <span className="rota__site">{t.solucao.desenho.site}</span>
           </div>
 
           <ul className="solucoes" role="list" data-adaptar="">
             <li className="solucao" data-revelar="">
+              <svg className="rota__liga solucao__leque" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M100 0V20Q100 50 95 50H5Q0 50 0 80V100" /></svg>
+              <svg className="rota__liga solucao__ramo" aria-hidden="true"><path d="M2 0V1200" /><path d="M2 0V48Q2 68 20 68H34" /></svg>
+              <h4>{t.vitrine.titulo}</h4>
               <div className="solucao__arte s-vitrine" aria-hidden="true">
                 <span className="s-filtros"><i>{t.vitrine.filtros[0]}</i><i>{t.vitrine.filtros[1]}</i><i>{t.vitrine.filtros[2]}</i></span>
                 <span className="s-chapas"><i className="laje" /><i className="laje laje--2" /><i className="laje laje--3" /><i className="laje laje--4" /></span>
               </div>
-              <h4>{t.vitrine.titulo}</h4>
               <p>{t.vitrine.texto}</p>
             </li>
             <li className="solucao" data-revelar="">
+              <svg className="rota__liga solucao__leque" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M100 0V20Q100 50 85 50H15Q0 50 0 80V100" /></svg>
+              <svg className="rota__liga solucao__ramo" aria-hidden="true"><path d="M2 0V1200" /><path d="M2 0V48Q2 68 20 68H34" /></svg>
+              <h4>{t.reserva.titulo}</h4>
               <div className="solucao__arte s-reserva" aria-hidden="true">
                 <span className="s-linha"><i className="laje laje--3" /><b>{t.reserva.bundles[0]}</b><em className="sim">{t.reserva.aprovado}</em></span>
                 <span className="s-linha"><i className="laje" /><b>{t.reserva.bundles[1]}</b><em className="sim">{t.reserva.aprovado}</em></span>
                 <span className="s-linha"><i className="laje laje--2" /><b>{t.reserva.bundles[2]}</b><em>{t.reserva.recusado}</em></span>
               </div>
-              <h4>{t.reserva.titulo}</h4>
               <p>{t.reserva.texto}</p>
             </li>
             <li className="solucao" data-revelar="">
+              <svg className="rota__liga solucao__leque" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M100 0V20Q100 50 85 50H15Q0 50 0 80V100" /></svg>
+              <svg className="rota__liga solucao__ramo" aria-hidden="true"><path d="M2 0V1200" /><path d="M2 0V48Q2 68 20 68H34" /></svg>
+              <h4>{t.preco.titulo}</h4>
               <div className="solucao__arte s-preco" aria-hidden="true">
                 <span className="s-faixa"><b>{t.preco.faixas[0]}</b><i /></span>
                 <span className="s-faixa s-faixa--sua"><b>{t.preco.faixas[1]}</b><i /><em>{t.preco.deste}</em></span>
                 <span className="s-faixa"><b>{t.preco.faixas[2]}</b><i /></span>
               </div>
-              <h4>{t.preco.titulo}</h4>
               <p>{t.preco.texto}</p>
             </li>
             <li className="solucao" data-revelar="">
+              <svg className="rota__liga solucao__leque" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M100 0V20Q100 50 95 50H5Q0 50 0 80V100" /></svg>
+              <svg className="rota__liga solucao__ramo" aria-hidden="true"><path d="M2 0V1200" /><path d="M2 0V48Q2 68 20 68H34" /></svg>
+              <h4>{t.ofertas.titulo}</h4>
               <div className="solucao__arte s-oferta" aria-hidden="true">
                 <span className="s-carta">
                   <span className="s-carta__topo"><b>{t.ofertas.oferta}</b><i>{t.ofertas.portugues}</i><i>{t.ofertas.ingles}</i></span>
@@ -95,7 +104,6 @@ const Case: React.FC = () => {
                   <span className="s-link"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3A4 4 0 0 0 13 5.3l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 11 18.7l1-1" /></svg>{t.ofertas.link}</span>
                 </span>
               </div>
-              <h4>{t.ofertas.titulo}</h4>
               <p>{t.ofertas.texto1} <span>{t.ofertas.email}</span>{t.ofertas.texto2}</p>
             </li>
           </ul>

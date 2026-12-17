@@ -1494,26 +1494,39 @@ html:not(.js) .fichas-janela { padding-bottom: 20px; }
   color: var(--texto);
 }
 
-/* Solução: os dois estoques entram num catálogo, que alimenta o site */
+/* Solução: um organograma. Os dois depósitos entram no catálogo, que alimenta o
+   site e os quatro recursos. A fileira de cima (.rota) e a de baixo (.solucoes)
+   seguem a mesma grade de quatro colunas de 23,5% com vãos de 2%: os depósitos
+   ficam em cima do primeiro recurso, o site em cima do último, e o catálogo no
+   meio, da altura dos dois depósitos juntos. */
 .rota {
+  position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(40px, 0.8fr) minmax(0, 1.2fr) minmax(40px, 0.6fr) minmax(0, 1.1fr);
+  grid-template-columns: 23.5% 13.75% 25.5% 13.75% 23.5%;
   align-items: center;
   margin-top: clamp(28px, 2.4vw + 10px, 44px);
 }
 .rota__origens { display: grid; gap: 14px; }
-.rota span {
-  padding: 16px 18px;
+.rota span,
+.solucao h4 {
+  padding: 16px 10px;
   border-radius: var(--raio-xl);
   background: var(--desenho-folha);
-  font-size: 1rem;
+  font-size: 1.0625rem;
   font-weight: 700;
   line-height: 1.3;
   text-align: center;
   color: var(--texto);
 }
-.rota .rota__catalogo { padding-block: 30px; background: var(--homio-roxo2); color: var(--case-claro); font-size: 1.1875rem; }
-/* Altura 0 e mínimo de 100%: a linha acompanha as caixas, sem esticar a fileira */
+.rota .rota__catalogo {
+  display: grid;
+  align-self: stretch;
+  place-items: center;
+  background: var(--homio-roxo2);
+  color: var(--case-claro);
+  font-size: 1.25rem;
+}
+/* Os fios. Altura 0 e mínimo de 100%: a linha acompanha as caixas, sem esticar a fileira */
 .rota__liga { display: block; align-self: stretch; width: 100%; height: 0; min-height: 100%; overflow: visible; }
 .rota__liga--em-pe { display: none; }
 .rota__liga path {
@@ -1524,29 +1537,74 @@ html:not(.js) .fichas-janela { padding-bottom: 20px; }
   stroke-dasharray: 1 10;
   vector-effect: non-scaling-stroke;
 }
-.rota.visivel .rota__liga path { animation: rota-anda 1.6s linear infinite; }
+/* Os pontos andam do depósito para o catálogo e dele para o site e os recursos */
+:is(.rota, .solucao).visivel .rota__liga path { animation: rota-anda 1.6s linear infinite; }
 @keyframes rota-anda { to { stroke-dashoffset: -22; } }
 
-/* Os quatro recursos: o desenho mostra, o título nomeia, a frase explica */
+/* Os quatro recursos, pendurados no catálogo: a caixa nomeia (igual às dos
+   depósitos), o desenho mostra, a frase explica. O vão de cima (--queda) é o
+   espaço dos fios. */
 .solucoes {
+  --queda: 76px;
   list-style: none;
-  margin: clamp(32px, 2.6vw + 12px, 52px) 0 0;
+  margin: var(--queda) 0 0;
   padding: 0;
   display: grid;
-  /* Duas colunas; uma só quando o cartão ficaria com menos de 300 px */
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(300px, 40%)), 1fr));
-  gap: clamp(32px, 3vw, 48px) clamp(20px, 2.4vw, 36px);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0 2%;
 }
-.solucao h4 { margin: 20px 0 6px; font-size: clamp(1.25rem, 0.5vw + 1.1rem, 1.5rem); font-weight: 700; line-height: 1.3; letter-spacing: -0.01em; color: var(--texto); }
-.solucao p { margin: 0; max-width: 34em; font-size: 1.0625rem; line-height: 1.6; color: var(--texto-medio); }
+.solucao { position: relative; container: solucao / inline-size; }
+.solucao h4 { margin: 0 0 10px; font-size: 1.125rem; }
+.solucao p { margin: 18px 0 0; max-width: 34em; font-size: 1.0625rem; line-height: 1.6; color: var(--texto-medio); }
 .solucao p span { white-space: nowrap; } /* "e-mail" não se parte no hífen */
+
+/* O fio de cada recurso fica dentro dele, para andar junto quando a grade muda.
+   Em fileira de quatro é o leque: sai do pé do catálogo, corre para o lado e
+   desce no meio da caixa. O primeiro e o último ficam a 38,25% do centro da
+   grade e os do meio a 12,75%; em larguras da própria coluna (23,5%), 162,766%
+   e 54,2553%. Os da direita são os mesmos, espelhados. */
+.solucao__leque,
+.solucao__ramo { position: absolute; min-height: 0; }
+.solucao__leque { bottom: 100%; left: 50%; width: 162.766%; height: var(--queda); }
+.solucao:nth-child(2) .solucao__leque,
+.solucao:nth-child(3) .solucao__leque { width: 54.2553%; }
+.solucao:nth-child(n + 3) .solucao__leque { left: auto; right: 50%; scale: -1 1; }
+/* Nos outros arranjos é o ramo: o tronco que desce e a volta que entra na caixa
+   (ver "Telas menores", no fim do arquivo) */
+.rota__ramo,
+.solucao__ramo { display: none; }
+
+/* Os fios se desenham na direção em que o estoque anda: dos depósitos ao
+   catálogo e, dele, ao site e aos recursos */
+.rota__liga { clip-path: inset(-4px); transition: clip-path 1s var(--ease-suave) calc(var(--atraso, 0ms) + 0.3s); }
+.rota__catalogo ~ .rota__liga { transition-delay: calc(var(--atraso, 0ms) + 0.9s); }
+.js :is(.rota, .solucao):not(.visivel) .rota__liga { clip-path: inset(-4px -4px 100% -4px); }
+.js .rota:not(.visivel) .rota__liga--deitada { clip-path: inset(-4px 100% -4px -4px); }
+/* Quando a janela troca o arranjo, as caixas deslizam até o lugar novo (interface/
+   adaptacao.js) e só então os fios delas aparecem */
+.rota__ramo,
+.solucao__leque,
+.solucao__ramo { animation: fio-surge 0.6s ease 0.4s backwards; }
+@keyframes fio-surge { from { opacity: 0; } }
+
+/* Com o mouse em cima, acende o caminho do catálogo até o recurso */
+@media (hover: hover) and (min-width: 1201px) {
+  .solucao h4 { transition: box-shadow 0.4s ease; }
+  .solucao__leque path { transition: stroke 0.4s ease, stroke-width 0.4s ease; }
+  .solucao:hover { z-index: 1; }
+  .solucao:hover h4 { box-shadow: inset 0 0 0 1.5px var(--destaque); }
+  .solucao:hover .solucao__leque path { stroke: var(--texto); stroke-width: 3.5; }
+}
+
+/* O desenho de cada recurso. As medidas daqui são as da coluna estreita; com
+   espaço, crescem (ver o @container, mais abaixo) */
 .solucao__arte {
   display: flex;
   flex-direction: column;
   justify-content: center;
   gap: 12px;
-  height: 232px;
-  padding: 20px clamp(16px, 2.4vw, 36px);
+  height: 212px;
+  padding: 16px;
   border-radius: var(--raio-xl);
   background: linear-gradient(150deg, var(--desenho-fundo-1), var(--desenho-fundo-2));
   font-size: 0.875rem;
@@ -1556,29 +1614,62 @@ html:not(.js) .fichas-janela { padding-bottom: 20px; }
 .solucao__arte i,
 .solucao__arte em { font-style: normal; }
 .solucao__arte b { font-weight: 700; color: var(--texto); }
-.s-filtros { display: flex; flex-wrap: wrap; gap: 8px; }
-.s-filtros i { padding: 7px 13px; border-radius: 999px; background: var(--homio-roxo2); color: var(--case-claro); font-weight: 700; }
+.s-filtros { display: flex; flex-wrap: wrap; gap: 6px; }
+.s-filtros i { padding: 6px 11px; border-radius: 999px; background: var(--homio-roxo2); color: var(--case-claro); font-size: 0.8125rem; font-weight: 700; }
 .s-chapas { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; }
-.s-vitrine .s-chapas .laje { height: 118px; }
-.s-linha { display: flex; align-items: center; gap: 14px; padding: 8px 12px 8px 8px; border-radius: 12px; background: var(--desenho-folha); }
-.s-linha .laje { flex: none; width: 58px; height: 38px; }
+.s-vitrine .s-chapas { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.s-vitrine .s-chapas .laje { height: 60px; }
+.s-linha { display: flex; align-items: center; gap: 10px; padding: 8px 12px 8px 8px; border-radius: 12px; background: var(--desenho-folha); }
+.s-linha .laje { flex: none; width: 46px; height: 34px; }
 .s-linha b { flex: 1; min-width: 0; }
-.s-linha em { padding: 5px 11px; border-radius: 999px; background: var(--desenho-coluna); font-size: 0.8125rem; font-weight: 700; color: var(--desenho-tinta); }
+.s-linha em { padding: 5px 9px; border-radius: 999px; background: var(--desenho-coluna); font-size: 0.8125rem; font-weight: 700; color: var(--desenho-tinta); }
 .s-linha .sim { background: var(--ok); color: var(--cena-case); }
-.s-faixa { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 13px 16px; border-radius: 12px; background: var(--desenho-folha); }
+.s-faixa { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 4px 10px; padding: 13px 14px; border-radius: 12px; background: var(--desenho-folha); }
 .s-faixa b { color: var(--texto-suave); }
 .s-faixa i { height: 8px; max-width: 110px; border-radius: 4px; background: var(--desenho-linha); }
 .s-faixa--sua { background: var(--homio-roxo2); }
 .s-faixa--sua b,
 .s-faixa--sua em { color: var(--case-claro); font-weight: 700; }
+.s-faixa--sua em { grid-column: 1 / -1; }
 .s-faixa--sua i { background: var(--case-claro-suave); }
-.s-carta { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 16px; border-radius: 14px; background: var(--desenho-folha); }
+.s-carta { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 14px; border-radius: 14px; background: var(--desenho-folha); }
 .s-carta__topo { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .s-carta__topo b { flex: 1; font-size: 1rem; }
-.s-carta__topo i { padding: 4px 10px; border-radius: 999px; background: var(--desenho-coluna); font-size: 0.8125rem; font-weight: 700; color: var(--desenho-tinta); }
+.s-carta__topo i { padding: 4px 8px; border-radius: 999px; background: var(--desenho-coluna); font-size: 0.75rem; font-weight: 700; color: var(--desenho-tinta); }
 .s-oferta .laje { height: 62px; }
 .s-link { display: flex; align-items: center; gap: 8px; width: fit-content; padding: 8px 14px; border-radius: 999px; background: var(--homio-roxo2); font-weight: 700; color: var(--case-claro); }
 .s-link svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+/* Coluna larga (dois a dois, ou um por linha no tablet): tudo respira */
+@container solucao (min-width: 380px) {
+  .solucao__arte { height: 232px; padding: 20px clamp(16px, 2.4vw, 36px); }
+  .s-filtros { gap: 8px; }
+  .s-filtros i { padding: 7px 13px; font-size: 0.875rem; }
+  .s-vitrine .s-chapas { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  .s-vitrine .s-chapas .laje { height: 118px; }
+  .s-linha { gap: 14px; }
+  .s-linha .laje { width: 58px; height: 38px; }
+  .s-linha em { padding-inline: 11px; }
+  .s-faixa { column-gap: 14px; padding-inline: 16px; }
+  .s-faixa--sua { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .s-faixa--sua em { grid-column: auto; }
+  .s-carta { padding: 16px; }
+  .s-carta__topo i { padding-inline: 10px; font-size: 0.8125rem; }
+}
+/* Coluna muito estreita (celular de 320 px): as peças apertam para caber */
+@container solucao (max-width: 270px) {
+  .s-filtros i { padding-inline: 9px; }
+  .s-vitrine .s-chapas .laje { height: 44px; }
+  .s-linha { gap: 8px; padding-inline: 6px 8px; }
+  .s-linha .laje { width: 36px; }
+  .s-linha em { padding-inline: 8px; }
+  .s-carta { gap: 8px; padding: 12px; }
+  .s-oferta .laje { height: 40px; }
+}
+/* Dobrável fechado (280 px): na reserva ficam o nome e a resposta */
+@container solucao (max-width: 235px) {
+  .s-linha { min-height: 50px; padding-left: 12px; }
+  .s-linha .laje { display: none; }
+}
 
 /* Ao aparecer, cada desenho se monta: as peças chegam uma depois da outra */
 .s-filtros i, .s-chapas .laje, .s-linha, .s-linha em, .s-faixa, .s-link, .deposito__chapas .laje, .patio__balao {
@@ -1944,6 +2035,18 @@ html:not(.js) .fichas-janela { padding-bottom: 20px; }
    arrumação: colunas que viram linhas. Quando elas acontecem com a página
    aberta, o interface/adaptacao.js faz os blocos deslizarem até o lugar novo. */
 
+/* Notebook pequeno e tablet deitado: o organograma do case passa a dois a dois,
+   com o tronco descendo do catálogo pelo meio. O tronco é do primeiro recurso; os
+   outros só têm a volta. Os fios do ramo são em px (40 de vão e 28 até o meio da
+   caixa; ver o "d" no HTML): o vão entre as fileiras é 40 px, e não fluido. */
+@media (max-width: 1200px) {
+  .solucoes { --queda: 40px; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--queda) 64px; }
+  .solucao__leque { display: none; }
+  .solucao__ramo { display: block; top: calc(-1 * var(--queda)); right: 100%; width: 34px; height: calc(100% + var(--queda)); overflow: hidden; }
+  .solucao:nth-child(odd) .solucao__ramo { right: auto; left: 100%; scale: -1 1; }
+  .solucao:nth-child(n + 2) .solucao__ramo path:first-child { display: none; }
+}
+
 /* Tablet e celular (mesmo valor do interface/nucleo.js). O índice também deixa
    de acompanhar a rolagem nesta largura: ver .indice */
 @media (max-width: 960px) {
@@ -1987,6 +2090,20 @@ html:not(.js) .fichas-janela { padding-bottom: 20px; }
 @media (max-width: 640px) {
   .indice { padding-left: 8px; }
   .indice__nome { display: none; }
+
+  /* Case: o organograma fica em pé. Os dois depósitos em cima, o catálogo e, do
+     tronco à esquerda, o site e os quatro recursos, um embaixo do outro */
+  .rota { grid-template-columns: minmax(0, 1fr); }
+  .rota__origens { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rota .rota__catalogo { padding-block: 28px; }
+  .rota__liga--deitada { display: none; }
+  .rota__liga--em-pe { display: block; height: 52px; min-height: 0; }
+  .rota .rota__site { grid-area: 4 / 1; margin: 40px 0 0 38px; }
+  .rota__ramo { display: block; grid-area: 4 / 1; position: absolute; top: 0; left: 4px; width: 34px; overflow: hidden; }
+  .solucoes { grid-template-columns: minmax(0, 1fr); padding-left: 38px; }
+  .solucao:nth-child(n) .solucao__ramo { right: 100%; left: auto; scale: none; }
+  .solucao:nth-child(n) .solucao__ramo path:first-child { display: inline; }
+  .solucao:last-child .solucao__ramo path:first-child { display: none; }
 }
 
 /* Telas muito estreitas: o que ficaria apertado vai para uma coluna ou sai */
@@ -2030,15 +2147,6 @@ html:not(.js) .fichas-janela { padding-bottom: 20px; }
   .deposito { padding: 10px; }
   .deposito__chapas { gap: 6px; }
   .vendida em { font-size: 0.75rem; }
-  /* O rota fica em pé: os dois depósitos em cima, o catálogo, o site */
-  .rota { grid-template-columns: minmax(0, 1fr); }
-  .rota__origens { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .rota span { padding-inline: 10px; }
-  .rota__liga--deitada { display: none; }
-  .rota__liga--em-pe { display: block; height: 52px; min-height: 0; }
-  .solucao__arte { height: 216px; padding-inline: 16px; }
-  .s-filtros { gap: 6px; }
-  .s-filtros i { padding-inline: 11px; }
   .pergunta summary { gap: 16px; }
 }
 
@@ -2085,9 +2193,12 @@ html:not(.js) .fichas-janela { padding-bottom: 20px; }
   .nav__indicador { forced-color-adjust: none; background: Highlight; box-shadow: none; }
   .agende__destaque { background: none; -webkit-text-fill-color: currentColor; }
   .numero { border: 1px solid CanvasText; }
+  .solucao h4 { border: 1px solid CanvasText; }
   .bundle,
   .patio,
   .rota,
+  .solucao__leque,
+  .solucao__ramo,
   .solucao__arte,
   .numero__lajes,
   .numero__barra { forced-color-adjust: none; }
@@ -2146,6 +2257,8 @@ html:not(.js) .fichas-janela { padding-bottom: 20px; }
   /* Os desenhos do case são enfeite: no papel ficam os textos e os números */
   .patio,
   .rota,
+  .solucao__leque,
+  .solucao__ramo,
   .solucao__arte,
   .numero__lajes,
   .numero__barra { display: none; }
@@ -2153,7 +2266,10 @@ html:not(.js) .fichas-janela { padding-bottom: 20px; }
   .ato__texto { max-width: none; }
   .numero,
   .numero--grande { background: none; border: 1px solid var(--borda-forte); }
-  .solucao h4 { margin-top: 0; }
+  /* Sem os fios, os quatro recursos voltam a ser título e frase, dois a dois */
+  .solucoes { margin-top: 24px; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 32px; padding: 0; }
+  .solucao h4 { margin: 0 0 6px; padding: 0; background: none; text-align: left; }
+  .solucao p { margin: 0; }
 
   /* O papel não rola nem espera: tudo sai como se a página já tivesse sido
      lida até o fim. Sem transição nem animação, para nada sair pela metade. */

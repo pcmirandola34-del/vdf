@@ -107,6 +107,65 @@
     return { x: pilha.style.getPropertyValue('--bx'), y: pilha.style.getPropertyValue('--by') };
   };
 
+  // Lugar de um elemento na página pelo layout, sem as animações. Um fio é um <svg>, que
+  // não tem offsetTop: vale a distância dele até o bloco em que está, que anda junto
+  function lugar(el) {
+    const dono = el instanceof SVGElement ? el.parentElement : el;
+    let x = 0;
+    let y = 0;
+    for (let n = dono; n; n = n.offsetParent) { x += n.offsetLeft; y += n.offsetTop; }
+    let largura = dono.offsetWidth;
+    let altura = dono.offsetHeight;
+    if (dono !== el) {
+      const d = dono.getBoundingClientRect();
+      const s = el.getBoundingClientRect();
+      x += s.left - d.left;
+      y += s.top - d.top;
+      largura = s.width;
+      altura = s.height;
+    }
+    return { esq: x, dir: x + largura, topo: y, pe: y + altura, meioX: x + largura / 2, meioY: y + altura / 2 };
+  }
+
+  // O organograma do case: todo recurso tem um fio só à vista, que sai do pé do catálogo
+  // (ou continua o tronco, no pé do recurso de cima) e acaba na caixa do nome. Os três
+  // arranjos estão em css/style.css (.solucoes); o fio do ramo vira 68 px abaixo de onde
+  // começa, no meio da caixa.
+  function fiosDoOrganograma() {
+    const perto = (a, b) => Math.abs(a - b) <= 2;
+    const recursos = $$('.solucao');
+    const catalogo = lugar($('.rota__catalogo'));
+    const leque = exibido(recursos[0].querySelector('.solucao__leque'));
+    const emPe = !leque && exibido($('.rota > .rota__ramo'));
+    const ligado = (li, i) => {
+      const caixa = lugar(li.querySelector('h4'));
+      const [doLeque, doRamo] = ['.solucao__leque', '.solucao__ramo'].map((s) => li.querySelector(s));
+      if (exibido(doLeque) === exibido(doRamo)) return false;
+      const fio = lugar(leque ? doLeque : doRamo);
+      if (leque) {
+        const [a, b] = [caixa.meioX, catalogo.meioX].sort((p, q) => p - q);
+        return perto(fio.topo, catalogo.pe) && perto(fio.pe, caixa.topo) && perto(fio.esq, a) && perto(fio.dir, b);
+      }
+      const chega = perto(fio.topo + 68, caixa.meioY);
+      const tronco = exibido(doRamo.querySelector('path'));
+      if (emPe) {
+        const deCima = i ? lugar(recursos[i - 1]) : lugar($('.rota__site'));
+        return chega && perto(fio.dir, caixa.esq) && perto(fio.topo, deCima.pe) && tronco === i < recursos.length - 1;
+      }
+      const naEsquerda = i % 2 === 0;
+      return chega && tronco === (i === 0) && perto(fio.topo, i < 2 ? catalogo.pe : lugar(recursos[i - 2]).pe)
+        && perto(naEsquerda ? fio.esq : fio.dir, naEsquerda ? caixa.dir : caixa.esq)
+        && perto(naEsquerda ? fio.dir - 2 : fio.esq + 2, catalogo.meioX);
+    };
+    const soltos = recursos.filter((li, i) => !ligado(li, i)).map((li) => li.querySelector('h4').textContent);
+    if (emPe) {
+      const fio = lugar($('.rota > .rota__ramo'));
+      const site = lugar($('.rota__site'));
+      if (!(perto(fio.topo, catalogo.pe) && perto(fio.dir, site.esq) && perto(fio.topo + 68, site.meioY) && perto(fio.pe, site.pe))) soltos.push('Site da empresa');
+    }
+    return { arranjo: leque ? 'em leque' : emPe ? 'em pé' : 'dois a dois', soltos, recursos: recursos.length };
+  }
+
   // Uma dúvida: quanto da resposta está aberto, em px (a altura dela menos a da pergunta)
   const respostaAVista = (pergunta) => Math.round(pergunta.offsetHeight - pergunta.querySelector('summary').offsetHeight);
 
@@ -246,6 +305,18 @@
       const desenhosOk = solucoes.length === 4 && solucoes.every((s) => s.classList.contains('visivel')) && pecasAVista === pecas.length;
       const ok = !cedo && parados && certos && doZero && comMilhar && desenhosOk;
       return r(ok, `${cedo ? cedo + ' número(s) JÁ TINHAM CONTADO antes de aparecer; ' : ''}contaram a partir de ${menores.map((v) => (v === Infinity ? '(não contou)' : v)).join(', ')} e pararam em ${textos.join(', ')} (esperado ${NUMEROS_DO_CASE.join(', ')}); milhar com ponto no meio da contagem: ${simNao(comMilhar)}; ${solucoes.length} recursos à vista, com ${pecasAVista} de ${pecas.length} peças dos desenhos`);
+    },
+
+    // Organograma do case: os fios ligam o catálogo ao site e aos quatro recursos
+    async organograma() {
+      await pronto();
+      await lerBloco($('.rota'));
+      await lerBloco($('.solucoes'));
+      await esperar(2200); // os fios se desenham depois das caixas
+      const { arranjo, soltos, recursos } = fiosDoOrganograma();
+      const fios = $$('.rota__liga').filter(exibido);
+      const apagados = fios.filter((f) => opacidade(f) < 0.99 || /100%/.test(getComputedStyle(f).clipPath)).length;
+      return r(recursos === 4 && !soltos.length && !apagados, `${recursos} recursos ${arranjo}; ${fios.length} fios à vista${apagados ? `, ${apagados} SEM SE DESENHAR` : ''}; ${soltos.length ? 'FIO SOLTO em ' + soltos.join(', ') : 'todos chegam na caixa certa'}`);
     },
 
     // Resultados: o carrossel das quinze ferramentas anda sozinho, em ciclo e sem cópias, na
@@ -448,6 +519,7 @@
         duvidasCentro: $('.duvidas').classList.contains('duvidas--centro'),
         pilha: getComputedStyle($('.bundle')).display !== 'none',
         indice: indicePreso(),
+        organograma: fiosDoOrganograma().soltos.length ? 'FIO SOLTO' : fiosDoOrganograma().arranjo,
       };
     },
 

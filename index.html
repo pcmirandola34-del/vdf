@@ -601,44 +601,56 @@
             <p class="ato__frase" data-revelar>A Homio integrou os dois estoques em um catálogo único, que alimenta o site da empresa.</p>
           </div>
 
+          <!-- Organograma: os depósitos entram no catálogo, que alimenta o site e os quatro
+               recursos. Os fios vão dentro de cada recurso: o leque (quatro em fileira)
+               ou o ramo do tronco (dois a dois, ou um embaixo do outro). -->
           <div class="rota" aria-hidden="true" data-revelar>
             <div class="rota__origens"><span>Depósito 1</span><span>Depósito 2</span></div>
             <svg class="rota__liga rota__liga--deitada" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 24C55 24 45 50 100 50M0 76C55 76 45 50 100 50" /></svg>
             <svg class="rota__liga rota__liga--em-pe" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M25 0C25 55 50 45 50 100M75 0C75 55 50 45 50 100" /></svg>
             <span class="rota__catalogo">Catálogo único</span>
             <svg class="rota__liga rota__liga--deitada" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 50H100" /></svg>
-            <svg class="rota__liga rota__liga--em-pe" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M50 0V100" /></svg>
+            <svg class="rota__liga rota__ramo"><path d="M2 0V1200" /><path d="M2 0V48Q2 68 20 68H34" /></svg>
             <span class="rota__site">Site da empresa</span>
           </div>
 
           <ul class="solucoes" role="list" data-adaptar>
             <li class="solucao" data-revelar>
+              <svg class="rota__liga solucao__leque" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M100 0V20Q100 50 95 50H5Q0 50 0 80V100" /></svg>
+              <svg class="rota__liga solucao__ramo" aria-hidden="true"><path d="M2 0V1200" /><path d="M2 0V48Q2 68 20 68H34" /></svg>
+              <h4>Vitrine</h4>
               <div class="solucao__arte s-vitrine" aria-hidden="true">
                 <span class="s-filtros"><i>Quartzito</i><i>Polido</i><i>2 cm</i></span>
                 <span class="s-chapas"><i class="laje"></i><i class="laje laje--2"></i><i class="laje laje--3"></i><i class="laje laje--4"></i></span>
               </div>
-              <h4>Vitrine</h4>
               <p>Busca por tipo de pedra, acabamento e espessura, com fotos e medidas.</p>
             </li>
             <li class="solucao" data-revelar>
+              <svg class="rota__liga solucao__leque" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M100 0V20Q100 50 85 50H15Q0 50 0 80V100" /></svg>
+              <svg class="rota__liga solucao__ramo" aria-hidden="true"><path d="M2 0V1200" /><path d="M2 0V48Q2 68 20 68H34" /></svg>
+              <h4>Reserva</h4>
               <div class="solucao__arte s-reserva" aria-hidden="true">
                 <span class="s-linha"><i class="laje laje--3"></i><b>Bundle 1</b><em class="sim">Aprovado</em></span>
                 <span class="s-linha"><i class="laje"></i><b>Bundle 2</b><em class="sim">Aprovado</em></span>
                 <span class="s-linha"><i class="laje laje--2"></i><b>Bundle 3</b><em>Recusado</em></span>
               </div>
-              <h4>Reserva</h4>
               <p>O comprador monta um carrinho de bundles e a equipe aprova ou recusa cada pedido.</p>
             </li>
             <li class="solucao" data-revelar>
+              <svg class="rota__liga solucao__leque" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M100 0V20Q100 50 85 50H15Q0 50 0 80V100" /></svg>
+              <svg class="rota__liga solucao__ramo" aria-hidden="true"><path d="M2 0V1200" /><path d="M2 0V48Q2 68 20 68H34" /></svg>
+              <h4>Preço</h4>
               <div class="solucao__arte s-preco" aria-hidden="true">
                 <span class="s-faixa"><b>Faixa A</b><i></i></span>
                 <span class="s-faixa s-faixa--sua"><b>Faixa B</b><i></i><em>Preço deste cliente</em></span>
                 <span class="s-faixa"><b>Faixa C</b><i></i></span>
               </div>
-              <h4>Preço</h4>
               <p>Cada cliente cadastrado vê o preço da sua faixa.</p>
             </li>
             <li class="solucao" data-revelar>
+              <svg class="rota__liga solucao__leque" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M100 0V20Q100 50 95 50H5Q0 50 0 80V100" /></svg>
+              <svg class="rota__liga solucao__ramo" aria-hidden="true"><path d="M2 0V1200" /><path d="M2 0V48Q2 68 20 68H34" /></svg>
+              <h4>Ofertas</h4>
               <div class="solucao__arte s-oferta" aria-hidden="true">
                 <span class="s-carta">
                   <span class="s-carta__topo"><b>Oferta</b><i>Português</i><i>English</i></span>
@@ -646,7 +658,6 @@
                   <span class="s-link"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3A4 4 0 0 0 13 5.3l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 11 18.7l1-1" /></svg>Link da oferta</span>
                 </span>
               </div>
-              <h4>Ofertas</h4>
               <p>A equipe seleciona bundles, define a margem, gera um link e envia por <span>e-mail</span>, em português ou inglês.</p>
             </li>
           </ul>
