@@ -3,7 +3,7 @@
 Guia para continuar o projeto: o que existe, as regras, o que mudou por último,
 como testar e as armadilhas. O que falta está no [TAREFAS.md](TAREFAS.md).
 
-Última atualização: 16/12/2026, no computador `opera`.
+Última atualização: 17/12/2026, no computador `opera`.
 
 ## Para retomar
 
@@ -98,6 +98,10 @@ quando o layout muda) e `data-contar` (conta do zero, número no formato brasile
 ---
 
 ## 4. O que mudou por último
+
+**17/12/2026, no computador `opera`: a conferência passa inteira, 23 de 23.** Os três itens que estavam vermelhos eram do teste, não da página, e o teste foi acertado ao que a página faz hoje: o primeiro trecho do título pode quebrar em duas linhas (texto de 15/12); as dúvidas no modelo 1 são uma coluna só, e o teste contava as partes de `minmax(...)` como colunas; o índice é medido depois dos 260 ms de saída. A página não mudou. A correção está em `scripts/conferir/roteiro.js`, `conferir.cjs` e `conferir.ps1` (este só com a sintaxe conferida, porque o PowerShell 7 não roda aqui).
+
+**17/12/2026, no computador `opera`: a seta do botão de agendar saiu.** Pedido do usuário: tirar a seta do botão "Agende sua demonstração" (`index.html`, cartão de agendar). Saíram também as duas regras que só valiam para ela: o movimento no mouse em cima e a ocultação em telas de até 380 px. A seta para baixo do botão "Ver resultados" e a de voltar ao topo ficaram. O pacote do site da Homio foi gerado de novo (só o `Agendar.tsx` e o `estilo.css` mudaram). Na página, nenhum erro no console em 1440 e 390 px; a cópia de teste do site da Homio montou as 48 páginas com o pacote novo.
 
 **16/12/2026, das 15h48 às 17h30, no computador `opera`: a landing pronta para o
 site da Homio.** Pedido do usuário, junto com três ajustes
@@ -488,7 +492,7 @@ Sem PowerShell 7, em Node (usam o mesmo `npm install` das sondas):
 
 | Ferramenta | Para quê |
 |---|---|
-| `scripts/conferir/conferir.cjs` | o mesmo roteiro do `conferir.ps1`. Em 16/12, 20 de 23 itens passaram (TAREFAS 0.52) |
+| `scripts/conferir/conferir.cjs` | o mesmo roteiro do `conferir.ps1`. Em 17/12, 23 de 23 itens passam |
 | `scripts/varrer/varrer.cjs [larguras]` | a mesma varredura do `varrer.ps1` |
 | `scripts/sonda/cabecalho.cjs` | a prévia do menu da Homio e o índice da página |
 | `scripts/site-novo/gerar.cjs --conferir` | diz se o pacote está em dia com a página (`npm install --prefix scripts/site-novo`, uma vez) |

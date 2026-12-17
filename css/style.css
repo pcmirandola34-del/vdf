@@ -219,7 +219,6 @@ p  { margin: 0 0 16px; color: var(--texto-suave); }
     transition: transform 0.9s var(--ease-saida);
   }
   .btn--contorno:hover { background: var(--toque-fundo); border-color: var(--destaque); }
-  .btn:hover .btn__seta { transform: translateX(4px); }
   .btn:hover .btn__seta--baixo { transform: translateY(3px); }
 }
 
@@ -1979,7 +1978,6 @@ html:not(.js) .fichas-janela { padding-bottom: 20px; }
   .pedras { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .pedras li:nth-child(3) { display: none; }
   .agende__acao .btn { font-size: 0.9375rem; }
-  .agende__acao .btn__seta { display: none; }
   .btn__whats { width: 18px; height: 18px; margin-right: 8px; }
 }
 

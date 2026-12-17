@@ -94,7 +94,6 @@
   .homio-stones .btn--primary:hover { background: var(--homio-roxo3); box-shadow: 0 0 28px var(--botao-brilho); }
   .homio-stones .btn--primary:hover::before { transform: translateX(230%) skewX(-15deg); transition: transform 0.9s var(--ease-saida); }
   .homio-stones .btn--contorno:hover { background: var(--toque-fundo); border-color: var(--destaque); }
-  .homio-stones .btn:hover .btn__seta { transform: translateX(4px); }
   .homio-stones .btn:hover .btn__seta--baixo { transform: translateY(3px); }
 }
 
@@ -625,7 +624,6 @@
   .homio-stones .pedras { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .homio-stones .pedras li:nth-child(3) { display: none; }
   .homio-stones .agende__acao .btn { font-size: 15px; }
-  .homio-stones .agende__acao .btn__seta { display: none; }
   .homio-stones .btn__whats { width: 18px; height: 18px; margin-right: 8px; }
 }
 @media (max-width: 520px) {

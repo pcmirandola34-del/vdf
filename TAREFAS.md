@@ -10,7 +10,7 @@ navegador, `operação` é máquina ou conta.
 
 **Tamanho**: P até 2 horas, M meio dia, G um dia ou mais.
 
-Última atualização: 16/12/2026, no computador `opera` (a landing ficou pronta para entrar no site da Homio, na pasta `site-novo/`, 1.5, 1.20 e 1.21; o nosso menu virou índice, o que fechou a 1.4; o cartão de agendar recebeu o texto da folha e falta o número do WhatsApp, 1.16; as dúvidas mudaram de título e de modelo, 1.18; plano de redesenho dos tópicos, 1.19, só proposta; a página ficou mais leve e tem um marcador de FPS temporário, 0.51).
+Última atualização: 17/12/2026, no computador `opera` (a seta do botão de agendar saiu, e a conferência passa 23 de 23, com a 0.52 fechada; a landing ficou pronta para entrar no site da Homio, na pasta `site-novo/`, 1.5, 1.20 e 1.21; o nosso menu virou índice, o que fechou a 1.4; o cartão de agendar recebeu o texto da folha e falta o número do WhatsApp, 1.16; as dúvidas mudaram de título e de modelo, 1.18; plano de redesenho dos tópicos, 1.19, só proposta; a página ficou mais leve e tem um marcador de FPS temporário, 0.51).
 
 ---
 
@@ -60,7 +60,6 @@ pedido do usuário. As ferramentas acusam cada um até ele ser acertado.
 | 0.49 | Rodar o `conferir.ps1`, o `casos.ps1` e as duas varreduras num computador com PowerShell 7. Em 15/12 eles foram ajustados (Plataforma, carrossel, case novo, sem o botão de tema) sem poder rodar: só a sintaxe foi conferida. Acertar o que der alarme falso e anotar no ENTREGA quantos itens o `conferir.ps1` tem agora. Desde 16/12 há versões em Node que rodam no `opera`: `scripts/conferir/conferir.cjs` e `scripts/varrer/varrer.cjs` (falta citá-las no `CLAUDE.md`) | conferência | P | PowerShell 7 |
 | 0.51 | **Tirar o marcador de FPS** (Ctrl+A) antes da entrega final: apagar a pasta `temporario/` e, no fim do `index.html`, a linha `<script src="temporario/fps.js">` com o comentário dela. Enquanto estiver lá, o Ctrl+A não seleciona a página, e quem visita o site publicado também consegue abri-lo | site | P | livre |
 | 0.50 | Apagar as imagens que a página não usa mais: `assets/pedra/pedra-1600.webp` (era a foto do topo) e, em `assets/marca/`, o selo da Stonera, `homio-simbolo.png` e `homio-simbolo-off.png` | site | P | 2.1 |
-| 0.52 | Acertar o roteiro do conferir com a página de hoje. Em 16/12, 20 de 23 itens passaram no `conferir.cjs`. O teste ainda espera cada parte do título do topo em uma linha (são duas desde 15/12) e as dúvidas em duas colunas (modelo 1 desde 16/12). E, com a janela cruzando os 960 px, lê o índice cedo demais: ele leva menos de 0,4 s para sair (conferido à parte, está certo) | conferência | P | livre |
 | 0.53 | Repetir as conferências longas na última versão: `sonda3.cjs`, `peso.cjs`, `varrer.cjs` e a `provar.cjs` inteira. Em uma rodada, um parágrafo em 390 px saiu com uma linha a menos no site da Homio que na nossa página; não se repetiu em 18 medidas | conferência | P | livre |
 
 ## Documentos

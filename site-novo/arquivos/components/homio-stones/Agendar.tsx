@@ -23,7 +23,6 @@ const Agendar: React.FC = () => {
           <div className="agende__acao" data-revelar="">
             <Link to={comIdioma('/agendar-demo')} className="btn btn--primary btn--grande">
               {t.botao}
-              <svg className="btn__seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
             </Link>
             <p className="agende__nota">{t.nota}</p>
             <a href={t.whatsapp.endereco} className="btn btn--contorno btn--grande" target="_blank" rel="noopener">

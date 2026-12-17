@@ -159,7 +159,7 @@
       const chapas = $$('.chapa').length;
       const em3d = getComputedStyle($('.bundle__pilha')).transformStyle === 'preserve-3d';
       const etiqueta = opacidade($('.bundle__etiqueta'));
-      const ok = !apagados && chapas === 7 && !partesApagadas && em3d && etiqueta >= 0.99 && linhas.every((l) => l === 1);
+      const ok = !apagados && chapas === 7 && !partesApagadas && em3d && etiqueta >= 0.99 && linhas.every((l, i) => (i === 0 ? l <= 2 : l === 1)); // o primeiro trecho pode quebrar em duas linhas (texto de 15/12)
       return r(ok, `${comum}; ${chapas} chapas, ${partes.length - partesApagadas} de ${partes.length} faces acesas, em 3D: ${simNao(em3d)}; etiqueta à vista: ${simNao(etiqueta >= 0.99)}`);
     },
 
@@ -428,7 +428,13 @@
     },
 
     layout() {
-      const colunas = (s) => getComputedStyle($(s)).gridTemplateColumns.split(' ').length;
+      // Colunas de uma grade: 1 quando o elemento é bloco (modelo 1 das dúvidas); senão, as faixas de
+      // nível de cima (minmax(0px, 380px) conta uma, e não duas)
+      const colunas = (s) => {
+        const cs = getComputedStyle($(s));
+        if (cs.display !== 'grid') return 1;
+        return cs.gridTemplateColumns.match(/minmax\([^)]*\)|\S+/g).length;
+      };
       // Fichas do carrossel dos resultados que cabem inteiras na tela
       const fichasPorTela = () => {
         const cs = getComputedStyle($('.fichas'));
@@ -439,6 +445,7 @@
       return {
         resultados: fichasPorTela(),
         duvidas: colunas('.duvidas'),
+        duvidasCentro: $('.duvidas').classList.contains('duvidas--centro'),
         pilha: getComputedStyle($('.bundle')).display !== 'none',
         indice: indicePreso(),
       };

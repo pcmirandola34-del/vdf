@@ -100,14 +100,18 @@ function anotar(item, onde, r) {
         await tamanho(l, 900, false);
         await dormir(70);
         maior = Math.max(maior, (await rodar('desvio')).desvio);
-        if ([1000, 920, 840, 480].includes(l) && !layouts[l]) layouts[l] = await rodar('layout');
+        if ([1000, 920, 840, 480].includes(l) && !layouts[l]) {
+          // O índice sai de quem lê em 260 ms (interface/adaptacao.js): só se mede depois
+          await dormir(900);
+          layouts[l] = await rodar('layout');
+        }
       }
       await dormir(1200);
       const final = (await rodar('desvio')).desvio;
       // As quebras da página: 960 px (o índice deixa de acompanhar a leitura, a pilha sai, o
-      // carrossel com duas fichas por tela), 860 px (dúvidas numa coluna) e 520 px (uma ficha)
+      // carrossel com duas fichas por tela), 860 px (dúvidas numa coluna, no modelo de duas colunas) e 520 px (uma ficha)
       const por = (campo) => [1000, 920, 840, 480].map((l) => layouts[l][campo]).join('/');
-      const certo = por('resultados') === '3/2/2/1' && por('duvidas') === '2/2/1/1' && por('indice') === 'true/false/false/false' && por('pilha') === 'true/false/false/false';
+      const certo = por('resultados') === '3/2/2/1' && por('duvidas') === (layouts[1000].duvidasCentro ? '1/1/1/1' : '2/2/1/1') && por('indice') === 'true/false/false/false' && por('pilha') === 'true/false/false/false';
       anotar('Janela mudando de tamanho', nome, { ok: marca.ok && maior <= 6 && final <= 3 && certo,
         detalhe: `${marca.detalhe}; arrastando de 1440 a 400 px e de volta, a leitura saiu no máximo ${maior} px do lugar e terminou a ${final} px; em 1000, 920, 840 e 480 px: fichas por tela ${por('resultados')}, colunas das dúvidas ${por('duvidas')}, índice preso ${por('indice')}, pilha de chapas ${por('pilha')}` });
     }

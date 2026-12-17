@@ -231,19 +231,20 @@ try {
       Start-Sleep -Milliseconds 70
       $d = [double]($a.Js('__conferir.desvio()').desvio)
       if ($d -gt $maior) { $maior = $d }
-      if ($l -in 1000, 920, 840, 480 -and -not $layouts.ContainsKey($l)) { $layouts[$l] = $a.Js('__conferir.layout()') }
+      if ($l -in 1000, 920, 840, 480 -and -not $layouts.ContainsKey($l)) { Start-Sleep -Milliseconds 900; $layouts[$l] = $a.Js('__conferir.layout()') }
     }
     Start-Sleep -Milliseconds 1200
     $final = [double]($a.Js('__conferir.desvio()').desvio)
     # As quebras da página: 960 px (o índice deixa de acompanhar a leitura, a pilha
     # sai, o carrossel dos resultados com duas fichas por tela), 860 px (dúvidas numa
-    # coluna) e 520 px (uma ficha por tela)
+    # coluna, no modelo de duas colunas) e 520 px (uma ficha por tela)
     $larguras = 1000, 920, 840, 480
     $resultadosPorFileira = ($larguras | ForEach-Object { $layouts[$_].resultados }) -join '/'
     $duvidas = ($larguras | ForEach-Object { $layouts[$_].duvidas }) -join '/'
     $indice = ($larguras | ForEach-Object { $layouts[$_].indice }) -join '/'
     $pilha = ($larguras | ForEach-Object { $layouts[$_].pilha }) -join '/'
-    $okLayout = $resultadosPorFileira -eq '3/2/2/1' -and $duvidas -eq '2/2/1/1' -and $indice -eq 'True/False/False/False' -and $pilha -eq 'True/False/False/False'
+    $duvidasEsperado = if ($layouts[1000].duvidasCentro) { '1/1/1/1' } else { '2/2/1/1' }
+    $okLayout = $resultadosPorFileira -eq '3/2/2/1' -and $duvidas -eq $duvidasEsperado -and $indice -eq 'True/False/False/False' -and $pilha -eq 'True/False/False/False'
     $ok = $marca.ok -and $maior -le 6 -and $final -le 3 -and $okLayout
     Add-Resultado 'Janela mudando de tamanho' $onde @{ ok = $ok; detalhe = "$($marca.detalhe); arrastando de 1440 a 400 px e de volta, a leitura saiu no máximo $maior px do lugar e terminou a $final px; em 1000, 920, 840 e 480 px: fichas dos resultados por tela $resultadosPorFileira, colunas das dúvidas $duvidas, índice preso $indice, pilha de chapas $pilha" }
   }
