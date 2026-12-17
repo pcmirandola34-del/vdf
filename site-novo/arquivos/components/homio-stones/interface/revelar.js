@@ -5,7 +5,7 @@
 //   - data-revelar: o elemento aparece ao entrar na tela. Valores: (vazio) sobe;
 //     "esquerda" vem da esquerda; "zoom" cresce; "desfoque" sai do borrado.
 //     Vizinhos que chegam juntos entram em sequência, de cima para baixo e da
-//     esquerda para a direita. (Estilos em interface/interface.css.)
+//     esquerda para a direita. (Estilos em estilo.css.)
 //   - data-contar: o número conta do zero quando o bloco dele (o data-revelar
 //     mais próximo) aparece. Só se o texto tiver número de verdade: "4.368",
 //     "617", "+32%", "15 min"; "XX" fica como está. Lê e escreve o número do
@@ -13,8 +13,7 @@
 //     quatro mil e tanto) e vírgula separa as casas ("1,5"); em inglês, o
 //     contrário.
 //
-// A entrada do topo (título, subtítulo, bundle) é só CSS: ver .pronto em
-// css/style.css e o chegada.js.
+// A entrada do topo (título, subtítulo, bundle) é só CSS: ver estilo.css.
 
 export default function revelar(H) {
   const reduzir = H.midia.reduzir;

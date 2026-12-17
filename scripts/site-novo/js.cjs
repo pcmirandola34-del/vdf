@@ -8,6 +8,14 @@ const ABRE = "(() => {\n  'use strict';\n\n  const H = window.Homio;\n";
 const ABRE_NUCLEO = "(() => {\n  'use strict';\n\n  const H = (window.Homio = { raiz: document.documentElement });\n";
 const FECHA = '})();\n';
 
+// Lá as três folhas de estilo são uma só, e o chegada.js não existe (é da página
+// avulsa): os comentários acompanham, para não citar arquivo que ninguém acha.
+const COMENTARIOS = [
+  [/ \(Recarregar\n\/\/ e voltar pelo navegador são com o chegada\.js\.\)/, ''],
+  [/ver \.pronto em\n\/\/ css\/style\.css e o chegada\.js\./, 'ver estilo.css.'],
+  [/(css\/style|interface\/interface|tema\/tema)\.css/g, 'estilo.css'],
+];
+
 function converter(nome, fonte) {
   const texto = fonte.replace(/\r\n/g, '\n').trimEnd() + '\n';
   const nucleo = nome === 'nucleo';
@@ -23,7 +31,12 @@ function converter(nome, fonte) {
     : `${comentario}export default function ${nome}(H) {\n${miolo.replace(/^\n/, '')}}\n`;
   // Só o código conta: os comentários podem falar da página avulsa
   if (/window\.[Hh]omio/.test(miolo.replace(/^\s*\/\/.*$/gm, ''))) throw new Error(`interface/${nome}.js ainda usa uma variável global.`);
-  return `// Gerado de interface/${nome}.js do repositório vdf (scripts/site-novo/gerar.cjs).\n//\n${saida}`;
+  const pronto = COMENTARIOS.reduce((t, [de, para]) => t.replace(de, para), saida);
+  // O nucleo.js explica as duas moradas e pode citar o chegada.js
+  if (/(css|tema|interface)\/\w+\.css/.test(pronto) || (!nucleo && pronto.includes('chegada.js'))) {
+    throw new Error(`interface/${nome}.js: comentário cita um arquivo que não vai para o site (ver COMENTARIOS).`);
+  }
+  return `// Gerado de interface/${nome}.js do repositório vdf (scripts/site-novo/gerar.cjs).\n//\n${pronto}`;
 }
 
 module.exports = { converter };

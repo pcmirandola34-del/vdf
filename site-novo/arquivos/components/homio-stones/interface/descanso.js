@@ -5,7 +5,7 @@
 // As animações sem fim (a pilha de chapas flutuando, os pontos verdes, o botão
 // que reserva sozinho, os fios do case, o brilho do cartão de agendar) só andam
 // enquanto o bloco delas está na tela. Fora dela o bloco ganha a classe
-// "em-descanso" (interface/interface.css), que pausa tudo dentro dele; na volta,
+// "em-descanso" (estilo.css), que pausa tudo dentro dele; na volta,
 // cada uma continua de onde estava. Antes disto, 9 das 11 animações rodavam sem
 // ninguém ver e a página trabalhava 60 vezes por segundo até parada nas dúvidas.
 //

@@ -64,7 +64,7 @@ export default function navegacao(H) {
     };
   }
 
-  // Com o mouse em cima a aba encolhe um pouco (css/style.css): desconta, senão o
+  // Com o mouse em cima a aba encolhe um pouco (estilo.css): desconta, senão o
   // traço nasceria mais curto que o texto
   const escala = (aba) => aba.getBoundingClientRect().width / aba.offsetWidth || 1;
 

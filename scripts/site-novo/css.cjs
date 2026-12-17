@@ -92,7 +92,7 @@ function escrever(nos, recuo = '') {
     if (no.type === 'comment') {
       // Só o título de cada parte: "─── Botões ───"
       const titulo = no.text.match(/^\s*([─═]{3})\s+(.+?)\s+[─═]{3}/);
-      if (titulo && !recuo) saida += `\n/* ─── ${titulo[2]} ─── */\n`;
+      if (titulo && !recuo) saida += `\n/* ─── ${titulo[2].replace(' em tema/tema.css,', ' no começo,')} ─── */\n`;
     } else if (no.type === 'decl') {
       saida += `${recuo}${no.prop}: ${umaLinha(no.value)}${no.important ? ' !important' : ''};\n`;
     } else if (no.type === 'rule') {

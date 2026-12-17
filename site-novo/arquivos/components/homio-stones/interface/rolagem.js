@@ -3,8 +3,7 @@
 // Homio Stones — sistema de interface: rolagem
 //
 // Links para #seções rolam com curva própria, mais macia que a do navegador.
-// Mexer na roda, na tela ou nas setas interrompe e devolve o controle. (Recarregar
-// e voltar pelo navegador são com o chegada.js.)
+// Mexer na roda, na tela ou nas setas interrompe e devolve o controle.
 //
 // Usado pelos outros arquivos: H.irPara(elemento).
 // Avisos: "rolagem:inicio" { alvo }, "rolagem:fim" { alvo }, "rolagem:livre"

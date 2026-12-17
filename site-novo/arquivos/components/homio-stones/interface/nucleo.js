@@ -17,7 +17,7 @@
 //   revelar.js     elementos que aparecem ao entrar na tela e números que contam
 //   chegada.js     só na página avulsa: recarregar, voltar e a entrada
 //
-// Os estilos do sistema estão em interface/interface.css.
+// Os estilos do sistema estão em estilo.css.
 //
 // OS MESMOS ARQUIVOS RODAM EM DOIS LUGARES
 //   Na página avulsa (repositório vdf), cada um é um <script>, e a base fica em
@@ -122,7 +122,7 @@ export default function nucleo(raiz) {
   };
 
   // Até onde vai o cabeçalho da Homio, do alto da tela para baixo (--cabecalho,
-  // em css/style.css)
+  // em estilo.css)
   let fixo = null;
   H.escutar(window, 'resize', () => { fixo = null; });
   H.fixo = () => {

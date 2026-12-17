@@ -7,7 +7,7 @@
 //     um bloco escuro (class="cena-escura": o case, o cartão de agendar) fica com
 //     as cores escuras; sobre uma seção clara, com as da página. Vale o que está
 //     atrás da linha do meio dele. Aqui só entra e sai a classe "cena-escura"; a
-//     troca em si é uma transição de cor, no CSS (.indice, em css/style.css);
+//     troca em si é uma transição de cor, no CSS (.indice, em estilo.css);
 //   - chegando ao cartão de agendar, o índice se recolhe (classe "recolhido"):
 //     nada por cima da chamada final. Subindo a página, ele volta;
 //   - o botão de voltar ao topo aparece depois do topo, com um anel em volta

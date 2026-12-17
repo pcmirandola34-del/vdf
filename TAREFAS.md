@@ -10,18 +10,19 @@ navegador, `operação` é máquina ou conta.
 
 **Tamanho**: P até 2 horas, M meio dia, G um dia ou mais.
 
-Última atualização: 17/12/2026, no computador `opera` (a seta do botão de agendar saiu, e a conferência passa 23 de 23, com a 0.52 fechada; a landing ficou pronta para entrar no site da Homio, na pasta `site-novo/`, 1.5, 1.20 e 1.21; o nosso menu virou índice, o que fechou a 1.4; o cartão de agendar recebeu o texto da folha e falta o número do WhatsApp, 1.16; as dúvidas mudaram de título e de modelo, 1.18; plano de redesenho dos tópicos, 1.19, só proposta; a página ficou mais leve e tem um marcador de FPS temporário, 0.51).
+Última atualização: 17/12/2026, no computador `opera` (a landing já roda dentro do site da Homio, no ramo `pagina-homio-stones` do repositório do site, 1.5; a seta do botão de agendar saiu, e a conferência passa 23 de 23, com a 0.52 fechada; seguem abertas a 1.20 e a 1.21; o nosso menu virou índice, o que fechou a 1.4; o cartão de agendar recebeu o texto da folha e falta o número do WhatsApp, 1.16; as dúvidas mudaram de título e de modelo, 1.18; plano de redesenho dos tópicos, 1.19, só proposta; a página ficou mais leve e tem um marcador de FPS temporário, 0.51).
 
 ---
 
 ## Por onde continuar
 
 0. **0.40, PRIORIDADE MÁXIMA, em andamento**: trazer os roteiros da Juliane para a página. Já entraram o topo, a Plataforma, os Resultados, o case, as dúvidas e o agendamento.
-1. **1.16**: pôr o número do WhatsApp no link de dúvida. Sem ele, a mudança de 16/12 não pode ir para o ar.
-2. **0.2**: olhar a landing nova no Opera (é o que mais importa).
-3. **2.1**: a linha do topo que cita a Stonera: ter a autorização ou tirar o nome. Sem isso a página não pode ser divulgada.
-4. **1.1** e **1.3**: aprovar o texto e o destino do botão de agendar.
-5. **1.12**, **1.14**, **1.15**, **1.17** e **1.18**: aprovar as seções Plataforma, Resultados, Case e Agendar e o cabeçalho das Dúvidas.
+1. **1.5**: a landing está no ramo `pagina-homio-stones` do repositório do site. Mexer direto nele.
+2. **1.16**: pôr o número do WhatsApp no link de dúvida. Sem ele, a mudança de 16/12 não pode ir para o ar.
+3. **0.2**: olhar a landing nova no Opera (é o que mais importa).
+4. **2.1**: a linha do topo que cita a Stonera: ter a autorização ou tirar o nome. Sem isso a página não pode ser divulgada.
+5. **1.1** e **1.3**: aprovar o texto e o destino do botão de agendar.
+6. **1.12**, **1.14**, **1.15**, **1.17** e **1.18**: aprovar as seções Plataforma, Resultados, Case e Agendar e o cabeçalho das Dúvidas.
 
 ## Fase 0. Conferir
 
@@ -60,7 +61,7 @@ pedido do usuário. As ferramentas acusam cada um até ele ser acertado.
 | 0.49 | Rodar o `conferir.ps1`, o `casos.ps1` e as duas varreduras num computador com PowerShell 7. Em 15/12 eles foram ajustados (Plataforma, carrossel, case novo, sem o botão de tema) sem poder rodar: só a sintaxe foi conferida. Acertar o que der alarme falso e anotar no ENTREGA quantos itens o `conferir.ps1` tem agora. Desde 16/12 há versões em Node que rodam no `opera`: `scripts/conferir/conferir.cjs` e `scripts/varrer/varrer.cjs` (falta citá-las no `CLAUDE.md`) | conferência | P | PowerShell 7 |
 | 0.51 | **Tirar o marcador de FPS** (Ctrl+A) antes da entrega final: apagar a pasta `temporario/` e, no fim do `index.html`, a linha `<script src="temporario/fps.js">` com o comentário dela. Enquanto estiver lá, o Ctrl+A não seleciona a página, e quem visita o site publicado também consegue abri-lo | site | P | livre |
 | 0.50 | Apagar as imagens que a página não usa mais: `assets/pedra/pedra-1600.webp` (era a foto do topo) e, em `assets/marca/`, o selo da Stonera, `homio-simbolo.png` e `homio-simbolo-off.png` | site | P | 2.1 |
-| 0.53 | Repetir as conferências longas na última versão: `sonda3.cjs`, `peso.cjs`, `varrer.cjs` e a `provar.cjs` inteira. Em uma rodada, um parágrafo em 390 px saiu com uma linha a menos no site da Homio que na nossa página; não se repetiu em 18 medidas | conferência | P | livre |
+| 0.53 | Repetir as conferências longas na última versão: `sonda3.cjs`, `peso.cjs` e `varrer.cjs`. (A `provar.cjs` inteira passou em 17/12, 134 de 134; o parágrafo em 390 px que uma vez saiu com uma linha a menos não se repetiu) | conferência | P | livre |
 
 ## Documentos
 
@@ -76,7 +77,7 @@ pedido do usuário. As ferramentas acusam cada um até ele ser acertado.
 | 0.18 | Decidir se o repositório do GitHub fica privado. Hoje é público | decisão | P | livre |
 | 1.1 | Aprovar o texto da landing: título, subtítulo e as sete dúvidas (o texto delas veio pronto em 15/12) | texto | P | livre |
 | 1.3 | Confirmar o destino do botão. Hoje é a agenda geral, <https://www.homio.com.br/agendar-demo>; o site da Homio tem etiquetas de agenda (demo, parceiros, granito, construtora) e nenhuma é da Stones: para separar os pedidos desta página, falta criar a etiqueta | decisão | P | livre |
-| 1.5 | Pôr a landing no site da Homio. O pacote está pronto em `site-novo/` (ver o [LEIA-ME](site-novo/LEIA-ME.md)). Falta decidir de que lugar do site vem a chamada e qual landing fica: um ramo do site já tem outra versão no mesmo endereço, `/stones` | decisão | M | 1.16, 1.20, 2.1 |
+| 1.5 | Pôr a landing no site da Homio. O ramo `pagina-homio-stones` subiu em 17/12, conferido (no `opera`, fica em `Nova pasta\sitenovo-oficial`). Falta: (a) decidir de que lugar do site vem a chamada; (b) decidir qual landing fica, porque um ramo do site já tem outra versão no mesmo endereço, `/stones`; (c) abrir o pull request quando a página estiver aprovada | decisão | M | 1.16, 1.20, 2.1 |
 | 1.10 | Confirmar como citar o sistema "Stone Profits" | decisão | P | livre |
 | 1.11 | Confirmar a origem e a licença da foto de pedra (veio do site da Homio). Ela saiu do fundo do topo em 15/12, mas continua nas chapas em 3D e nos desenhos da Plataforma, dos Resultados e do case | decisão | P | livre |
 | 1.12 | Aprovar a seção Plataforma (15/12): o texto dividido em abertura, quatro frentes e fecho; os títulos e rótulos novos (o roteiro original não tinha); a frase da reserva, escrita de novo porque estava truncada; e a aba "Plataforma" no menu | texto | P | livre |

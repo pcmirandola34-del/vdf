@@ -120,7 +120,7 @@ function textos() {
  * Homio Stones, a landing do produto para quem vende pedra natural.
  *
  * Gerado de scripts/site-novo/textos.cjs do repositório vdf. O português é o da
- * página aprovada; o inglês é proposta e espera aprovação.
+ * página avulsa; o inglês é proposta. Os dois ainda esperam a aprovação final.
  *
  * Regra de copy da casa: sem travessão. Vírgula ou ponto no lugar.
  */

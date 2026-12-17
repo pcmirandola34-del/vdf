@@ -12,7 +12,7 @@
 // pede "reduzir movimento" vê a resposta aparecer direto.
 //
 // A classe "fechando" fica na caixa enquanto ela fecha: o "×" já volta a ser
-// "+" no começo do movimento, e não no fim (css/style.css).
+// "+" no começo do movimento, e não no fim (estilo.css).
 
 export default function duvidas(H) {
   H.acharTodos('.pergunta').forEach((caixa) => {

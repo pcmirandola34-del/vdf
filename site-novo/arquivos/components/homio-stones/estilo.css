@@ -395,7 +395,7 @@
   .homio-stones .passa.arrastando .fichas-janela { cursor: grabbing; }
 }
 
-/* ─── Os desenhos das ferramentas (cores em tema/tema.css, --desenho-*) ─── */
+/* ─── Os desenhos das ferramentas (cores no começo, --desenho-*) ─── */
 .homio-stones .desenho { display: block; width: 100%; height: auto; aspect-ratio: 5 / 3; border-radius: var(--raio-xl); background: linear-gradient(155deg, var(--desenho-fundo-1), var(--desenho-fundo-2)); }
 .homio-stones .d-folha { fill: var(--desenho-folha); }
 .homio-stones .d-fundo2 { opacity: 0.6; }

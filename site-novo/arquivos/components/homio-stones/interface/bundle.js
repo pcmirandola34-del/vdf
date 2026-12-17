@@ -9,7 +9,7 @@
 //
 // O desenho da pilha e o resto do movimento (as chapas assentando, a pilha
 // respirando, a de cima se levantando) são só CSS: ver .bundle em
-// css/style.css. Daqui saem apenas duas variáveis, de -0,5 a 0,5:
+// estilo.css. Daqui saem apenas duas variáveis, de -0,5 a 0,5:
 //   --bx  onde o ponteiro está na largura do topo (gira a pilha)
 //   --by  onde está na altura (deita ou levanta a pilha)
 // Quem pede "reduzir movimento" vê a pilha parada.
@@ -29,7 +29,7 @@ export default function bundle(H) {
   const molaY = mola('--by');
 
   H.escutar(hero, 'pointermove', (e) => {
-    // Em tela estreita o bundle não aparece (css/style.css)
+    // Em tela estreita o bundle não aparece (estilo.css)
     if (e.pointerType !== 'mouse' || H.midia.reduzir.matches || H.midia.estreita.matches) return;
     const r = hero.getBoundingClientRect();
     molaX.ir(H.limitar((e.clientX - r.left) / r.width - 0.5, -0.5, 0.5));

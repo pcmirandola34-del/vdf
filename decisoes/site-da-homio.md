@@ -42,6 +42,28 @@ página e escreve a pasta `site-novo/arquivos/`. O original continua sendo o
 O endereço é `/stones`, o mesmo da outra versão da landing que existe num ramo do
 site. Só uma das duas pode ficar (TAREFAS 1.5).
 
+## O ramo no site (17/12/2026)
+
+O usuário pediu um ramo dele no repositório do site, com a nossa página rodando lá
+dentro. É o `pagina-homio-stones`, no padrão de nome da casa (`pagina-granito`,
+`pagina-construtora`).
+
+- **Entrou a página convertida, e não uma cópia deste repositório.** Dois projetos
+  na mesma pasta não rodariam juntos, e a landing ficaria sem o menu e o rodapé do
+  site.
+- **Ficaram só aqui** os documentos, as ferramentas, a prévia do menu e o marcador
+  de FPS.
+- **Um commit só**, com 26 arquivos. Fora os da página, mudam o `App.tsx` (duas
+  linhas) e o `scripts/rotas.js` (a entrada da página).
+- **Trava de envio.** A pasta do site neste computador só envia esse ramo: uma
+  trava local (`.git/hooks/pre-push`) barra a `main`, que vai ao ar, e os ramos
+  dos colegas.
+- **O original passou a ser o ramo.** O usuário vai trabalhar em cima dele. Esta
+  página e o pacote ficam como estavam em 17/12; instalar de novo por cima
+  apagaria as edições feitas lá.
+- **Só o ramo subiu.** A `main` do site não foi tocada e nenhum pull request foi
+  aberto.
+
 ## Como conferir
 
 `node scripts/site-novo/gerar.cjs --conferir` diz se o pacote está em dia com a

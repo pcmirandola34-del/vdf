@@ -1,9 +1,10 @@
 # Homio Stones: a landing pronta para o site da Homio
 
 Este pacote põe a landing da Homio Stones dentro do site oficial, em `/stones`
-e `/en/stones`, com o menu e o rodapé que o site já tem. Foi feito sobre a
-versão do site de 16/12/2026 e testado numa cópia dela. Nada foi enviado ao
-repositório do site.
+e `/en/stones`, com o menu e o rodapé que o site já tem.
+
+Em 17/12/2026 ele foi instalado num ramo do site, o `pagina-homio-stones`, saído
+da `main` daquele dia. Quem tem esse ramo não precisa instalar nada.
 
 ## Instalar
 
@@ -69,9 +70,10 @@ O instalador:
 
 ## Atualizar
 
-Enquanto a landing não estiver no ar, o original é a página do repositório vdf.
-Mude lá, rode `node scripts/site-novo/gerar.cjs` e instale de novo. Depois que
-entrar no site, edite direto no site: instalar de novo apagaria essas edições.
+Desde 17/12/2026 a landing se edita direto no ramo `pagina-homio-stones` do site.
+**Não instale este pacote de novo por cima dele**: isso apagaria as edições. O
+pacote guarda a página como estava naquele dia e serve para pôr a landing em
+outra cópia do site.
 
 ## Tirar
 

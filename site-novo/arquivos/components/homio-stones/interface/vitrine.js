@@ -23,7 +23,7 @@
 //   - Quando a fileira para, a posição é arredondada para um pixel inteiro: o
 //     texto parado fica nítido.
 //   - Sem JavaScript ou com "reduzir movimento", nada disto liga: a fileira
-//     fica parada e rola de lado com a barra do navegador (css/style.css).
+//     fica parada e rola de lado com a barra do navegador (estilo.css).
 //   - Os desenhos se montam, um depois do outro, quando a ficha entra na
 //     janela: os que ninguém vê ainda não gastam nada.
 //
