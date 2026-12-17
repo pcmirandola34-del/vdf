@@ -1,5 +1,12 @@
 # O cabeçalho embaça e some, sem linha (09/12/2026)
 
+**Ajustada em 16/12/2026.** A barra de que este texto fala não existe mais: o
+cabeçalho da página é o do site da Homio (aqui, uma réplica), e o nosso menu virou
+um índice, logo abaixo dele ([a landing dentro do site da Homio](site-da-homio.md)).
+**A regra continua valendo** para barra de ponta a ponta que a gente venha a fazer:
+nada de linha no pé. O índice é outra coisa, uma pílula solta com contorno próprio.
+Do que foi feito aqui, ficou o anel de leitura no botão de voltar ao topo.
+
 **Decidido em 09/12/2026**, corrigindo o que foi feito em 08/12. O pedido
 original tinha sido entendido errado: não é vidro fosco, é o aspecto de
 embaçado sem delimitar uma linha.

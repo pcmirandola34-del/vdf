@@ -448,6 +448,12 @@ p  { margin: 0 0 16px; color: var(--texto-suave); }
 }
 /* A coluna do texto é a medida do título (unidade cqw, logo abaixo) */
 .hero__texto { container-type: inline-size; }
+/* Janela apertada, ainda com duas colunas: a pilha cede lugar ao título, que
+   chegava pequeno demais na virada para uma coluna (960 px). Em 1200 px a pilha
+   tem a mesma largura da regra de cima */
+@media (min-width: 961px) and (max-width: 1200px) {
+  .hero__inner { grid-template-columns: minmax(0, 1fr) calc(290px + (100vw - 961px) * 0.665); }
+}
 
 .titulo {
   margin: 0;
@@ -463,6 +469,11 @@ p  { margin: 0 0 16px; color: var(--texto-suave); }
    caber numa linha só. No celular vale o mínimo e a frase quebra em duas. */
 @supports (width: 1cqw) {
   .titulo { font-size: clamp(2.25rem, 7.35cqw, 3.4rem); }
+  /* Chegando à virada para duas colunas, ele encolhe aos poucos, de 54 para 46 px:
+     do outro lado são 43. Sem isto, ele pulava de 54 para 38 de uma vez */
+  @media (min-width: 861px) and (max-width: 960px) {
+    .titulo { font-size: calc(3.4rem - (100vw - 860px) * 0.08); }
+  }
 }
 .titulo__linha { display: block; }
 
@@ -1971,6 +1982,13 @@ html:not(.js) .fichas-janela { padding-bottom: 20px; }
   .agende__nota { margin-bottom: 10px; }
 }
 
+/* Índice em tela estreita: o nome e as quatro abas só cabem juntos de 606 px para
+   cima. Sai o nome, que já está logo acima, no topo */
+@media (max-width: 640px) {
+  .indice { padding-left: 8px; }
+  .indice__nome { display: none; }
+}
+
 /* Telas muito estreitas: o que ficaria apertado vai para uma coluna ou sai */
 @media (max-width: 380px) {
   .fusos { grid-template-columns: minmax(0, 1fr); }
@@ -1983,9 +2001,8 @@ html:not(.js) .fichas-janela { padding-bottom: 20px; }
 
 /* Celular */
 @media (max-width: 520px) {
-  /* Índice: só as quatro abas, de ponta a ponta. O nome já está logo acima, no topo */
+  /* Índice: as quatro abas, de ponta a ponta */
   .indice { width: calc(100% - 2 * var(--margem)); padding: 3px 4px; }
-  .indice__nome { display: none; }
   .nav { flex: 1; gap: 0; font-size: clamp(0.75rem, 3.5vw, 0.875rem); }
   .nav a { flex: 1 1 auto; padding: 12px 4px; }
   /* Os botões ocupam a largura toda e o texto fica no meio: o respiro dos lados
@@ -2023,6 +2040,12 @@ html:not(.js) .fichas-janela { padding-bottom: 20px; }
   .s-filtros { gap: 6px; }
   .s-filtros i { padding-inline: 11px; }
   .pergunta summary { gap: 16px; }
+}
+
+/* Celular dobrável fechado (280 px): as quatro abas cabem com a letra 1 px menor */
+@media (max-width: 300px) {
+  .nav { font-size: 0.6875rem; }
+  .nav a { padding-inline: 2px; }
 }
 
 /* ═══ MENOS MOVIMENTO ═══

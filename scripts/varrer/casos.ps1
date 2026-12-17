@@ -26,6 +26,9 @@
 # as fotos das folhas dele e a foto sem JavaScript, em .tmp/varrer/. Sai com código 1 se houver defeito.
 # O que roda dentro da página está em casos.js, nesta pasta: são os casos da
 # landing de 16/12/2026 (topo, plataforma, resultados, case, dúvidas e agendar).
+#
+# Sem PowerShell 7: o casos.cjs, nesta pasta, roda os mesmos casos em Node.
+# Mudou um caso aqui, mude lá também.
 
 param(
   [string]$So,
@@ -369,14 +372,15 @@ Caso 'imprimir' 'Imprimir ou salvar em PDF, no meio da leitura' {
   }
   # Quem manda imprimir bem na hora em que os números do case estão contando
   Novo 1440 900 $false 'claro'
-  $a.Js('scrollTo(0, 1500); true') | Out-Null
+  $a.Js('__casos.pronto()') | Out-Null
+  $a.Js('__casos.irAosNumeros()') | Out-Null
   if ($a.Esperar('document.querySelector(''[data-contar] [aria-hidden="true"]'')')) {
     $a.Midia('print', @{})
     Start-Sleep -Milliseconds 150
     Resultado 'claro, contando' ($a.Js('__casos.numerosNoPapel()'))
     $a.Midia('', @{})
   } else {
-    Resultado 'claro, contando' @{ nota = $true; detalhe = 'a contagem dos números não começou a tempo de medir' }
+    Resultado 'claro, contando' @{ defeito = $true; detalhe = 'a contagem dos números não começou a tempo de medir' }
   }
 }
 

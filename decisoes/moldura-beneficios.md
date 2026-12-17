@@ -1,5 +1,10 @@
 # Moldura dos Benefícios e interface sem estragar a estrutura (10/12/2026)
 
+**Superada em parte em 14/12/2026** pela [landing nova](landing-homio-stones.md).
+**A regra geral, logo abaixo, continua valendo**, com um ajuste: desde 15/12 a
+página tem um tema só, o claro. A seção Benefícios e a moldura dela saíram; o
+resto do texto é registro.
+
 **Pedido do usuário em 10/12/2026, por volta das 18h**, com dois desenhos
 feitos em cima de fotos da página: um contorno em volta dos seis benefícios
 e, no segundo, um benefício aberto, grande, dentro do mesmo contorno.

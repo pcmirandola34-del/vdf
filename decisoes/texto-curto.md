@@ -1,5 +1,14 @@
 # Texto curto: título de até 6 palavras (09/12/2026)
 
+**Ajustada em 14 e 15/12/2026** pela [landing nova](landing-homio-stones.md).
+
+- Continuam valendo: título curto, nada de travessão, desenho no lugar de frase e
+  só promessa que o produto cumpre.
+- Texto que o usuário manda pronto (os roteiros) entra inteiro, mesmo passando de
+  9 palavras. O comprido vira blocos: um parágrafo, uma ideia.
+- A tabela do fim é da página antiga. Para contar a de hoje:
+  `node scripts/texto/texto-da-pagina.cjs`.
+
 **Decidido em 09/12/2026.** O time já tinha apontado em 08/12 que ninguém vai
 ler tudo. Em 09/12 o usuário achou o site com texto demais e pediu tópicos
 resumidos e focados no tema, sem perder o sentido. Saiu um projeto de arte,

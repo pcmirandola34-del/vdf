@@ -32,7 +32,7 @@ que essa chamada prometeu.
 | Plataforma | `#plataforma` | (15/12) O roteiro da subpágina: abertura, o fio "Prospecção → Pós-venda", quatro frentes com desenho e o fecho em pílulas |
 | Resultados | `#resultados` | (15/12) "O que sua empresa pode alcançar com a Homio Stones": quinze ferramentas num carrossel que passa de lado sozinho, em laço. Substituiu os quatro cartões com número |
 | Case | `#case` | (15/12) Três atos: Desafio, Solução implementada (com quatro recursos desenhados) e Resultados (cinco números em blocos). Sem o nome do cliente |
-| Principais dúvidas | `#duvidas` | (15/12) Sete perguntas com o texto mandado pelo usuário, que abrem e fecham. (16/12) O cabeçalho é só o texto "Principais Dúvidas" e um desenho abstrato, sem rótulo |
+| Principais dúvidas | `#duvidas` | (15/12) Sete perguntas com o texto mandado pelo usuário, que abrem e fecham. (16/12) O cabeçalho é só o texto "Principais Dúvidas", sem rótulo e sem desenho |
 | Agende | `#agendar` | (16/12) Cartão no modelo do fim da home da Homio: a frase da folha, o botão para a agenda oficial e o link de dúvida para o WhatsApp. Sem o nome da seção |
 
 **Atualização de 15/12/2026:** o usuário pediu para testar outro texto no topo
@@ -94,17 +94,21 @@ Segue o da página do produto no site da Homio.
   devia sair.
 - **Cenas escuras.** O topo, a faixa do case e o cartão de
   agendar são escuros também no tema claro, como no site da Homio. No HTML
-  levam `class="cena-escura"`, que dá a eles as cores do tema escuro
-  (`tema/tema.css`). As seções entre eles (resultados e dúvidas) seguem o tema.
-- **Cabeçalho.** Fica por cima do topo escuro, com letra clara. Ao descer, o
-  `interface/cena.js` troca a classe conforme o que está atrás dele: escuro
-  sobre uma cena escura, do tema sobre uma seção clara. A troca de cor é
-  suave. Continua valendo a [regra do embaçado](cabecalho-embacado.md).
-- **Topo.** A foto de pedra do site da Homio (`assets/pedra/`), escurecida por
-  véus da cor da cena. Ao lado, no computador, um bundle de sete chapas em 3D,
-  feito só com CSS: as chapas levam a mesma foto na face e nas bordas, assentam
-  uma a uma, a de cima se levanta de tempos em tempos e o mouse inclina a
-  pilha, com mola (`interface/bundle.js`).
+  levam `class="cena-escura"`, que dá a eles as cores escuras
+  (`tema/tema.css`). As seções entre eles (Plataforma, Resultados e Dúvidas) são
+  claras.
+- **Cabeçalho e índice.** Em cima fica o menu do site da Homio; o nosso menu é um
+  índice, logo abaixo dele ([a landing dentro do site da Homio](site-da-homio.md)).
+  O `interface/cena.js` olha o que está atrás da linha do meio do índice: sobre uma
+  cena escura ele fica escuro, sobre uma seção clara fica claro, e a troca de cor é
+  suave. **Sobre o cartão de agendar não há índice:** quando o cartão chega perto
+  dele, ele se recolhe, e nada fica por cima da chamada final. Subindo a página, ele
+  volta.
+- **Topo.** Fundo escuro com um brilho roxo (a foto de pedra do fundo saiu em
+  15/12). Ao lado, no computador, um bundle de sete chapas em 3D, feito só com CSS:
+  as chapas levam a foto de pedra do site da Homio (`assets/pedra/`) na face e nas
+  bordas, assentam uma a uma, a de cima se levanta de tempos em tempos e o mouse
+  inclina a pilha, com mola (`interface/bundle.js`).
 - **Case.** Desde 15/12, desenhos neutros, nas cores da página (ver "O case em
   três atos"). Antes era a tela do catálogo da Stonera, nas cores do site dela.
 
@@ -292,11 +296,11 @@ Tudo isso continua no branch `site-antes-da-limpa` e no histórico do git.
 | Decisão | Como fica |
 |---|---|
 | [Página única e tema](pagina-e-tema.md) | Vale a página única. O seletor e o tema escuro saíram em 15/12: um tema só, o claro. Mudaram as âncoras, e a página ganhou uma linha de rodapé com o caminho de volta para a Homio |
-| [Texto curto](texto-curto.md) | Vale para títulos e linhas de apoio. O subtítulo do topo e as respostas das dúvidas são frases inteiras, por pedido |
+| [Texto curto](texto-curto.md) | Vale para títulos e linhas de apoio. O subtítulo do topo, os roteiros e as respostas das dúvidas são frases inteiras, por pedido |
 | [Marca Homio e Stonera](marca-homio-stonera.md) | Substituída. A marca da página é a da Homio; a Stonera é citada só na linha de prova do topo |
 | [Moldura dos Benefícios](moldura-beneficios.md) | A moldura saiu. A regra de cuidar da interface sem estragar a estrutura continua; esta limpa mudou a estrutura porque o pedido foi esse |
-| [Movimento](movimento.md) | Vale. As peças e o trilho saíram; a mola agora move a pilha de chapas |
-| [Cabeçalho embaçado](cabecalho-embacado.md) | Vale, com a troca de cor sobre as cenas escuras |
+| [Movimento](movimento.md) | Vale. As peças e o trilho saíram; a mola agora move a pilha de chapas, as dúvidas e as setas do carrossel |
+| [Cabeçalho embaçado](cabecalho-embacado.md) | Desde 16/12 o cabeçalho é o do site da Homio e o nosso menu é um índice. A regra fica para barra de ponta a ponta |
 
 ## Ainda aberto
 
@@ -309,7 +313,9 @@ Estão no [TAREFAS.md](../TAREFAS.md), fases 1 e 2. Os que travam a publicação
 - **Resultado de venda.** Os números do case medem o catálogo e a operação, não
   o que se vendeu a mais. Quando houver resultado de venda aprovado,
   ele entra no lugar ou junto.
-- **Stone Profits.** O briefing pede para confirmar como citar o sistema.
+- **Stone Profits.** Resolvido: a página não cita esse sistema (conferido em 17/12).
+  Os que ela cita são o RedSIS e o Mobgran, na primeira dúvida, no texto que o
+  usuário mandou.
 
 ## Como voltar
 

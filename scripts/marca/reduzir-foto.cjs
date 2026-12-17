@@ -7,7 +7,7 @@
 //
 // Uso (precisa do Chrome e de `npm install` em scripts/sonda/, que tem o puppeteer-core):
 //   node scripts/marca/reduzir-foto.cjs <entrada.jpg|png> <saida.webp|jpg> <largura em px> [qualidade de 0 a 1]
-//   node scripts/marca/reduzir-foto.cjs "../public/granito/pedra.jpg" assets/pedra/pedra-1600.webp 1600 0.72
+//   node scripts/marca/reduzir-foto.cjs "../sitenovo-oficial/public/granito/pedra.jpg" assets/pedra/pedra-900.webp 900 0.72
 //
 // A qualidade padrão é 0.72. Mostra o tamanho final e quantos KB tem o arquivo.
 

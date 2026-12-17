@@ -1,5 +1,10 @@
 # Movimento: muito, sempre suave, com mola no que imita objeto (08 e 09/12/2026)
 
+**Ajustada em 14, 15 e 16/12/2026** pela [landing nova](landing-homio-stones.md) e
+pela [página leve](pagina-leve.md). A regra vale inteira, menos o que fala de
+troca de tema e de partículas, que saíram. Animação sem fim só mexe em
+`transform` e `opacity`, e para quando sai da tela.
+
 **Decidido em 08/12/2026**, a partir de dois vídeos gravados no OBS, e
 **ampliado em 09/12/2026** no projeto de arte. O vídeo do segundo pedido está
 em `referencias/videos/`.
@@ -20,6 +25,16 @@ em `referencias/videos/`.
 - "Reduzir movimento" do sistema é respeitado: tudo aparece parado e visível.
 
 ## As molas de hoje
+
+| Onde | O que a mola move |
+|---|---|
+| Pilha de chapas do topo (`interface/bundle.js`) | inclina a pilha atrás do mouse |
+| Dúvidas (`interface/duvidas.js`) | abre e fecha a resposta; outro clique no meio do caminho inverte sem salto |
+| Carrossel de Resultados (`interface/vitrine.js`) | as setas do teclado passam uma ficha |
+
+## As molas da página antiga
+
+As peças e o trilho saíram em 14/12; os números ficam como referência.
 
 | Onde | Rigidez | Atrito | Como fica |
 |---|---|---|---|

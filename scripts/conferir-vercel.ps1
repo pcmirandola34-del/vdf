@@ -68,6 +68,10 @@ try {
     if ($c -notmatch $deFora) { Add-Pedido (Join-Caminho '' $c) 'index.html' }
   }
   Add-DoScript $html 'index.html'
+  # A imagem da prévia do link vem com o endereço inteiro, que é como as redes pedem
+  foreach ($m in [regex]::Matches($html, '(?i)\bcontent\s*=\s*["'']https://homiostones\.vercel\.app/([^"'']+\.(?:jpe?g|png|webp))["'']')) {
+    Add-Pedido (Join-Caminho '' $m.Groups[1].Value) 'index.html'
+  }
 
   # 2. O que os CSS e os scripts pedidos pedem por sua vez (a lista cresce enquanto anda)
   for ($i = 0; $i -lt $pedidos.Count; $i++) {

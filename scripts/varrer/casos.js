@@ -1,11 +1,12 @@
-// Homio Stones — casos da varredura (scripts/varrer/casos.ps1)
+// Homio Stones — casos da varredura (scripts/varrer/casos.cjs e casos.ps1)
 //
 // Injetado em cada página antes de qualquer script dela. Guarda os erros de
 // JavaScript e expõe window.__casos: cada função é uma situação de uso que a
 // conferência e a varredura por largura não cobrem, e devolve
-// { defeito, detalhe }, com o que mediu. O casos.ps1 chama uma por uma e faz o
-// que só o navegador de fora consegue: apertar tecla de verdade, deitar a
-// tela, imitar a impressão, voltar pelo histórico, frear o processador.
+// { defeito, detalhe }, com o que mediu. O casos.cjs (Node) e o casos.ps1
+// (PowerShell 7) chamam uma por uma e fazem o que só o navegador de fora
+// consegue: apertar tecla de verdade, deitar a tela, imitar a impressão, voltar
+// pelo histórico, frear o processador.
 //
 // São os casos da landing de 16/12/2026 (topo, plataforma, resultados, case,
 // dúvidas e agendar), com a prévia do cabeçalho da Homio e o índice da página.
@@ -93,12 +94,14 @@
 
   // Os números do case, como estão à vista e como ficam no fim da contagem
   // (enquanto conta, o interface/revelar.js põe o número que anda num <span
-  // aria-hidden> e o valor final num <span> só para leitor de tela)
+  // aria-hidden> e o valor final num <span> só para leitor de tela; no papel,
+  // é este que aparece)
   function numerosDoCase() {
     return $$('[data-contar]').map((n) => {
       const andando = n.querySelector('[aria-hidden="true"]');
       const final = n.querySelector('.visualmente-oculto');
-      return { visivel: (andando || n).textContent.trim(), final: (final || n).textContent.trim() };
+      const aVista = [andando, final].filter((s) => s && exibido(s) && s.offsetWidth > 1).map((s) => s.textContent.trim()).join(' ');
+      return { visivel: andando ? aVista : n.textContent.trim(), final: (final || n).textContent.trim() };
     });
   }
 
@@ -127,6 +130,12 @@
       await rolarAte(y === 'fim' ? maxRolagem() : y);
       await esperar(700);
       return Math.round(scrollY);
+    },
+
+    // Direto aos números do case, sem rolar: eles começam a contar na hora
+    irAosNumeros() {
+      $('[data-contar]').scrollIntoView({ block: 'center', behavior: 'instant' });
+      return true;
     },
 
     // Onde fica o meio de um elemento na tela (para o mouse de verdade)

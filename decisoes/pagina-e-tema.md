@@ -29,7 +29,8 @@ agendar seguem escuros. As
 A Homio Stones é uma extensão do homio.com.br, não um site separado. E o modo
 escuro fixo foi rejeitado: não combina com marmorarias.
 
-## Ainda aberto
+## Como terminou
 
-Como a barra de abas convive com o cabeçalho fixo do site da Homio, e como a
-página entra no site, que é React ([TAREFAS.md](../TAREFAS.md), 1.4 e 1.5).
+As duas perguntas que ficaram abertas aqui se resolveram em 16 e 17/12: a barra de
+abas virou um índice, abaixo do menu da Homio, e a página entrou no site, que é
+React, num ramo só dela ([a landing dentro do site da Homio](site-da-homio.md)).

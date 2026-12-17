@@ -1,5 +1,12 @@
 # Marca conjunta Homio e Stonera (11/12/2026)
 
+**Substituída em 14/12/2026** pela [landing nova](landing-homio-stones.md). A
+marca da página é só a da Homio: a letra é a Montserrat, e saíram o selo das duas
+marcas, o "STONES" dourado, a Playfair Display e o cartão marinho do case. A
+Stonera é citada só na linha de prova do topo ([TAREFAS.md](../TAREFAS.md), 2.1).
+O que está abaixo é registro; a página de que fala está no branch local
+`site-antes-da-limpa`.
+
 **Decidido em 11/12/2026**, a pedido do usuário: "um ajuste muito forte na
 página, a gente precisa que o site apresente uma landing page baseada na Homio
 e na Stonera, faça o branding parecer o mais conectado possível". Ele liberou

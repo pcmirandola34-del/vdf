@@ -12,6 +12,22 @@
   <!-- Ícone da aba: o símbolo da Homio colorido na aba clara, o branco na escura -->
   <link rel="icon" type="image/png" href="assets/marca/favicon.png" media="(prefers-color-scheme: light)" />
   <link rel="icon" type="image/png" href="assets/marca/favicon-escuro.png" media="(prefers-color-scheme: dark)" />
+  <link rel="apple-touch-icon" href="assets/marca/icone-celular.png" />
+  <!-- O que aparece ao compartilhar o link. A imagem é uma foto do topo, feita por
+       scripts/marca/previa-do-link.cjs. Só vale para esta página avulsa: no site da
+       Homio, quem escreve estas etiquetas é ele -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Homio" />
+  <meta property="og:locale" content="pt_BR" />
+  <meta property="og:url" content="https://homiostones.vercel.app/" />
+  <meta property="og:title" content="Homio Stones | Catálogo online do seu estoque de pedra" />
+  <meta property="og:description" content="O Homio Stones lê o estoque do seu ERP e monta um catálogo online com a foto real de cada bundle, preço por cliente e reserva." />
+  <meta property="og:image" content="https://homiostones.vercel.app/assets/marca/previa-do-link.jpg" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Homio Stones: Esteja à frente das próximas decisões de compra dos seus clientes." />
+  <meta name="twitter:card" content="summary_large_image" />
 
   <!--
     Roda antes de a página aparecer:
@@ -820,9 +836,5 @@
   <script src="interface/chegada.js"></script>
   <!-- Prévia do cabeçalho do site da Homio -->
   <script src="cabecalho-homio/cabecalho.js"></script>
-
-  <!-- TEMPORÁRIO: marcador de quadros por segundo (Ctrl+A mostra e esconde).
-       Para tirar: apagar esta linha e a pasta temporario/ (TAREFAS.md, 0.51). -->
-  <script src="temporario/fps.js"></script>
 </body>
 </html>

@@ -42,6 +42,9 @@ mudou: `node scripts/sonda/comparar-arte.cjs`.
 
 ## O marcador de FPS
 
-`temporario/fps.js`, pedido para acompanhar isso: **Ctrl+A** mostra e esconde. Mora
-numa pasta só dele para não ser esquecido na página; como tirar está no começo do
-arquivo e no TAREFAS 0.51.
+Houve um marcador de quadros por segundo na página, ligado pelo Ctrl+A, para
+acompanhar isso. Era temporário e saiu em 17/12/2026: enquanto estava lá, o Ctrl+A não
+selecionava a página, e qualquer visitante podia abri-lo. Para ver os quadros, o
+Chrome tem um pronto: F12, Ctrl+Shift+P, "Show frames per second (FPS) meter". Para
+medir por seção, `node scripts/sonda/peso.cjs`. O arquivo está no commit `3d89b11`
+(`temporario/fps.js`).

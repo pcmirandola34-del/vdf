@@ -5,11 +5,13 @@
 // máximo metade, para o traço não serrilhar. Sai sempre PNG.
 //
 // Uso (precisa do Chrome e de `npm install` em scripts/sonda/, que tem o puppeteer-core):
-//   node scripts/marca/reduzir-imagem.cjs <entrada.png> <saida.png> <altura em px> [margem em px] [--quadrado] [--sem-corte]
+//   node scripts/marca/reduzir-imagem.cjs <entrada.png> <saida.png> <altura em px> [margem em px] [--quadrado] [--sem-corte] [--fundo=#ffffff]
 //   --quadrado: a saída fica quadrada (largura = altura), com o desenho centrado. Para o ícone da aba.
 //   --sem-corte: deixa a margem transparente como está (os logos da prévia do cabeçalho da Homio
 //     têm de ocupar o mesmo lugar que no site dela: assets/marca/homio-logo*.png, 84 px de altura).
-//   node scripts/marca/reduzir-imagem.cjs "assets/Homio - Nova Id Visual/PNG/Símbolo-png/símbolo-principal.png" assets/marca/homio-simbolo.png 96
+//   --fundo=<cor>: pinta atrás do desenho. O iPhone põe preto no que é transparente no
+//     ícone da tela de início (assets/marca/icone-celular.png).
+//   node scripts/marca/reduzir-imagem.cjs "assets/Homio - Nova Id Visual/PNG/Símbolo-png/símbolo-principal.png" assets/marca/icone-celular.png 180 34 --quadrado --fundo=#ffffff
 //
 // Mostra o tamanho final e quantos KB tem o arquivo.
 
@@ -22,7 +24,8 @@ const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 (async () => {
   const quadrado = process.argv.includes('--quadrado');
   const semCorte = process.argv.includes('--sem-corte');
-  const [entrada, saida, alturaTexto, margemTexto] = process.argv.slice(2).filter((a) => a !== '--quadrado' && a !== '--sem-corte');
+  const fundo = (process.argv.find((a) => a.startsWith('--fundo=')) || '').slice('--fundo='.length);
+  const [entrada, saida, alturaTexto, margemTexto] = process.argv.slice(2).filter((a) => !a.startsWith('--'));
   const altura = parseInt(alturaTexto, 10);
   const margem = parseInt(margemTexto || '0', 10);
   if (!entrada || !saida || !altura) {
@@ -34,7 +37,7 @@ const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 
   const browser = await puppeteer.launch({ executablePath: CHROME, headless: true });
   const page = await browser.newPage();
-  const resultado = await page.evaluate(async (dados, altura, margem, quadrado, semCorte) => {
+  const resultado = await page.evaluate(async (dados, altura, margem, quadrado, semCorte, fundo) => {
     const img = new Image();
     img.src = dados;
     await img.decode();
@@ -86,9 +89,10 @@ const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
     fim.height = altura;
     const fg = fim.getContext('2d');
     fg.imageSmoothingQuality = 'high';
+    if (fundo) { fg.fillStyle = fundo; fg.fillRect(0, 0, largura, altura); }
     fg.drawImage(atual, (largura - dw) / 2, (altura - dh) / 2, dw, dh);
     return { url: fim.toDataURL('image/png'), largura, altura, corte: [x0, y0, cw, ch] };
-  }, dados, altura, margem, quadrado, semCorte);
+  }, dados, altura, margem, quadrado, semCorte, fundo);
   await browser.close();
 
   fs.mkdirSync(path.dirname(saida), { recursive: true });

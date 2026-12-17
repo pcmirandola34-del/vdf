@@ -48,4 +48,15 @@
 /* ═══ IMPRESSÃO ═══ */
 @media print {
   .js [data-revelar] { opacity: 1 !important; translate: none !important; scale: none !important; filter: none !important; }
+  /* O papel não espera o número terminar de contar: sai o valor final, que o
+     revelar.js já deixa escrito ao lado, para o leitor de tela */
+  [data-contar] > [aria-hidden="true"] { display: none; }
+  [data-contar] > .visualmente-oculto {
+    position: static !important;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip: auto;
+    white-space: inherit;
+  }
 }

@@ -1,0 +1,9 @@
+{
+  "name": "homio-stones-navegadores",
+  "private": true,
+  "description": "A página no Firefox e no motor do Safari (WebKit). Como preparar e usar: começo do navegadores.cjs.",
+  "type": "commonjs",
+  "dependencies": {
+    "playwright-core": "^1.66.0"
+  }
+}

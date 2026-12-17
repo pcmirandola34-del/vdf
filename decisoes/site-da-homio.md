@@ -37,7 +37,6 @@ página e escreve a pasta `site-novo/arquivos/`. O original continua sendo o
 | Medidas em px, e não em rem | O site usa letra base de 14 px; em rem, tudo encolheria |
 | O movimento liga ao entrar e desliga ao sair | No site se troca de página sem recarregar |
 | O brilho do fundo corre num trilho da altura da landing | Solto, ele passava por cima do rodapé |
-| O marcador de FPS não vai no pacote | É ferramenta nossa, temporária |
 
 O endereço é `/stones`, o mesmo da outra versão da landing que existe num ramo do
 site. Só uma das duas pode ficar (TAREFAS 1.5).
@@ -51,8 +50,7 @@ dentro. É o `pagina-homio-stones`, no padrão de nome da casa (`pagina-granito`
 - **Entrou a página convertida, e não uma cópia deste repositório.** Dois projetos
   na mesma pasta não rodariam juntos, e a landing ficaria sem o menu e o rodapé do
   site.
-- **Ficaram só aqui** os documentos, as ferramentas, a prévia do menu e o marcador
-  de FPS.
+- **Ficaram só aqui** os documentos, as ferramentas e a prévia do menu.
 - **Um commit só**, com 26 arquivos. Fora os da página, mudam o `App.tsx` (duas
   linhas) e o `scripts/rotas.js` (a entrada da página).
 - **Trava de envio.** A pasta do site neste computador só envia esse ramo: uma

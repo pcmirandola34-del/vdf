@@ -23,10 +23,16 @@ contexto estão em `decisoes/`.
   página fica e se mexe, sem quebrar o que existe: mesmo HTML, âncoras e pontos
   de quebra, um tema só (o claro), cores por variável, discreto antes de chamativo
   ([decisoes/moldura-beneficios.md](decisoes/moldura-beneficios.md)).
-- **Conferir antes de entregar.** Mudou a página: rodar
-  `pwsh scripts/conferir/conferir.ps1` (ajustado em 15/12, falta rodar) e, se mexeu no layout,
-  `pwsh scripts/varrer/varrer.ps1` (procura transbordo, contraste, toque e
-  foco em nove larguras). Mexeu em teclado, menu ou impressão:
-  `pwsh scripts/varrer/casos.ps1` (situações de uso; os defeitos que ele
-  já acusa estão no TAREFAS.md). Rodada longa vai em segundo plano pelo Bash,
-  porque a janela de PowerShell do Claude corta no meio.
+- **Conferir antes de entregar.** As ferramentas rodam em Node, com o Chrome:
+  - mudou a página: `node scripts/conferir/conferir.cjs`, e depois
+    `node scripts/site-novo/gerar.cjs`, que refaz o pacote do site da Homio;
+  - mexeu no layout: `node scripts/varrer/varrer.cjs` (transbordo, contraste,
+    toque e foco em nove larguras) e `node scripts/sonda/sonda3.cjs larguras`
+    (83 larguras: acha o que cai entre uma e outra);
+  - mexeu em teclado, menu ou impressão: `node scripts/varrer/casos.cjs`;
+  - mexeu em estilo ou movimento: `node scripts/navegadores/navegadores.cjs`
+    (Firefox e o motor do Safari).
+
+  As de `conferir/` e `varrer/` têm uma gêmea em `.ps1`, para computador com
+  PowerShell 7: mudou um teste numa, mude na outra. Rodada longa vai em segundo
+  plano pelo Bash, porque a janela de PowerShell do Claude corta no meio.

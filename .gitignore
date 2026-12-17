@@ -10,3 +10,6 @@ scripts/sonda/node_modules/
 
 # Dependências do gerador do pacote para o site da Homio: npm install --prefix scripts/site-novo
 scripts/site-novo/node_modules/
+
+# Firefox e WebKit de scripts/navegadores/: npm install --prefix scripts/navegadores e depois --baixar
+scripts/navegadores/node_modules/
