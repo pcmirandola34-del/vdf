@@ -169,15 +169,20 @@ const COLHER = (animado) => {
   // Nomes lógicos repetem os físicos; o resto não aparece ou vem do <html>
   const FORA = /^(inline-size|block-size|(min|max)-(inline|block)-size|(border|margin|padding|inset|scroll-margin|scroll-padding|overflow|overscroll-behavior|contain-intrinsic)-(inline|block|start|end)|border-(start|end)-|tab-size|-webkit-tap-highlight-color|text-size-adjust|-webkit-locale|-webkit-text-size-adjust)/;
   const ANDANDO = /^(transform|translate|scale|rotate|opacity|filter|clip-path|stroke-dashoffset|visibility|perspective-origin)$|^(animation|transition)/;
+  const POSE = /^(transform|opacity)$/;
   const ler = (el, pseudo) => {
     const c = getComputedStyle(el, pseudo);
     const o = {};
     // Um <svg> dentro de outro não tem display que valha; e o botão de voltar ao
-    // topo não tem texto, então a letra dele não aparece
+    // topo e as setas do carrossel não têm texto, então a letra deles não aparece
     const noDesenho = !!el.ownerSVGElement;
-    const semTexto = !!el.closest('button.topo');
+    const semTexto = !!el.closest('button.topo, button.seta');
+    // Com "reduzir movimento", a animação acaba assim que começa. Fora da tela ela
+    // fica em pausa (interface/descanso.js), no primeiro quadro ou já terminada,
+    // conforme a hora em que a pausa chegou. Na tela, as duas páginas ficam iguais
+    const emPausa = c.animationName !== 'none' && c.animationPlayState.includes('paused');
     for (const p of c) {
-      if (FORA.test(p) || (animado && ANDANDO.test(p))) continue;
+      if (FORA.test(p) || (animado && ANDANDO.test(p)) || (emPausa && POSE.test(p))) continue;
       if (noDesenho && /^(display|vertical-align)$/.test(p)) continue;
       if (semTexto && /^(font-|line-height$|appearance$|top$|right$|bottom$|left$)/.test(p)) continue;
       o[p] = c.getPropertyValue(p).replace(/url\((["'])[^"']*\/([^"'/]+)\1\)/g, 'url($2)').replace(/\bhs-/g, '');

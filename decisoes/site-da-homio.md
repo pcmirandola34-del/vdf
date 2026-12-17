@@ -69,8 +69,8 @@ dentro. É o `pagina-homio-stones`, no padrão de nome da casa (`pagina-granito`
   instalador para e diz qual, e aí a mudança entra à mão. Ele sabe disso pelo
   `site-novo/instalados.json`, que guarda a marca de cada versão que saiu daqui.
 - **Na tarde do mesmo dia** a página mudou aqui: saíram o índice e o case, e entraram
-  seções novas ([decisão](pagina-sem-case.md)). O ramo no GitHub ainda tem a versão da
-  manhã. A nova está no pacote: falta instalar, provar e enviar, com o ok do usuário.
+  seções novas ([decisão](pagina-sem-case.md)). Com o ok do usuário, a versão nova foi
+  instalada, provada e enviada ao ramo, que ainda não tinha edição própria.
 - **Só o ramo subiu.** A `main` do site não foi tocada e nenhum pull request foi
   aberto.
 

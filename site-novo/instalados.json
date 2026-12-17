@@ -14,10 +14,12 @@
     "f8cb2727d5f47030"
   ],
   "components/homio-stones/Plataforma.tsx": [
-    "b5e36beea18457f6"
+    "b5e36beea18457f6",
+    "6c247ec4d9cc7da3"
   ],
   "components/homio-stones/Resultados.tsx": [
-    "3d7c182fc9f43fab"
+    "3d7c182fc9f43fab",
+    "7a6baac6e0e321dd"
   ],
   "components/homio-stones/Topo.tsx": [
     "ac2efeb757232897"
@@ -32,11 +34,13 @@
     "7c0b1e1c51e997d7",
     "62411c1ad532aff6",
     "6a3f3940e4e549eb",
-    "29465764193b22e0"
+    "29465764193b22e0",
+    "bf0e1f236bfbf5f7"
   ],
   "components/homio-stones/interface/adaptacao.js": [
     "6a55c15e08669dd9",
-    "e4e4ea8728d980b4"
+    "e4e4ea8728d980b4",
+    "a6139cacb07e03e2"
   ],
   "components/homio-stones/interface/bundle.js": [
     "384eb6ed31a57024",
@@ -50,7 +54,8 @@
   "components/homio-stones/interface/descanso.js": [
     "e2a3a8bdc4473030",
     "ba11741b779ada34",
-    "5820c91bc18e5e73"
+    "5820c91bc18e5e73",
+    "cab460de22a40b68"
   ],
   "components/homio-stones/interface/duvidas.js": [
     "9d949b44c1473b8f",
@@ -83,20 +88,32 @@
   ],
   "components/homio-stones/interface/vitrine.js": [
     "74df33181377eda9",
-    "382206a9edd0dd0f"
+    "382206a9edd0dd0f",
+    "7d5142760f09b77e"
   ],
   "i18n/homioStones.ts": [
     "11a2a220e45ebf58",
     "0eb2e3dcba355e2b",
-    "49806843072cd3fd"
+    "49806843072cd3fd",
+    "9f5d970ba9978848"
   ],
   "pages/HomioStonesPage.tsx": [
     "8965ac18ec18857e",
     "dcf074ceca268120",
     "4262cc2592e924a9",
-    "3dd3d87f3a6ecedb"
+    "3dd3d87f3a6ecedb",
+    "6bcc4e1720885e99"
   ],
   "public/homio-stones/pedra-900.webp": [
     "ecc89424cd08a6af"
+  ],
+  "components/homio-stones/Depoimento.tsx": [
+    "d8aed5be1c16de45"
+  ],
+  "components/homio-stones/Diferenciais.tsx": [
+    "5610aa9386870b3b"
+  ],
+  "components/homio-stones/Fecho.tsx": [
+    "8dff1fedce0bad05"
   ]
 }

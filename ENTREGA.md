@@ -119,8 +119,13 @@ defeito; 83 larguras sem transbordo nem texto cortado; contraste, toque e foco e
 larguras (três delas de novo depois dos últimos ajustes); 60 quadros por segundo em
 todas as seções. No papel, três acertos: um cartão com metade em branco, um vazio no
 lugar do desenho e a fala que ia sozinha para outra folha. Não conferido: Opera, celular
-de verdade, as gêmeas em `.ps1` e a página nova dentro do site da Homio (o pacote está
-gerado; falta instalar e provar, TAREFAS 1.5).
+de verdade e as gêmeas em `.ps1`.
+
+Publicado no mesmo dia, com o ok do usuário: no vdf (e na Vercel, onde os arquivos
+saíram iguais aos daqui) e no ramo `pagina-homio-stones` do site da Homio. Lá, a montagem
+(48 páginas), os testes e a acessibilidade passaram, e a página ficou igual a esta,
+elemento por elemento, de 320 a 1440 px. A `provar.cjs` deixou de comparar a letra das
+setas, que não têm texto, e a pose de animação em pausa fora da tela.
 
 Para voltar ao que era: ramo local `antes-de-tirar-o-case` (commit `8ca8bcd`).
 
