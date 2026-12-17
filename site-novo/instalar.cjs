@@ -3,10 +3,15 @@
 //   node instalar.cjs <pasta do site> --conferir    só mostra o que faria
 //   node instalar.cjs <pasta do site>               instala em /stones e /en/stones
 //   node instalar.cjs <pasta do site> --rota nome   instala em outro endereço
+//   node instalar.cjs <pasta do site> --por-cima    instala mesmo sobre arquivo editado
 //
 // O que faz: copia os arquivos de arquivos/ e acrescenta três trechos no site (no
 // App.tsx, o import da página e a rota; no scripts/rotas.js, a página no mapa do
 // site). Rodar de novo atualiza a landing e não repete os trechos.
+//
+// Se um arquivo da landing foi editado no site, ele para e diz qual: gravar por cima
+// apagaria a edição. Sabe disso pelo instalados.json, que guarda a marca de cada
+// versão que já saiu daqui; entra no git junto com o pacote.
 //
 // O que não faz: não apaga nada, não usa o git e não publica. Tudo é calculado
 // antes da primeira gravação: se algo não estiver como esperado, ele para, diz o
@@ -14,8 +19,10 @@
 
 const fs = require('fs');
 const path = require('path');
+const { createHash } = require('crypto');
 
 const PACOTE = path.join(__dirname, 'arquivos');
+const REGISTRO = path.join(__dirname, 'instalados.json');
 const PAGINA = 'HomioStonesPage';
 const DA_LANDING = 'components/homio-stones';
 
@@ -28,6 +35,7 @@ function parar(mensagem) {
 
 const pedido = process.argv.slice(2);
 const soConferir = pedido.includes('--conferir');
+const porCima = pedido.includes('--por-cima');
 const iRota = pedido.indexOf('--rota');
 const rota = iRota === -1 ? 'stones' : (pedido[iRota + 1] || '').replace(/^\//, '');
 const soltos = pedido.filter((a, i) => !a.startsWith('--') && (iRota === -1 || i !== iRota + 1));
@@ -146,8 +154,8 @@ if (!nomes.includes(`pages/${PAGINA}.tsx`)) parar(`O pacote está incompleto: fa
 
 const copias = nomes.map((nome) => {
   const novo = conteudo(path.join(PACOTE, nome));
-  const existe = fs.existsSync(noSite(nome));
-  return { nome, novo, existe, muda: !existe || !conteudo(noSite(nome)).equals(novo) };
+  const atual = fs.existsSync(noSite(nome)) ? conteudo(noSite(nome)) : null;
+  return { nome, novo, atual, existe: !!atual, muda: !atual || !atual.equals(novo) };
 });
 const antigos = listar(noSite(DA_LANDING)).map((f) => relativo(SITE, f)).filter((f) => !nomes.includes(f));
 
@@ -162,6 +170,15 @@ const mapaNovo = mudarMapa(mapa.linhas, !appNovo);
 const deOutro = appNovo ? copias.filter((c) => c.existe && c.muda) : [];
 if (deOutro.length) parar(`Estes arquivos já existem no site e não são desta landing:\n  ${deOutro.map((c) => c.nome).join('\n  ')}`);
 
+// Nas outras vezes: o que não é nenhuma das versões que saíram daqui foi editado lá
+const marca = (dados) => createHash('sha256').update(dados).digest('hex').slice(0, 16);
+const registro = fs.existsSync(REGISTRO) ? JSON.parse(fs.readFileSync(REGISTRO, 'utf8')) : {};
+const conhecida = (nome, dados) => (registro[nome] || []).includes(marca(dados));
+const editados = appNovo ? [] : copias.filter((c) => c.existe && c.muda && !conhecida(c.nome, c.atual));
+if (editados.length && !porCima) {
+  parar(`Estes arquivos da landing foram editados no site:\n  ${editados.map((c) => c.nome).join('\n  ')}\nInstalar por cima apagaria as edições. Leve a mudança à mão ou, se elas não\ninteressam, rode de novo com --por-cima.`);
+}
+
 const aGravar = copias.filter((c) => c.muda);
 if (!soConferir) {
   for (const { nome, novo } of aGravar) {
@@ -170,6 +187,8 @@ if (!soConferir) {
   }
   if (mapaNovo) mapa.gravar(mapaNovo);
   if (appNovo) app.gravar(appNovo);
+  for (const { nome, novo } of copias) if (!conhecida(nome, novo)) registro[nome] = [...(registro[nome] || []), marca(novo)];
+  fs.writeFileSync(REGISTRO, JSON.stringify(registro, null, 2) + '\n');
 }
 
 /* ── O que aconteceu ─────────────────────────────────────────────── */

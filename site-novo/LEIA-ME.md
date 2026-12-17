@@ -32,7 +32,8 @@ O instalador:
 - acrescenta a página na lista do `scripts/rotas.js`;
 - não usa o git e não mexe em mais nada. Rodar de novo não repete nada;
 - para, sem gravar, se a rota `/stones` já for de outra página. Para usar outro
-  endereço: `--rota nome`.
+  endereço: `--rota nome`;
+- para, sem gravar, se algum arquivo da landing foi editado no site, e diz qual.
 
 ## O que vem no pacote
 
@@ -72,10 +73,15 @@ O instalador:
 
 ## Atualizar
 
-Desde 17/12/2026 a landing se edita direto no ramo `pagina-homio-stones` do site.
-**Não instale este pacote de novo por cima dele**: isso apagaria as edições. O
-pacote guarda a página como estava naquele dia e serve para pôr a landing em
-outra cópia do site.
+A landing pode mudar na página avulsa ou direto no ramo do site.
+
+- **Mudou na página avulsa:** no repositório dela, rode
+  `node scripts/site-novo/gerar.cjs` e instale de novo.
+- **Mudou direto no site:** a mudança fica só lá. Na próxima instalação, o
+  instalador para e diz quais arquivos foram editados, para nada se perder. Leve a
+  mudança à mão; `--por-cima` grava mesmo assim e apaga a edição.
+
+Arquivo que deixou de ser usado não some sozinho: o instalador lista, e você apaga.
 
 ## Tirar
 

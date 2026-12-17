@@ -58,14 +58,18 @@ dentro. É o `pagina-homio-stones`, no padrão de nome da casa (`pagina-granito`
   na mesma pasta não rodariam juntos, e a landing ficaria sem o menu e o rodapé do
   site.
 - **Ficaram só aqui** os documentos, as ferramentas e a prévia do menu.
-- **Um commit só**, com 26 arquivos. Fora os da página, mudam o `App.tsx` (duas
-  linhas) e o `scripts/rotas.js` (a entrada da página).
+- **Pouca coisa muda no que já existia.** O primeiro commit tinha 26 arquivos. Fora
+  os da página, só o `App.tsx` (duas linhas) e o `scripts/rotas.js` (a entrada da
+  página).
 - **Trava de envio.** A pasta do site neste computador só envia esse ramo: uma
   trava local (`.git/hooks/pre-push`) barra a `main`, que vai ao ar, e os ramos
   dos colegas.
-- **O original passou a ser o ramo.** O usuário vai trabalhar em cima dele. Esta
-  página e o pacote ficam como estavam em 17/12; instalar de novo por cima
-  apagaria as edições feitas lá.
+- **O usuário trabalha no ramo, e nada dele se apaga.** O que muda aqui vai para lá
+  pelo instalador. Se um arquivo da landing tiver sido editado no ramo, o
+  instalador para e diz qual, e aí a mudança entra à mão. Ele sabe disso pelo
+  `site-novo/instalados.json`, que guarda a marca de cada versão que saiu daqui.
+- **Na tarde do mesmo dia** o organograma do case, a saída do índice e os consertos
+  foram feitos aqui e levados ao ramo, que ainda não tinha edição própria.
 - **Só o ramo subiu.** A `main` do site não foi tocada e nenhum pull request foi
   aberto.
 

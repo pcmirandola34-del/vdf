@@ -1000,6 +1000,7 @@ p  { margin: 0 0 16px; color: var(--texto-suave); }
 .pedra {
   position: relative;
   display: block;
+  width: 100%; /* sem isto, o Safari soma a margem na conta da proporção, e a pedra passa 3 px da coluna */
   aspect-ratio: 4 / 5;
   margin-bottom: 4px;
   border-radius: var(--raio-lg);
@@ -1729,7 +1730,9 @@ html:not(.js) .fichas-janela { padding-bottom: 20px; }
   letter-spacing: -0.025em;
 }
 /* O fim do título vai do roxo claro ao branco, como na home da Homio. É um
-   bloco: a linha quebra entre as duas partes, e não no meio da parte roxa */
+   bloco: a linha quebra entre as duas partes, e não no meio da parte roxa.
+   A cor é um fundo recortado na forma da letra, e o fundo acaba na linha: sem a
+   folga de baixo, a curva do "ç" some. A margem negativa devolve o lugar */
 .agende__destaque { display: block; width: fit-content; color: var(--titulo-a); }
 @supports ((-webkit-background-clip: text) or (background-clip: text)) {
   .agende__destaque {
@@ -1737,6 +1740,8 @@ html:not(.js) .fichas-janela { padding-bottom: 20px; }
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
+    padding-bottom: 0.12em;
+    margin-bottom: -0.12em;
   }
 }
 /* O resto da mesma frase: menor e mais leve, para o convite ser lido primeiro */

@@ -7,7 +7,9 @@
 //
 // O WebKit daqui é o motor do Safari montado para Windows pelo Playwright. Acha o
 // que o Safari não entende, mas não é um iPhone: a barra de endereço que encolhe, o
-// toque e a letra de verdade só se veem no aparelho.
+// toque e a letra de verdade só se veem no aparelho. Ele também não faz 3D: a pilha
+// de chapas do topo sai achatada nas fotos, como sai um cubo simples de teste. Não é
+// defeito da página; a pilha no Safari se confere num Mac, num iPad ou num iPhone.
 //
 // Preparar, uma vez (ocupa uns 550 MB dentro desta pasta, fora do git; nada é
 // instalado no computador):
@@ -151,14 +153,14 @@ async function rodarVarredura(navegador, nome) {
 }
 
 async function fotografar(navegador, nome) {
-  const onde = ['#topo', '.frente:nth-of-type(1)', '.frente:nth-of-type(3)', '#resultados', '#case', '.case__numeros', '#duvidas', '#agendar'];
+  const onde = ['#topo', '.frente:nth-of-type(1)', '.frente:nth-of-type(3)', '#resultados', '#case', '.rota', '.case__numeros', '#duvidas', '#agendar'];
   for (const largura of [1440, 390]) {
     const { contexto, page } = await janela(navegador, nome, largura, largura <= 520 ? 844 : 900, null);
     await page.goto(SITE);
     await dormir(4500);
     for (const [i, seletor] of onde.entries()) {
       const achou = await page.evaluate((s) => { const el = document.querySelector(s); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + scrollY - (s === '#topo' ? 400 : 110), behavior: 'instant' }); return !!el; }, seletor);
-      if (!achou) continue;
+      if (!achou) { anotar(nome, 'Fotos', `${largura} px`, { ok: false, detalhe: `não achei ${seletor}` }); continue; }
       await dormir(2800);
       await page.screenshot({ path: path.join(SAIDA, `${nome}-${largura}-${i}-${seletor.replace(/[^a-z0-9_]/gi, '')}.png`) });
     }

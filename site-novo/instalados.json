@@ -1,0 +1,102 @@
+{
+  "components/homio-stones/Agendar.tsx": [
+    "7657f9f78b7eb0a6",
+    "1d17577ddc6dc7a5"
+  ],
+  "components/homio-stones/Case.tsx": [
+    "ee868b3115cfe72e",
+    "471613a984527e46"
+  ],
+  "components/homio-stones/Duvidas.tsx": [
+    "85ff8d151d2a67af"
+  ],
+  "components/homio-stones/Indice.tsx": [
+    "f8cb2727d5f47030"
+  ],
+  "components/homio-stones/Plataforma.tsx": [
+    "b5e36beea18457f6"
+  ],
+  "components/homio-stones/Resultados.tsx": [
+    "3d7c182fc9f43fab"
+  ],
+  "components/homio-stones/Topo.tsx": [
+    "ac2efeb757232897"
+  ],
+  "components/homio-stones/VoltarAoTopo.tsx": [
+    "1d0f241999c6f5b1"
+  ],
+  "components/homio-stones/estilo.css": [
+    "79461a208008a907",
+    "14980fbdf6aa98c6",
+    "139756d71fb68e95",
+    "7c0b1e1c51e997d7",
+    "62411c1ad532aff6",
+    "6a3f3940e4e549eb",
+    "29465764193b22e0"
+  ],
+  "components/homio-stones/interface/adaptacao.js": [
+    "6a55c15e08669dd9",
+    "e4e4ea8728d980b4"
+  ],
+  "components/homio-stones/interface/bundle.js": [
+    "384eb6ed31a57024",
+    "1de7a2fac52eb4c4"
+  ],
+  "components/homio-stones/interface/cena.js": [
+    "81cc70bb4eb0ee3a",
+    "8ff605db0c530413",
+    "692161090815c31b"
+  ],
+  "components/homio-stones/interface/descanso.js": [
+    "e2a3a8bdc4473030",
+    "ba11741b779ada34",
+    "5820c91bc18e5e73"
+  ],
+  "components/homio-stones/interface/duvidas.js": [
+    "9d949b44c1473b8f",
+    "ef85dc7ab4328049"
+  ],
+  "components/homio-stones/interface/fisica.js": [
+    "5c14b28d40116637"
+  ],
+  "components/homio-stones/interface/index.js": [
+    "14de01531b32a0ba",
+    "cca91b17956baee1"
+  ],
+  "components/homio-stones/interface/navegacao.js": [
+    "8fcd0dafd7b6b1ee",
+    "6992acdfeea56b6f"
+  ],
+  "components/homio-stones/interface/nucleo.js": [
+    "28bf9e757abf809b",
+    "fd0e8fd5e049cb0e",
+    "6319ee93f8d616ea"
+  ],
+  "components/homio-stones/interface/revelar.js": [
+    "6b8f1b87c37b65b4",
+    "c16f93ad0c85b466"
+  ],
+  "components/homio-stones/interface/rolagem.js": [
+    "b84a81e8bd96fded",
+    "91bfe2f1e2cb3e96",
+    "acc8fb2e3ae4c51d"
+  ],
+  "components/homio-stones/interface/vitrine.js": [
+    "74df33181377eda9",
+    "382206a9edd0dd0f"
+  ],
+  "i18n/homioStones.ts": [
+    "11a2a220e45ebf58",
+    "0eb2e3dcba355e2b",
+    "49806843072cd3fd"
+  ],
+  "pages/HomioStonesPage.tsx": [
+    "8965ac18ec18857e",
+    "dcf074ceca268120",
+    "4262cc2592e924a9",
+    "3dd3d87f3a6ecedb"
+  ],
+  "public/homio-stones/pedra-900.webp": [
+    "ecc89424cd08a6af"
+  ]
+}

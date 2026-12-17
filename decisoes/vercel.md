@@ -53,8 +53,21 @@ Por isso o `vercel.json` manda `X-Robots-Tag: noindex, nofollow` em tudo: os
 buscadores não listam a página. Isso **não tranca o endereço**. Enquanto a
 fase 2 não fechar, o link é só para o time.
 
-No dia de publicar de verdade: apagar o bloco `headers` do `vercel.json`
-([TAREFAS.md](../TAREFAS.md), 2.5).
+Quando a página do site da Homio for ao ar, decidir o destino desta
+([TAREFAS.md](../TAREFAS.md), 2.5). As duas na busca, com o mesmo texto,
+atrapalham uma à outra: o natural é esta continuar fora. Se um dia ela tiver de
+aparecer, sai do `vercel.json` só a linha do `X-Robots-Tag`.
+
+## Cabeçalhos de segurança (17/12/2026)
+
+O `vercel.json` manda outros três, que ficam sempre, com a página na busca ou
+não:
+
+| Cabeçalho | Para quê |
+|---|---|
+| `X-Content-Type-Options` | o navegador não adivinha o tipo de um arquivo |
+| `Referrer-Policy` | quem sai daqui leva só o endereço do site, sem o resto |
+| `Permissions-Policy` | câmera, microfone e localização desligados: a página não usa |
 
 ## Como conferir
 

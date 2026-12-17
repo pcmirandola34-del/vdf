@@ -31,7 +31,7 @@ que essa chamada prometeu.
 | Topo | `#topo` | Título e um subtítulo de uma frase só. Dois botões e a linha "para quem é" |
 | Plataforma | `#plataforma` | (15/12) O roteiro da subpágina: abertura, o fio "Prospecção → Pós-venda", quatro frentes com desenho e o fecho em pílulas |
 | Resultados | `#resultados` | (15/12) "O que sua empresa pode alcançar com a Homio Stones": quinze ferramentas num carrossel que passa de lado sozinho, em laço. Substituiu os quatro cartões com número |
-| Case | `#case` | (15/12) Três atos: Desafio, Solução implementada (com quatro recursos desenhados) e Resultados (cinco números em blocos). Sem o nome do cliente |
+| Case | `#case` | (15/12) Três atos: Desafio, Solução implementada (desde 17/12 um organograma, com quatro recursos desenhados) e Resultados (cinco números em blocos). Sem o nome do cliente |
 | Principais dúvidas | `#duvidas` | (15/12) Sete perguntas com o texto mandado pelo usuário, que abrem e fecham. (16/12) O cabeçalho é só o texto "Principais Dúvidas", sem rótulo e sem desenho |
 | Agende | `#agendar` | (16/12) Cartão no modelo do fim da home da Homio: a frase da folha, o botão para a agenda oficial e o link de dúvida para o WhatsApp. Sem o nome da seção |
 
@@ -212,8 +212,27 @@ de experiência.
    na lista; os dois depósitos que entram num catálogo só; o pedido aprovado ou
    recusado; a faixa de preço do cliente; a oferta com link em dois idiomas. Não
    trazem dado real, e as pedras são a foto da página em quatro tons.
-5. **Números em blocos, sem linhas entre eles** (TAREFAS 0.48). O maior leva a
+5. **Números em blocos, sem linhas entre eles**, a pedido do usuário. O maior leva a
    cor da marca. As barras do 97% e do 98% têm a medida do número.
+
+### A solução em organograma (17/12/2026)
+
+**Pedido do usuário:** "mudar o setor para um organograma como nos depositos". Os
+quatro recursos eram cartões soltos embaixo do desenho dos depósitos.
+
+1. **Um desenho só.** Do "Catálogo único" saem os mesmos fios pontilhados até
+   Vitrine, Reserva, Preço e Ofertas. O nome de cada um ganhou a caixa dos
+   depósitos: a mesma forma diz que é tudo parte do mesmo caminho.
+2. **O texto não mudou**, nem os quatro desenhos.
+3. **Cada tela tem o seu arranjo.** No computador, os quatro lado a lado, e o bloco
+   inteiro cabe na tela. De 641 a 1200 px, dois a dois, com o tronco no meio. No
+   celular, em pé, com o tronco à esquerda: lê-se de cima para baixo, sem rolar
+   para o lado.
+4. **O movimento conta a história.** Os fios se desenham depois que as caixas
+   chegam, do depósito para o cliente. Com o mouse em cima de um recurso, acende o
+   caminho até ele.
+5. **No papel e para quem lê com leitor de tela** ficam só os textos: os fios são
+   enfeite.
 
 ## O cartão de agendar (16/12/2026)
 

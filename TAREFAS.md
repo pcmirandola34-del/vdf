@@ -10,65 +10,35 @@ navegador, `operação` é máquina ou conta.
 
 **Tamanho**: P até 2 horas, M meio dia, G um dia ou mais.
 
-Última atualização: 17/12/2026, no computador `opera` (a landing já roda dentro do site da Homio, no ramo `pagina-homio-stones` do repositório do site, 1.5; a seta do botão de agendar saiu, e a conferência passa 23 de 23, com a 0.52 fechada; seguem abertas a 1.20 e a 1.21; o nosso menu virou índice, o que fechou a 1.4; o cartão de agendar recebeu o texto da folha e falta o número do WhatsApp, 1.16; as dúvidas mudaram de título e de modelo, 1.18; plano de redesenho dos tópicos, 1.19, só proposta; a página ficou mais leve e tem um marcador de FPS temporário, 0.51).
+Última atualização: 17/12/2026, no computador `opera`. Nesse dia fechou tudo o que
+dava para fazer sem esperar ninguém: 0.26, 0.35, 0.37, 0.39, 0.49 a 0.51, 0.53,
+1.10, 3.2 e 3.4 a 3.7. **O que sobrou aqui depende de uma resposta, de uma
+aprovação, de um material ou de um aparelho.**
 
 ---
 
 ## Por onde continuar
 
-0. **0.40, PRIORIDADE MÁXIMA, em andamento**: trazer os roteiros da Juliane para a página. Já entraram o topo, a Plataforma, os Resultados, o case, as dúvidas e o agendamento.
-1. **1.5**: a landing está no ramo `pagina-homio-stones` do repositório do site. Mexer direto nele.
-2. **1.16**: pôr o número do WhatsApp no link de dúvida. Sem ele, a mudança de 16/12 não pode ir para o ar.
-3. **0.2**: olhar a landing nova no Opera (é o que mais importa).
-4. **2.1**: a linha do topo que cita a Stonera: ter a autorização ou tirar o nome. Sem isso a página não pode ser divulgada.
-5. **1.1** e **1.3**: aprovar o texto e o destino do botão de agendar.
-6. **1.12**, **1.14**, **1.15**, **1.17** e **1.18**: aprovar as seções Plataforma, Resultados, Case e Agendar e o cabeçalho das Dúvidas.
+1. **0.40, prioridade máxima**: as próximas seções do roteiro da Juliane, quando o usuário mandar.
+2. **1.16**: o número do WhatsApp. Sem ele, o link de dúvida não chega a ninguém.
+3. **2.1**: a linha do topo que cita a Stonera: ter a autorização ou tirar o nome. Sem isso a página não pode ser divulgada.
+4. **1.1**, **1.12**, **1.14**, **1.15**, **1.17**, **1.18** e **1.20**: aprovar os textos e as seções.
+5. **1.5**: qual das duas versões da landing fica no site e de onde vem a chamada.
+6. **0.17**: olhar a página num iPhone e num Android de verdade.
 
 ## Fase 0. Conferir
 
 | # | Tarefa | Onde | Tam. | Depende de |
 |---|---|---|---|---|
-| 0.2 | Olhar a landing no Opera, pelo Live Server: a página igual com o navegador claro ou escuro, entrada do topo sem a foto, pilha de chapas em 3D, case e cartão de agendar escuros, números do case, dúvidas abrindo e fechando, impressão (Ctrl+P) e voltar pelo navegador | conferência | P | livre |
-| 0.17 | Abrir <https://homiostones.vercel.app/> num Android e num iPhone. O Safari nunca foi testado: cabeçalho embaçado, pilha em 3D, dúvidas abrindo e fechando, números em degradê | conferência | P | livre |
-| 0.32 | Rolagem com processador lento: na sonda de 14/12, em 390 px com o processador 4x mais lento, nenhum quadro passou de 33 ms; em 1440 px 4x, 25 de 336. Confirmar num celular de verdade | conferência | P | 0.17 |
-| 0.35 | Salto de tamanho no título ao cruzar 960 px (38,6 px em 980 e 54,4 px em 960, na troca de duas colunas para uma). Decidir se suaviza | site | P | 0.2 |
+| 0.2 | Olhar a landing no Opera, que não está instalado no `opera`. Ele usa o mesmo motor do Chrome, onde tudo passa; o que falta é o olhar de gente no topo, no organograma do case, nas dúvidas e na impressão (Ctrl+P) | conferência | P | livre |
+| 0.17 | Abrir <https://homiostones.vercel.app/> num Android e num iPhone. O motor do Safari já foi testado no computador (`scripts/navegadores/`); falta o aparelho: a barra de endereço que encolhe, o toque e a letra | conferência | P | livre |
+| 0.32 | Rolagem num celular simples, de verdade. Na sonda de 17/12, com o processador 4x mais lento, a média foi de 17 ms por quadro em 390 px (o ideal é 16,7) | conferência | P | 0.17 |
 
-## Pedidos do usuário, 14/12 à noite
-
-As 0.41 a 0.46 foram feitas em 15/12 (ENTREGA, seção 4). Na 0.41, o usuário esclareceu à noite que era só tirar o modo escuro e o botão: as cenas escuras (topo, case e cartão de agendar) ficam como estavam. A 0.47 (rolar por dez
-mármores no case) saiu da lista: era para o case antigo, que mudou em 15/12. Se
-voltar, precisa de fotos de dez pedras, com licença.
+## Pedidos do usuário
 
 | # | Tarefa | Onde | Tam. | Depende de |
 |---|---|---|---|---|
-| 0.40 | **Prioridade máxima, em andamento**: trazer os roteiros da Juliane para a página. O usuário confirmou em 15/12 que são os textos que ele manda seção a seção. Já entraram: o topo, a primeira seção (Plataforma) a segunda (Resultados, em carrossel), o case, as sete dúvidas e o agendamento (16/12). Falta: as próximas seções do roteiro, quando ele mandar | texto e site | a definir | o usuário mandar |
-
-## Achados de 14/12, à noite
-
-Apareceram ao refazer as ferramentas de conferência. Não foram corrigidos, a
-pedido do usuário. As ferramentas acusam cada um até ele ser acertado.
-
-| # | Tarefa | Onde | Tam. | Depende de |
-|---|---|---|---|---|
-| 0.37 | Imprimir enquanto os números do case contam (1,8 s depois que aparecem) põe no papel o número pela metade (por exemplo, 2.319 em vez de 4.500). O caso `imprimir`, medida "contando", acusa | site | P | livre |
-| 0.39 | No tema claro, no fim da página em tela larga (1440 e 1920 px), as abas ficam sobre a beirada do cartão escuro de agendar com a barra ainda clara. A varredura calcula contraste de 4,41 (mínimo 4,5), mas não enxerga o embaçado; medido na foto, dá de 5,3 a 6,4. Olhar no navegador e decidir se fica assim | conferência | P | 0.2 |
-
-## Ferramentas
-
-| # | Tarefa | Onde | Tam. | Depende de |
-|---|---|---|---|---|
-| 0.26 | O computador `opera` só tem o PowerShell 5.1. Instalar o 7 (`winget install Microsoft.PowerShell`), para rodar lá o `conferir.ps1`, o `casos.ps1` e as varreduras | operação | P | livre |
-| 0.49 | Rodar o `conferir.ps1`, o `casos.ps1` e as duas varreduras num computador com PowerShell 7. Em 15/12 eles foram ajustados (Plataforma, carrossel, case novo, sem o botão de tema) sem poder rodar: só a sintaxe foi conferida. Acertar o que der alarme falso e anotar no ENTREGA quantos itens o `conferir.ps1` tem agora. Desde 16/12 há versões em Node que rodam no `opera`: `scripts/conferir/conferir.cjs` e `scripts/varrer/varrer.cjs` (falta citá-las no `CLAUDE.md`) | conferência | P | PowerShell 7 |
-| 0.51 | **Tirar o marcador de FPS** (Ctrl+A) antes da entrega final: apagar a pasta `temporario/` e, no fim do `index.html`, a linha `<script src="temporario/fps.js">` com o comentário dela. Enquanto estiver lá, o Ctrl+A não seleciona a página, e quem visita o site publicado também consegue abri-lo | site | P | livre |
-| 0.50 | Apagar as imagens que a página não usa mais: `assets/pedra/pedra-1600.webp` (era a foto do topo) e, em `assets/marca/`, o selo da Stonera, `homio-simbolo.png` e `homio-simbolo-off.png` | site | P | 2.1 |
-| 0.53 | Repetir as conferências longas na última versão: `sonda3.cjs`, `peso.cjs` e `varrer.cjs`. (A `provar.cjs` inteira passou em 17/12, 134 de 134; o parágrafo em 390 px que uma vez saiu com uma linha a menos não se repetiu) | conferência | P | livre |
-
-## Documentos
-
-| # | Tarefa | Onde | Tam. | Depende de |
-|---|---|---|---|---|
-| 3.6 | Atualizar o `README.md` (ainda diz "marmorarias", moldura dos Benefícios e Young Serif) | texto | P | livre |
-| 3.7 | Marcar como superadas ou ajustadas as decisões antigas em `decisoes/` (marca Homio e Stonera, moldura, texto curto, movimento, página e tema), apontando para [landing-homio-stones](decisoes/landing-homio-stones.md); lá, completar a regra do cabeçalho sobre o cartão de agendar | texto | P | livre |
+| 0.40 | **Prioridade máxima, em andamento**: trazer os roteiros da Juliane para a página. O usuário confirmou em 15/12 que são os textos que ele manda seção a seção. Já entraram: o topo, a Plataforma, os Resultados (em carrossel), o case, as sete dúvidas e o agendamento (16/12). Falta: as próximas seções do roteiro, quando ele mandar | texto e site | a definir | o usuário mandar |
 
 ## Fase 1. Decisões com o time
 
@@ -78,32 +48,29 @@ pedido do usuário. As ferramentas acusam cada um até ele ser acertado.
 | 1.1 | Aprovar o texto da landing: título, subtítulo e as sete dúvidas (o texto delas veio pronto em 15/12) | texto | P | livre |
 | 1.3 | Confirmar o destino do botão. Hoje é a agenda geral, <https://www.homio.com.br/agendar-demo>; o site da Homio tem etiquetas de agenda (demo, parceiros, granito, construtora) e nenhuma é da Stones: para separar os pedidos desta página, falta criar a etiqueta | decisão | P | livre |
 | 1.5 | Pôr a landing no site da Homio. O ramo `pagina-homio-stones` subiu em 17/12, conferido (no `opera`, fica em `Nova pasta\sitenovo-oficial`). Falta: (a) decidir de que lugar do site vem a chamada; (b) decidir qual landing fica, porque um ramo do site já tem outra versão no mesmo endereço, `/stones`; (c) abrir o pull request quando a página estiver aprovada | decisão | M | 1.16, 1.20, 2.1 |
-| 1.10 | Confirmar como citar o sistema "Stone Profits" | decisão | P | livre |
-| 1.11 | Confirmar a origem e a licença da foto de pedra (veio do site da Homio). Ela saiu do fundo do topo em 15/12, mas continua nas chapas em 3D e nos desenhos da Plataforma, dos Resultados e do case | decisão | P | livre |
-| 1.12 | Aprovar a seção Plataforma (15/12): o texto dividido em abertura, quatro frentes e fecho; os títulos e rótulos novos (o roteiro original não tinha); a frase da reserva, escrita de novo porque estava truncada; e a aba "Plataforma" no menu | texto | P | livre |
+| 1.11 | Confirmar a origem e a licença da foto de pedra, que veio da página de granito do site da Homio. Ela está nas chapas em 3D do topo e nos desenhos da Plataforma, dos Resultados e do case | decisão | P | livre |
+| 1.12 | Aprovar a seção Plataforma (15/12): o texto dividido em abertura, quatro frentes e fecho; os títulos e rótulos novos (o roteiro original não tinha); e a frase da reserva, escrita de novo porque estava truncada | texto | P | livre |
 | 1.13 | Trocar os desenhos da Plataforma por imagens reais, se houver: prints do painel e do CRM, foto da equipe ou do pátio. Os desenhos de hoje não trazem dado real; os horários dos fusos (Brasil 09:00, EUA 07:00, Europa 13:00) são só um exemplo | texto e site | M | 1.12 |
 | 1.14 | Aprovar a seção Resultados em carrossel (15/12): os quinze desenhos; a velocidade do carrossel (uma ficha a cada 11 s: ver se dá para ler, e se o usuário quer um botão de pausa à vista, que hoje não existe: desde 16/12 o mouse em cima não para o carrossel, e só segurando a fileira ela para); e se os quatro números antigos (1h, 24h, 2 idiomas, 0) que saíram devem voltar em algum lugar (estão no commit 692b0bb) | texto | P | livre |
-| 1.15 | Aprovar o case novo (15/12): o título "Dois depósitos, um catálogo só", que é nosso; os desenhos; e a frase do 98%, que saiu na ordem número, legenda e explicação | texto | P | livre |
-| 1.16 | Pôr o número do WhatsApp da Homio no link "Gostaria de tirar uma dúvida" (`index.html`, seção `#agendar`, no comentário "FALTA O NÚMERO"). O site da Homio não publica nenhum. Hoje o link abre o WhatsApp com a mensagem pronta, mas sem destinatário. Aprovar também a mensagem: "Olá! Vim pela página da Homio Stones e gostaria de tirar uma dúvida." | texto e site | P | o usuário mandar |
+| 1.15 | Aprovar o case novo: o título "Dois depósitos, um catálogo só", que é nosso; a frase do 98%, que saiu na ordem número, legenda e explicação; e a solução em organograma (17/12) | texto | P | livre |
+| 1.16 | Pôr o número do WhatsApp da Homio no link "Gostaria de tirar uma dúvida" (`index.html`, seção `#agendar`, no comentário "FALTA O NÚMERO"). O site da Homio não publica nenhum (procurado de novo em 17/12). Hoje o link abre o WhatsApp com a mensagem pronta, mas sem destinatário. Aprovar também a mensagem: "Olá! Vim pela página da Homio Stones e gostaria de tirar uma dúvida." | texto e site | P | o usuário mandar |
 | 1.17 | Decidir se ficam no cartão de agendar os três passos ("O seu ERP na mesa", "Uma oferta de exemplo", "Escopo e prazo por escrito") e a linha "45 minutos por Google Meet, sem compromisso e sem cartão.". Não estão na folha de 16/12; ficaram porque o pedido era trocar só alguns textos | decisão | P | livre |
 | 1.18 | Aprovar o cabeçalho das dúvidas (16/12): o texto "Principais Dúvidas", em Montserrat 800, grande e sem desenho (o ponto de interrogação saiu a pedido). Escolher também o modelo: o 1 (título em cima, perguntas de margem a margem, que está no ar) ou o de duas colunas (tirar `duvidas--centro` do `index.html`) | texto e site | P | livre |
-| 1.19 | Decidir o plano de redesenho dos tópicos (16/12, [decisoes/plano-redesign-topicos.md](decisoes/plano-redesign-topicos.md)): o usuário acha os textos "muito IA" e os rótulos repetindo a aba. Cinco decisões na seção 6 do plano: cortar os rótulos que repetem a aba; nas frentes da Plataforma, nome do módulo como título; em Resultados, nome da ferramenta como título e o ganho no pé; o fecho da Plataforma; e mandar sugestões de redação à Juliane. Nada foi aplicado | decisão e texto | M | livre |
+| 1.19 | Decidir o plano de redesenho dos tópicos (16/12, [decisoes/plano-redesign-topicos.md](decisoes/plano-redesign-topicos.md)): o usuário acha os textos "muito IA". Sobraram quatro decisões da seção 6 do plano (a de cortar os rótulos perdeu o motivo com a saída do índice): nas frentes da Plataforma, nome do módulo como título; em Resultados, nome da ferramenta como título e o ganho no pé; o fecho da Plataforma; e mandar sugestões de redação à Juliane. Nada foi aplicado | decisão e texto | M | livre |
 | 1.20 | Aprovar a versão em inglês da landing (`scripts/site-novo/textos.cjs`). A tradução é nossa | texto | P | livre |
-| 1.21 | Avisar quem cuida do site da Homio de três defeitos que já estavam lá (lista no fim do [LEIA-ME](site-novo/LEIA-ME.md) do pacote) | decisão | P | livre |
+| 1.21 | Avisar quem cuida do site da Homio de três defeitos que já estavam lá (lista no fim do [LEIA-ME](site-novo/LEIA-ME.md) do pacote). O texto do aviso está pronto com o usuário; falta mandar | decisão | P | o usuário mandar |
 
 ## Fase 2. Cliente citado
 
 | # | Tarefa | Onde | Tam. | Depende de |
 |---|---|---|---|---|
-| 2.1 | Decidir a linha de prova do topo, que ainda cita a Stonera pelo nome ("No ar hoje na Stonera, com mais de 4 mil chapas no catálogo"): pedir a autorização ou tirar o nome. O case já não diz o nome de ninguém | decisão | P | livre |
+| 2.1 | Decidir a linha de prova do topo, que ainda cita a Stonera pelo nome ("No ar hoje na Stonera, com mais de 4 mil chapas à venda"): pedir a autorização ou tirar o nome. O case já não diz o nome de ninguém | decisão | P | livre |
 | 2.2 | Trazer resultado de venda aprovado. Os números do case medem o catálogo e a operação, não o que se vendeu a mais | cliente | M | livre |
 | 2.3 | Trazer um depoimento de até 20 palavras, com nome e cargo, se o cliente autorizar | cliente | P | 2.1 |
-| 2.5 | Apagar o bloco `headers` do `vercel.json`, para a página aparecer na busca ([decisão](decisoes/vercel.md)) | site | P | 2.1 e a fase 1 |
+| 2.5 | Decidir o destino da página avulsa quando a do site da Homio for ao ar: continuar fora da busca, levar para `homio.com.br/stones` ou desligar. Duas páginas iguais na busca atrapalham uma à outra ([decisão](decisoes/vercel.md)) | decisão | P | 1.5 |
 
-## Fase 3. Opcionais
+## Opcional
 
 | # | Tarefa | Onde | Tam. | Depende de |
 |---|---|---|---|---|
-| 3.2 | Trazer para `scripts/sonda/` o que prestar dos testes de 08/12 que estão na pasta temporária do `opera` | operação | P | livre |
-| 3.4 | Cabeçalhos de segurança no `vercel.json`, como os do site da Homio | site | P | livre |
-| 3.5 | Prévia ao compartilhar o link: etiquetas Open Graph e `apple-touch-icon` | site | P | 2.1 |
+| 3.8 | Rodar as gêmeas de PowerShell 7 (`conferir.ps1`, `casos.ps1`, `varrer.ps1` e `varrer-firefox.ps1`) num computador que tenha o programa, ou apagá-las. As versões em Node cobrem tudo e são as que se usam; as de PowerShell só tiveram a sintaxe conferida desde 15/12 | operação | P | PowerShell 7 |

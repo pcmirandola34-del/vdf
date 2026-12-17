@@ -120,8 +120,9 @@ const Landing: React.FC = () => {
  * Homio Stones, o produto para quem vende pedra natural.
  *
  * A landing nasceu como página avulsa, no repositório vdf, e um gerador a
- * converteu para cá: são os arquivos que começam com "Gerado de". Daqui em
- * diante, edite direto aqui; gerar de novo apagaria a edição.
+ * converteu para cá: são os arquivos que começam com "Gerado de". Pode editar
+ * direto aqui. Quando vier versão nova de lá, o instalador do pacote para nos
+ * arquivos editados e diz quais são, para nenhuma edição se perder.
  *
  * A chave pelo idioma monta a página de novo ao trocar de PT para EN: o sistema
  * de interface mede e conta em cima do texto que está na tela.
