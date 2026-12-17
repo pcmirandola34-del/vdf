@@ -3,10 +3,10 @@
 // Homio Stones — sistema de interface: adaptação ao tamanho da janela
 //
 // Ao arrastar a borda da janela, maximizar ou girar o celular, o conteúdo se
-// reorganiza: colunas viram linhas, títulos ganham linhas, o índice se solta.
+// reorganiza: colunas viram linhas, títulos ganham linhas, o organograma fica em pé.
 // Sem cuidado, isso dá trancos: a página "pula" para outra seção (o navegador
 // guarda o número da rolagem, não o trecho que você estava lendo) e os blocos
-// trocam de lugar de uma vez. Este arquivo cuida de três coisas:
+// trocam de lugar de uma vez. Este arquivo cuida de duas coisas:
 //
 //   1. Leitura no lugar. O trecho que estava na altura dos olhos continua lá:
 //      a cada quadro do redimensionamento, a rolagem é corrigida para manter o
@@ -15,9 +15,6 @@
 //      coluna, título que ganhou uma linha), ele sai de onde estava e desliza
 //      até o lugar novo (técnica FLIP), em vez de pular. O que muda aos poucos
 //      (a largura acompanhando o mouse) segue a janela sem atraso.
-//   3. O índice. Em tela larga ele acompanha a rolagem; em tela estreita fica
-//      parado onde nasceu. Cruzando de uma para a outra no meio da página, ele
-//      aparece e some com suavidade, em vez de surgir e sumir de uma vez.
 //
 // Quem acompanha: todo [data-revelar] e todo [data-adaptar]. Um bloco dentro de
 // outro que acompanha é medido em relação a ele: desliza junto com o pai e só
@@ -29,7 +26,6 @@
 export default function adaptacao(H) {
   const pagina = document.documentElement;
   const conteudo = H.achar('main');
-  const indice = H.achar('.indice');
   const reduzir = H.midia.reduzir;
 
   const CFG = {
@@ -202,8 +198,8 @@ export default function adaptacao(H) {
       for (const fracao of [0.3, 0.5, 0.7]) {
         const x = window.innerWidth * fracao;
         const tocado = document.elementFromPoint(x, y);
-        // Só vale o conteúdo: nem o cabeçalho, nem o índice, nem um aviso por cima
-        if (!tocado || !conteudo.contains(tocado) || (indice && indice.contains(tocado))) continue;
+        // Só vale o conteúdo: nem o cabeçalho, nem um aviso por cima
+        if (!tocado || !conteudo.contains(tocado)) continue;
         let bloco = tocado.closest(BLOCOS[0]);
         if (bloco && !estaPreso(bloco)) {
           for (let filho, n = 0; n < 3 && (filho = filhoMaisPerto(bloco, x, y, rolagem)); n++) bloco = filho;
@@ -430,42 +426,6 @@ export default function adaptacao(H) {
     },
   });
 
-  /* ── 3. O índice ─────────────────────────────────────────────────── */
-
-  // Imprimir também muda a largura: o navegador monta a folha no tamanho do papel
-  // e desfaz em seguida. Na volta o índice já estava na tela: não entra de novo.
-  const papel = window.matchMedia('print');
-  let imprimindo = false;
-  let fimDaImpressao = -Infinity;
-  H.escutar(window, 'beforeprint', () => { imprimindo = true; });
-  H.escutar(window, 'afterprint', () => { imprimindo = false; fimDaImpressao = performance.now(); });
-  const naImpressao = () => imprimindo || papel.matches || performance.now() - fimDaImpressao < 400;
-
-  // Com a virada do topo ainda à vista, o índice está no mesmo lugar nos dois
-  // modos; na agenda, ele está recolhido (cena.js): não há o que animar
-  const foraDoLugar = () => {
-    if (indice.classList.contains('recolhido')) return false;
-    const virada = indice.previousElementSibling.getBoundingClientRect().bottom;
-    return virada < H.fixo() + indice.offsetHeight;
-  };
-
-  if (indice) {
-    H.escutar(H.midia.indicePreso, 'change', (e) => {
-      indice.classList.remove('saindo');
-      if (reduzir.matches || document.hidden || naImpressao() || !foraDoLugar()) return;
-      const cima = { opacity: 0, transform: 'translateY(-12px)' };
-      const lugar = { opacity: 1, transform: 'none' };
-      if (e.matches) {
-        indice.animate([cima, lugar], { duration: 560, easing: H.curva.saida });
-        return;
-      }
-      // A classe o segura preso na tela só até ele terminar de sumir
-      indice.classList.add('saindo');
-      indice.animate([lugar, cima], { duration: 260, easing: H.curva.suave })
-        .onfinish = () => indice.classList.remove('saindo');
-    });
-  }
-
   /* ── Começo ──────────────────────────────────────────────────────── */
 
   capturar(true);
@@ -475,7 +435,6 @@ export default function adaptacao(H) {
   H.aoSair(() => {
     itens.forEach(pararVoo);
     H.raiz.classList.remove('redimensionando');
-    if (indice) indice.classList.remove('saindo');
   });
 
   // Para testes e depuração no console

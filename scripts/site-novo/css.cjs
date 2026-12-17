@@ -24,7 +24,7 @@ const ABERTURA = `/* HOMIO STONES: os estilos da landing.
 const DO_SITE = `
 /* ─── Dentro do site da Homio ─── */
 /* A caixa da landing: letra de 16 px (a do site é 14) e camadas próprias. O
-   índice e o voltar ao topo (z-index 40) ficam sempre abaixo do menu do site */
+   voltar ao topo (z-index 40) fica sempre abaixo do menu do site */
 .homio-stones { position: relative; z-index: 0; isolation: isolate; font-size: 16px; }
 /* Desfaz o que o site pede para todo p, h1, h2 e h3. O :where não pesa: qualquer
    regra da landing continua ganhando destas */

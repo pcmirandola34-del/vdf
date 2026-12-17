@@ -97,13 +97,8 @@ Segue o da página do produto no site da Homio.
   levam `class="cena-escura"`, que dá a eles as cores escuras
   (`tema/tema.css`). As seções entre eles (Plataforma, Resultados e Dúvidas) são
   claras.
-- **Cabeçalho e índice.** Em cima fica o menu do site da Homio; o nosso menu é um
-  índice, logo abaixo dele ([a landing dentro do site da Homio](site-da-homio.md)).
-  O `interface/cena.js` olha o que está atrás da linha do meio do índice: sobre uma
-  cena escura ele fica escuro, sobre uma seção clara fica claro, e a troca de cor é
-  suave. **Sobre o cartão de agendar não há índice:** quando o cartão chega perto
-  dele, ele se recolhe, e nada fica por cima da chamada final. Subindo a página, ele
-  volta.
+- **Cabeçalho.** Em cima fica o menu do site da Homio, e desde 17/12 é o único:
+  a landing não tem menu nem índice próprio ([a landing dentro do site da Homio](site-da-homio.md)).
 - **Topo.** Fundo escuro com um brilho roxo (a foto de pedra do fundo saiu em
   15/12). Ao lado, no computador, um bundle de sete chapas em 3D, feito só com CSS:
   as chapas levam a foto de pedra do site da Homio (`assets/pedra/`) na face e nas
@@ -194,7 +189,7 @@ visual de site de escola": o público tem de 40 anos para cima.
    pedra da página e não trazem dado real.
 6. **Parte clara da página, sem cena escura**, como a Plataforma.
 
-Os textos são os do roteiro. O rótulo em cima do título é "Resultados", o mesmo da aba. Em
+Os textos são os do roteiro. O rótulo em cima do título é "Resultados". Em
 aberto: um botão de pausa à vista (hoje
 não há, a pedido de tirar os comandos). Sem o mouse em cima para parar, só
 segurando a fileira ela para.
@@ -300,7 +295,7 @@ Tudo isso continua no branch `site-antes-da-limpa` e no histórico do git.
 | [Marca Homio e Stonera](marca-homio-stonera.md) | Substituída. A marca da página é a da Homio; a Stonera é citada só na linha de prova do topo |
 | [Moldura dos Benefícios](moldura-beneficios.md) | A moldura saiu. A regra de cuidar da interface sem estragar a estrutura continua; esta limpa mudou a estrutura porque o pedido foi esse |
 | [Movimento](movimento.md) | Vale. As peças e o trilho saíram; a mola agora move a pilha de chapas, as dúvidas e as setas do carrossel |
-| [Cabeçalho embaçado](cabecalho-embacado.md) | Desde 16/12 o cabeçalho é o do site da Homio e o nosso menu é um índice. A regra fica para barra de ponta a ponta |
+| [Cabeçalho embaçado](cabecalho-embacado.md) | Desde 16/12 o cabeçalho é o do site da Homio, e desde 17/12 é o único menu. A regra fica para barra de ponta a ponta |
 
 ## Ainda aberto
 

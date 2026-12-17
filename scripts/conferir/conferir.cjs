@@ -60,12 +60,12 @@ function anotar(item, onde, r) {
     let onde = 'claro, 1440 px';
     await abrir(SITE);
     // A ordem importa: os números do case contam uma vez só por carga, então o case
-    // vem antes de quem rola a página inteira (botões, abas e cor do índice)
+    // vem antes de quem rola a página inteira (botões, rolagem e menu)
     await conferir('Abrir pelo servidor', onde, 'carregou');
     await conferir('Entrada do topo', onde, 'topo');
     await foto('topo-claro');
     await conferir('Mouse inclina a pilha', onde, 'pilha');
-    await conferir('Cabeçalho, índice e anel', onde, 'cabecalho');
+    await conferir('Cabeçalho e anel', onde, 'cabecalho');
     await foto('cabecalho-claro');
     await conferir('Números do case e tela', onde, 'caso');
     await foto('case-claro');
@@ -76,9 +76,9 @@ function anotar(item, onde, r) {
     await conferir('Dúvidas abrem e fecham', onde, 'duvidas');
     await foto('duvidas-claro');
     await conferir('Botões de agendar e topo', onde, 'agendar');
-    await conferir('Clique nas abas e roda', onde, 'abas');
-    await conferir('Cor do índice', onde, 'zonas');
     await foto('agendar-claro');
+    await conferir('Rolagem até a seção e roda', onde, 'rolagem');
+    await conferir('Só o menu da Homio', onde, 'menuSo');
     await conferir('Sem erro de JavaScript', onde, 'semErros');
 
     // ── Recarregar no meio da página ──
@@ -103,19 +103,19 @@ function anotar(item, onde, r) {
         await dormir(70);
         maior = Math.max(maior, (await rodar('desvio')).desvio);
         if ([1000, 920, 840, 480].includes(l) && !layouts[l]) {
-          // O índice sai de quem lê em 260 ms (interface/adaptacao.js): só se mede depois
+          // Os blocos deslizam até o lugar novo em até 0,9 s (interface/adaptacao.js): só se mede depois
           await dormir(900);
           layouts[l] = await rodar('layout');
         }
       }
       await dormir(1200);
       const final = (await rodar('desvio')).desvio;
-      // As quebras da página: 960 px (o índice deixa de acompanhar a leitura, a pilha sai, o
-      // carrossel com duas fichas por tela), 860 px (dúvidas numa coluna, no modelo de duas colunas) e 520 px (uma ficha)
+      // As quebras da página: 960 px (a pilha sai, o carrossel com duas fichas por tela), 860 px (dúvidas
+      // numa coluna, no modelo de duas colunas), 640 px (o organograma fica em pé) e 520 px (uma ficha)
       const por = (campo) => [1000, 920, 840, 480].map((l) => layouts[l][campo]).join('/');
-      const certo = por('resultados') === '3/2/2/1' && por('duvidas') === (layouts[1000].duvidasCentro ? '1/1/1/1' : '2/2/1/1') && por('indice') === 'true/false/false/false' && por('pilha') === 'true/false/false/false' && por('organograma') === 'dois a dois/dois a dois/dois a dois/em pé';
+      const certo = por('resultados') === '3/2/2/1' && por('duvidas') === (layouts[1000].duvidasCentro ? '1/1/1/1' : '2/2/1/1') && por('pilha') === 'true/false/false/false' && por('organograma') === 'dois a dois/dois a dois/dois a dois/em pé';
       anotar('Janela mudando de tamanho', nome, { ok: marca.ok && maior <= 6 && final <= 3 && certo,
-        detalhe: `${marca.detalhe}; arrastando de 1440 a 400 px e de volta, a leitura saiu no máximo ${maior} px do lugar e terminou a ${final} px; em 1000, 920, 840 e 480 px: fichas por tela ${por('resultados')}, colunas das dúvidas ${por('duvidas')}, índice preso ${por('indice')}, pilha de chapas ${por('pilha')}, organograma ${por('organograma')}` });
+        detalhe: `${marca.detalhe}; arrastando de 1440 a 400 px e de volta, a leitura saiu no máximo ${maior} px do lugar e terminou a ${final} px; em 1000, 920, 840 e 480 px: fichas por tela ${por('resultados')}, colunas das dúvidas ${por('duvidas')}, pilha de chapas ${por('pilha')}, organograma ${por('organograma')}` });
     }
     await redimensionar('claro, 1440 → 400 → 1440');
 
@@ -130,8 +130,8 @@ function anotar(item, onde, r) {
     await conferir('Organograma do case', onde, 'organograma');
     await conferir('Resultados', onde, 'resultados');
     await conferir('Dúvidas abrem e fecham', onde, 'duvidas');
-    await conferir('Menu e índice no celular', onde, 'menuCelular');
-    await foto('celular-abas');
+    await conferir('Menu no celular', onde, 'menuCelular');
+    await foto('celular-agendar');
     await conferir('Sem erro de JavaScript', onde, 'semErros');
 
     // ── Link direto para uma seção ──

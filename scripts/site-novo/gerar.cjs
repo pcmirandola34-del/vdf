@@ -32,7 +32,6 @@ const ler = (nome) => fs.readFileSync(path.join(RAIZ, nome), 'utf8').replace(/\r
 
 const COMPONENTES = [
   ['Topo', '#topo', 'O topo: título, subtítulo, os dois botões e, no computador, o bundle em 3D.\n *\n * A pilha de chapas é enfeite, feita com CSS; a etiqueta dela é um exemplo.'],
-  ['Indice', '.indice', 'O índice da página: as âncoras da landing.\n *\n * Não é um segundo menu. Nasce na virada do topo para a Plataforma e, no\n * computador, acompanha a leitura logo abaixo do cabeçalho do site.'],
   ['Plataforma', '#plataforma', 'A plataforma em quatro frentes, com um desenho ao lado de cada uma, e o fecho em pílulas.\n *\n * Os desenhos são enfeite (aria-hidden): não trazem dado real.'],
   ['Resultados', '#resultados', 'Quinze ferramentas num carrossel que passa de lado sozinho (interface/vitrine.js).\n *\n * Sem JavaScript, ou com "reduzir movimento", é uma fileira que rola de lado.'],
   ['Case', '#case', 'O case em três atos: desafio, solução e resultados.\n *\n * O cliente não é nomeado aqui.'],
@@ -41,7 +40,7 @@ const COMPONENTES = [
   ['VoltarAoTopo', '.topo', 'O botão de voltar ao topo. O anel em volta mostra quanto da página já foi lido.'],
 ];
 
-const PARTES = ['nucleo', 'fisica', 'rolagem', 'navegacao', 'cena', 'bundle', 'adaptacao', 'vitrine', 'descanso', 'duvidas', 'revelar'];
+const PARTES = ['nucleo', 'fisica', 'rolagem', 'cena', 'bundle', 'adaptacao', 'vitrine', 'descanso', 'duvidas', 'revelar'];
 
 /* ── Componentes ─────────────────────────────────────────────────── */
 

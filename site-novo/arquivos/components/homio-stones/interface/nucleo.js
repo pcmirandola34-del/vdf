@@ -4,11 +4,10 @@
 //
 // Base comum aos arquivos desta pasta. A ordem de carregamento importa:
 //
-//   nucleo.js      esta base: pontos de quebra, curvas, quadro compartilhado, avisos
+//   nucleo.js      esta base: ligar e desligar, pontos de quebra, curvas, quadro compartilhado
 //   fisica.js      molas: movimento que segue o alvo com impulso e balanço (H.mola)
 //   rolagem.js     rolagem suave até as seções (H.irPara)
-//   navegacao.js   o índice da página: a aba da seção na tela e o traço que desliza
-//   cena.js        o que acompanha a rolagem (as cores do índice, o voltar ao topo, o fundo)
+//   cena.js        o que acompanha a rolagem (o voltar ao topo, o fundo, o bundle)
 //   bundle.js      a pilha de chapas em 3D do topo, que o mouse inclina
 //   adaptacao.js   janela mudando de tamanho sem trancos
 //   vitrine.js     a fileira de ferramentas que passa de lado sozinha, em ciclo (carrossel)
@@ -98,8 +97,6 @@ export default function nucleo(raiz) {
     comMouse: window.matchMedia('(hover: hover) and (pointer: fine)'),
     // Tablet e celular: as colunas viram uma só e o bundle do topo não aparece
     estreita: window.matchMedia('(max-width: 960px)'),
-    // Onde o índice acompanha a rolagem, preso abaixo do cabeçalho (.indice)
-    indicePreso: window.matchMedia('(min-width: 961px) and (min-height: 620px)'),
   };
 
   /* ── Curvas de movimento (as mesmas do CSS) ── */
@@ -139,12 +136,6 @@ export default function nucleo(raiz) {
   H.estado = {
     rolagemAutomatica: false, // a página está rolando sozinha até uma seção
   };
-
-  /* ── Avisos entre os arquivos ──
-     H.avisar('rolagem:fim', { alvo }) → quem fez H.ouvir('rolagem:fim', fn) recebe { alvo } */
-  const canal = new EventTarget();
-  H.ouvir = (nome, fn) => canal.addEventListener(nome, (e) => fn(e.detail || {}));
-  H.avisar = (nome, detalhe) => canal.dispatchEvent(new CustomEvent(nome, { detail: detalhe }));
 
   /* ── Quadro compartilhado ──
      Cada arquivo registra o que precisa medir (ler) e o que muda na tela (escrever).

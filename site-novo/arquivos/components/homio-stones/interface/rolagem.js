@@ -6,8 +6,6 @@
 // Mexer na roda, na tela ou nas setas interrompe e devolve o controle.
 //
 // Usado pelos outros arquivos: H.irPara(elemento).
-// Avisos: "rolagem:inicio" { alvo }, "rolagem:fim" { alvo }, "rolagem:livre"
-// (o visitante assumiu a rolagem no meio do caminho).
 
 export default function rolagem(H) {
   const pagina = document.documentElement;
@@ -23,18 +21,12 @@ export default function rolagem(H) {
     return H.limitar(y, 0, pagina.scrollHeight - window.innerHeight);
   }
 
+  // Para a animação onde estiver: outra vai começar, ou o visitante assumiu a rolagem
   function cancelar() {
     if (!quadro) return;
     H.semQuadro(quadro);
     quadro = 0;
     H.estado.rolagemAutomatica = false;
-  }
-
-  // O visitante assumiu a rolagem: a animação para onde estiver
-  function interromper() {
-    if (!quadro) return;
-    cancelar();
-    H.avisar('rolagem:livre');
   }
 
   // destino: função que devolve o y (recalculada a cada quadro, caso algo mude de altura no caminho)
@@ -65,19 +57,17 @@ export default function rolagem(H) {
     quadro = H.noQuadro(passo);
   }
 
-  H.escutar(window, 'wheel', interromper, { passive: true });
-  H.escutar(window, 'touchstart', interromper, { passive: true });
+  H.escutar(window, 'wheel', cancelar, { passive: true });
+  H.escutar(window, 'touchstart', cancelar, { passive: true });
   H.escutar(window, 'keydown', (e) => {
-    if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(e.key)) interromper();
+    if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(e.key)) cancelar();
   });
 
   H.irPara = function irPara(el) {
-    H.avisar('rolagem:inicio', { alvo: el });
     rolarAte(() => posicaoDe(el), () => {
       // Quem navega pelo teclado continua a partir do destino
       if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1');
       el.focus({ preventScroll: true });
-      H.avisar('rolagem:fim', { alvo: el });
     });
   };
 

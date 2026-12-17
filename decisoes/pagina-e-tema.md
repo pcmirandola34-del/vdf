@@ -32,5 +32,5 @@ escuro fixo foi rejeitado: não combina com marmorarias.
 ## Como terminou
 
 As duas perguntas que ficaram abertas aqui se resolveram em 16 e 17/12: a barra de
-abas virou um índice, abaixo do menu da Homio, e a página entrou no site, que é
-React, num ramo só dela ([a landing dentro do site da Homio](site-da-homio.md)).
+abas saiu, e o único menu é o da Homio; e a página entrou no site, que é React, num
+ramo só dela ([a landing dentro do site da Homio](site-da-homio.md)).

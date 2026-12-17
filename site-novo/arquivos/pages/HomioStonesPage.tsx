@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
 import Topo from '../components/homio-stones/Topo';
-import Indice from '../components/homio-stones/Indice';
 import Plataforma from '../components/homio-stones/Plataforma';
 import Resultados from '../components/homio-stones/Resultados';
 import Case from '../components/homio-stones/Case';
@@ -102,7 +101,6 @@ const Landing: React.FC = () => {
 
         <main id="conteudo" tabIndex={-1}>
           <Topo />
-          <Indice />
           <Plataforma />
           <Resultados />
           <Case />

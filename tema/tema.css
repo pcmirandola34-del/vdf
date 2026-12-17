@@ -11,27 +11,6 @@
    (bloco "Cenas escuras", mais abaixo); o resto da página é clara.
    ═══════════════════════════════════════════════════════ */
 
-/* Cores com tipo registrado: o índice da página passa de uma cena escura para
-   uma seção clara (e de volta) em transição, em vez de trocar de uma vez
-   (css/style.css, .indice). */
-@property --fundo          { syntax: "<color>"; inherits: true; initial-value: #f9fafb; }
-@property --superficie     { syntax: "<color>"; inherits: true; initial-value: transparent; }
-@property --borda          { syntax: "<color>"; inherits: true; initial-value: transparent; }
-@property --borda-forte    { syntax: "<color>"; inherits: true; initial-value: transparent; }
-@property --texto          { syntax: "<color>"; inherits: true; initial-value: #191919; }
-@property --texto-medio    { syntax: "<color>"; inherits: true; initial-value: #191919; }
-@property --texto-suave    { syntax: "<color>"; inherits: true; initial-value: #191919; }
-@property --destaque       { syntax: "<color>"; inherits: true; initial-value: #5417b2; }
-@property --indice-fundo   { syntax: "<color>"; inherits: true; initial-value: transparent; }
-@property --indice-sombra  { syntax: "<color>"; inherits: true; initial-value: transparent; }
-@property --topo-fundo     { syntax: "<color>"; inherits: true; initial-value: transparent; }
-@property --cartao-fundo   { syntax: "<color>"; inherits: true; initial-value: transparent; }
-@property --cartao-borda   { syntax: "<color>"; inherits: true; initial-value: transparent; }
-@property --brilho-1       { syntax: "<color>"; inherits: true; initial-value: transparent; }
-@property --brilho-2       { syntax: "<color>"; inherits: true; initial-value: transparent; }
-@property --marca-a        { syntax: "<color>"; inherits: true; initial-value: #5417b2; }
-@property --marca-b        { syntax: "<color>"; inherits: true; initial-value: #1456c9; }
-
 /* ─── Cores fixas, iguais nos dois temas ─── */
 :root {
   /* Homio: identidade visual nova (assets/Homio - Nova Id Visual), roxo 1 a 4 e
@@ -98,18 +77,14 @@
   --texto-medio: rgba(25, 25, 25, 0.82);       /* subtítulos e frases de apoio */
   --texto-suave: rgba(25, 25, 25, 0.68);       /* 5,9:1 no fundo */
   --destaque: #5417b2;           /* roxo com contraste no fundo claro: 8,9:1 */
-  /* As duas cores do símbolo da Homio (roxo e azul), para degradês: os números
-     dos Resultados e o traço da aba */
+  /* As duas cores do símbolo da Homio (roxo e azul), para degradês: a linha da
+     jornada, os fios e os desenhos da Plataforma */
   --marca-a: #5417b2;
   --marca-b: #1456c9;
   /* Degradê do destaque em título de cena escura (só existe dentro delas) */
   --titulo-a: #5417b2;
   --titulo-b: #191919;
 
-  /* Índice da página: vidro que acompanha a rolagem por cima do texto. Denso o
-     bastante para as abas lerem sobre qualquer coisa que passe por baixo */
-  --indice-fundo: rgba(255, 255, 255, 0.94);
-  --indice-sombra: rgba(25, 25, 25, 0.18);
   /* Botão de voltar ao topo: vidro pequeno que flutua no canto */
   --topo-fundo: rgba(249, 250, 251, 0.6);
   --topo-sombra: rgba(25, 25, 25, 0.1);
@@ -126,9 +101,6 @@
   --botao-sombra: 0 10px 24px -14px rgba(84, 23, 178, 0.55);
   --sombra-roxa: rgba(84, 23, 178, 0.5);       /* a das pílulas da Plataforma, com o mouse em cima */
 
-  --aba-hover: rgba(25, 25, 25, 0.05);
-  --aba-sombra: rgba(25, 25, 25, 0.14);
-  --aba-borda: rgba(25, 25, 25, 0.06);
   --brilho-1: rgba(165, 82, 251, 0.16);
   --brilho-2: rgba(20, 86, 201, 0.08);     /* o azul do símbolo, no canto de baixo */
 
@@ -142,14 +114,6 @@
   --desenho-cor: #5417b2;
   --desenho-suave: #e6dcf6;
   --desenho-sombra: rgba(30, 22, 48, 0.16);
-
-
-  transition:
-    --fundo 0.6s ease, --superficie 0.6s ease, --borda 0.6s ease, --borda-forte 0.6s ease,
-    --texto 0.6s ease, --texto-medio 0.6s ease, --texto-suave 0.6s ease, --destaque 0.6s ease,
-    --indice-fundo 0.6s ease, --indice-sombra 0.6s ease, --topo-fundo 0.6s ease,
-    --cartao-fundo 0.6s ease, --cartao-borda 0.6s ease, --brilho-1 0.6s ease, --brilho-2 0.6s ease,
-    --marca-a 0.6s ease, --marca-b 0.6s ease;
 }
 
 /* ─── Cenas escuras. Base igual à do topo do produto no site ───
@@ -172,8 +136,6 @@
   --titulo-a: #a552fb;           /* do roxo claro ao branco, como na home da Homio */
   --titulo-b: #ffffff;
 
-  --indice-fundo: rgba(24, 22, 34, 0.92);
-  --indice-sombra: rgba(0, 0, 0, 0.6);
   --topo-fundo: rgba(12, 11, 22, 0.55);
   --topo-sombra: rgba(0, 0, 0, 0.55);
 
@@ -185,9 +147,6 @@
   --toque-fundo: rgba(255, 255, 255, 0.06);
   --botao-sombra: 0 12px 30px -12px rgba(165, 82, 251, 0.6);
 
-  --aba-hover: rgba(255, 255, 255, 0.05);
-  --aba-sombra: rgba(0, 0, 0, 0.45);
-  --aba-borda: rgba(255, 255, 255, 0.06);
   --brilho-1: rgba(54, 21, 119, 0.45);
   --brilho-2: rgba(16, 61, 140, 0.3);      /* azul 1 da Homio */
 
@@ -200,6 +159,5 @@
   --desenho-cor: #8f45e6;        /* entre o roxo 3 e o 4: o branco por cima dele lê */
   --desenho-suave: #43315f;
   --desenho-sombra: rgba(0, 0, 0, 0.4);
-
 }
 } /* fim do @media screen das cenas escuras */

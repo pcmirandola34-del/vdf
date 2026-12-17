@@ -5,16 +5,23 @@ porque a landing vai morar dentro dele, e para deixar o código pronto para entr
 no site oficial. O destino do nosso menu ficou a critério nosso. O repositório do
 site foi só lido: nada foi enviado para lá.
 
-## O menu virou índice
+## Um menu só, o da Homio (17/12/2026)
 
-A página passou a ter o menu da Homio em cima. Dois menus iguais brigariam, então
-o nosso virou um **índice da página**: uma barra menor, logo abaixo do topo, só
-com as seções da landing.
+**Pedido do usuário:** "tirar esse menu e deixar so o site e o menu original da
+homio". Em 16/12 o nosso menu tinha virado um índice da página, uma barra menor
+com as quatro seções, logo abaixo do menu da Homio. Ele saiu inteiro, aqui e no
+ramo do site.
 
-- Não repete nada do menu da Homio: sem logo e sem botão de agendar.
-- Fica abaixo dele e nunca por cima.
-- Some no cartão de agendar, onde só importa o botão.
-- No celular fica parado no lugar dele, sem tomar a tela.
+- **Saíram** a barra, o arquivo que a acendia (`interface/navegacao.js`), as cores
+  dela e a troca de cor sobre cada bloco.
+- **Ficou o caminho.** "Agendar demonstração" está no menu da Homio, no topo e no
+  celular; "Ver resultados" está no topo; o botão do canto volta ao começo.
+- **Os endereços continuam valendo:** `/stones#case`, `#plataforma` e os outros
+  levam à seção. Servem para uma chamada do site ou um link de e-mail.
+- **O pé do topo ficou mais curto**, porque metade da barra ficava ali.
+- **Não pôr outro menu na landing.** A conferência acusa: item "Só o menu da Homio".
+
+Para ver como era: commit `4cfabf1`.
 
 ## O menu da Homio daqui é só uma prévia
 

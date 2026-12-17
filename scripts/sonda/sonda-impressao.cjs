@@ -2,8 +2,8 @@
 // Rodar a partir de qualquer pasta: node scripts/sonda/sonda-impressao.cjs
 //
 // Sonda rápida de impressão, abrindo a página direto do disco (file://): cor do
-// texto e do fundo em modo print, nos dois temas, se o menu e o índice ficam fora do
-// papel e como sai a primeira folha sem os fundos (o padrão do Chrome).
+// texto e do fundo em modo print, nos dois temas, se o menu fica fora do papel e
+// como sai a primeira folha sem os fundos (o padrão do Chrome).
 // Serve também de prova de que a página abre do disco: avisa se ela não ficou
 // pronta e lista os erros do console e os arquivos que não chegaram.
 // Fotos em <projeto>/.tmp/sonda2/.
@@ -34,7 +34,7 @@ const dormir = (ms) => new Promise(r => setTimeout(r, ms));
         corTexto: cs(document.body).color, fundoBody: cs(document.body).backgroundColor, fundoHtml: cs(document.documentElement).backgroundColor,
         colorScheme: cs(document.documentElement).colorScheme,
         cabecalho: cs(document.querySelector('.cabecalho')).position,
-        foraDoPapel: ['.cabecalho__menu', '.indice', '.topo'].map((s) => s + ': ' + cs(document.querySelector(s)).display),
+        foraDoPapel: ['.cabecalho__menu', '.topo'].map((s) => s + ': ' + cs(document.querySelector(s)).display),
         // As cenas escuras (topo, case e cartão de agendar) saem claras no papel
         cenas: [...document.querySelectorAll('.hero, .case, .agende__cartao')].map(e => ({ el: e.className.split(' ').slice(0, 2).join('.'), fundo: cs(e).backgroundColor, texto: cs(e).color })),
         titulo: cs(document.querySelector('.titulo')).color,

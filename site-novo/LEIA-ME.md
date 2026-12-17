@@ -27,7 +27,7 @@ nada: `node instalar.cjs "C:\caminho\do\site" --conferir`.
 
 O instalador:
 
-- copia 24 arquivos novos;
+- copia 22 arquivos novos;
 - acrescenta a importação e a rota no `App.tsx`;
 - acrescenta a página na lista do `scripts/rotas.js`;
 - não usa o git e não mexe em mais nada. Rodar de novo não repete nada;
@@ -39,7 +39,7 @@ O instalador:
 | Arquivo | O que é |
 |---|---|
 | `pages/HomioStonesPage.tsx` | a página: título de busca, estilo e blocos |
-| `components/homio-stones/*.tsx` | um arquivo por bloco: topo, índice, plataforma, resultados, case, dúvidas, agendar e voltar ao topo |
+| `components/homio-stones/*.tsx` | um arquivo por bloco: topo, plataforma, resultados, case, dúvidas, agendar e voltar ao topo |
 | `components/homio-stones/estilo.css` | o estilo da landing |
 | `components/homio-stones/interface/` | o movimento da página |
 | `i18n/homioStones.ts` | os textos em português e inglês |
@@ -47,10 +47,12 @@ O instalador:
 
 ## Como se comporta
 
-- **O menu do site não muda** e fica sempre por cima. A landing tem um índice
-  próprio, uma barra menor logo abaixo do topo, que some no cartão de agendar.
+- **O menu do site não muda**, fica sempre por cima e é o único: a landing não tem
+  menu próprio.
 - O botão de agendar do menu leva ao cartão do fim da página. O botão do cartão
   abre `/agendar-demo`, sem recarregar.
+- `/stones#plataforma`, `#resultados`, `#case`, `#duvidas` e `#agendar` levam direto à
+  seção, para uma chamada do site ou um link de e-mail.
 - O estilo só vale dentro da landing: nenhuma outra página muda.
 - O movimento liga ao entrar na página e desliga ao sair dela.
 - Sem JavaScript, ou com "reduzir movimento" ligado, o texto todo aparece.

@@ -7,10 +7,10 @@
 // que só o navegador de fora consegue: recarregar, mudar o tamanho da janela,
 // ligar "reduzir movimento", abrir outra aba.
 //
-// É o roteiro da landing de 16/12/2026 (topo, plataforma, resultados, case,
-// dúvidas e agendar), com a prévia do cabeçalho da Homio e o índice da página. A
+// É o roteiro da landing de 17/12/2026 (topo, plataforma, resultados, case,
+// dúvidas e agendar), com a prévia do cabeçalho da Homio, que é o único menu. A
 // ordem das chamadas importa: os números do case só contam uma vez por carga,
-// então "caso" roda antes de quem rola a página inteira ("zonas", "abas",
+// então "caso" roda antes de quem rola a página inteira ("menuSo", "rolagem",
 // "agendar").
 (() => {
   'use strict';
@@ -44,13 +44,10 @@
   const topo = (el) => { let y = 0; for (let n = el; n; n = n.offsetParent) y += n.offsetTop; return y; };
   // Até onde vai o cabeçalho da Homio, do alto da tela para baixo
   const alturaHeader = () => num(document.documentElement, '--cabecalho');
-  const indicePreso = () => css($('.indice'), 'position') === 'sticky';
   const maxRolagem = () => document.documentElement.scrollHeight - innerHeight;
   const linhaDosOlhos = () => alturaHeader() + (innerHeight - alturaHeader()) * 0.3;
   const exibido = (el) => !!el && getComputedStyle(el).display !== 'none' && el.getClientRects().length > 0;
   const comMouse = () => matchMedia('(hover: hover) and (pointer: fine)').matches;
-  // Luminância simples de uma cor "rgb(...)", de 0 (preto) a 1 (branco)
-  const clara = (cor) => { const [vr, vg, vb] = cor.match(/\d+(\.\d+)?/g).map(Number); return (0.2126 * vr + 0.7152 * vg + 0.0722 * vb) / 255 > 0.5; };
 
   // Rola como uma pessoa: em passos, para as molas e a cena receberem o movimento
   async function rolarAte(y, passos = 14, intervalo = 30) {
@@ -80,19 +77,15 @@
     await esperar(400);
   }
 
-  // A aba que o índice deve acender: a da última seção cujo topo passou de 40% da área
-  // visível. O topo e a agenda não têm aba.
-  function abaEsperada() {
-    const secoes = $$('main > section[id]');
-    const linha = alturaHeader() + (innerHeight - alturaHeader()) * 0.4;
-    let atual = secoes.filter((s) => s.getBoundingClientRect().top <= linha).pop();
-    if (scrollY + innerHeight >= document.documentElement.scrollHeight - 2) atual = secoes[secoes.length - 1];
-    return atual && $(`.nav a[href="#${atual.id}"]`) ? '#' + atual.id : null;
-  }
-  const abaAcesa = () => {
-    const a = $('.nav [aria-current]');
-    return a ? a.getAttribute('href') : null;
-  };
+  // O que está preso no alto da tela, por cima da leitura, além do cabeçalho da Homio.
+  // O brilho do fundo também é preso, mas fica atrás de tudo e não recebe o mouse
+  const presosNoAlto = () => $$('body *').filter((el) => {
+    if (el.closest('.cabecalho, .gaveta, .fundo-brilho, .cabecalho__pular')) return false;
+    const c = getComputedStyle(el);
+    if (c.position !== 'fixed' && c.position !== 'sticky') return false;
+    const q = el.getBoundingClientRect();
+    return q.width && q.height && c.visibility !== 'hidden' && opacidade(el) > 0 && q.top < alturaHeader() + 120 && q.bottom > 0;
+  }).map((el) => el.className || el.tagName.toLowerCase());
 
   // O mouse passando pelo topo, num ponto dado em fração da largura e da altura dele
   function mouseNoTopo(fx, fy) {
@@ -150,7 +143,8 @@
       const tronco = exibido(doRamo.querySelector('path'));
       if (emPe) {
         const deCima = i ? lugar(recursos[i - 1]) : lugar($('.rota__site'));
-        return chega && perto(fio.dir, caixa.esq) && perto(fio.topo, deCima.pe) && tronco === i < recursos.length - 1;
+        return chega && perto(fio.dir, caixa.esq) && perto(fio.topo, deCima.pe) && perto(fio.esq, lugar($('.rota > .rota__ramo')).esq)
+          && tronco === i < recursos.length - 1;
       }
       const naEsquerda = i % 2 === 0;
       return chega && tronco === (i === 0) && perto(fio.topo, i < 2 ? catalogo.pe : lugar(recursos[i - 2]).pe)
@@ -180,9 +174,8 @@
       await pronto();
       const classes = document.documentElement.className;
       const barraSolta = $('.cabecalho').classList.contains('rolou'); // no alto, ele é só uma faixa transparente
-      const acesa = abaAcesa();
-      const ok = /\bjs\b/.test(classes) && /\bpronto\b/.test(classes) && scrollY === 0 && !erros.length && !barraSolta && !acesa;
-      return r(ok, `classes "${classes}"; rolagem ${scrollY}; cabeçalho no alto: ${barraSolta ? 'JÁ VIROU BARRA' : 'transparente'}; aba acesa no topo: ${acesa || 'nenhuma'}; erros: ${erros.length}${erros.length ? ' (' + erros[0] + ')' : ''}`);
+      const ok = /\bjs\b/.test(classes) && /\bpronto\b/.test(classes) && scrollY === 0 && !erros.length && !barraSolta;
+      return r(ok, `classes "${classes}"; rolagem ${scrollY}; cabeçalho no alto: ${barraSolta ? 'JÁ VIROU BARRA' : 'transparente'}; erros: ${erros.length}${erros.length ? ' (' + erros[0] + ')' : ''}`);
     },
 
     async irPara(y) {
@@ -240,7 +233,7 @@
     },
 
     // Rolando, o cabeçalho da Homio vira uma barra escura solta, que acaba em 84 px
-    // (--cabecalho); o índice da página se prende 8 px abaixo dela
+    // (--cabecalho), e o botão de voltar ao topo aparece com o anel de leitura
     async cabecalho() {
       await pronto();
       // Uma tela abaixo do alto: já sobre a Plataforma ou os Resultados, e o case ainda fora da tela
@@ -248,15 +241,10 @@
       await esperar(900);
       const c = $('.cabecalho').getBoundingClientRect();
       const barra = $('.cabecalho').classList.contains('rolou') && Math.abs(c.bottom - alturaHeader()) <= 1;
-      const i = $('.indice').getBoundingClientRect();
-      const indice = Math.abs(i.top - alturaHeader() - 8) <= 1 && num($('.indice'), 'opacity') === 1;
       const botao = $('.topo');
       const lido = num(botao, '--lido');
       const anel = botao.classList.contains('mostrar') && lido > 0;
-      const esperada = abaEsperada();
-      const acesa = abaAcesa();
-      const ok = barra && indice && anel && esperada === acesa;
-      return r(ok, `cabeçalho solto, acabando em ${fmt(c.bottom, 1)} px (esperado ${alturaHeader()}): ${simNao(barra)}; índice a ${fmt(i.top, 1)} px do alto: ${simNao(indice)}; anel: ${fmt(lido * 100, 0)}% lido; aba acesa: ${acesa} (esperada ${esperada})`);
+      return r(barra && anel, `cabeçalho solto, acabando em ${fmt(c.bottom, 1)} px (esperado ${alturaHeader()}): ${simNao(barra)}; anel: ${fmt(lido * 100, 0)}% lido`);
     },
 
     // Números do case: contam do zero quando aparecem e param no valor do texto;
@@ -389,8 +377,6 @@
       const chegada = Math.round(scrollY);
       const chegou = Math.abs(scrollY - destino) < 3;
       const foco = document.activeElement === alvo;
-      const indice = $('.indice');
-      const recolhido = !indicePreso() || (indice.classList.contains('recolhido') && css(indice, 'visibility') === 'hidden');
       const final = $('.agende__acao a');
       const sai = final.getAttribute('href') === 'https://www.homio.com.br/agendar-demo';
       const cartao = $('.agende__cartao');
@@ -400,77 +386,57 @@
       voltar.click();
       await esperar(2300);
       const voltou = scrollY < 2;
-      const ok = internos.length === 4 && chegou && foco && recolhido && sai && cartaoAVista && mostrado && voltou;
-      return r(ok, `${internos.length} botões levam ao cartão (esperado 4, dois deles no cabeçalho); o do topo rolou até ${chegada} de ${Math.round(destino)} px, com o foco na seção: ${simNao(foco)}, o cartão à vista: ${simNao(cartaoAVista)} e o índice recolhido: ${simNao(recolhido)}; o do cartão sai para ${final.getAttribute('href')}; o botão do canto voltou ao topo: ${simNao(mostrado && voltou)}`);
+      const ok = internos.length === 4 && chegou && foco && sai && cartaoAVista && mostrado && voltou;
+      return r(ok, `${internos.length} botões levam ao cartão (esperado 4, dois deles no cabeçalho); o do topo rolou até ${chegada} de ${Math.round(destino)} px, com o foco na seção: ${simNao(foco)} e o cartão à vista: ${simNao(cartaoAVista)}; o do cartão sai para ${final.getAttribute('href')}; o botão do canto voltou ao topo: ${simNao(mostrado && voltou)}`);
     },
 
-    // O índice da página: claro sobre as seções claras, escuro sobre o case e recolhido na
-    // agenda. Refaz a regra do interface/cena.js em cada parada e compara com as classes
-    // dele e com a cor da letra.
-    async zonas() {
+    // O botão "Ver resultados" rola até a seção com a curva da página, e mexer na roda no
+    // meio do caminho devolve o controle
+    async rolagem() {
       await pronto();
-      const indice = $('.indice');
-      if (!indicePreso()) return r(true, 'nesta tela o índice não acompanha a leitura: não se aplica');
-      const meio = alturaHeader() + 8 + indice.offsetHeight / 2;
-      const paradas = [];
-      for (const id of SECOES) {
-        const y = topo(document.getElementById(id));
-        paradas.push([`chegando em ${id}`, y - meio - 40], [`dentro de ${id}`, y + 120]);
-      }
-      const rever = [];
-      let escuros = 0;
-      let recolhidos = 0;
-      for (const [nome, y] of paradas) {
-        await rolarAte(y, 6, 25);
-        await esperar(850); // a troca de cor leva 0,45 s
-        const c = indice.getBoundingClientRect();
-        const linha = c.top + c.height / 2;
-        const cena = $$('main .cena-escura').filter((el) => el !== indice)
-          .some((el) => { const q = el.getBoundingClientRect(); return q.top < linha - 1 && q.bottom > linha + 1; });
-        const naAgenda = $('.agende').getBoundingClientRect().top < alturaHeader() + indice.offsetHeight;
-        const escuro = indice.classList.contains('cena-escura');
-        const recolhido = indice.classList.contains('recolhido');
-        const sumiu = css(indice, 'visibility') === 'hidden';
-        const letra = css($('.indice__nome'), 'color');
-        if (escuro) escuros++;
-        if (recolhido) recolhidos++;
-        const certo = escuro === cena && recolhido === naAgenda && sumiu === naAgenda && (naAgenda || clara(letra) === cena);
-        if (!certo) rever.push(`${nome} (rolagem ${Math.round(scrollY)}): ${escuro ? 'escuro' : 'claro'}${recolhido ? ', recolhido' : ''}, esperado ${cena ? 'escuro' : 'claro'}${naAgenda ? ', recolhido' : ''}; letra ${letra}`);
-      }
-      return r(!rever.length && escuros >= 1 && recolhidos >= 1, `${paradas.length} paradas, da virada do topo à agenda: índice escuro em ${escuros}, recolhido em ${recolhidos}, claro nas outras` +
-        (rever.length ? '; REVER: ' + rever.join(' | ') : ''));
-    },
-
-    async abas() {
-      await pronto();
-      if (!indicePreso()) return r(true, 'nesta tela o índice não acompanha a leitura: ver o item do celular');
-      const nav = $('.nav');
+      const botao = $('.hero__acoes a[href="#resultados"]');
+      const alvo = document.getElementById('resultados');
       await rolarAte(0, 1);
       await esperar(500);
-      const alvo = document.getElementById('duvidas');
-      const vistas = new Set();
-      nav.querySelector('a[href="#duvidas"]').click();
+      botao.click();
+      let pelomeio = 0;
       const t0 = performance.now();
-      while (performance.now() - t0 < 1600) {
-        vistas.add(abaAcesa());
+      while (performance.now() - t0 < 1900) {
+        if (scrollY > 40 && scrollY < topo(alvo) - alturaHeader() - 40) pelomeio++;
         await quadro();
       }
-      await esperar(400);
       const destino = Math.min(topo(alvo) - alturaHeader(), maxRolagem());
       const chegada = Math.round(scrollY);
       const chegou = Math.abs(scrollY - destino) < 3;
-      const direto = [...vistas].every((v) => v === '#duvidas');
       const foco = document.activeElement === alvo;
-      const traco = $('.nav__indicador').classList.contains('visivel');
-      // Interromper: volta para os Resultados e mexe na roda no meio do caminho
-      nav.querySelector('a[href="#resultados"]').click();
-      await esperar(250);
+      // Interromper: volta ao começo e mexe na roda no meio do caminho
+      await rolarAte(0, 1);
+      await esperar(300);
+      botao.click();
+      await esperar(350);
       dispatchEvent(new WheelEvent('wheel', { deltaY: 40 }));
       const y1 = scrollY;
       await esperar(400);
-      const parou = Math.abs(scrollY - y1) < 2 && !window.Homio.estado.rolagemAutomatica;
-      const ok = chegou && direto && foco && traco && parou;
-      return r(ok, `clique em Dúvidas: chegou em ${chegada} de ${Math.round(destino)} px; abas acesas no caminho: ${[...vistas].join(', ')}; traço embaixo da aba: ${simNao(traco)}; foco na seção: ${simNao(foco)}; a roda no meio do caminho parou a rolagem: ${simNao(parou)}`);
+      const parou = y1 > 0 && y1 < destino && Math.abs(scrollY - y1) < 2 && !window.Homio.estado.rolagemAutomatica;
+      return r(chegou && foco && pelomeio > 10 && parou, `"Ver resultados": chegou em ${chegada} de ${Math.round(destino)} px, em ${pelomeio} quadros; foco na seção: ${simNao(foco)}; a roda no meio do caminho (${Math.round(y1)} px) parou a rolagem: ${simNao(parou)}`);
+    },
+
+    // Só o menu original da Homio (pedido de 17/12/2026): da virada do topo à agenda, nada
+    // mais fica preso no alto da tela, e não sobra outra barra de navegação na página
+    async menuSo() {
+      await pronto();
+      const presos = new Set();
+      for (const id of SECOES) {
+        const y = topo(document.getElementById(id));
+        for (const parada of [y - alturaHeader() - 60, y + 200]) {
+          await rolarAte(parada, 6, 25);
+          await esperar(300);
+          presosNoAlto().forEach((p) => presos.add(p));
+        }
+      }
+      // As barras de navegação da página são as do cabeçalho da Homio: a do computador e a do celular
+      const outras = $$('nav').filter((n) => !n.closest('.cabecalho, .gaveta')).length;
+      return r(!presos.size && !outras, `${SECOES.length * 2} paradas: ${presos.size ? 'PRESO NO ALTO: ' + [...presos].join(', ') : 'no alto da tela, só o cabeçalho da Homio'}; outras barras de navegação na página: ${outras}`);
     },
 
     async prepararLeitura() {
@@ -518,13 +484,11 @@
         duvidas: colunas('.duvidas'),
         duvidasCentro: $('.duvidas').classList.contains('duvidas--centro'),
         pilha: getComputedStyle($('.bundle')).display !== 'none',
-        indice: indicePreso(),
         organograma: fiosDoOrganograma().soltos.length ? 'FIO SOLTO' : fiosDoOrganograma().arranjo,
       };
     },
 
-    // No celular, o menu é o da Homio (um painel de tela cheia), e o índice fica na virada
-    // do topo para a Plataforma, sem acompanhar a leitura
+    // No celular, o menu é o da Homio: um painel de tela cheia
     async menuCelular() {
       await pronto();
       const botao = $('.cabecalho__abrir');
@@ -541,20 +505,14 @@
       await esperar(500);
       const fechouNoLink = painel.hidden && !$('main').inert;
       await esperar(1900);
-      const chegou = (id) => Math.abs(scrollY - Math.min(topo(document.getElementById(id)) - alturaHeader(), maxRolagem())) < 3;
-      const rolou = chegou('agendar');
+      const rolou = Math.abs(scrollY - Math.min(topo($('#agendar')) - alturaHeader(), maxRolagem())) < 3;
       botao.click();
       await esperar(600);
       document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
       await esperar(600);
       const fechouNoEsc = painel.hidden && document.activeElement === botao;
-      // As abas do índice, na virada do topo
-      await rolarAte(topo($('#plataforma')) - innerHeight / 2);
-      $('.nav a[href="#case"]').click();
-      await esperar(2300);
-      const aba = chegou('case');
-      const ok = abriu && inteiro && foco && fechouNoLink && rolou && fechouNoEsc && aba && !indicePreso();
-      return r(ok, `o painel abriu: ${simNao(abriu)}, na tela inteira: ${simNao(inteiro)}, com o foco no X: ${simNao(foco)}; "Agendar demonstração" o fechou: ${simNao(fechouNoLink)} e rolou até o cartão: ${simNao(rolou)}; Esc fechou e devolveu o foco: ${simNao(fechouNoEsc)}; a aba "Case" do índice levou à seção: ${simNao(aba)}`);
+      const ok = abriu && inteiro && foco && fechouNoLink && rolou && fechouNoEsc;
+      return r(ok, `o painel abriu: ${simNao(abriu)}, na tela inteira: ${simNao(inteiro)}, com o foco no X: ${simNao(foco)}; "Agendar demonstração" o fechou: ${simNao(fechouNoLink)} e rolou até o cartão: ${simNao(rolou)}; Esc fechou e devolveu o foco: ${simNao(fechouNoEsc)}`);
     },
 
     async linkDireto(id) {
@@ -578,9 +536,9 @@
       mouseNoTopo(0.9, 0.2);
       await esperar(500);
       const pilha = inclinacao();
-      // A aba leva direto, sem rolagem animada
-      const alvo = document.getElementById('duvidas');
-      $('.nav a[href="#duvidas"]').click();
+      // O botão leva direto, sem rolagem animada
+      const alvo = document.getElementById('resultados');
+      $('.hero__acoes a[href="#resultados"]').click();
       await esperar(200);
       const destino = Math.min(topo(alvo) - alturaHeader(), maxRolagem());
       const direto = Math.abs(scrollY - destino) < 3;
@@ -593,7 +551,7 @@
       const depois = respostaAVista(pergunta);
       pergunta.querySelector('summary').click();
       const ok = escondidos === 0 && doTopo === 0 && numeros === NUMEROS_DO_CASE.join(' / ') && fios === 0 && !pilha.x && direto && logo === depois && logo > 40;
-      return r(ok, `elementos esperando para aparecer: ${escondidos}; partes do topo apagadas: ${doTopo}; números já no valor final: ${numeros}; fios por desenhar: ${fios}; a pilha ${pilha.x ? 'INCLINOU com o mouse' : 'não inclina com o mouse'}; a aba levou direto à seção: ${simNao(direto)}; a dúvida abriu de uma vez: ${simNao(logo === depois && logo > 40)} (${logo} px)`);
+      return r(ok, `elementos esperando para aparecer: ${escondidos}; partes do topo apagadas: ${doTopo}; números já no valor final: ${numeros}; fios por desenhar: ${fios}; a pilha ${pilha.x ? 'INCLINOU com o mouse' : 'não inclina com o mouse'}; "Ver resultados" levou direto à seção: ${simNao(direto)}; a dúvida abriu de uma vez: ${simNao(logo === depois && logo > 40)} (${logo} px)`);
     },
 
     async arquivo() {

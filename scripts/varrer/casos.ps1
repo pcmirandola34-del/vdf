@@ -25,7 +25,7 @@
 # O relatório sai no terminal e em .tmp/varrer/casos.txt; o PDF da impressão,
 # as fotos das folhas dele e a foto sem JavaScript, em .tmp/varrer/. Sai com código 1 se houver defeito.
 # O que roda dentro da página está em casos.js, nesta pasta: são os casos da
-# landing de 16/12/2026 (topo, plataforma, resultados, case, dúvidas e agendar).
+# landing de 17/12/2026 (topo, plataforma, resultados, case, dúvidas e agendar).
 #
 # Sem PowerShell 7: o casos.cjs, nesta pasta, roda os mesmos casos em Node.
 # Mudou um caso aqui, mude lá também.
@@ -276,13 +276,6 @@ Caso 'menu-deitado' 'Menu com o celular deitado: todos os itens ao alcance?' {
   }
 }
 
-Caso 'indice-apertado' 'Índice da página de 961 a 1200 px: o nome e as abas cabem numa linha?' {
-  foreach ($largura in 961, 1000, 1100, 1200) {
-    Novo $largura 900 $false
-    Resultado "claro, $largura px" ($a.Js('__casos.indiceApertado()'))
-  }
-}
-
 Caso 'duvida-teclado' 'Dúvidas pelo teclado: Tab chega, Enter abre, Espaço fecha' {
   Novo 1440 900 $false
   if (-not $a.Js('__casos.focarDuvida(0)')) { Resultado 'claro, 1440 px' @{ defeito = $true; detalhe = 'a primeira pergunta não recebeu o foco' }; return }
@@ -456,8 +449,7 @@ Caso 'sem-js' 'Sem JavaScript (ou com script bloqueado): dá para ler e navegar?
       .filter((el) => el.getClientRects().length > 0 && parseFloat(getComputedStyle(el).opacity) < 0.5).length,
     numeros: q('[data-contar]').map((el) => el.textContent.trim()).join(', '),
     abertas: q('.pergunta[open]').length,
-    abas: q('.nav a').filter((a) => aVista(a) && a.getBoundingClientRect().right <= largura + 1 && a.getBoundingClientRect().left >= -1).length,
-    totalDeAbas: q('.nav a').length,
+    atalhos: q('.hero__acoes a').filter((a) => aVista(a) && document.querySelector(a.getAttribute('href'))).length,
     botaoMenu: aVista(document.querySelector('.cabecalho__abrir')),
     cabecalho: getComputedStyle(document.querySelector('.cabecalho')).position + ', ' + document.querySelector('.cabecalho').offsetHeight + ' px',
     paraOLado: document.documentElement.scrollWidth - largura,
@@ -481,11 +473,11 @@ Caso 'sem-js' 'Sem JavaScript (ou com script bloqueado): dá para ler e navegar?
     if ($e.abertas -ne 1) { $partes += "$($e.abertas) dúvidas abertas ao chegar (o certo é uma)" }
     if (-not $abriu) { $partes += 'a dúvida não abre com o clique' }
     if ($e.paraOLado -gt 1) { $partes += "rola $($e.paraOLado) px para o lado" }
-    if ($e.abas -lt $e.totalDeAbas) { $partes += "só $($e.abas) de $($e.totalDeAbas) abas à vista" }
+    if ($e.atalhos -ne 2) { $partes += "$($e.atalhos) botões do topo levando a uma seção (o certo são dois)" }
     if ($e.botaoMenu) { $partes += 'o botão do menu aparece mas não abre nada' }
     Resultado "claro, $($tela[0]) px" @{
       defeito = ($partes.Count -gt 0)
-      detalhe = "classes ""$($e.classes)""; $(if ($partes.Count) { $partes -join '; ' } else { "tudo à vista, com os números do case no valor final; as $($e.totalDeAbas) abas do índice à vista, sem botão de menu que não faria nada; a dúvida abre com o clique" }); cabeçalho $($e.cabecalho) (foto em .tmp/varrer/sem-js-$($tela[0]).png)"
+      detalhe = "classes ""$($e.classes)""; $(if ($partes.Count) { $partes -join '; ' } else { "tudo à vista, com os números do case no valor final; os dois botões do topo levam a uma seção; sem botão de menu que não faria nada; a dúvida abre com o clique" }); cabeçalho $($e.cabecalho) (foto em .tmp/varrer/sem-js-$($tela[0]).png)"
     }
   }
 }

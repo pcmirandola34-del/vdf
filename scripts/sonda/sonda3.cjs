@@ -117,7 +117,7 @@ const CASOS = {
           hero: Math.round(document.querySelector('.hero').getBoundingClientRect().height),
           colunas: (() => { const f = document.querySelector('.fichas'); const cs = getComputedStyle(f); const canto = parseFloat(cs.paddingLeft); const vao = parseFloat(cs.columnGap); return Math.floor((document.querySelector('.fichas-janela').clientWidth - 2 * canto + vao + 2) / (document.querySelector('.ficha').getBoundingClientRect().width + vao)); })(), // fichas à vista, por tela
           bundle: getComputedStyle(document.querySelector('.bundle')).display !== 'none',
-          indicePreso: getComputedStyle(document.querySelector('.indice')).position === 'sticky',
+          organograma: getComputedStyle(document.querySelector('.solucoes')).gridTemplateColumns.split(' ').length, // recursos do case lado a lado
         };
       }, largura));
     }
@@ -138,7 +138,7 @@ const CASOS = {
       const a = medidas[i - 1], b = medidas[i];
       if (a.colunas !== b.colunas) trocas.push(`resultados ${a.colunas} -> ${b.colunas} fichas por tela em ${b.largura}px`);
       if (a.bundle !== b.bundle) trocas.push(`pilha de chapas ${b.bundle ? 'aparece' : 'some'} em ${b.largura}px`);
-      if (a.indicePreso !== b.indicePreso) trocas.push(`índice ${b.indicePreso ? 'acompanha a leitura' : 'parado na virada do topo'} em ${b.largura}px`);
+      if (a.organograma !== b.organograma) trocas.push(`organograma do case ${a.organograma} -> ${b.organograma} recursos lado a lado em ${b.largura}px`);
     }
     log('larguras: trocas de arranjo -> ' + trocas.join('; '));
     log('larguras: título em px por largura -> ' + medidas.filter((m, i) => i % 6 === 0).map((m) => `${m.largura}:${m.titulo.toFixed(0)}`).join('  '));

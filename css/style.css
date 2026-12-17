@@ -33,7 +33,7 @@
 
   --container: 1240px;
   /* Até onde vai o cabeçalho da Homio, do alto da tela para baixo: a barra dele
-     fica a 14 px do alto e tem 70 px. As seções e o índice param logo abaixo */
+     fica a 14 px do alto e tem 70 px. As seções param logo abaixo */
   --cabecalho: 84px;
   /* Respiro dos lados: 24 px, como no site; aperta aos poucos abaixo de 480 px */
   --margem: clamp(12px, 5vw, 24px);
@@ -222,164 +222,6 @@ p  { margin: 0 0 16px; color: var(--texto-suave); }
   .btn:hover .btn__seta--baixo { transform: translateY(3px); }
 }
 
-/* ─── Índice da página ───
-   Era o nosso cabeçalho. Dentro do site da Homio, o alto da tela é do menu dela;
-   as âncoras desta página viraram esta barra menor, com o nome do produto, para
-   quem lê saber onde está e pular de uma seção para outra. Ela não repete nada
-   do menu da Homio: nem logo, nem botão de agendar.
-
-   Nasce na virada do topo para a Plataforma, metade sobre cada um (a margem
-   negativa tira a altura dela do fluxo: nada muda de lugar por causa dela). No
-   computador, acompanha a rolagem logo abaixo do cabeçalho da Homio, 8 px
-   depois. Em tela estreita ou baixa fica parada onde nasceu: as duas barras
-   juntas tirariam altura demais da leitura.
-
-   Sobre um bloco escuro, o interface/cena.js põe a classe "cena-escura", e ela
-   passa para as cores escuras. A troca é uma transição das próprias cores
-   (registradas em tema/tema.css), nunca um corte. Ao chegar ao cartão de
-   agendar, ela se recolhe ("recolhido"): nada fica por cima da chamada final. */
-.indice {
-  --altura: 54px;
-  position: relative;
-  z-index: 40;
-  display: flex;
-  align-items: center;
-  width: fit-content;
-  max-width: calc(100% - 2 * var(--margem));
-  min-height: var(--altura);
-  margin: calc(var(--altura) / -2) auto;
-  padding: 4px 8px 4px 20px;
-  border: 1px solid var(--borda);
-  border-radius: 14px;
-  background: var(--indice-fundo);
-  -webkit-backdrop-filter: blur(14px) saturate(160%);
-  backdrop-filter: blur(14px) saturate(160%);
-  box-shadow: 0 14px 30px -16px var(--indice-sombra);
-  color: var(--texto);
-  transition:
-    --texto 0.45s ease, --texto-suave 0.45s ease, --destaque 0.45s ease,
-    --borda 0.45s ease, --borda-forte 0.45s ease,
-    --indice-fundo 0.45s ease, --indice-sombra 0.45s ease,
-    opacity 0.35s ease, visibility 0.35s ease, transform 0.45s var(--ease-saida);
-}
-.indice.recolhido { opacity: 0; visibility: hidden; transform: translateY(-12px); }
-@media (min-width: 961px) and (min-height: 620px) {
-  .indice { position: sticky; top: calc(var(--cabecalho) + 8px); }
-}
-/* A janela estreitou no meio da página: segue preso só até sumir (interface/adaptacao.js) */
-.indice.saindo { position: sticky; top: calc(var(--cabecalho) + 8px); }
-.indice a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-
-/* "Homio" pesado e "Stones" leve, na cor de destaque: o nome do produto. O fio
-   separa o nome das abas. O respiro em cima e embaixo dá 44 px para o dedo */
-.indice__nome {
-  position: relative;
-  margin-right: 12px;
-  padding: 10px 20px 10px 0;
-  border-radius: 6px;
-  font-size: 0.9375rem;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  white-space: nowrap;
-}
-.indice__nome strong { margin-left: 0.08em; font-weight: 500; color: var(--destaque); }
-.indice__nome::after {
-  content: '';
-  position: absolute;
-  right: 0;
-  top: calc(50% - 10px);
-  width: 1px;
-  height: 20px;
-  background: var(--borda-forte);
-}
-
-/* Entrada: depois do texto do topo */
-.js:not(.pronto) .indice { opacity: 0; }
-.pronto .indice { animation: aparecer 0.9s var(--ease-saida) 1s backwards; }
-
-.nav { position: relative; display: flex; align-items: center; gap: 2px; font-weight: 600; font-size: 0.9375rem; }
-
-/* Abas (Plataforma, Resultados, Case, Dúvidas).
-   Ao passar o mouse, além de acender, a aba "afunda" de leve, como uma tecla
-   sendo pressionada: desce 1px, encolhe um pouco e ganha sombra por dentro.
-   No clique, afunda mais um pouco. */
-.nav a {
-  position: relative;
-  padding: 10px 14px;
-  border-radius: var(--raio-lg);
-  line-height: 1.5;
-  text-align: center;
-  color: var(--texto-suave);
-  white-space: nowrap;
-  transition:
-    color 0.3s ease,
-    background-color 0.2s ease,
-    box-shadow 0.2s ease,
-    transform 0.25s cubic-bezier(0.3, 0.7, 0.4, 1);
-}
-.nav a:focus-visible,
-.nav a:active {
-  color: var(--texto);
-  background-color: var(--aba-hover);
-  transform: translateY(1px) scale(0.97);
-  box-shadow:
-    inset 0 2px 6px var(--aba-sombra),
-    inset 0 0 0 1px var(--aba-borda);
-}
-@media (hover: hover) {
-  .nav a:hover {
-    color: var(--texto);
-    background-color: var(--aba-hover);
-    transform: translateY(1px) scale(0.97);
-    box-shadow:
-      inset 0 2px 6px var(--aba-sombra),
-      inset 0 0 0 1px var(--aba-borda);
-  }
-}
-.nav a:active {
-  transform: translateY(2px) scale(0.94);
-  box-shadow:
-    inset 0 3px 8px var(--aba-sombra),
-    inset 0 0 0 1px var(--aba-borda);
-  transition-duration: 0.08s;
-}
-
-/* Aba da seção visível: o texto acende */
-.nav a[aria-current] { color: var(--texto); }
-
-/* Traço roxo que desliza até a aba da seção visível.
-   Indo para a direita, a ponta da frente sai antes e a de trás vai depois
-   (e o contrário para a esquerda): o traço estica no caminho e se acomoda. */
-.nav__indicador {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  right: 100%;
-  height: 2px;
-  border-radius: 2px;
-  background: linear-gradient(90deg, var(--system), var(--accent));
-  box-shadow: 0 0 10px rgba(165, 82, 251, 0.55);
-  opacity: 0;
-  pointer-events: none;
-  transition:
-    left 0.5s var(--ease-saida),
-    right 0.5s var(--ease-saida),
-    opacity 0.35s ease;
-}
-.nav__indicador.visivel { opacity: 1; }
-.nav__indicador[data-direcao="direita"] {
-  transition:
-    left 0.6s var(--ease-saida) 0.06s,
-    right 0.42s var(--ease-saida),
-    opacity 0.35s ease;
-}
-.nav__indicador[data-direcao="esquerda"] {
-  transition:
-    left 0.42s var(--ease-saida),
-    right 0.6s var(--ease-saida) 0.06s,
-    opacity 0.35s ease;
-}
-
 /* ─── Tarja: o rótulo curto acima dos títulos ───
    Caixa alta espaçada, com um losango na frente, como no site da Homio.
    O losango cresce como mola quando o bloco aparece. */
@@ -414,9 +256,8 @@ p  { margin: 0 0 16px; color: var(--texto-suave); }
   overflow: hidden;
   overflow: clip;
   /* O respiro de cima encolhe em janela baixa (notebook de 13"), para os
-     botões não caírem para fora da primeira tela. O de baixo conta com a metade
-     do índice que fica por cima dele */
-  padding: calc(var(--cabecalho) + clamp(32px, min(4vw + 32px, 10vh), 84px)) 0 clamp(80px, 4vw + 64px, 120px);
+     botões não caírem para fora da primeira tela */
+  padding: calc(var(--cabecalho) + clamp(32px, min(4vw + 32px, 10vh), 84px)) 0 clamp(56px, 4vw + 38px, 96px);
   background: var(--cena-hero);
   color: var(--texto);
 }
@@ -762,13 +603,13 @@ p  { margin: 0 0 16px; color: var(--texto-suave); }
 .secao {
   position: relative;
   padding: clamp(72px, 6vw + 48px, 128px) 0;
-  /* Ao clicar numa aba, a seção não fica escondida atrás do cabeçalho */
+  /* Quem chega por um link com #seção não a encontra escondida atrás do cabeçalho */
   scroll-margin-top: var(--cabecalho);
 }
 /* Voltando com Shift+Tab, o navegador para o que recebeu o foco abaixo do
-   cabeçalho e do índice, e não escondido atrás deles */
+   cabeçalho, e não escondido atrás dele */
 .secao :is(a, button, summary, [tabindex="0"]),
-.agende :is(a, button) { scroll-margin: calc(var(--cabecalho) + 76px) 0 24px; }
+.agende :is(a, button) { scroll-margin: calc(var(--cabecalho) + 16px) 0 24px; }
 .secao__topo { max-width: 760px; margin-bottom: clamp(40px, 3.8vw + 7px, 64px); }
 .secao h2,
 .agende h2 {
@@ -1785,7 +1626,7 @@ html:not(.js) .fichas-janela { padding-bottom: 20px; }
   align-items: start;
   gap: clamp(32px, 5.6vw, 80px);
 }
-.duvidas .secao__topo { margin-bottom: 0; position: sticky; top: calc(var(--cabecalho) + 80px); }
+.duvidas .secao__topo { margin-bottom: 0; position: sticky; top: calc(var(--cabecalho) + 32px); }
 /* O cabeçalho é só o título, em negrito: Montserrat 800, como os títulos do site
    da Homio, com o espaço entre letras fechado. Grande, sem enfeite. */
 .duvidas .secao__topo h2 {
@@ -2047,8 +1888,7 @@ html:not(.js) .fichas-janela { padding-bottom: 20px; }
   .solucao:nth-child(n + 2) .solucao__ramo path:first-child { display: none; }
 }
 
-/* Tablet e celular (mesmo valor do interface/nucleo.js). O índice também deixa
-   de acompanhar a rolagem nesta largura: ver .indice */
+/* Tablet e celular (mesmo valor do interface/nucleo.js) */
 @media (max-width: 960px) {
   /* Topo: só o texto. O bundle 3D fica para telas com espaço ao lado. */
   .hero__inner { grid-template-columns: minmax(0, 1fr); }
@@ -2085,12 +1925,8 @@ html:not(.js) .fichas-janela { padding-bottom: 20px; }
   .agende__nota { margin-bottom: 10px; }
 }
 
-/* Índice em tela estreita: o nome e as quatro abas só cabem juntos de 606 px para
-   cima. Sai o nome, que já está logo acima, no topo */
+/* Celular grande para baixo */
 @media (max-width: 640px) {
-  .indice { padding-left: 8px; }
-  .indice__nome { display: none; }
-
   /* Case: o organograma fica em pé. Os dois depósitos em cima, o catálogo e, do
      tronco à esquerda, o site e os quatro recursos, um embaixo do outro */
   .rota { grid-template-columns: minmax(0, 1fr); }
@@ -2118,10 +1954,6 @@ html:not(.js) .fichas-janela { padding-bottom: 20px; }
 
 /* Celular */
 @media (max-width: 520px) {
-  /* Índice: as quatro abas, de ponta a ponta */
-  .indice { width: calc(100% - 2 * var(--margem)); padding: 3px 4px; }
-  .nav { flex: 1; gap: 0; font-size: clamp(0.75rem, 3.5vw, 0.875rem); }
-  .nav a { flex: 1 1 auto; padding: 12px 4px; }
   /* Os botões ocupam a largura toda e o texto fica no meio: o respiro dos lados
      pode ser pequeno, e o texto cabe também nas telas mais estreitas (se nem
      assim couber, quebra em duas linhas em vez de sair do botão) */
@@ -2150,12 +1982,6 @@ html:not(.js) .fichas-janela { padding-bottom: 20px; }
   .pergunta summary { gap: 16px; }
 }
 
-/* Celular dobrável fechado (280 px): as quatro abas cabem com a letra 1 px menor */
-@media (max-width: 300px) {
-  .nav { font-size: 0.6875rem; }
-  .nav a { padding-inline: 2px; }
-}
-
 /* ═══ MENOS MOVIMENTO ═══
    Quem ativou "reduzir movimento" no sistema vê tudo no lugar, sem animação.
    Transição em 0s, e não "quase zero": sem transição definida, todo elemento
@@ -2172,8 +1998,6 @@ html:not(.js) .fichas-janela { padding-bottom: 20px; }
     transition-delay: 0s !important;
   }
   .bundle { translate: none; }
-  .nav a:hover,
-  .nav a:active,
   .fecho__lista li:hover,
   .arte:hover { transform: none; }
 }
@@ -2187,10 +2011,6 @@ html:not(.js) .fichas-janela { padding-bottom: 20px; }
   .tarja::before,
   .agende__passos li::before { forced-color-adjust: none; background: CanvasText; }
   .pergunta summary::after { forced-color-adjust: none; color: CanvasText; border-color: CanvasText; }
-  /* O traço da aba acesa e o fio do índice também são fundo */
-  .indice { border-color: CanvasText; }
-  .indice__nome::after { forced-color-adjust: none; background: CanvasText; }
-  .nav__indicador { forced-color-adjust: none; background: Highlight; box-shadow: none; }
   .agende__destaque { background: none; -webkit-text-fill-color: currentColor; }
   .numero { border: 1px solid CanvasText; }
   .solucao h4 { border: 1px solid CanvasText; }
@@ -2223,9 +2043,8 @@ html:not(.js) .fichas-janela { padding-bottom: 20px; }
 
 /* ═══ IMPRESSÃO ═══
    No papel as cenas escuras saem claras (as cores delas só existem na tela: ver
-   tema/tema.css). O índice é controle da tela: não vai para o papel. */
+   tema/tema.css). */
 @media print {
-  .indice,
   .fundo-brilho,
   .hero__fundo,
   .bundle,

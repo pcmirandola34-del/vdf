@@ -90,9 +90,9 @@ async function rodarRoteiro(navegador, nome) {
   {
     const { contexto, page, chamar, conferir } = await abrirCom(1440, 900);
     await page.goto(SITE);
-    const itens = [['Abrir pelo servidor', 'carregou'], ['Entrada do topo', 'topo'], ['Mouse inclina a pilha', 'pilha'], ['Cabeçalho, índice e anel', 'cabecalho'],
-      ['Números do case', 'caso'], ['Resultados', 'resultados'], ['Dúvidas abrem e fecham', 'duvidas'], ['Botões de agendar e topo', 'agendar'],
-      ['Clique nas abas e roda', 'abas'], ['Cor do índice', 'zonas'], ['Sem erro de JavaScript', 'semErros']];
+    const itens = [['Abrir pelo servidor', 'carregou'], ['Entrada do topo', 'topo'], ['Mouse inclina a pilha', 'pilha'], ['Cabeçalho e anel', 'cabecalho'],
+      ['Números do case', 'caso'], ['Organograma do case', 'organograma'], ['Resultados', 'resultados'], ['Dúvidas abrem e fecham', 'duvidas'], ['Botões de agendar e topo', 'agendar'],
+      ['Rolagem até a seção e roda', 'rolagem'], ['Só o menu da Homio', 'menuSo'], ['Sem erro de JavaScript', 'semErros']];
     for (const [item, funcao] of itens) await conferir(item, '1440 px', funcao);
 
     await page.goto(SITE);
@@ -126,7 +126,7 @@ async function rodarRoteiro(navegador, nome) {
   {
     const { contexto, page, conferir } = await abrirCom(390, 844);
     await page.goto(SITE);
-    for (const [item, funcao] of [['Entrada do topo', 'topo'], ['Números do case', 'caso'], ['Resultados', 'resultados'], ['Dúvidas abrem e fecham', 'duvidas'], ['Menu e índice no celular', 'menuCelular'], ['Sem erro de JavaScript', 'semErros']]) await conferir(item, '390 px', funcao);
+    for (const [item, funcao] of [['Entrada do topo', 'topo'], ['Números do case', 'caso'], ['Organograma do case', 'organograma'], ['Resultados', 'resultados'], ['Dúvidas abrem e fecham', 'duvidas'], ['Menu no celular', 'menuCelular'], ['Sem erro de JavaScript', 'semErros']]) await conferir(item, '390 px', funcao);
     await contexto.close();
   }
   // ── Reduzir movimento ──

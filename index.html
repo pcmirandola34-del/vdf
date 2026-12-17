@@ -86,7 +86,7 @@
 
     Pastas:
       tema/       as cores da página e das cenas escuras, todas em variáveis
-      interface/  sistema de interface: rolagem, índice, entradas, física,
+      interface/  sistema de interface: rolagem, entradas, física,
                   adaptação ao tamanho da janela, carrossel, dúvidas
       css/        layout e componentes da página
       cabecalho-homio/  prévia do cabeçalho do site, que não é da landing
@@ -241,25 +241,6 @@
         </div>
       </div>
     </section>
-
-    <!-- ═══ ÍNDICE DA PÁGINA ═══
-         As âncoras desta página. Era o nosso cabeçalho; dentro do site da Homio o
-         alto da tela é do menu dela, e as abas viraram esta barra menor, que não
-         disputa com ele: começa na virada do topo para a Plataforma e, ao descer,
-         fica logo abaixo do cabeçalho da Homio. No celular não acompanha, para não
-         tirar altura da leitura. Sobre um bloco escuro, troca de cores
-         (interface/cena.js). -->
-    <div class="indice">
-      <a href="#topo" class="indice__nome" aria-label="Homio Stones, voltar ao começo">Homio <strong>Stones</strong></a>
-      <nav class="nav" id="menu" aria-label="Seções desta página">
-        <a href="#plataforma">Plataforma</a>
-        <a href="#resultados">Resultados</a>
-        <a href="#case">Case</a>
-        <a href="#duvidas">Dúvidas</a>
-        <!-- Traço que desliza até a aba da seção que está na tela (interface/navegacao.js) -->
-        <span class="nav__indicador" aria-hidden="true"></span>
-      </nav>
-    </div>
 
     <!-- ═══ PLATAFORMA ═══
          O texto original eram seis parágrafos seguidos. Aqui cada parágrafo virou
@@ -835,7 +816,6 @@
   <script src="interface/nucleo.js"></script>
   <script src="interface/fisica.js"></script>
   <script src="interface/rolagem.js"></script>
-  <script src="interface/navegacao.js"></script>
   <script src="interface/cena.js"></script>
   <script src="interface/bundle.js"></script>
   <script src="interface/adaptacao.js"></script>

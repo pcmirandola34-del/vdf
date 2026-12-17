@@ -4,6 +4,13 @@
 usuário em cinco pontos (seção 6). Escrito para o usuário e para a Juliane, que
 é quem aprova texto.
 
+**Atualização de 17/12/2026: a decisão 1 perdeu o motivo.** As abas de que este
+plano fala saíram, a pedido do usuário: o único menu agora é o da Homio. Sem elas,
+"A plataforma", "Resultados" e "Case" deixaram de repetir outra coisa e são o único
+nome de cada seção. O mesmo vale para o rótulo do topo: o logo de cima diz só
+"Homio", e é o rótulo que diz "Homio Stones". **Recomendo manter os quatro.** As
+outras quatro decisões seguem como estão.
+
 **Pedido (16/12):** o usuário acha os textos de cada aba "muito IA", e há
 sub-partes que repetem o nome da parte (o rótulo "A plataforma" dentro da aba
 Plataforma; "Relacionamento" em cima de um título sobre relacionamento).

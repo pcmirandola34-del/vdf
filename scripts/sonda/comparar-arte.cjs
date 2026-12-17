@@ -39,9 +39,9 @@ async function fotografar(browser, pasta, largura, nome) {
     scrollTo({ top: 0, behavior: 'instant' });
   });
   await dormir(3500);
-  // O carrossel fica fora da comparação (cada cópia está num ponto do caminho); o cabeçalho e o
-  // índice, que ficam presos, também: caem em lugares diferentes da foto (.header é o de cópias
-  // de antes de 16/12/2026)
+  // O carrossel fica fora da comparação (cada cópia está num ponto do caminho); o que fica preso
+  // na tela também: cai em lugar diferente em cada foto (.header e .indice são de cópias antigas,
+  // de antes de 16 e de 17/12/2026)
   await page.addStyleTag({ content: '.vitrine, .header, .cabecalho, .indice, .topo { visibility: hidden !important; } .em-descanso, .em-descanso * { animation-play-state: running; }' });
   const fotos = {};
   for (const t of INSTANTES) {

@@ -91,7 +91,7 @@
   const pintado = (estilo) => estilo.webkitTextFillColor === 'rgba(0, 0, 0, 0)' &&
     (estilo.webkitBackgroundClip === 'text' || estilo.backgroundClip === 'text');
 
-  // Preso à janela (o índice, o botão de voltar ao topo): o fundo é o que
+  // Preso à janela (o cabeçalho, o botão de voltar ao topo): o fundo é o que
   // estiver passando por baixo, e não o que os pais pintam
   function presoEm(el) {
     for (let n = el; n && n.nodeType === 1; n = n.parentElement) {

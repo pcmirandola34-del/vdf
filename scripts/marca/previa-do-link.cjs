@@ -2,7 +2,7 @@
 // LinkedIn, e-mail): o topo da própria página, em 1200 × 630 px.
 //
 // Abre o index.html do disco, tira da foto o que não se lê naquele tamanho (menu,
-// índice, subtítulo, botões e a linha de prova), põe o logo da Homio e fotografa.
+// subtítulo, botões e a linha de prova), põe o logo da Homio e fotografa.
 // Mudou o título ou o desenho do topo: rodar de novo. Quem aponta para ela é o
 // og:image, no <head> do index.html.
 //
@@ -26,7 +26,7 @@ const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
     await page.setViewport({ width: 1200, height: 630 });
     await page.goto(pathToFileURL(path.join(RAIZ, 'index.html')).href, { waitUntil: 'load' });
     await page.addStyleTag({ content: `
-      .cabecalho, .indice, .topo, .hero__sub, .hero__acoes, .hero__prova { display: none !important; }
+      .cabecalho, .topo, .hero__sub, .hero__acoes, .hero__prova { display: none !important; }
       .hero { box-sizing: border-box; height: 630px; padding: 96px 0 0 !important; }
       .hero__inner { height: 100%; padding-inline: 56px !important; max-width: none !important; gap: 24px !important; grid-template-columns: minmax(0, 1fr) 372px !important; }
       .tarja { font-size: 18px !important; }

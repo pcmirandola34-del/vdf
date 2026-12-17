@@ -11,9 +11,9 @@
 //     este arquivo: ao sair, a rolagem vai para a memória da aba, com a chave
 //     da entrada do histórico.
 //   - Quem chega por um link com #seção é levado até ela, com animação.
-//   - Entrada da página: o topo (título, subtítulo, bundle) e o índice entram só
-//     depois que a letra carregou (classe "pronto"), para ela não trocar no meio
-//     da animação. Espera no máximo 1 s.
+//   - Entrada da página: o topo (título, subtítulo, bundle) entra só depois que
+//     a letra carregou (classe "pronto"), para ela não trocar no meio da
+//     animação. Espera no máximo 1 s.
 //
 // Ao terminar, avisa o <head> que deu tudo certo. Se algo falhar antes disso, a
 // página mostra tudo parado e visível.

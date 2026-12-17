@@ -2,14 +2,14 @@
 // Rodar a partir de qualquer pasta: node scripts/sonda/sonda2.cjs
 //
 // Sonda 2 da Homio Stones: situações de uso que a sonda 1 não cobre. O alto da
-// tela (o cabeçalho da Homio e o índice) tem sonda própria: cabecalho.cjs.
+// tela (o cabeçalho da Homio) tem sonda própria: cabecalho.cjs.
 //   estreito      280 a 320 px com barra de rolagem clássica (desktop) e sem (celular)
 //   sem-js        JavaScript desligado, em 390 e 1440 px
 //   impressao     mídia de impressão sem rolar antes: o que fica por aparecer e o
 //                 texto que sumiria no papel; PDF sem os gráficos de fundo, como
 //                 a pessoa imprime (e um com fundos, para comparar)
 //   ancora        endereços com # malformado, # inexistente e # válido
-//   mouse         mouse em cima de aba, botões, pílulas do fecho da Plataforma, ficha,
+//   mouse         mouse em cima de botões, pílulas do fecho da Plataforma, ficha,
 //                 dúvida, botão de topo e pilha de chapas (a inclinação); o botão do
 //                 cartão de agendar fica parado, sem ir atrás do mouse
 //   forcado       cores forçadas (alto contraste do Windows)
@@ -153,7 +153,6 @@ const CASOS = {
         const cs = (s, p) => getComputedStyle(document.querySelector(s))[p];
         return {
           html: document.documentElement.className || '(sem classe)', cabecalho: cs('.cabecalho', 'position'),
-          indice: cs('.indice', 'visibility') + ' ' + cs('.indice', 'opacity'),
           botaoDoMenu: cs('.cabecalho__abrir', 'display'), topo: cs('.topo', 'visibility'),
           escondidos: [...document.querySelectorAll('[data-revelar]')].filter((e) => parseFloat(getComputedStyle(e).opacity) < 0.05).length,
           titulo: cs('.titulo__linha', 'opacity'),
@@ -219,12 +218,12 @@ const CASOS = {
         let nome = hash.slice(1);
         try { nome = decodeURIComponent(nome); } catch (e) { /* # malformado: fica como veio */ }
         const alvo = document.getElementById(nome.replace(/[^\w-]/g, ''));
-        return { y: Math.round(scrollY), endereco: location.hash || '(sem #)', aba: (document.querySelector('.nav a[aria-current]') || {}).textContent,
+        return { y: Math.round(scrollY), endereco: location.hash || '(sem #)',
           foco: document.activeElement.id || document.activeElement.tagName,
           topoDoAlvo: alvo ? Math.round(alvo.getBoundingClientRect().top) : null, barra: parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--cabecalho')) };
       }, hash).catch(() => null);
       if (!m) { log(`ancora ${hash}: não deu para medir${erros.length ? '  ERROS: ' + erros.join(' | ') : ''}`); await page.close(); continue; }
-      log(`ancora ${hash}: rolagem ${m.y} px, endereço ${m.endereco}, aba acesa ${m.aba || 'nenhuma'}, foco ${m.foco}${m.topoDoAlvo === null ? '' : `, alvo a ${m.topoDoAlvo} px do alto (barra ${m.barra})`}${erros.length ? '  ERROS: ' + erros.join(' | ') : ''}`);
+      log(`ancora ${hash}: rolagem ${m.y} px, endereço ${m.endereco}, foco ${m.foco}${m.topoDoAlvo === null ? '' : `, alvo a ${m.topoDoAlvo} px do alto (barra ${m.barra})`}${erros.length ? '  ERROS: ' + erros.join(' | ') : ''}`);
       await page.close();
     }
   },
@@ -248,11 +247,6 @@ const CASOS = {
       await page.screenshot({ path: path.join(SAIDA, `mouse-${tema}-pilha.png`) });
       await page.hover('.hero__acoes .btn--contorno'); await dormir(600);
       await fotoDaJanela(page, `mouse-${tema}-botao-contorno.png`, { y: 380, width: 900, height: 300 });
-      // A aba do índice, sobre a Plataforma
-      await irPara(page, 'plataforma', 1200);
-      await page.evaluate(() => window.scrollBy(0, 500)); await dormir(900);
-      await page.hover('.nav a[href="#resultados"]'); await dormir(500);
-      await fotoDaJanela(page, `mouse-${tema}-aba.png`, { width: 1440, height: 170 });
       // As pílulas do fecho da Plataforma: a que está com o mouse sobe e acende; as outras, não
       await page.evaluate(() => { const l = document.querySelector('.fecho__lista'); window.scrollTo(0, l.getBoundingClientRect().top + window.scrollY - 420); }); await dormir(1800);
       const pilulas = () => page.evaluate(() => [...document.querySelectorAll('.fecho__lista li')].map((li) => { const m = new DOMMatrix(getComputedStyle(li).transform); return Math.round(m.m42 * 10) / 10; }));
@@ -373,10 +367,10 @@ const CASOS = {
     log('teclado: Espaço -> aberta? ' + await page.evaluate(() => document.querySelectorAll('.pergunta')[1].open));
     await page.keyboard.press('Tab'); await dormir(200);
     log('teclado: Tab -> ' + await foco());
-    // Enter numa aba do índice: a página rola e o foco vai para a seção
-    await page.evaluate(() => { scrollTo(0, 0); document.querySelector('.nav a[href="#case"]').focus(); }); await dormir(400);
+    // Enter num botão que leva a uma seção: a página rola e o foco vai junto
+    await page.evaluate(() => { scrollTo(0, 0); document.querySelector('.hero__acoes a[href="#resultados"]').focus(); }); await dormir(400);
     await page.keyboard.press('Enter'); await dormir(2600);
-    log('teclado: Enter na aba "Case" -> rolagem ' + await page.evaluate(() => Math.round(scrollY)) + ' px, foco ' + await foco());
+    log('teclado: Enter em "Ver resultados" -> rolagem ' + await page.evaluate(() => Math.round(scrollY)) + ' px, foco ' + await foco());
     if (erros.length) log('   erros: ' + erros.join(' | '));
     await page.close();
   },

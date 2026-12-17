@@ -6,7 +6,6 @@
 import nucleo from './nucleo.js';
 import fisica from './fisica.js';
 import rolagem from './rolagem.js';
-import navegacao from './navegacao.js';
 import cena from './cena.js';
 import bundle from './bundle.js';
 import adaptacao from './adaptacao.js';
@@ -15,7 +14,7 @@ import descanso from './descanso.js';
 import duvidas from './duvidas.js';
 import revelar from './revelar.js';
 
-const PARTES = [fisica, rolagem, navegacao, cena, bundle, adaptacao, vitrine, descanso, duvidas, revelar];
+const PARTES = [fisica, rolagem, cena, bundle, adaptacao, vitrine, descanso, duvidas, revelar];
 
 /**
  * Liga tudo dentro da landing.

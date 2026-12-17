@@ -177,13 +177,6 @@ const casos = {
     }
   }],
 
-  'indice-apertado': ['Índice da página de 961 a 1200 px: o nome e as abas cabem numa linha?', async () => {
-    for (const l of [961, 1000, 1100, 1200]) {
-      await novo(l, 900, false);
-      resultado(`claro, ${l} px`, await js('__casos.indiceApertado()'));
-    }
-  }],
-
   'duvida-teclado': ['Dúvidas pelo teclado: Tab chega, Enter abre, Espaço fecha', async () => {
     await novo(1440, 900, false);
     if (!await js('__casos.focarDuvida(0)')) { resultado('claro, 1440 px', { defeito: true, detalhe: 'a primeira pergunta não recebeu o foco' }); return; }
@@ -343,8 +336,7 @@ const casos = {
             .filter((el) => el.getClientRects().length > 0 && parseFloat(getComputedStyle(el).opacity) < 0.5).length,
           numeros: q('[data-contar]').map((el) => el.textContent.trim()).join(', '),
           abertas: q('.pergunta[open]').length,
-          abas: q('.nav a').filter((x) => aVista(x) && x.getBoundingClientRect().right <= largura + 1 && x.getBoundingClientRect().left >= -1).length,
-          totalDeAbas: q('.nav a').length,
+          atalhos: q('.hero__acoes a').filter((x) => aVista(x) && document.querySelector(x.getAttribute('href'))).length,
           botaoMenu: aVista(document.querySelector('.cabecalho__abrir')),
           cabecalho: getComputedStyle(document.querySelector('.cabecalho')).position + ', ' + document.querySelector('.cabecalho').offsetHeight + ' px',
           paraOLado: document.documentElement.scrollWidth - largura,
@@ -366,10 +358,10 @@ const casos = {
       if (e.abertas !== 1) partes.push(`${e.abertas} dúvidas abertas ao chegar (o certo é uma)`);
       if (!abriu) partes.push('a dúvida não abre com o clique');
       if (e.paraOLado > 1) partes.push(`rola ${e.paraOLado} px para o lado`);
-      if (e.abas < e.totalDeAbas) partes.push(`só ${e.abas} de ${e.totalDeAbas} abas à vista`);
+      if (e.atalhos !== 2) partes.push(`${e.atalhos} botões do topo levando a uma seção (o certo são dois)`);
       if (e.botaoMenu) partes.push('o botão do menu aparece mas não abre nada');
       resultado(`claro, ${l} px`, { defeito: partes.length,
-        detalhe: `classes "${e.classes}"; ${partes.length ? partes.join('; ') : `tudo à vista, com os números do case no valor final; as ${e.totalDeAbas} abas do índice à vista, sem botão de menu que não faria nada; a dúvida abre com o clique`}; cabeçalho ${e.cabecalho} (foto em .tmp/varrer/sem-js-${l}.png)` });
+        detalhe: `classes "${e.classes}"; ${partes.length ? partes.join('; ') : `tudo à vista, com os números do case no valor final; os dois botões do topo levam a uma seção; sem botão de menu que não faria nada; a dúvida abre com o clique`}; cabeçalho ${e.cabecalho} (foto em .tmp/varrer/sem-js-${l}.png)` });
     }
     await page.setJavaScriptEnabled(true);
   }],

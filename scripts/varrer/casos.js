@@ -8,8 +8,8 @@
 // consegue: apertar tecla de verdade, deitar a tela, imitar a impressão, voltar
 // pelo histórico, frear o processador.
 //
-// São os casos da landing de 16/12/2026 (topo, plataforma, resultados, case,
-// dúvidas e agendar), com a prévia do cabeçalho da Homio e o índice da página.
+// São os casos da landing de 17/12/2026 (topo, plataforma, resultados, case,
+// dúvidas e agendar), com a prévia do cabeçalho da Homio, que é o único menu.
 (() => {
   'use strict';
 
@@ -194,26 +194,6 @@
         (semAlcance.length ? `NÃO há como chegar em: ${semAlcance.join(', ')}` : 'rolando o painel, todos ao alcance') + (parada ? '; a página atrás rolou junto' : ''));
     },
 
-    /* ── O índice da página nas larguras apertadas (961 a 1200 px) ──
-       O nome e as quatro abas cabem numa linha, dentro da página? */
-    async indiceApertado() {
-      await pronto();
-      await esperar(1400);
-      scrollTo(0, innerHeight);
-      await esperar(700);
-      const c = $('.indice').getBoundingClientRect();
-      const largura = document.documentElement.clientWidth;
-      const nomeDaPagina = $('.indice__nome').getBoundingClientRect();
-      const abas = $$('.nav a').map((a) => a.getBoundingClientRect());
-      const folga = Math.round(abas[0].left - nomeDaPagina.right);
-      const linhasDoIndice = new Set(abas.map((a) => Math.round(a.top))).size;
-      const passa = c.left < -0.5 || c.right > largura + 0.5;
-      const linhas = $$('.titulo__linha').map((l) => Math.round(l.getBoundingClientRect().height / parseFloat(getComputedStyle(l).lineHeight)));
-      return r(folga < 0 || passa || linhasDoIndice !== 1,
-        `janela de ${largura} px: índice de ${Math.round(c.left)} a ${Math.round(c.right)} px${passa ? ' (PASSA DA JANELA)' : ''}, ${abas.length} abas em ${linhasDoIndice} linha(s), ` +
-        `folga de ${folga} px entre o nome e as abas${folga < 0 ? ' (SOBREPÕE)' : ''}; título de ${Math.round(parseFloat(getComputedStyle($('.titulo')).fontSize))} px, em ${linhas.join(' + ')} linha(s)`);
-    },
-
     /* ── Dúvidas pelo teclado ──
        O casos.ps1 põe o foco na primeira pergunta, anda com o Tab e aperta
        Enter e Espaço de verdade. */
@@ -305,7 +285,6 @@
         return !temImagem && !temBorda && (cor(e.backgroundColor)[3] === 0 || e.backgroundColor === pagina);
       };
       const lista = [
-        ['a moldura do índice da página', '.indice'],
         ['o losango das tarjas', '.tarja', '::before'],
         ['o fio em cima dos passos de agendar', '.agende__passos li', '::before'],
         ['o "+" das dúvidas', '.pergunta summary', '::after'],
@@ -372,7 +351,7 @@
       const doTopo = $$('.hero .tarja, .hero .titulo__linha, .hero__sub, .hero__acoes, .hero__prova').filter((el) => opacidade(el) < 0.99).length;
       const escondidos = $$('[data-revelar]').filter((el) => opacidade(el) < 0.99).length;
       const fios = $$('.tarja, .agende__passos li').filter((el) => escala(el, '::before') < 0.99).length;
-      const controles = ['.indice', '.cabecalho__menu', '.cabecalho__acoes', '.cabecalho__abrir', '.topo', '.bundle'].filter((s) => exibido($(s)));
+      const controles = ['.cabecalho__menu', '.cabecalho__acoes', '.cabecalho__abrir', '.topo', '.bundle'].filter((s) => exibido($(s)));
       const cabecalho = getComputedStyle($('.cabecalho')).position;
       const cenas = ['.hero', '.case', '.agende__cartao'].filter((s) => cor(getComputedStyle($(s)).backgroundColor)[3] > 0);
       const fechadas = $$('.pergunta').filter((p) => respostaAVista(p) < 20).length;

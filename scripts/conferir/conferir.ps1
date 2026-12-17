@@ -9,13 +9,14 @@
 #
 # Confere: carregar e recarregar; a entrada do topo
 # (texto, foto de pedra, pilha de chapas) e o mouse inclinando a pilha;
-# cabeçalho da Homio virando barra, índice da página preso embaixo dele, anel de
-# leitura e aba acesa; números do case contando do zero e a tela do catálogo; os
+# cabeçalho da Homio virando barra e o anel de leitura; números do case contando
+# do zero e os desenhos dele; o organograma (cada fio na caixa certa); os
 # resultados (o carrossel andando); dúvidas abrindo e fechando; botões de agendar
-# e de voltar ao topo; clique nas abas e a roda interrompendo; a cor do índice
-# sobre cada bloco. E ainda: janela mudando de tamanho (leitura no lugar, colunas,
-# índice), o celular (menu, topo, resultados, case e dúvidas), link direto
-# para uma seção, "reduzir movimento" e abrir direto do disco.
+# e de voltar ao topo; a rolagem até uma seção e a roda interrompendo; e que o
+# único menu preso na tela é o da Homio. E ainda: janela mudando de tamanho
+# (leitura no lugar, colunas, organograma), o celular (menu, topo, resultados,
+# case e dúvidas), link direto para uma seção, "reduzir movimento" e abrir direto
+# do disco.
 #
 # Uso (PowerShell 7, de qualquer pasta):
 #   pwsh scripts/conferir/conferir.ps1
@@ -24,7 +25,7 @@
 # O relatório sai no terminal e em .tmp/conferir/relatorio.txt; as fotos dos
 # momentos principais, em .tmp/conferir/. Sai com código 1 se algo falhar.
 # O que roda dentro da página está em roteiro.js, nesta pasta: é o roteiro da
-# landing de 16/12/2026 (topo, plataforma, resultados, case, dúvidas e agendar).
+# landing de 17/12/2026 (topo, plataforma, resultados, case, dúvidas e agendar).
 
 param([int]$PortaSite = 5599, [int]$PortaChrome = 9334)
 $ErrorActionPreference = 'Stop'
@@ -189,12 +190,12 @@ try {
     $onde = "$tema, 1440 px"
     $a.Abrir($site)
     # A ordem importa: os números do case contam uma vez só por carga, então o
-    # case vem antes de quem rola a página inteira (botões, abas e cor do índice)
+    # case vem antes de quem rola a página inteira (botões, rolagem e menu)
     Add-Resultado 'Abrir pelo servidor' $onde ($a.Js('__conferir.carregou()'))
     Add-Resultado 'Entrada do topo' $onde ($a.Js('__conferir.topo()'))
     $a.Foto((Join-Path $saida "topo-$tema.png"))
     Add-Resultado 'Mouse inclina a pilha' $onde ($a.Js('__conferir.pilha()'))
-    Add-Resultado 'Cabeçalho, índice e anel' $onde ($a.Js('__conferir.cabecalho()'))
+    Add-Resultado 'Cabeçalho e anel' $onde ($a.Js('__conferir.cabecalho()'))
     $a.Foto((Join-Path $saida "cabecalho-$tema.png"))
     Add-Resultado 'Números do case e tela' $onde ($a.Js('__conferir.caso()'))
     $a.Foto((Join-Path $saida "case-$tema.png"))
@@ -205,9 +206,9 @@ try {
     Add-Resultado 'Dúvidas abrem e fecham' $onde ($a.Js('__conferir.duvidas()'))
     $a.Foto((Join-Path $saida "duvidas-$tema.png"))
     Add-Resultado 'Botões de agendar e topo' $onde ($a.Js('__conferir.agendar()'))
-    Add-Resultado 'Clique nas abas e roda' $onde ($a.Js('__conferir.abas()'))
-    Add-Resultado 'Cor do índice' $onde ($a.Js('__conferir.zonas()'))
     $a.Foto((Join-Path $saida "agendar-$tema.png"))
+    Add-Resultado 'Rolagem até a seção e roda' $onde ($a.Js('__conferir.rolagem()'))
+    Add-Resultado 'Só o menu da Homio' $onde ($a.Js('__conferir.menuSo()'))
     Add-Resultado 'Sem erro de JavaScript' $onde ($a.Js('__conferir.semErros()'))
   }
   $a.Js('localStorage.clear(); true') | Out-Null
@@ -237,19 +238,18 @@ try {
     }
     Start-Sleep -Milliseconds 1200
     $final = [double]($a.Js('__conferir.desvio()').desvio)
-    # As quebras da página: 960 px (o índice deixa de acompanhar a leitura, a pilha
-    # sai, o carrossel dos resultados com duas fichas por tela), 860 px (dúvidas numa
-    # coluna, no modelo de duas colunas) e 520 px (uma ficha por tela)
+    # As quebras da página: 960 px (a pilha sai, o carrossel dos resultados com duas
+    # fichas por tela), 860 px (dúvidas numa coluna, no modelo de duas colunas),
+    # 640 px (o organograma do case fica em pé) e 520 px (uma ficha por tela)
     $larguras = 1000, 920, 840, 480
     $resultadosPorFileira = ($larguras | ForEach-Object { $layouts[$_].resultados }) -join '/'
     $duvidas = ($larguras | ForEach-Object { $layouts[$_].duvidas }) -join '/'
-    $indice = ($larguras | ForEach-Object { $layouts[$_].indice }) -join '/'
     $pilha = ($larguras | ForEach-Object { $layouts[$_].pilha }) -join '/'
     $organograma = ($larguras | ForEach-Object { $layouts[$_].organograma }) -join '/'
     $duvidasEsperado = if ($layouts[1000].duvidasCentro) { '1/1/1/1' } else { '2/2/1/1' }
-    $okLayout = $resultadosPorFileira -eq '3/2/2/1' -and $duvidas -eq $duvidasEsperado -and $indice -eq 'True/False/False/False' -and $pilha -eq 'True/False/False/False' -and $organograma -eq 'dois a dois/dois a dois/dois a dois/em pé'
+    $okLayout = $resultadosPorFileira -eq '3/2/2/1' -and $duvidas -eq $duvidasEsperado -and $pilha -eq 'True/False/False/False' -and $organograma -eq 'dois a dois/dois a dois/dois a dois/em pé'
     $ok = $marca.ok -and $maior -le 6 -and $final -le 3 -and $okLayout
-    Add-Resultado 'Janela mudando de tamanho' $onde @{ ok = $ok; detalhe = "$($marca.detalhe); arrastando de 1440 a 400 px e de volta, a leitura saiu no máximo $maior px do lugar e terminou a $final px; em 1000, 920, 840 e 480 px: fichas dos resultados por tela $resultadosPorFileira, colunas das dúvidas $duvidas, índice preso $indice, pilha de chapas $pilha, organograma $organograma" }
+    Add-Resultado 'Janela mudando de tamanho' $onde @{ ok = $ok; detalhe = "$($marca.detalhe); arrastando de 1440 a 400 px e de volta, a leitura saiu no máximo $maior px do lugar e terminou a $final px; em 1000, 920, 840 e 480 px: fichas dos resultados por tela $resultadosPorFileira, colunas das dúvidas $duvidas, pilha de chapas $pilha, organograma $organograma" }
   }
   Test-Redimensionar 'claro, 1440 → 400 → 1440'
 
@@ -265,8 +265,8 @@ try {
   Add-Resultado 'Organograma do case' 'claro, 390 px' ($a.Js('__conferir.organograma()'))
   Add-Resultado 'Resultados' 'claro, 390 px' ($a.Js('__conferir.resultados()'))
   Add-Resultado 'Dúvidas abrem e fecham' 'claro, 390 px' ($a.Js('__conferir.duvidas()'))
-  Add-Resultado 'Menu e índice no celular' 'claro, 390 px' ($a.Js('__conferir.menuCelular()'))
-  $a.Foto((Join-Path $saida 'celular-abas.png'))
+  Add-Resultado 'Menu no celular' 'claro, 390 px' ($a.Js('__conferir.menuCelular()'))
+  $a.Foto((Join-Path $saida 'celular-agendar.png'))
   Add-Resultado 'Sem erro de JavaScript' 'claro, 390 px' ($a.Js('__conferir.semErros()'))
   $a.Tamanho(1440, 900, $false)
 

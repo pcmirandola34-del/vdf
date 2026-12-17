@@ -35,20 +35,6 @@ module.exports = {
     ],
   },
 
-  Indice: {
-    secao: 'indice',
-    textos: [
-      ['voltarAoComeco', 'Homio Stones, voltar ao começo', 'Homio Stones, back to the start'],
-      ['marca', 'Homio', 'Homio'],
-      ['produto', 'Stones', 'Stones'],
-      ['rotulo', 'Seções desta página', 'Sections on this page'],
-      ['plataforma', 'Plataforma', 'Platform'],
-      ['resultados', 'Resultados', 'Results'],
-      ['case', 'Case', 'Case study'],
-      ['duvidas', 'Dúvidas', 'FAQ'],
-    ],
-  },
-
   Plataforma: {
     secao: 'plataforma',
     textos: [

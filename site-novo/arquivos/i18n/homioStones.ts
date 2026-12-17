@@ -24,16 +24,6 @@ const pt = {
       origem: 'Lido do ERP há 12 min',
     },
   },
-  indice: {
-    voltarAoComeco: 'Homio Stones, voltar ao começo',
-    marca: 'Homio',
-    produto: 'Stones',
-    rotulo: 'Seções desta página',
-    plataforma: 'Plataforma',
-    resultados: 'Resultados',
-    case: 'Case',
-    duvidas: 'Dúvidas',
-  },
   plataforma: {
     tarja: 'A plataforma',
     titulo: 'Toda a gestão comercial em um único sistema',
@@ -397,16 +387,6 @@ const en: typeof pt = {
       estado: 'Available now',
       origem: 'Read from the ERP 12 min ago',
     },
-  },
-  indice: {
-    voltarAoComeco: 'Homio Stones, back to the start',
-    marca: 'Homio',
-    produto: 'Stones',
-    rotulo: 'Sections on this page',
-    plataforma: 'Platform',
-    resultados: 'Results',
-    case: 'Case study',
-    duvidas: 'FAQ',
   },
   plataforma: {
     tarja: 'The platform',

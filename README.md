@@ -24,7 +24,7 @@ site ([por quê](decisoes/site-da-homio.md)).
 | `index.html` | a página: seções, textos e a ordem dos scripts |
 | `css/style.css` | layout e componentes |
 | `tema/` | as cores da página (um tema só, o claro) e das cenas escuras |
-| `interface/` | sistema de interface: rolagem, índice, entradas, molas, carrossel, dúvidas e adaptação à janela |
+| `interface/` | sistema de interface: rolagem, entradas, molas, carrossel, dúvidas e adaptação à janela |
 | `cabecalho-homio/` | réplica do menu do site da Homio, só para ver a página como ela fica lá |
 | `site-novo/` | o pacote da landing para o site da Homio. É gerado: não editar à mão ([LEIA-ME](site-novo/LEIA-ME.md)) |
 | `assets/` | a foto de pedra, as imagens da marca e a letra do PDF do resumo do dia |

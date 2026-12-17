@@ -1,15 +1,16 @@
 // Precisa do Chrome instalado e de `npm install` dentro de scripts/sonda/ (puppeteer-core).
 // Rodar a partir de qualquer pasta: node scripts/sonda/cabecalho.cjs
 //
-// O alto da tela: a prévia do cabeçalho da Homio (cabecalho-homio/) e o índice da
-// página (.indice, interface/navegacao.js e cena.js). Cada linha diz "ok" ou "REVER".
+// O alto da tela: a prévia do cabeçalho da Homio (cabecalho-homio/), que é o único
+// menu da página desde 17/12/2026, e a virada do topo para a Plataforma, logo
+// abaixo dele. Cada linha diz "ok" ou "REVER".
 //   medidas    a prévia tem as medidas do site de verdade, no alto e rolada
 //   produto    o painel "Produto" com o mouse, o toque e o teclado
 //   gaveta     o painel do celular: foco, Esc, X, links, resto da página parado
-//   indice     onde ele nasce, onde para, as cores dele em cada trecho, a agenda
-//   abas       clicar leva à seção certa; a aba acende; o traço tem a largura do texto
-//   foco       Tab e Shift+Tab: o que recebe o foco nunca fica escondido atrás das barras
-//   janela     a janela estreita e alarga no meio da página: o índice some e volta suave
+//   virada     o pé do topo em nove telas, e nada preso no alto além do menu da Homio
+//   links      os botões e os endereços com # levam à seção certa, abaixo do cabeçalho
+//   foco       Tab e Shift+Tab: o que recebe o foco nunca fica escondido atrás da barra
+//   janela     a janela estreita e alarga no meio da página: a barra fica firme no lugar
 //   outros     sem JavaScript, "reduzir movimento", cores forçadas e papel
 //
 // Uso: node scripts/sonda/cabecalho.cjs [caso,caso...] [endereço]
@@ -179,73 +180,63 @@ const CASOS = {
     }
   },
 
-  async indice(browser) {
-    for (const [largura, altura, celular] of [[1440, 900, false], [1024, 768, false], [961, 620, false], [1440, 600, false], [960, 900, false], [768, 1024, true], [390, 844, true], [320, 640, true]]) {
+  async virada(browser) {
+    for (const [largura, altura, celular] of [[1920, 1080, false], [1440, 900, false], [1024, 768, false], [961, 620, false], [1440, 600, false], [960, 900, false], [768, 1024, true], [390, 844, true], [320, 640, true]]) {
       const page = await abrir(browser, { largura, altura, celular });
-      const acompanha = largura >= 961 && altura >= 620;
       const nome = `${largura}x${altura}`;
-      const virada = await topoDe(page, '#plataforma');
-      const fimDoTopo = await page.evaluate(() => document.querySelector('.hero').getBoundingClientRect().bottom + window.scrollY);
-      await rolar(page, Math.max(0, virada - altura / 2));
-      let i = await caixa(page, '.indice');
-      const meio = i.y + i.h / 2 + await page.evaluate(() => window.scrollY);
-      conferir(`${nome}: nasce no meio da virada, sem empurrar nada`, perto(meio, virada, 1) && perto(fimDoTopo, virada, 0.6), { meio: Math.round(meio), virada: Math.round(virada), fimDoTopo: Math.round(fimDoTopo) });
-      const estado = () => page.evaluate(() => { const el = document.querySelector('.indice'); const c = getComputedStyle(el.querySelector('.nav a:not([aria-current])')); return { escuro: el.classList.contains('cena-escura'), recolhido: el.classList.contains('recolhido'), letra: c.color }; });
-      let e = await estado();
-      conferir(`${nome}: claro na virada`, !e.escuro && !e.recolhido, e);
-      const abas = await page.evaluate(() => [...document.querySelectorAll('.nav a')].map((a) => { const r = a.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height), a.scrollWidth <= a.clientWidth + 1]; }));
-      conferir(`${nome}: abas com 42 px ou mais de altura e sem corte`, abas.every(([, h, cabe]) => h >= 42 && cabe), abas);
-      // Rola até cada trecho e vê onde ele está e de que cor
-      for (const [trecho, seletor, somar, escuro] of [['claro', '#plataforma', 500, false], ['case', '#case', 500, true], ['dúvidas', '#duvidas', 200, false]]) {
-        await rolar(page, await topoDe(page, seletor) + somar, 1000);
-        i = await caixa(page, '.indice');
-        e = await estado();
-        if (acompanha) conferir(`${nome}: em "${trecho}", a 92 px do alto e ${escuro ? 'escuro' : 'claro'}`, perto(i.y, 92, 0.6) && e.escuro === escuro && !e.recolhido, { y: i.y, ...e });
-        else conferir(`${nome}: em "${trecho}", ficou lá em cima`, i.y < -54, Math.round(i.y));
-      }
-      if (acompanha) {
-        await rolar(page, await topoDe(page, '#agendar'), 1000);
-        e = { ...await estado(), ...await caixa(page, '.indice') };
-        conferir(`${nome}: na agenda, recolhido`, e.recolhido && e.vis === 'hidden' && e.op === 0, { vis: e.vis, op: e.op });
-        await rolar(page, await topoDe(page, '#duvidas') + 100, 1000);
-        e = { ...await estado(), ...await caixa(page, '.indice') };
-        conferir(`${nome}: subindo, volta`, !e.recolhido && e.vis === 'visible' && e.op === 1, { vis: e.vis, op: e.op });
-      }
+      // O que o topo tem de texto e de desenho acaba antes da Plataforma, com respiro
+      const m = await page.evaluate(() => {
+        const base = (el) => el.getBoundingClientRect().bottom + window.scrollY;
+        const dentro = [...document.querySelectorAll('.hero__sub, .hero__acoes, .hero__prova, .bundle')].filter((el) => el.getClientRects().length);
+        return { topo: base(document.querySelector('.hero')), plataforma: document.querySelector('#plataforma').getBoundingClientRect().top + window.scrollY, conteudo: Math.max(...dentro.map(base)) };
+      });
+      const respiro = Math.round(m.topo - m.conteudo);
+      conferir(`${nome}: o topo encosta na Plataforma, sem vão nem sobreposição`, perto(m.topo, m.plataforma, 0.6), [Math.round(m.topo), Math.round(m.plataforma)]);
+      conferir(`${nome}: respiro de 40 a 180 px no pé do topo`, respiro >= 40 && respiro <= 180, respiro);
+      // Rolando a página inteira: preso na tela, só o cabeçalho da Homio e o "voltar ao topo"
+      const presos = await page.evaluate(async () => {
+        const achados = new Set();
+        const fim = document.documentElement.scrollHeight - innerHeight;
+        for (let n = 0; n <= 16; n++) {
+          window.scrollTo({ top: fim * n / 16, behavior: 'instant' });
+          await new Promise((ok) => setTimeout(ok, 120));
+          for (const el of document.querySelectorAll('body *')) {
+            if (el.closest('.cabecalho, .gaveta, .topo')) continue;
+            const c = getComputedStyle(el);
+            const r = el.getBoundingClientRect();
+            if ((c.position === 'fixed' || c.position === 'sticky') && c.visibility !== 'hidden' && +c.opacity > 0.05 && r.width > innerWidth * 0.4 && r.height && r.height < 140 && r.top >= 0 && r.top < 160) achados.add(el.className || el.tagName);
+          }
+        }
+        return [...achados];
+      });
+      conferir(`${nome}: no alto da tela, só o menu da Homio`, !presos.length, presos);
+      await rolar(page, Math.max(0, m.plataforma - altura / 2));
+      await foto(page, `virada-${nome}`);
       conferir(`${nome}: sem transbordo e sem erro`, await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth) && !page.erros.length, page.erros);
       await page.close();
     }
   },
 
-  async abas(browser) {
+  async links(browser) {
     for (const [largura, altura, celular] of [[1440, 900, false], [390, 844, true]]) {
       const page = await abrir(browser, { largura, altura, celular });
-      for (const id of ['plataforma', 'resultados', 'case', 'duvidas']) {
-        await rolar(page, Math.max(0, await topoDe(page, '#plataforma') - altura / 2), 700); // o índice à vista, no lugar dele
-        await page.click(`.nav a[href="#${id}"]`); await dormir(2300);
-        const m = await page.evaluate((id) => {
-          const aba = document.querySelector('.nav [aria-current]');
-          const ind = document.querySelector('.nav__indicador').getBoundingClientRect();
-          const alcance = document.createRange(); if (aba) alcance.selectNodeContents(aba);
-          const t = aba ? alcance.getBoundingClientRect() : { left: 0, right: 0 };
-          return { topo: +document.getElementById(id).getBoundingClientRect().top.toFixed(1), aba: aba && aba.getAttribute('href'), foco: document.activeElement.id, traco: [ind.left - t.left, ind.right - t.right].map((v) => +v.toFixed(1)), visivel: document.querySelector('.nav__indicador').classList.contains('visivel') };
-        }, id);
-        conferir(`${largura}: aba ${id} leva à seção, logo abaixo do cabeçalho`, perto(m.topo, 84, 1) && m.foco === id, m);
-        conferir(`${largura}: aba ${id} acesa, com o traço na largura do texto`, m.aba === '#' + id && m.visivel && m.traco.every((v) => Math.abs(v) <= 1.5), m.traco);
-      }
+      await page.click('.hero__acoes a[href="#resultados"]'); await dormir(2300);
+      const m = await page.evaluate(() => ({ topo: +document.getElementById('resultados').getBoundingClientRect().top.toFixed(1), foco: document.activeElement.id }));
+      conferir(`${largura}: "Ver resultados" leva à seção, logo abaixo do cabeçalho`, perto(m.topo, 84, 1) && m.foco === 'resultados', m);
       if (!celular) {
-        await page.click('.indice__nome'); await dormir(2200);
-        conferir('o nome leva ao começo, sem aba acesa', await page.evaluate(() => window.scrollY === 0 && !document.querySelector('.nav [aria-current]') && document.activeElement.id === 'topo'));
         await page.click('.cabecalho__agendar'); await dormir(2200);
         conferir('o botão do cabeçalho leva à agenda', await page.evaluate(() => document.getElementById('agendar').getBoundingClientRect().top <= 84.5 && document.activeElement.id === 'agendar'));
-        await page.evaluate(() => document.querySelector('.topo').click()); await dormir(2200);
-        conferir('"Voltar ao topo" volta', await page.evaluate(() => window.scrollY === 0));
       }
+      await page.evaluate(() => document.querySelector('.topo').click()); await dormir(2200);
+      conferir(`${largura}: "Voltar ao topo" volta`, await page.evaluate(() => window.scrollY === 0));
       await page.close();
     }
-    for (const hash of ['#case', '#agendar']) {
+    // As âncoras continuam valendo para quem chega por um link, mesmo sem menu próprio
+    for (const hash of ['#plataforma', '#resultados', '#case', '#duvidas', '#agendar']) {
       const page = await abrir(browser, { hash });
       await dormir(1600);
-      conferir(`chegar com ${hash} leva até lá`, await page.evaluate((h) => { const t = document.querySelector(h).getBoundingClientRect().top; return t <= 84.5 && window.scrollY > 1000 && !location.hash; }, hash));
+      const v = await page.evaluate((h) => ({ topo: Math.round(document.querySelector(h).getBoundingClientRect().top), rolagem: Math.round(window.scrollY), endereco: location.hash }), hash);
+      conferir(`chegar com ${hash} leva até lá`, v.topo <= 85 && v.rolagem > 500 && !v.endereco, v);
       await page.close();
     }
   },
@@ -253,16 +244,12 @@ const CASOS = {
   async foco(browser) {
     for (const [largura, altura] of [[1440, 900], [1024, 640], [800, 700]]) {
       const page = await abrir(browser, { largura, altura });
-      // O que está com o foco aparece inteiro, fora de baixo do cabeçalho (84 px) e do índice (146 px, quando ele está lá)
+      // O que está com o foco aparece inteiro, fora de baixo do cabeçalho (84 px)
       const visto = () => page.evaluate(() => {
         const a = document.activeElement;
         if (!a || a === document.body || a.closest('.cabecalho, .gaveta') || a.matches('.cabecalho__pular')) return null;
         const r = a.getBoundingClientRect();
-        const el = document.querySelector('.indice');
-        const i = el.getBoundingClientRect();
-        const indiceAtivo = !el.contains(a) && !el.classList.contains('recolhido') && i.top > 0 && r.left < i.right && r.right > i.left;
-        const teto = a.closest('.indice') ? 84 : indiceAtivo && i.top < 100 ? i.bottom : 84;
-        return { nome: (a.getAttribute('aria-label') || a.textContent).trim().replace(/\s+/g, ' ').slice(0, 34), topo: Math.round(r.top), base: Math.round(r.bottom), teto: Math.round(teto), alto: r.height > window.innerHeight - 160 };
+        return { nome: (a.getAttribute('aria-label') || a.textContent).trim().replace(/\s+/g, ' ').slice(0, 34), topo: Math.round(r.top), base: Math.round(r.bottom), teto: 84, alto: r.height > window.innerHeight - 160 };
       });
       for (const [sentido, tecla] of [['Tab', 'Tab'], ['Shift+Tab', 'Shift']]) {
         if (sentido === 'Shift+Tab') { await rolar(page, 1e6); await page.focus('.topo'); await page.keyboard.down('Shift'); }
@@ -276,7 +263,7 @@ const CASOS = {
           if (!v.alto && (v.topo < v.teto - 1 || v.base > altura + 1)) ruins.push(v);
         }
         if (tecla === 'Shift') await page.keyboard.up('Shift');
-        conferir(`${largura}x${altura}: ${sentido}, ${passos} paradas, nada escondido atrás das barras`, passos > 12 && !ruins.length, ruins.slice(0, 4));
+        conferir(`${largura}x${altura}: ${sentido}, ${passos} paradas, nada escondido atrás da barra`, passos > 12 && !ruins.length, ruins.slice(0, 4));
       }
       await page.close();
     }
@@ -289,23 +276,21 @@ const CASOS = {
       await page.evaluate(() => {
         window.__serie = [];
         const t0 = performance.now();
-        const ver = () => { const el = document.querySelector('.indice'); const r = el.getBoundingClientRect(); window.__serie.push([Math.round(performance.now() - t0), +(+getComputedStyle(el).opacity).toFixed(2), Math.round(r.top)]); if (performance.now() - t0 < 1500) requestAnimationFrame(ver); };
+        const ver = () => { const el = document.querySelector('.cabecalho'); const r = el.getBoundingClientRect(); window.__serie.push([Math.round(performance.now() - t0), +(+getComputedStyle(el).opacity).toFixed(2), +r.top.toFixed(1), +r.bottom.toFixed(1)]); if (performance.now() - t0 < 1500) requestAnimationFrame(ver); };
         requestAnimationFrame(ver);
       });
       await page.setViewport({ width: largura, height: 900 });
       await dormir(1800);
       return page.evaluate(() => window.__serie);
     };
-    // Dentro da tela, a opacidade nunca pula mais do que um degrau de animação
-    const pulos = (serie) => { const ruins = []; for (let n = 1; n < serie.length; n++) { const [a, b] = [serie[n - 1], serie[n]]; const na = (s) => (s[2] > -54 && s[2] < 900 ? s[1] : 0); if (Math.abs(na(a) - na(b)) > 0.55) ruins.push([a, b]); } return ruins; };
+    // A barra do site não pisca nem sai do lugar quando o menu vira botão (960 px) e volta
+    const ruins = (serie) => serie.filter((q) => q[1] < 0.98 || Math.abs(q[2] - 14) > 1 || Math.abs(q[3] - 84) > 1).slice(0, 3);
     let s = await seguir(900);
-    conferir('estreitando: o índice some aos poucos', !pulos(s).length && s[s.length - 1][2] < -54, pulos(s));
+    conferir('estreitando: a barra fica parada no lugar, sem piscar', s.length > 20 && !ruins(s).length, ruins(s));
+    conferir('estreitando: entra o botão do menu', await page.evaluate(() => document.querySelector('.cabecalho__abrir').getClientRects().length > 0));
     s = await seguir(1440);
-    conferir('alargando: o índice volta aos poucos', !pulos(s).length && s[s.length - 1][1] === 1 && Math.abs(s[s.length - 1][2] - 92) < 2, pulos(s));
-    // No topo, com a virada à vista, ele está no mesmo lugar nos dois modos: não pisca
-    await rolar(page, Math.max(0, await topoDe(page, '#plataforma') - 600));
-    s = await seguir(900);
-    conferir('estreitando na virada: ele não pisca', s.every((q) => q[1] > 0.98), s.filter((q) => q[1] <= 0.98).slice(0, 3));
+    conferir('alargando: a barra fica parada no lugar, sem piscar', s.length > 20 && !ruins(s).length, ruins(s));
+    conferir('alargando: volta o menu por extenso', await page.evaluate(() => document.querySelector('.cabecalho__abrir').getClientRects().length === 0 && document.querySelector('.cabecalho__menu').getClientRects().length > 0));
     conferir('sem erro no console', !page.erros.length, page.erros);
     await page.close();
   },
@@ -313,8 +298,8 @@ const CASOS = {
   async outros(browser) {
     // Sem JavaScript
     let page = await abrir(browser, { js: false });
-    let m = await page.evaluate(() => ({ cab: getComputedStyle(document.querySelector('.cabecalho')).position, indice: getComputedStyle(document.querySelector('.indice')).opacity, pos: getComputedStyle(document.querySelector('.indice')).position, topo: getComputedStyle(document.querySelector('.titulo__linha')).opacity }));
-    conferir('sem JavaScript: cabeçalho no alto da página, índice à vista', m.cab === 'absolute' && m.indice === '1' && m.pos === 'sticky' && m.topo === '1', m);
+    let m = await page.evaluate(() => ({ cab: getComputedStyle(document.querySelector('.cabecalho')).position, topo: getComputedStyle(document.querySelector('.titulo__linha')).opacity }));
+    conferir('sem JavaScript: cabeçalho no alto da página, título à vista', m.cab === 'absolute' && m.topo === '1', m);
     await page.hover('.cabecalho__produto button'); await dormir(400);
     conferir('sem JavaScript: "Produto" abre com o mouse', await page.evaluate(() => getComputedStyle(document.querySelector('.cabecalho__painel')).visibility === 'visible'));
     await page.close();
@@ -341,8 +326,8 @@ const CASOS = {
     page = await abrir(browser);
     await rolar(page, 1500);
     await page.emulateMediaType('print'); await dormir(400);
-    m = await page.evaluate(() => ({ indice: getComputedStyle(document.querySelector('.indice')).display, menu: getComputedStyle(document.querySelector('.cabecalho__menu')).display, pos: getComputedStyle(document.querySelector('.cabecalho')).position, logo: [...document.querySelectorAll('.cabecalho__logo img')].map((i) => getComputedStyle(i).display) }));
-    conferir('no papel: só o logo roxo, sem menu e sem índice', m.indice === 'none' && m.menu === 'none' && m.pos === 'static' && m.logo[0] === 'none' && m.logo[1] !== 'none', m);
+    m = await page.evaluate(() => ({ menu: getComputedStyle(document.querySelector('.cabecalho__menu')).display, pos: getComputedStyle(document.querySelector('.cabecalho')).position, logo: [...document.querySelectorAll('.cabecalho__logo img')].map((i) => getComputedStyle(i).display) }));
+    conferir('no papel: só o logo roxo, sem menu', m.menu === 'none' && m.pos === 'static' && m.logo[0] === 'none' && m.logo[1] !== 'none', m);
     await page.close();
   },
 };

@@ -8,7 +8,8 @@
 //   igual    cada elemento da landing tem, no site, a mesma medida, a mesma letra e
 //            as mesmas cores da nossa página, em cinco larguras
 //   carga    chegando direto: nada pisca, o React aceita o HTML pronto, as seções
-//            entram ao rolar, o índice acompanha, o brilho não passa do rodapé
+//            entram ao rolar, nada nosso fica preso embaixo do menu, o brilho não
+//            passa do rodapé
 //   interna  chegando de outra página do site, voltando, e de novo: começa do topo,
 //            e nada nosso fica ligado nem muda o estilo da outra página
 //   menu     o menu do site fica por cima de tudo, e o botão dele leva à agenda
@@ -185,13 +186,13 @@ const COLHER = (animado) => {
     }
     return o;
   };
-  const nome = (el) => el.tagName.toLowerCase() + [...el.classList].filter((c) => !['visivel', 'vista', 'em-descanso', 'mostrar', 'recolhido'].includes(c)).map((c) => '.' + c).join('');
+  const nome = (el) => el.tagName.toLowerCase() + [...el.classList].filter((c) => !['visivel', 'vista', 'em-descanso', 'mostrar'].includes(c)).map((c) => '.' + c).join('');
   const lista = [];
   for (const raiz of [main, document.querySelector('button.topo')]) {
     for (const el of [raiz, ...raiz.querySelectorAll('*')]) {
       const r = el.getBoundingClientRect();
       const fixo = raiz !== main;
-      const movel = animado && (el.closest('.fichas, .bundle, .topo, .rota__liga, .indice') || el.getAnimations().length);
+      const movel = animado && (el.closest('.fichas, .bundle, .topo, .rota__liga') || el.getAnimations().length);
       lista.push({
         nome: nome(el),
         texto: el.children.length ? '' : el.textContent.replace(/\s+/g, ' ').trim(),
@@ -325,17 +326,21 @@ async function carga(browser) {
     if (!celular) {
       await rolar(page, 1800, 1200);
       const i = await page.evaluate(() => {
-        const r = document.querySelector('.indice').getBoundingClientRect();
         const h = document.querySelector('header');
         const b = h.getBoundingClientRect();
         const naBarra = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2);
         const f = document.querySelector('.fundo-brilho').getBoundingClientRect();
-        return { topo: r.top, barra: [b.top, b.bottom], porCima: h.contains(naBarra), fundo: [f.top, f.height], tela: innerHeight, aba: document.querySelector('.nav [aria-current]')?.textContent };
+        // O menu do site é o único: nada da landing fica preso no alto da tela
+        const presos = [...document.querySelectorAll('.homio-stones *')].filter((el) => {
+          const c = getComputedStyle(el);
+          const r = el.getBoundingClientRect();
+          return /fixed|sticky/.test(c.position) && c.visibility !== 'hidden' && r.height && r.height < 140 && r.width > innerWidth * 0.4 && r.top >= 0 && r.top < 160;
+        }).map((el) => el.className);
+        return { presos, navs: document.querySelectorAll('.homio-stones nav').length, barra: [b.top, b.bottom], porCima: h.contains(naBarra), fundo: [f.top, f.height], tela: innerHeight };
       });
-      conferir('o índice para logo abaixo do menu do site', perto(i.topo, 92), i);
-      conferir('o menu do site está por cima', i.porCima);
+      conferir('o menu do site é o único da página', !i.presos.length && !i.navs, { presos: i.presos, navs: i.navs });
+      conferir('o menu do site está por cima', i.porCima, i.barra);
       conferir('o brilho do fundo acompanha a tela', perto(i.fundo[0], 0) && perto(i.fundo[1], i.tela), i.fundo);
-      conferir('a aba da seção acende', i.aba === 'Plataforma', i.aba);
       await foto(page, 'carga-1440-meio');
     }
 
@@ -351,7 +356,6 @@ async function carga(browser) {
         numeros: [...document.querySelectorAll('[data-contar]')].map((n) => n.textContent),
         brilhoPassa: Math.round(brilho.bottom - rodape.top),
         topoAVista: getComputedStyle(topo).visibility === 'visible' && topo.contains(tocado),
-        recolhido: document.querySelector('.indice').classList.contains('recolhido'),
       };
     });
     conferir(`${nome}: tudo entrou`, fim.faltam === 0, fim.faltam);
@@ -428,10 +432,9 @@ async function menu(browser) {
     const item = [...document.querySelectorAll('header a')].find((x) => x.textContent.trim() === 'Gestão de Vendas');
     if (!item) return null;
     const pontos = [...item.parentElement.children].map((l) => { const r = l.getBoundingClientRect(); return item.parentElement.contains(document.elementFromPoint(r.left + 30, r.top + r.height / 2)); });
-    const i = document.querySelector('.indice').getBoundingClientRect();
-    return { livres: pontos, painel: item.parentElement.getBoundingClientRect().bottom, indice: i.top };
+    return { livres: pontos, painel: item.parentElement.getBoundingClientRect().bottom };
   });
-  conferir('o painel "Produto" abre por cima do índice', !!painel && painel.painel > painel.indice && painel.livres.every(Boolean), painel);
+  conferir('o painel "Produto" abre por cima da landing', !!painel && painel.livres.length > 2 && painel.livres.every(Boolean), painel);
   await foto(page, 'menu-produto');
   await page.mouse.move(20, 500);
   await dormir(500);
@@ -441,7 +444,7 @@ async function menu(browser) {
   conferir('"Agendar demonstração" do menu leva ao cartão final', perto(await lugar(page, '#agendar'), 84, 3) && new URL(page.url()).pathname === '/stones', Math.round(await lugar(page, '#agendar')));
   await foto(page, 'menu-agendar');
 
-  // Teclado: pular para o conteúdo, e o índice depois
+  // Teclado: pular para o conteúdo, e o primeiro botão depois
   await rolar(page, 0, 500);
   await page.evaluate(() => { document.activeElement.blur(); window.getSelection().removeAllRanges(); });
   await page.focus('.pular-para-conteudo');
@@ -468,7 +471,7 @@ async function menu(browser) {
 /* ── ancora ──────────────────────────────────────────────────────── */
 
 async function ancora(browser) {
-  for (const id of ['plataforma', 'case', 'agendar']) {
+  for (const id of ['plataforma', 'resultados', 'case', 'duvidas', 'agendar']) {
     const page = await abrir(browser, `${LA}/stones#${id}`, { espera: 4500 });
     conferir(`/stones#${id} para na seção`, perto(await lugar(page, '#' + id), 84, 3), Math.round(await lugar(page, '#' + id)));
     semErros(page, `#${id}`);
@@ -481,12 +484,9 @@ async function ancora(browser) {
     await page.close();
   }
   const page = await abrir(browser, `${LA}/stones`);
-  for (const [i, id] of ['plataforma', 'resultados', 'case', 'duvidas'].entries()) {
-    await page.evaluate((n) => document.querySelectorAll('.nav a')[n].click(), i);
-    await dormir(2300);
-    const onde = await page.evaluate((s) => ({ topo: Math.round(document.getElementById(s).getBoundingClientRect().top), aba: document.querySelector('.nav [aria-current]')?.getAttribute('href') }), id);
-    conferir(`a aba #${id} leva à seção e acende`, perto(onde.topo, 84, 3) && onde.aba === '#' + id, onde);
-  }
+  await page.evaluate(() => document.querySelector('.hero__acoes a[href="#resultados"]').click());
+  await dormir(2300);
+  conferir('"Ver resultados" leva à seção, logo abaixo do menu do site', perto(await lugar(page, '#resultados'), 84, 3), Math.round(await lugar(page, '#resultados')));
   await page.close();
 }
 
@@ -573,13 +573,17 @@ async function outros(browser) {
   const c = await calma.evaluate(inteira);
   conferir('"reduzir movimento": tudo visível', c.total === 0, c);
   conferir('"reduzir movimento": o carrossel não anda', await calma.evaluate(() => !document.querySelector('.vitrine').classList.contains('passa')));
-  await calma.evaluate(() => document.querySelector('.nav a[href="#case"]').click());
+  await calma.evaluate(() => document.querySelector('.hero__acoes a[href="#resultados"]').click());
   await dormir(250);
-  conferir('"reduzir movimento": a aba leva direto, sem rolagem animada', perto(await lugar(calma, '#case'), 84, 3), Math.round(await lugar(calma, '#case')));
+  conferir('"reduzir movimento": o botão leva direto, sem rolagem animada', perto(await lugar(calma, '#resultados'), 84, 3), Math.round(await lugar(calma, '#resultados')));
   semErros(calma, 'reduzir movimento');
   await calma.close();
 
-  const quebrada = await abrir(browser, `${LA}/stones`, { antes: [() => { window.EventTarget = class { constructor() { throw new Error('erro de propósito'); } }; }] });
+  // Quebra uma consulta que só o nosso núcleo faz (960 px, o ponto de quebra da landing)
+  const quebrada = await abrir(browser, `${LA}/stones`, { antes: [() => {
+    const deVerdade = window.matchMedia.bind(window);
+    window.matchMedia = (q) => { if (q === '(max-width: 960px)') throw new Error('erro de propósito'); return deVerdade(q); };
+  }] });
   const q = await quebrada.evaluate(inteira);
   conferir('com um erro nosso, a página continua inteira, sem animação', q.total === 0 && q.classe === 'homio-stones', q);
   conferir('e o site não troca a landing pela tela de erro', await quebrada.evaluate(() => !/Alguma coisa quebrou/.test(document.body.textContent)));

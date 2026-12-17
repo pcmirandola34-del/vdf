@@ -4,39 +4,22 @@
 
 /* ─── Dentro do site da Homio ─── */
 /* A caixa da landing: letra de 16 px (a do site é 14) e camadas próprias. O
-   índice e o voltar ao topo (z-index 40) ficam sempre abaixo do menu do site */
+   voltar ao topo (z-index 40) fica sempre abaixo do menu do site */
 .homio-stones { position: relative; z-index: 0; isolation: isolate; font-size: 16px; }
 /* Desfaz o que o site pede para todo p, h1, h2 e h3. O :where não pesa: qualquer
    regra da landing continua ganhando destas */
 :where(.homio-stones) p { font-weight: 400; line-height: inherit; }
 :where(.homio-stones) :is(h1, h2, h3) { font-weight: 700; line-height: inherit; letter-spacing: inherit; }
-@property --fundo { syntax: "<color>"; inherits: true; initial-value: #f9fafb; }
-@property --superficie { syntax: "<color>"; inherits: true; initial-value: transparent; }
-@property --borda { syntax: "<color>"; inherits: true; initial-value: transparent; }
-@property --borda-forte { syntax: "<color>"; inherits: true; initial-value: transparent; }
-@property --texto { syntax: "<color>"; inherits: true; initial-value: #191919; }
-@property --texto-medio { syntax: "<color>"; inherits: true; initial-value: #191919; }
-@property --texto-suave { syntax: "<color>"; inherits: true; initial-value: #191919; }
-@property --destaque { syntax: "<color>"; inherits: true; initial-value: #5417b2; }
-@property --indice-fundo { syntax: "<color>"; inherits: true; initial-value: transparent; }
-@property --indice-sombra { syntax: "<color>"; inherits: true; initial-value: transparent; }
-@property --topo-fundo { syntax: "<color>"; inherits: true; initial-value: transparent; }
-@property --cartao-fundo { syntax: "<color>"; inherits: true; initial-value: transparent; }
-@property --cartao-borda { syntax: "<color>"; inherits: true; initial-value: transparent; }
-@property --brilho-1 { syntax: "<color>"; inherits: true; initial-value: transparent; }
-@property --brilho-2 { syntax: "<color>"; inherits: true; initial-value: transparent; }
-@property --marca-a { syntax: "<color>"; inherits: true; initial-value: #5417b2; }
-@property --marca-b { syntax: "<color>"; inherits: true; initial-value: #1456c9; }
 
 /* ─── Cores fixas, iguais nos dois temas ─── */
 .homio-stones { --homio-roxo1: #361577; --homio-roxo2: #5417b2; --homio-roxo3: #7639b4; --homio-roxo4: #a551fb; --homio-azul1: #103d8c; --homio-azul2: #1456c9; --homio-azul3: #0187fe; --cena-hero: #0a0a12; --cena-case: #050505; --cena-agende: #080808; --cena-veu-forte: rgba(10, 10, 18, 0.9); --cena-veu: rgba(10, 10, 18, 0.8); --cena-veu-leve: rgba(10, 10, 18, 0.55); --cena-brilho: rgba(84, 23, 178, 0.36); --agende-brilho-1: rgba(54, 21, 119, 0.62); --agende-brilho-2: rgba(165, 82, 251, 0.2); --botao-brilho: rgba(165, 82, 251, 0.45); --pedra-base: #d8d2c4; --pedra-frente-1: rgba(255, 255, 255, 0.3); --pedra-frente-2: rgba(24, 20, 14, 0.14); --pedra-lado-1: rgba(12, 10, 16, 0.5); --pedra-lado-2: rgba(12, 10, 16, 0.64); --pedra-junta: rgba(8, 7, 6, 0.86); --pedra-fio: rgba(255, 255, 255, 0.2); --pedra-fio-topo: rgba(255, 255, 255, 0.45); --pedra-reflexo: rgba(255, 255, 255, 0.34); --pedra-aura: rgba(165, 82, 251, 0.22); --bundle-luz: rgba(118, 57, 180, 0.3); --bundle-sombra: rgba(3, 3, 6, 0.85); --etiqueta-fundo: rgba(18, 18, 26, 0.9); --etiqueta-borda: rgba(255, 255, 255, 0.15); --etiqueta-sombra: rgba(0, 0, 0, 0.5); --ok: #34d399; --ok-halo: rgba(52, 211, 153, 0.5); --case-claro: #ffffff; --case-claro-suave: rgba(255, 255, 255, 0.45); }
 
 /* ─── A página: brand.off e brand.dark do site ─── */
-.homio-stones { color-scheme: only light; --fundo: #f9fafb; --superficie: rgba(25, 25, 25, 0.03); --borda: rgba(25, 25, 25, 0.08); --borda-forte: rgba(25, 25, 25, 0.16); --texto: #191919; --texto-medio: rgba(25, 25, 25, 0.82); --texto-suave: rgba(25, 25, 25, 0.68); --destaque: #5417b2; --marca-a: #5417b2; --marca-b: #1456c9; --titulo-a: #5417b2; --titulo-b: #191919; --indice-fundo: rgba(255, 255, 255, 0.94); --indice-sombra: rgba(25, 25, 25, 0.18); --topo-fundo: rgba(249, 250, 251, 0.6); --topo-sombra: rgba(25, 25, 25, 0.1); --cartao-fundo: #ffffff; --cartao-borda: rgba(25, 25, 25, 0.09); --cartao-borda-ativa: rgba(84, 23, 178, 0.3); --cartao-sombra: 0 1px 3px rgba(0, 0, 0, 0.05); --cartao-sombra-ativa: 0 20px 40px rgba(0, 0, 0, 0.08); --toque-fundo: rgba(84, 23, 178, 0.06); --botao-sombra: 0 10px 24px -14px rgba(84, 23, 178, 0.55); --sombra-roxa: rgba(84, 23, 178, 0.5); --aba-hover: rgba(25, 25, 25, 0.05); --aba-sombra: rgba(25, 25, 25, 0.14); --aba-borda: rgba(25, 25, 25, 0.06); --brilho-1: rgba(165, 82, 251, 0.16); --brilho-2: rgba(20, 86, 201, 0.08); --desenho-fundo-1: #f0eef2; --desenho-fundo-2: #dedbe3; --desenho-folha: #ffffff; --desenho-coluna: #e9e7ed; --desenho-linha: #cfccd6; --desenho-tinta: #35313d; --desenho-cor: #5417b2; --desenho-suave: #e6dcf6; --desenho-sombra: rgba(30, 22, 48, 0.16); transition: --fundo 0.6s ease, --superficie 0.6s ease, --borda 0.6s ease, --borda-forte 0.6s ease, --texto 0.6s ease, --texto-medio 0.6s ease, --texto-suave 0.6s ease, --destaque 0.6s ease, --indice-fundo 0.6s ease, --indice-sombra 0.6s ease, --topo-fundo 0.6s ease, --cartao-fundo 0.6s ease, --cartao-borda 0.6s ease, --brilho-1 0.6s ease, --brilho-2 0.6s ease, --marca-a 0.6s ease, --marca-b 0.6s ease; }
+.homio-stones { color-scheme: only light; --fundo: #f9fafb; --superficie: rgba(25, 25, 25, 0.03); --borda: rgba(25, 25, 25, 0.08); --borda-forte: rgba(25, 25, 25, 0.16); --texto: #191919; --texto-medio: rgba(25, 25, 25, 0.82); --texto-suave: rgba(25, 25, 25, 0.68); --destaque: #5417b2; --marca-a: #5417b2; --marca-b: #1456c9; --titulo-a: #5417b2; --titulo-b: #191919; --topo-fundo: rgba(249, 250, 251, 0.6); --topo-sombra: rgba(25, 25, 25, 0.1); --cartao-fundo: #ffffff; --cartao-borda: rgba(25, 25, 25, 0.09); --cartao-borda-ativa: rgba(84, 23, 178, 0.3); --cartao-sombra: 0 1px 3px rgba(0, 0, 0, 0.05); --cartao-sombra-ativa: 0 20px 40px rgba(0, 0, 0, 0.08); --toque-fundo: rgba(84, 23, 178, 0.06); --botao-sombra: 0 10px 24px -14px rgba(84, 23, 178, 0.55); --sombra-roxa: rgba(84, 23, 178, 0.5); --brilho-1: rgba(165, 82, 251, 0.16); --brilho-2: rgba(20, 86, 201, 0.08); --desenho-fundo-1: #f0eef2; --desenho-fundo-2: #dedbe3; --desenho-folha: #ffffff; --desenho-coluna: #e9e7ed; --desenho-linha: #cfccd6; --desenho-tinta: #35313d; --desenho-cor: #5417b2; --desenho-suave: #e6dcf6; --desenho-sombra: rgba(30, 22, 48, 0.16); }
 
 /* ─── Cenas escuras. Base igual à do topo do produto no site ─── */
 @media screen {
-  .homio-stones .cena-escura { color-scheme: dark; --fundo: #0a0a12; --superficie: rgba(255, 255, 255, 0.04); --borda: rgba(255, 255, 255, 0.1); --borda-forte: rgba(255, 255, 255, 0.18); --texto: #f9fafb; --texto-medio: rgba(249, 250, 251, 0.84); --texto-suave: rgba(249, 250, 251, 0.65); --destaque: #a552fb; --marca-a: #a551fb; --marca-b: #0187fe; --titulo-a: #a552fb; --titulo-b: #ffffff; --indice-fundo: rgba(24, 22, 34, 0.92); --indice-sombra: rgba(0, 0, 0, 0.6); --topo-fundo: rgba(12, 11, 22, 0.55); --topo-sombra: rgba(0, 0, 0, 0.55); --cartao-fundo: rgba(255, 255, 255, 0.03); --cartao-borda: rgba(255, 255, 255, 0.1); --cartao-borda-ativa: rgba(165, 82, 251, 0.5); --cartao-sombra: 0 1px 3px rgba(0, 0, 0, 0); --cartao-sombra-ativa: 0 20px 40px rgba(0, 0, 0, 0.45); --toque-fundo: rgba(255, 255, 255, 0.06); --botao-sombra: 0 12px 30px -12px rgba(165, 82, 251, 0.6); --aba-hover: rgba(255, 255, 255, 0.05); --aba-sombra: rgba(0, 0, 0, 0.45); --aba-borda: rgba(255, 255, 255, 0.06); --brilho-1: rgba(54, 21, 119, 0.45); --brilho-2: rgba(16, 61, 140, 0.3); --desenho-fundo-1: #1d1b27; --desenho-fundo-2: #13111b; --desenho-folha: #2a2736; --desenho-coluna: #353143; --desenho-linha: #514c62; --desenho-tinta: #cfcbdc; --desenho-cor: #8f45e6; --desenho-suave: #43315f; --desenho-sombra: rgba(0, 0, 0, 0.4); }
+  .homio-stones .cena-escura { color-scheme: dark; --fundo: #0a0a12; --superficie: rgba(255, 255, 255, 0.04); --borda: rgba(255, 255, 255, 0.1); --borda-forte: rgba(255, 255, 255, 0.18); --texto: #f9fafb; --texto-medio: rgba(249, 250, 251, 0.84); --texto-suave: rgba(249, 250, 251, 0.65); --destaque: #a552fb; --marca-a: #a551fb; --marca-b: #0187fe; --titulo-a: #a552fb; --titulo-b: #ffffff; --topo-fundo: rgba(12, 11, 22, 0.55); --topo-sombra: rgba(0, 0, 0, 0.55); --cartao-fundo: rgba(255, 255, 255, 0.03); --cartao-borda: rgba(255, 255, 255, 0.1); --cartao-borda-ativa: rgba(165, 82, 251, 0.5); --cartao-sombra: 0 1px 3px rgba(0, 0, 0, 0); --cartao-sombra-ativa: 0 20px 40px rgba(0, 0, 0, 0.45); --toque-fundo: rgba(255, 255, 255, 0.06); --botao-sombra: 0 12px 30px -12px rgba(165, 82, 251, 0.6); --brilho-1: rgba(54, 21, 119, 0.45); --brilho-2: rgba(16, 61, 140, 0.3); --desenho-fundo-1: #1d1b27; --desenho-fundo-2: #13111b; --desenho-folha: #2a2736; --desenho-coluna: #353143; --desenho-linha: #514c62; --desenho-tinta: #cfcbdc; --desenho-cor: #8f45e6; --desenho-suave: #43315f; --desenho-sombra: rgba(0, 0, 0, 0.4); }
 }
 .homio-stones { --purple: #361577; --system: #5417b2; --accent: #a552fb; --raio-lg: 10px; --raio-xl: 16px; --container: 1240px; --cabecalho: 84px; --margem: clamp(12px, 5vw, 24px); --fonte-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; --ease-saida: cubic-bezier(0.16, 1, 0.3, 1); --ease-mola: cubic-bezier(0.34, 1.56, 0.64, 1); --ease-suave: cubic-bezier(0.65, 0, 0.35, 1); }
 .homio-stones,
@@ -97,39 +80,13 @@
   .homio-stones .btn:hover .btn__seta--baixo { transform: translateY(3px); }
 }
 
-/* ─── Índice da página ─── */
-.homio-stones .indice { --altura: 54px; position: relative; z-index: 40; display: flex; align-items: center; width: fit-content; max-width: calc(100% - 2 * var(--margem)); min-height: var(--altura); margin: calc(var(--altura) / -2) auto; padding: 4px 8px 4px 20px; border: 1px solid var(--borda); border-radius: 14px; background: var(--indice-fundo); -webkit-backdrop-filter: blur(14px) saturate(160%); backdrop-filter: blur(14px) saturate(160%); box-shadow: 0 14px 30px -16px var(--indice-sombra); color: var(--texto); transition: --texto 0.45s ease, --texto-suave 0.45s ease, --destaque 0.45s ease, --borda 0.45s ease, --borda-forte 0.45s ease, --indice-fundo 0.45s ease, --indice-sombra 0.45s ease, opacity 0.35s ease, visibility 0.35s ease, transform 0.45s var(--ease-saida); }
-.homio-stones .indice.recolhido { opacity: 0; visibility: hidden; transform: translateY(-12px); }
-@media (min-width: 961px) and (min-height: 620px) {
-  .homio-stones .indice { position: sticky; top: calc(var(--cabecalho) + 8px); }
-}
-.homio-stones .indice.saindo { position: sticky; top: calc(var(--cabecalho) + 8px); }
-.homio-stones .indice a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.homio-stones .indice__nome { position: relative; margin-right: 12px; padding: 10px 20px 10px 0; border-radius: 6px; font-size: 15px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; }
-.homio-stones .indice__nome strong { margin-left: 0.08em; font-weight: 500; color: var(--destaque); }
-.homio-stones .indice__nome::after { content: ''; position: absolute; right: 0; top: calc(50% - 10px); width: 1px; height: 20px; background: var(--borda-forte); }
-.homio-stones .indice { animation: hs-aparecer 0.9s var(--ease-saida) 1s backwards; }
-.homio-stones .nav { position: relative; display: flex; align-items: center; gap: 2px; font-weight: 600; font-size: 15px; }
-.homio-stones .nav a { position: relative; padding: 10px 14px; border-radius: var(--raio-lg); line-height: 1.5; text-align: center; color: var(--texto-suave); white-space: nowrap; transition: color 0.3s ease, background-color 0.2s ease, box-shadow 0.2s ease, transform 0.25s cubic-bezier(0.3, 0.7, 0.4, 1); }
-.homio-stones .nav a:focus-visible,
-.homio-stones .nav a:active { color: var(--texto); background-color: var(--aba-hover); transform: translateY(1px) scale(0.97); box-shadow: inset 0 2px 6px var(--aba-sombra), inset 0 0 0 1px var(--aba-borda); }
-@media (hover: hover) {
-  .homio-stones .nav a:hover { color: var(--texto); background-color: var(--aba-hover); transform: translateY(1px) scale(0.97); box-shadow: inset 0 2px 6px var(--aba-sombra), inset 0 0 0 1px var(--aba-borda); }
-}
-.homio-stones .nav a:active { transform: translateY(2px) scale(0.94); box-shadow: inset 0 3px 8px var(--aba-sombra), inset 0 0 0 1px var(--aba-borda); transition-duration: 0.08s; }
-.homio-stones .nav a[aria-current] { color: var(--texto); }
-.homio-stones .nav__indicador { position: absolute; top: 100%; left: 0; right: 100%; height: 2px; border-radius: 2px; background: linear-gradient(90deg, var(--system), var(--accent)); box-shadow: 0 0 10px rgba(165, 82, 251, 0.55); opacity: 0; pointer-events: none; transition: left 0.5s var(--ease-saida), right 0.5s var(--ease-saida), opacity 0.35s ease; }
-.homio-stones .nav__indicador.visivel { opacity: 1; }
-.homio-stones .nav__indicador[data-direcao="direita"] { transition: left 0.6s var(--ease-saida) 0.06s, right 0.42s var(--ease-saida), opacity 0.35s ease; }
-.homio-stones .nav__indicador[data-direcao="esquerda"] { transition: left 0.42s var(--ease-saida), right 0.6s var(--ease-saida) 0.06s, opacity 0.35s ease; }
-
 /* ─── Tarja: o rótulo curto acima dos títulos ─── */
 .homio-stones .tarja { display: flex; align-items: center; gap: 12px; margin: 0 0 20px; font-size: 12px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--destaque); }
 .homio-stones .tarja::before { content: ''; flex: none; width: 6px; height: 6px; background: currentColor; rotate: 45deg; transition: scale 0.8s var(--ease-mola) calc(var(--atraso, 0ms) + 0.3s); }
 .homio-stones.js .tarja[data-revelar]:not(.visivel)::before { scale: 0; }
 
 /* ─── Topo (hero) ─── */
-.homio-stones .hero { position: relative; isolation: isolate; overflow: hidden; overflow: clip; padding: calc(var(--cabecalho) + clamp(32px, min(4vw + 32px, 10vh), 84px)) 0 clamp(80px, 4vw + 64px, 120px); background: var(--cena-hero); color: var(--texto); }
+.homio-stones .hero { position: relative; isolation: isolate; overflow: hidden; overflow: clip; padding: calc(var(--cabecalho) + clamp(32px, min(4vw + 32px, 10vh), 84px)) 0 clamp(56px, 4vw + 38px, 96px); background: var(--cena-hero); color: var(--texto); }
 .homio-stones .hero__fundo { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
 .homio-stones .hero__fundo::after { content: ''; position: absolute; left: -200px; top: -80px; width: 760px; height: 760px; border-radius: 50%; background: radial-gradient(circle closest-side, var(--cena-brilho), transparent); }
 .homio-stones .hero__inner { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); align-items: center; gap: clamp(24px, 3vw, 48px); }
@@ -229,7 +186,7 @@
 /* ─── Seções da página ─── */
 .homio-stones .secao { position: relative; padding: clamp(72px, 6vw + 48px, 128px) 0; scroll-margin-top: var(--cabecalho); }
 .homio-stones .secao :is(a, button, summary, [tabindex="0"]),
-.homio-stones .agende :is(a, button) { scroll-margin: calc(var(--cabecalho) + 76px) 0 24px; }
+.homio-stones .agende :is(a, button) { scroll-margin: calc(var(--cabecalho) + 16px) 0 24px; }
 .homio-stones .secao__topo { max-width: 760px; margin-bottom: clamp(40px, 3.8vw + 7px, 64px); }
 .homio-stones .secao h2,
 .homio-stones .agende h2 { margin: 0 0 16px; font-size: clamp(28px, 2.2vw + 19.2px, 44px); font-weight: 800; line-height: 1.1; letter-spacing: -0.03em; color: var(--texto); }
@@ -605,7 +562,7 @@
 
 /* ─── Principais dúvidas ─── */
 .homio-stones .duvidas { display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); align-items: start; gap: clamp(32px, 5.6vw, 80px); }
-.homio-stones .duvidas .secao__topo { margin-bottom: 0; position: sticky; top: calc(var(--cabecalho) + 80px); }
+.homio-stones .duvidas .secao__topo { margin-bottom: 0; position: sticky; top: calc(var(--cabecalho) + 32px); }
 .homio-stones .duvidas .secao__topo h2 { margin: 0; font-size: clamp(40px, 4.2vw + 16px, 80px); font-weight: 800; line-height: 1.04; letter-spacing: -0.035em; text-wrap: balance; }
 @media (min-width: 861px) {
   .homio-stones .duvidas--centro { display: block; }
@@ -689,8 +646,6 @@
   .homio-stones .agende__nota { margin-bottom: 10px; }
 }
 @media (max-width: 640px) {
-  .homio-stones .indice { padding-left: 8px; }
-  .homio-stones .indice__nome { display: none; }
   .homio-stones .rota { grid-template-columns: minmax(0, 1fr); }
   .homio-stones .rota__origens { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .homio-stones .rota .rota__catalogo { padding-block: 28px; }
@@ -712,9 +667,6 @@
   .homio-stones .btn__whats { width: 18px; height: 18px; margin-right: 8px; }
 }
 @media (max-width: 520px) {
-  .homio-stones .indice { width: calc(100% - 2 * var(--margem)); padding: 3px 4px; }
-  .homio-stones .nav { flex: 1; gap: 0; font-size: clamp(12px, 3.5vw, 14px); }
-  .homio-stones .nav a { flex: 1 1 auto; padding: 12px 4px; }
   .homio-stones .hero__acoes .btn,
   .homio-stones .case__chamada .btn,
   .homio-stones .agende__acao .btn { width: 100%; padding-inline: 8px; white-space: normal; text-align: center; }
@@ -739,10 +691,6 @@
   .homio-stones .vendida em { font-size: 12px; }
   .homio-stones .pergunta summary { gap: 16px; }
 }
-@media (max-width: 300px) {
-  .homio-stones .nav { font-size: 11px; }
-  .homio-stones .nav a { padding-inline: 2px; }
-}
 
 /* ─── MENOS MOVIMENTO ─── */
 @media (prefers-reduced-motion: reduce) {
@@ -751,8 +699,6 @@
   .homio-stones *::before,
   .homio-stones *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: 0s !important; transition-delay: 0s !important; }
   .homio-stones .bundle { translate: none; }
-  .homio-stones .nav a:hover,
-  .homio-stones .nav a:active,
   .homio-stones .fecho__lista li:hover,
   .homio-stones .arte:hover { transform: none; }
 }
@@ -762,9 +708,6 @@
   .homio-stones .tarja::before,
   .homio-stones .agende__passos li::before { forced-color-adjust: none; background: CanvasText; }
   .homio-stones .pergunta summary::after { forced-color-adjust: none; color: CanvasText; border-color: CanvasText; }
-  .homio-stones .indice { border-color: CanvasText; }
-  .homio-stones .indice__nome::after { forced-color-adjust: none; background: CanvasText; }
-  .homio-stones .nav__indicador { forced-color-adjust: none; background: Highlight; box-shadow: none; }
   .homio-stones .agende__destaque { background: none; -webkit-text-fill-color: currentColor; }
   .homio-stones .numero { border: 1px solid CanvasText; }
   .homio-stones .solucao h4 { border: 1px solid CanvasText; }
@@ -789,7 +732,6 @@
 
 /* ─── IMPRESSÃO ─── */
 @media print {
-  .homio-stones .indice,
   .homio-stones .fundo-brilho,
   .homio-stones .hero__fundo,
   .homio-stones .bundle,
