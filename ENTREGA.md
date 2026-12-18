@@ -135,11 +135,14 @@ desenhos em inglês, de perto. Não conferido: Opera, celular de verdade e as g�
 `.ps1`.
 
 Enviado no mesmo dia, a pedido do usuário: ao vdf, que publica na Vercel, e ao ramo
-`pagina-homio-stones` do site da Homio. Lá, a montagem (48 páginas), os testes e a
-acessibilidade passaram, e o contraste não acusou nenhum par de cores vindo da landing.
-A prova no navegador passou inteira (138 de 138) numa cópia do site em que a landing
-montada saiu igual à do ramo, byte a byte: a página ficou igual a esta, elemento por
-elemento (1.465), de 320 a 1440 px, e o inglês não tem texto cortado.
+`pagina-homio-stones` do site da Homio. Na Vercel, os 24 arquivos que sobem saíram
+iguais aos do commit, byte a byte, e a página abriu sem erro em 1440 e 390 px
+(`scripts/sonda/no-ar.cjs`, ferramenta nova: era uma conta avulsa em 17/12). No site, a
+montagem (48 páginas), os testes e a acessibilidade passaram, e o contraste não acusou
+nenhum par de cores vindo da landing. A prova no navegador passou inteira (138 de 138)
+numa cópia do site em que a landing montada saiu igual à do ramo, byte a byte: a página
+ficou igual a esta, elemento por elemento (1.465), de 320 a 1440 px, e o inglês não tem
+texto cortado.
 
 Para voltar ao que era: ramo local `antes-do-agende-e-das-artes` (commit `ab58fb4`), de
 antes do dia; ramo local `antes-da-duvida-no-canto` (commit `ba4817a`), com a dúvida
@@ -585,6 +588,7 @@ Sondas, com o mesmo `npm install`:
 | `video.cjs <vídeo>` | abre um vídeo (do OBS, por exemplo) e monta uma folha de quadros, para ver o movimento |
 | `cabecalho.cjs [casos]` | o alto da tela: a prévia do menu da Homio, o pé do topo, os links que levam às seções e o foco |
 | `referencia.cjs` | fotografa o site de referência |
+| `no-ar.cjs [endereço]` | depois de enviar à `main`: a página publicada é a do último commit? Compara, byte a byte, os arquivos que sobem, confere que ela está fora da busca e que documento não abre por lá, e abre a página em 1440 e 390 px |
 
 Os desenhos das fichas de Resultados (precisam de `npm install` em `scripts/sonda/`):
 

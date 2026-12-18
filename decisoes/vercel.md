@@ -80,3 +80,6 @@ não:
   encontrado" e a resposta traz o `X-Robots-Tag`. A documentação da Vercel não
   diz com todas as letras que o `.vercelignore` vale para o que vem do GitHub;
   este é o teste que confirma.
+- **Depois de cada envio** (desde 18/12/2026): `node scripts/sonda/no-ar.cjs`. Diz se
+  o que está no ar é o último commit: compara, byte a byte, os arquivos que sobem,
+  repete o teste acima e abre a página em 1440 e 390 px, à procura de erro no console.
