@@ -9,7 +9,7 @@ como testar e as armadilhas. O que falta está no [TAREFAS.md](TAREFAS.md).
 
 1. Leia o `CLAUDE.md`, este arquivo e o `TAREFAS.md` (começa em "Por onde continuar").
 2. Abra o `index.html` pelo Live Server e role a página inteira.
-3. O contexto da landing está em [decisoes/landing-homio-stones.md](decisoes/landing-homio-stones.md), o da ordem das seções em [decisoes/pagina-sem-case.md](decisoes/pagina-sem-case.md) e o dos desenhos das fichas e do cartão de agendar em [decisoes/desenhos-das-fichas.md](decisoes/desenhos-das-fichas.md). O plano de redesenho dos textos e tópicos (proposta de 16/12, ainda sem aplicar) está em [decisoes/plano-redesign-topicos.md](decisoes/plano-redesign-topicos.md).
+3. O contexto da landing está em [decisoes/landing-homio-stones.md](decisoes/landing-homio-stones.md), o da ordem das seções em [decisoes/pagina-sem-case.md](decisoes/pagina-sem-case.md) e o dos desenhos e da borda das fichas e do cartão de agendar em [decisoes/desenhos-das-fichas.md](decisoes/desenhos-das-fichas.md). O plano de redesenho dos textos e tópicos (proposta de 16/12, ainda sem aplicar) está em [decisoes/plano-redesign-topicos.md](decisoes/plano-redesign-topicos.md).
 4. Voltar para a página de antes: `git switch site-antes-da-limpa` (branch local, commit `9cb1769`).
 
 ---
@@ -100,6 +100,33 @@ quando o layout muda) e `data-contar` (conta do zero, número no formato brasile
 ---
 
 ## 4. O que mudou por último
+
+**18/12/2026, à tarde, depois do envio, no computador `opera`: uma borda em volta de
+cada ficha de Resultados.** Pedido do usuário: "coloca uma borda em volta de cada card
+pra sinalizar que são cards"; os desenhos ficam. O porquê está em
+[decisoes/desenhos-das-fichas.md](decisoes/desenhos-das-fichas.md).
+
+- **Cada ficha virou um cartão:** fundo branco e uma linha de 1 px em volta, cinza, com o
+  roxo do símbolo acendendo no canto de cima e o azul no de baixo (variáveis novas no
+  `tema/tema.css`); com o mouse em cima, a linha inteira fica roxa. O desenho fica
+  dentro, a 13 a 15 px da linha, com a mesma curva. No papel, a ficha segue sem caixa.
+- **O pé ("Ferramenta") fica no fundo do cartão:** quando um nome ocupava duas linhas,
+  as outras fichas ficavam com 48 px vazios embaixo. Agora são 19 a 21 px em todas.
+- **A varredura empilha as camadas do fundo.** Ela acusou o pé com contraste 3,7, como
+  se o texto estivesse sobre o roxo da linha; era engano dela (o texto está sobre o
+  branco). `scripts/sonda/prova-do-fundo.cjs` prova o conserto.
+- **Ferramentas:** `scripts/sonda/fichas-conta.js` mede as fichas (com `medir.cjs`), e o
+  `recorte.cjs` ganhou `--pairar`, para fotografar com o mouse em cima.
+
+Conferido: a conferência inteira (27 de 27); a varredura em nove larguras, sem achado,
+depois do conserto; 83 larguras sem transbordo nem texto cortado; 23 medidas de uso sem
+defeito, com o papel igual (11 folhas); o carrossel em dez situações (uma medida de
+teclado em 768 px saiu fora uma vez e passou ao repetir); 60 quadros por segundo em
+todas as seções; Firefox e motor do Safari; a prova do fundo, 4 de 4; e as fichas em
+onze larguras, de 320 a 1920 px (de 1280 px para cima, títulos e textos com as mesmas
+linhas de antes; no celular, dois títulos passaram a três linhas).
+
+Para voltar ao que era: ramo local `antes-da-borda-nas-fichas` (commit `35b7640`).
 
 **18/12/2026, no computador `opera`: o cartão de agendar no meio, com o botão maior e a
 dúvida no canto, e um desenho novo em cada ficha de Resultados.** Pedidos do usuário; o
@@ -544,7 +571,7 @@ No Opera, pelo Live Server:
 - Plataforma: o fio "Prospecção → Pós-venda" se desenha; cada frente chega com o número, o fio desce até a seguinte e o desenho se monta (linhas, barras que crescem e linha por cima, o botão do catálogo que vira "Reservado" sozinho). Na 01, os pontos andam dos depósitos para o catálogo único e dele para o site. Em 960 px o número vai para a esquerda e o desenho desce para baixo do texto.
 - Diferenciais: a chapa vendida no estoque aparece vendida no catálogo; o "+40" conta do zero ao aparecer; os fios andam; a luz dá a volta no infinito. Até 960 px os cartões vão de dois em dois; até 520 px, um embaixo do outro.
 - O problema e a solução: a fala de um lado, as três respostas do outro, e os vistos se escrevem. Até 860 px, a solução vem embaixo.
-- Resultados: as fichas passam sozinhas, devagar, em laço e sem tranco. Com o mouse em cima (da fileira ou das setas) elas param, e voltam a andar quando ele sai. Cada clique na seta passa uma ficha, que para alinhada; no celular as setas ficam embaixo, e a fileira espera 6 s depois de uma. Arrastar com o mouse ou o dedo tem impulso; com o foco, as setas do teclado passam uma ficha; redimensionar mantém a ficha que se lia.
+- Resultados: cada ficha é um cartão com uma linha em volta, que fica roxa com o mouse em cima. As fichas passam sozinhas, devagar, em laço e sem tranco. Com o mouse em cima (da fileira ou das setas) elas param, e voltam a andar quando ele sai. Cada clique na seta passa uma ficha, que para alinhada; no celular as setas ficam embaixo, e a fileira espera 6 s depois de uma. Arrastar com o mouse ou o dedo tem impulso; com o foco, as setas do teclado passam uma ficha; redimensionar mantém a ficha que se lia.
 - Rolar: o único menu na tela é o da Homio. No canto, o botão de voltar ao topo, com o anel que enche com a leitura.
 - "Com essa estrutura": com o mouse em cima, a pílula sobe um pouco e o visto se desenha.
 - Botão final: fica parado quando o mouse passa.
@@ -581,9 +608,11 @@ Sondas, com o mesmo `npm install`:
 | `fluidez.cjs [largura] [lentidão]` | quadros por segundo do carrossel andando, com e sem o que pode pesar (sombra, degradê das bordas) |
 | `duvidas-conta.js` (com `medir.cjs`) | abre, fecha e inverte uma dúvida no meio, quadro a quadro, e procura saltos |
 | `agendar-conta.js` (com `medir.cjs`) | o cartão de agendar: a frase inteira e no meio, o botão de agendar no meio, sozinho e maior, a dúvida no canto de baixo, à direita, o botão de voltar ao topo livre dela no fim da página, e se o número do WhatsApp já entrou |
+| `fichas-conta.js` (com `medir.cjs`) | as fichas de Resultados como cartões: a linha em volta, a folga do desenho e do texto, a folga embaixo do pé, o vão entre elas, as linhas de cada título e texto, as setas no meio do desenho e se algum texto vaza |
 | `prova-do-cortado.cjs` | prova o teste "cortado" da varredura: tem de deixar passar o brilho do botão roxo e pegar dois defeitos plantados. Rodar quando esse teste mudar |
+| `prova-do-fundo.cjs` | prova o fundo em camadas do teste de contraste da varredura: a ficha de Resultados como é não pode dar achado, e três defeitos plantados (o pé sobre o degradê da linha, um véu meio transparente, um branco só num canto) têm de aparecer. Rodar quando essa conta mudar |
 | `sonda-impressao.cjs` | abre do disco e imprime sem fundo |
-| `medir.cjs`, `recorte.cjs` | uma medida ou um detalhe ampliado |
+| `medir.cjs`, `recorte.cjs` | uma medida ou um detalhe ampliado. O `recorte.cjs` aceita `--pairar=<seletor>`, para fotografar com o mouse em cima |
 | `pdf-foto.cjs` | uma foto de cada folha de um PDF |
 | `video.cjs <vídeo>` | abre um vídeo (do OBS, por exemplo) e monta uma folha de quadros, para ver o movimento |
 | `cabecalho.cjs [casos]` | o alto da tela: a prévia do menu da Homio, o pé do topo, os links que levam às seções e o foco |
@@ -646,5 +675,6 @@ compartilhar o link: rodar quando o topo mudar), `scripts/contar-palavras.ps1` e
 - **`overflow: hidden` deixa a caixa rolar por dentro.** O navegador rola a caixa quando leva um trecho dela para o meio da tela (busca na página, `scrollIntoView`), se houver algo maior que ela lá dentro, como um brilho de fundo. No cartão de agendar o conteúdo subia 266 px. Cena com brilho corta com `overflow: hidden; overflow: clip`: o topo, os Diferenciais e, desde 18/12, o cartão.
 - **Nada entra nos 6% de baixo da janela** (`interface/revelar.js`). Um `data-revelar` no pé de um bloco que cabe inteiro na tela pode ficar à vista e apagado até a pessoa rolar. Foi assim com a dúvida no canto do cartão de agendar, que por isso aparece junto com o cartão.
 - **Fim de linha misturado.** Parte dos arquivos é CRLF na pasta (`index.html`, `css/style.css`, `scripts/varrer/varredura.js`, as `.ps1`) e parte é LF. `sed -i` no Git Bash regrava o arquivo inteiro em LF: o `git diff` fica limpo, porque o git guarda LF, mas a pasta muda. Trocar texto com a ferramenta de edição ou com um script de Node que respeite o fim de linha do arquivo.
+- **Fundo em camadas** (`linear-gradient(branco) padding-box, linear-gradient(roxo...) border-box`, o jeito da linha em volta das fichas): até 18/12 a varredura tratava as camadas de um fundo como alternativas, e acusou o pé das fichas com contraste 3,7, como se o texto estivesse sobre o roxo da linha (270 achados falsos). Agora as camadas se empilham: uma camada chapada do tamanho do fundo cobre as de baixo, e uma menor vale nas duas contas. A prova: `node scripts/sonda/prova-do-fundo.cjs`. O axe, que o site da Homio usa no contraste, não mede texto sobre degradê: deixa para conferir.
 - **Na Vercel** maiúscula conta, e só sobe o que está no git. Uma pasta `public/` mudaria o que ela serve.
 - **Identidade visual fora do git:** `assets/Homio - Nova Id Visual/` fica no `.gitignore` (arquivo acima de 100 MB).

@@ -94,6 +94,11 @@
   --cartao-borda-ativa: rgba(84, 23, 178, 0.3);
   --cartao-sombra: 0 1px 3px rgba(0, 0, 0, 0.05);
   --cartao-sombra-ativa: 0 20px 40px rgba(0, 0, 0, 0.08);
+  /* A linha em volta de cada ficha de Resultados (18/12/2026): cinza, com o roxo
+     do símbolo acendendo no canto de cima e o azul no de baixo */
+  --ficha-linha: rgba(25, 25, 25, 0.13);
+  --ficha-linha-roxa: rgba(84, 23, 178, 0.45);
+  --ficha-linha-azul: rgba(20, 86, 201, 0.32);
   /* Botão de contorno e o "+" das dúvidas: fundo ao passar o mouse */
   --toque-fundo: rgba(84, 23, 178, 0.06);
   /* Sombra do botão roxo */

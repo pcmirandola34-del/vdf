@@ -185,9 +185,11 @@ visual de site de escola": o público tem de 40 anos para cima.
 3. **Não é uma rolagem, é uma transformação**, para andar sem tremer em
    velocidade baixa. Desde 16/12 não há cópias: a ficha que some no degradê da
    esquerda volta pela direita ([página leve](pagina-leve.md)). Com "reduzir movimento" ou sem JavaScript, fica parada e rola de lado.
-4. **Sem caixa nem ícone infantil.** Só o desenho tem fundo; o texto fica solto
-   na página, com título de 21 a 25 px e corpo de 17 px. O cinza é de pedra, com
-   um roxo só.
+4. **Sem ícone infantil.** Título de 21 a 25 px e corpo de 17 px; o cinza é de
+   pedra, com um roxo só. Até 18/12/2026 a ficha também não tinha caixa: só o
+   desenho tinha fundo e o texto ficava solto na página. **Desde então**, a pedido,
+   cada ficha é um cartão branco com uma linha em volta, e o desenho fica dentro
+   dele ([por quê](desenhos-das-fichas.md)).
 5. **Um desenho por ferramenta, que explica sem ler:** a mesma chapa com três
    preços, a proposta andando no pipeline, o QR que vira contato. Usam a foto de
    pedra da página e não trazem dado real. **Desde 18/12/2026**, a pedido, cada

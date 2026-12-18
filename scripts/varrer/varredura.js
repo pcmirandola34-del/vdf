@@ -88,6 +88,22 @@
     return (imagem.match(/rgba?\([^)]*\)|color\(srgb[^)]*\)/g) || []).map(cor);
   }
 
+  // As camadas de um fundo, na ordem do CSS: a primeira é a de cima. Separa nas
+  // vírgulas de fora dos parênteses ("linear-gradient(...), linear-gradient(...)")
+  function camadasDe(valor) {
+    const camadas = [];
+    const s = valor || '';
+    let dentro = 0;
+    let inicio = 0;
+    for (let i = 0; i < s.length; i++) {
+      if (s[i] === '(') dentro++;
+      else if (s[i] === ')') dentro--;
+      else if (s[i] === ',' && dentro === 0) { camadas.push(s.slice(inicio, i).trim()); inicio = i + 1; }
+    }
+    camadas.push(s.slice(inicio).trim());
+    return camadas;
+  }
+
   // Texto pintado com degradê: a letra é transparente e o fundo, recortado na forma dela
   const pintado = (estilo) => estilo.webkitTextFillColor === 'rgba(0, 0, 0, 0)' &&
     (estilo.webkitBackgroundClip === 'text' || estilo.backgroundClip === 'text');
@@ -140,7 +156,11 @@
 
   // Os fundos possíveis atrás do elemento: as cores chapadas uma sobre a outra,
   // em cima do fundo da página. Onde há degradê, cada cor dele vira um fundo
-  // possível (a conta do contraste fica com o pior). Imagens e o que é pintado
+  // possível (a conta do contraste fica com o pior). As camadas de um mesmo fundo
+  // pintam uma sobre a outra, a de baixo primeiro: uma camada chapada do tamanho
+  // do fundo cobre as de baixo (o branco de uma ficha de Resultados cobre o
+  // degradê da linha em volta dela); uma camada menor que o fundo pode estar ou
+  // não atrás do texto, e as duas contas valem. Imagens e o que é pintado
   // por ::before e ::after não entram, fora o véu do bloco preso (aproximação).
   // desde: de onde começa a pilha (o pai, quando o fundo do próprio elemento é a tinta do texto)
   function fundosDe(el, desde) {
@@ -155,12 +175,17 @@
       if (e.webkitBackgroundClip === 'text' || e.backgroundClip === 'text') continue;
       const c = cor(e.backgroundColor);
       if (c[3] > 0) fundos = fundos.map((f) => sobre(c, f));
-      const degrade = coresDoDegrade(e.backgroundImage);
-      if (degrade.length) {
+      const camadas = camadasDe(e.backgroundImage);
+      const tamanhos = camadasDe(e.backgroundSize);
+      for (let i = camadas.length - 1; i >= 0; i--) {
+        const degrade = coresDoDegrade(camadas[i]);
+        if (!degrade.length) continue;
+        const inteira = /^(auto( auto)?|cover|100%( 100%| auto)?)$/.test(tamanhos[i % tamanhos.length]);
+        const pintados = fundos.flatMap((f) => degrade.map((d) => sobre(d, f)));
         const vistos = new Set();
-        fundos = fundos.flatMap((f) => degrade.map((d) => sobre(d, f)))
+        fundos = (inteira ? pintados : fundos.concat(pintados))
           .filter((f) => { const chave = f.map(Math.round).join(); return !vistos.has(chave) && vistos.add(chave); })
-          .slice(0, 16);
+          .slice(0, 64);
       }
     }
     return fundos;

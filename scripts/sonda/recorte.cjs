@@ -12,6 +12,9 @@
 // A espera é o tempo entre a página ficar pronta e a foto (padrão 3500 ms,
 // para as entradas terminarem). A folga é quanto sobra em volta do elemento.
 // O recorte não passa da janela: para um elemento alto, aumente a altura dela.
+// Com --pairar=<seletor> em qualquer posição, o mouse para em cima desse
+// elemento antes da foto (o efeito de passar o mouse):
+//   node recorte.cjs ".vitrine" pairar 1440 claro 1 4500 0 1500 --pairar=".ficha:nth-child(2)"
 // Fotos em <projeto>/.tmp/recorte/.
 
 const puppeteer = require('puppeteer-core');
@@ -45,7 +48,9 @@ function servidor() {
 }
 
 const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
-const [seletor, nome = 'recorte', largura = '1440', tema = 'claro', ampliar = '2', espera = '3500', folga = '24', altura = ''] = process.argv.slice(2);
+const args = process.argv.slice(2);
+const pairar = (args.find((a) => a.startsWith('--pairar=')) || '').slice('--pairar='.length);
+const [seletor, nome = 'recorte', largura = '1440', tema = 'claro', ampliar = '2', espera = '3500', folga = '24', altura = ''] = args.filter((a) => !a.startsWith('--pairar='));
 if (!seletor) { console.log('Uso: node recorte.cjs <seletor> [nome] [largura] [tema] [ampliação] [espera em ms] [folga em px] [altura da janela]'); process.exit(1); }
 
 (async () => {
@@ -75,6 +80,11 @@ if (!seletor) { console.log('Uso: node recorte.cjs <seletor> [nome] [largura] [t
     }, seletor);
     if (!achou) { console.log('Elemento não encontrado: ' + seletor); process.exitCode = 1; return; }
     await dormir(Number(espera));
+    if (pairar) {
+      if (!(await page.$(pairar))) { console.log('Elemento para o mouse não encontrado: ' + pairar); process.exitCode = 1; return; }
+      await page.hover(pairar);
+      await dormir(900); // as transições de passar o mouse terminarem
+    }
     // Recorte dentro da janela (captureBeyondViewport: false): a foto "além da
     // janela" do Chrome refaz a pintura e perde o que é 3D ou está animando.
     // O que passar da altura da janela fica de fora. As medidas do recorte são

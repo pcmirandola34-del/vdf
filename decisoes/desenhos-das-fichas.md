@@ -1,10 +1,12 @@
-# Os desenhos das fichas e o cartão de agendar no meio (18/12/2026)
+# Os desenhos e a borda das fichas, e o cartão de agendar no meio (18/12/2026)
 
 **Pedido do usuário**, com duas fotos da página: no cartão de agendar, "centralizar
 título e sub, tirar 45..., centralizar botões e destaque no agendamento, talvez deixar
 o WhatsApp mais de lado"; e "produzir uma arte visual UX e profissional pra cada
 cubinho de resultados". **Mais tarde, no mesmo dia:** "joga o link de _blank do
-whatsapp pro canto inferior direito e aumenta mais o botao de agendamento".
+whatsapp pro canto inferior direito e aumenta mais o botao de agendamento". **Depois
+do envio:** "deixar claro que são cards com linhas estilosas em volta" e "coloca uma
+borda em volta de cada card pra sinalizar que são cards". Os desenhos ficam.
 
 ## O cartão de agendar
 
@@ -92,6 +94,42 @@ rascunho: barras cinza e uma chapa.
 | 14 | Calendários inteligentes | A agenda da semana com as reuniões de cada vendedor e o lembrete |
 | 15 | Gestão de mídias sociais | As publicações planejadas, uma publicação com curtidas e comentários e a resposta automática |
 
+## A borda das fichas
+
+**O que havia:** a ficha não tinha caixa. Só o desenho tinha fundo, e o título, o texto
+e o pé ficavam soltos na página (decisão de 15/12). Não dava para ver onde uma ficha
+acabava e a outra começava.
+
+**O que foi feito, e por quê:**
+
+1. **Cada ficha é um cartão:** fundo branco e uma linha de 1 px em volta, cinza, com o
+   roxo do símbolo acendendo no canto de cima, à esquerda, e o azul no de baixo, à
+   direita. São as cores e os cantos da luz do fundo da página; a linha é discreta, mas
+   não some no cinza-claro do fundo. As três cores são variáveis novas do tema
+   (`--ficha-linha`, `--ficha-linha-roxa` e `--ficha-linha-azul`).
+2. **O desenho fica dentro do cartão**, a 13 a 15 px da linha, e o texto alinha com ele.
+   A curva do cartão é a do desenho mais essa folga: as duas andam juntas.
+3. **Com o mouse em cima, a linha inteira fica roxa, devagar.** O cartão não sobe, como
+   sobem outros cartões da página, porque quem move a ficha é o carrossel.
+4. **O pé ("Ferramenta") fica no fundo do cartão.** As fichas dividem as mesmas linhas
+   de altura, para os títulos ficarem alinhados. Quando um nome de ferramenta ocupa duas
+   linhas (em 1440 px, só "Landing pages e formulários inteligentes"), as outras catorze
+   ficavam com 48 px vazios embaixo do pé. Agora a folga de baixo é a mesma em todas (19
+   a 21 px); o fio de cima do pé desce junto.
+5. **O que o cartão tira de largura do texto:** de 1280 a 1920 px e em 860 px, títulos
+   e textos continuam com o mesmo máximo de linhas de antes (duas e três). Em 768 px,
+   dois textos passaram a quatro linhas; no celular (390 e 520 px), dois títulos
+   passaram a três; em 320 px, alguns textos a cinco. A ficha ficou uns 42 px mais alta.
+6. **As setas continuam no meio do desenho**: a conta da altura delas leva em conta a
+   linha e a folga.
+7. **No papel, a ficha continua sem caixa**, como antes: as quinze ferramentas saem em
+   grade, só o texto.
+8. **A varredura acusou o pé com contraste 3,7, e era engano dela.** O branco da ficha
+   é uma camada de fundo por cima do degradê da linha; a varredura tratava as duas
+   camadas como alternativas e media o texto contra o roxo. Ela passou a empilhar as
+   camadas, e `scripts/sonda/prova-do-fundo.cjs` prova que ela continua pegando o
+   defeito de verdade. A linha não mudou por causa disso.
+
 ## Para mexer
 
 - **Mudar um desenho:** editar `scripts/desenhos/fichas.cjs`, rodar
@@ -102,6 +140,11 @@ rascunho: barras cinza e uma chapa.
   saem em inglês. As fotos saem em `.tmp/desenhos/`.
 - **Medir o cartão de agendar:**
   `node scripts/sonda/medir.cjs 1440,768,390c claro scripts/sonda/agendar-conta.js 1500`.
+- **Medir as fichas** (a linha, as folgas, as linhas de cada título e texto, as setas):
+  `node scripts/sonda/medir.cjs 1920,1440,1024,390c claro scripts/sonda/fichas-conta.js 1500`.
+  Para ver a linha roxa do mouse:
+  `node scripts/sonda/recorte.cjs ".vitrine" pairar 1440 claro 2 4500 0 1500 --pairar=".ficha:nth-child(2)"`.
 - **Voltar ao que era:** ramo local `antes-do-agende-e-das-artes` (commit `ab58fb4`),
   de antes do dia; ramo local `antes-da-duvida-no-canto` (commit `ba4817a`), com os
-  desenhos novos e a dúvida ainda ao lado do botão.
+  desenhos novos e a dúvida ainda ao lado do botão; ramo local
+  `antes-da-borda-nas-fichas` (commit `35b7640`), com tudo do dia menos a borda.
