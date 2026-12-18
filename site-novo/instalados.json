@@ -1,7 +1,8 @@
 {
   "components/homio-stones/Agendar.tsx": [
     "7657f9f78b7eb0a6",
-    "1d17577ddc6dc7a5"
+    "1d17577ddc6dc7a5",
+    "07421f86452abadb"
   ],
   "components/homio-stones/Case.tsx": [
     "ee868b3115cfe72e",
@@ -19,7 +20,8 @@
   ],
   "components/homio-stones/Resultados.tsx": [
     "3d7c182fc9f43fab",
-    "7a6baac6e0e321dd"
+    "7a6baac6e0e321dd",
+    "f25ab89b323f5b0d"
   ],
   "components/homio-stones/Topo.tsx": [
     "ac2efeb757232897"
@@ -35,7 +37,8 @@
     "62411c1ad532aff6",
     "6a3f3940e4e549eb",
     "29465764193b22e0",
-    "bf0e1f236bfbf5f7"
+    "bf0e1f236bfbf5f7",
+    "a23a1a1cd3646423"
   ],
   "components/homio-stones/interface/adaptacao.js": [
     "6a55c15e08669dd9",
@@ -95,7 +98,8 @@
     "11a2a220e45ebf58",
     "0eb2e3dcba355e2b",
     "49806843072cd3fd",
-    "9f5d970ba9978848"
+    "9f5d970ba9978848",
+    "358257a64c9b32cf"
   ],
   "pages/HomioStonesPage.tsx": [
     "8965ac18ec18857e",

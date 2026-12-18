@@ -27,7 +27,7 @@ nada: `node instalar.cjs "C:\caminho\do\site" --conferir`.
 
 O instalador:
 
-- copia 22 arquivos novos;
+- copia 24 arquivos novos;
 - acrescenta a importação e a rota no `App.tsx`;
 - acrescenta a página na lista do `scripts/rotas.js`;
 - não usa o git e não mexe em mais nada. Rodar de novo não repete nada;
@@ -68,6 +68,8 @@ O instalador:
 - **Nome da Stonera** no topo: falta a autorização do cliente.
 - **Depoimento do Eduardo:** faltam a autorização, o sobrenome, a empresa e a foto.
 - **Inglês:** a tradução é nossa e ninguém aprovou ainda.
+- **Rótulos dos desenhos:** os das fichas de Resultados (nomes de pedra, códigos,
+  preços, horas) são exemplos nossos, nos dois idiomas. Vale aprovar.
 - **Agenda:** os pedidos caem na agenda geral. Para separar os da Homio Stones,
   falta criar a etiqueta dela.
 - **Chamada:** falta decidir de que lugar do site o visitante chega aqui.

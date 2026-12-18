@@ -543,8 +543,9 @@ async function fim(browser) {
     const page = await abrir(browser, LA + caminho);
     await percorrer(page, 900, 80);
     await page.evaluate(() => { window.mesmaVisita = true; });
-    const links = await page.evaluate(() => [...document.querySelectorAll('.agende__acao a')].map((a) => [a.getAttribute('href').slice(0, 40), a.target, a.rel]));
-    conferir(`${caminho}: o WhatsApp abre em outra aba`, /^https:\/\/wa\.me\/\?text=/.test(links[1][0]) && links[1][1] === '_blank' && /noopener/.test(links[1][2]), links[1]);
+    // A dúvida fica no canto de baixo do cartão, fora do bloco do botão (desde 18/12/2026)
+    const whats = await page.evaluate(() => { const a = document.querySelector('.agende__duvida a'); return a ? [a.getAttribute('href').slice(0, 40), a.target, a.rel] : null; });
+    conferir(`${caminho}: o WhatsApp abre em outra aba`, !!whats && /^https:\/\/wa\.me\/\?text=/.test(whats[0]) && whats[1] === '_blank' && /noopener/.test(whats[2]), whats);
     await page.evaluate(() => document.querySelector('.agende__acao .btn--primary').click());
     await dormir(2500);
     conferir(`${caminho}: o botão final abre a agenda do site, sem recarregar`, await page.evaluate((d) => location.pathname === d && window.mesmaVisita === true && !document.querySelector('.homio-stones'), destino), new URL(page.url()).pathname);

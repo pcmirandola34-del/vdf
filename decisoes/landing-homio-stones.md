@@ -30,10 +30,10 @@ que essa chamada prometeu.
 |---|---|---|
 | Topo | `#topo` | Título e um subtítulo de uma frase só. Dois botões e a linha "para quem é" |
 | Plataforma | `#plataforma` | (15/12) O roteiro da subpágina: abertura, o fio "Prospecção → Pós-venda", quatro frentes com desenho e o fecho em pílulas |
-| Resultados | `#resultados` | (15/12) "O que sua empresa pode alcançar com a Homio Stones": quinze ferramentas num carrossel que passa de lado sozinho, em laço. Substituiu os quatro cartões com número |
+| Resultados | `#resultados` | (15/12) "O que sua empresa pode alcançar com a Homio Stones": quinze ferramentas num carrossel que passa de lado sozinho, em laço. Substituiu os quatro cartões com número. (18/12) Cada desenho virou uma tela do produto em miniatura |
 | Case | `#case` | Saiu em 17/12. A ideia do catálogo único ficou, comprimida, na primeira frente da Plataforma |
 | Principais dúvidas | `#duvidas` | (15/12) Sete perguntas com o texto mandado pelo usuário, que abrem e fecham. (16/12) O cabeçalho é só o texto "Principais Dúvidas", sem rótulo e sem desenho |
-| Agende | `#agendar` | (16/12) Cartão no modelo do fim da home da Homio: a frase da folha, o botão para a agenda oficial e o link de dúvida para o WhatsApp. Sem o nome da seção |
+| Agende | `#agendar` | (16/12) Cartão no modelo do fim da home da Homio: a frase da folha, o botão para a agenda oficial e o link de dúvida para o WhatsApp. Sem o nome da seção. (18/12) Tudo no meio, o botão de agendar sozinho e em destaque, e a dúvida discreta, no canto de baixo, à direita |
 
 **Atualização de 17/12/2026:** a ordem mudou. O case saiu, o Catálogo virou a frente 01, e
 entre a Plataforma e os Resultados entraram os Diferenciais, o problema e a solução e o
@@ -190,7 +190,9 @@ visual de site de escola": o público tem de 40 anos para cima.
    um roxo só.
 5. **Um desenho por ferramenta, que explica sem ler:** a mesma chapa com três
    preços, a proposta andando no pipeline, o QR que vira contato. Usam a foto de
-   pedra da página e não trazem dado real.
+   pedra da página e não trazem dado real. **Desde 18/12/2026**, a pedido, cada
+   desenho é uma tela do produto em miniatura, com rótulos de exemplo
+   ([por quê](desenhos-das-fichas.md)).
 6. **Parte clara da página, sem cena escura**, como a Plataforma.
 
 Os textos são os do roteiro. O rótulo em cima do título é "Resultados".
@@ -264,8 +266,13 @@ com cuidado de experiência e sem cara de site de escola.
 5. **O link de dúvida abre em outra aba**, com a mensagem pronta: quem tem dúvida
    ainda está lendo a página.
 
-Em aberto: o número do WhatsApp (TAREFAS 1.16) e se os três passos e a nota, que
-não estão na folha, continuam (1.17).
+**Desde 18/12/2026**, a pedido, tudo fica no meio, a nota dos 45 minutos saiu, o
+botão de agendar ficou sozinho e maior, e a dúvida virou um link discreto no canto de
+baixo, à direita do cartão ([como](desenhos-das-fichas.md)). Os itens 3 e 4 acima
+contam como era até então.
+
+Em aberto: o número do WhatsApp (TAREFAS 1.16) e se os três passos, que não estão na
+folha, continuam (1.17).
 
 ## O cabeçalho das dúvidas (16/12/2026)
 

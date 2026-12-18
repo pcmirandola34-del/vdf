@@ -192,6 +192,14 @@ p  { margin: 0 0 16px; font-weight: 500; color: var(--texto-suave); } /* 500 é 
   border-color: var(--borda-forte);
   color: var(--texto);
 }
+/* Terceiro jeito: só o ícone e o texto, com um fio embaixo. Para o caminho que
+   fica de lado (a dúvida pelo WhatsApp, no cartão de agendar) */
+.btn--discreto { padding: 12px 14px; font-size: 0.9375rem; font-weight: 600; color: var(--texto-medio); }
+.btn--discreto > span {
+  text-decoration: underline 1px var(--borda-forte);
+  text-underline-offset: 6px;
+  transition: text-decoration-color 0.3s ease;
+}
 .btn--sm { padding: 10px 18px; font-size: 0.875rem; box-shadow: none; }
 .btn--grande { padding: 16px 34px; font-size: 1rem; }
 
@@ -218,6 +226,8 @@ p  { margin: 0 0 16px; font-weight: 500; color: var(--texto-suave); } /* 500 é 
     transition: transform 0.9s var(--ease-saida);
   }
   .btn--contorno:hover { background: var(--toque-fundo); border-color: var(--destaque); }
+  .btn--discreto:hover { background: var(--toque-fundo); color: var(--texto); }
+  .btn--discreto:hover > span { text-decoration-color: currentColor; }
   .btn:hover .btn__seta--baixo { transform: translateY(3px); }
 }
 
@@ -1564,6 +1574,13 @@ svg.pontilhado {
   border-radius: var(--raio-xl);
   background: linear-gradient(155deg, var(--desenho-fundo-1), var(--desenho-fundo-2));
 }
+/* O palco das fichas: uma malha de pontos e uma luz no canto de cima, por cima do cinza */
+.ficha .desenho {
+  background:
+    radial-gradient(circle, var(--desenho-malha) 1px, transparent 1.4px) 0 0 / 14px 14px,
+    radial-gradient(110% 100% at 0% 0%, var(--desenho-luz), transparent 62%),
+    linear-gradient(155deg, var(--desenho-fundo-1), var(--desenho-fundo-2));
+}
 .d-folha  { fill: var(--desenho-folha); }
 .d-fundo2 { opacity: 0.6; }
 .d-coluna { fill: var(--desenho-coluna); }
@@ -1572,7 +1589,17 @@ svg.pontilhado {
 .d-tinta  { fill: var(--desenho-tinta); }
 .d-cor    { fill: var(--desenho-cor); }
 .d-suave  { fill: var(--desenho-suave); }
-.d-ok     { fill: #12996a; }
+.d-ok     { fill: var(--desenho-ok); }
+.d-ok-suave { fill: var(--desenho-ok-suave); }
+.d-apagado { fill: var(--desenho-apagado); }
+.d-area   { fill: var(--desenho-suave); opacity: 0.6; }   /* o chão do gráfico de linha */
+.d-leitura { fill: var(--desenho-cor); opacity: 0.12; }   /* a faixa que lê o código QR */
+.d-borda  { stroke: var(--desenho-borda); stroke-width: 1; }
+.d-anel   { stroke: var(--desenho-folha); stroke-width: 2; }
+.d-tom--escura { fill: var(--pedra-tom-escura); }
+.d-tom--clara  { fill: var(--pedra-tom-clara); }
+.d-tom--verde  { fill: var(--pedra-tom-verde); }
+.d-tom--rosa   { fill: var(--pedra-tom-rosa); }
 .d-branca { fill: #fff; }
 .d-vazada { opacity: 0.75; }
 .d-campo  { fill: var(--desenho-folha); stroke: var(--desenho-linha); stroke-width: 1.5; }
@@ -1583,28 +1610,51 @@ svg.pontilhado {
 .d-fio { fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .d-branco { stroke: #fff; }
 .d-contorno { stroke: var(--desenho-tinta); stroke-width: 2; }
-.d-contorno--cor { stroke: var(--desenho-cor); }
 .d-contorno--grosso { stroke: var(--desenho-linha); stroke-width: 6; }
+.d-contorno--fino { stroke: var(--desenho-linha); stroke-width: 1.6; }
 .d-fio { stroke: var(--desenho-cor); }
 .d-fio--neutro { stroke: var(--desenho-linha); }
-.d-fio--tinta { stroke: var(--desenho-tinta); stroke-width: 3; }
 .d-fio--grosso { stroke-width: 6; }
+.d-fio--fino { stroke-width: 1.8; }
+.d-pontos { fill: none; stroke: var(--desenho-apagado); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 0.1 5.5; }
+/* Ícones de linha, numa grade de 16 por 16 */
+.d-ic { fill: none; stroke: var(--desenho-tinta); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.d-ic--cor { stroke: var(--desenho-cor); }
+.d-ic--suave { stroke: var(--desenho-texto); }
+.d-ic--ok { stroke: var(--desenho-ok); }
+.d-ic--claro { stroke: #fff; }
+.d-ic--grosso { stroke-width: 2; }
 .d-seta { fill: var(--desenho-tinta); stroke: var(--desenho-folha); stroke-width: 2; stroke-linejoin: round; }
 .d-texto { font-size: 17px; font-weight: 800; fill: var(--desenho-tinta); }
 .d-texto--claro { fill: #fff; }
 .d-sombra { filter: drop-shadow(0 5px 9px var(--desenho-sombra)); }
+.d-sombra--alta { filter: drop-shadow(0 9px 14px var(--desenho-sombra-alta)); }
+/* As letras dos desenhos das fichas: Montserrat, como na página, em unidades do
+   desenho (ele tem 360 de largura). Quem escreve é scripts/desenhos/ */
+.d-t { font-size: 10px; font-weight: 700; fill: var(--desenho-tinta); }
+.d-t--pp { font-size: 8px; }
+.d-t--p { font-size: 9px; }
+.d-t--m { font-size: 11.5px; }
+.d-t--g { font-size: 13px; }
+.d-t--gg { font-size: 16px; }
+.d-t--600 { font-weight: 600; }
+.d-t--800 { font-weight: 800; }
+.d-t--suave { fill: var(--desenho-texto); }
+.d-t--cor { fill: var(--desenho-cor); }
+.d-t--ok { fill: var(--desenho-ok-tinta); }
+.d-t--claro { fill: #fff; }
+.d-t--meio { text-anchor: middle; }
+.d-t--fim { text-anchor: end; }
+.d-t--caixa { letter-spacing: 0.08em; }
 
-/* Quando a ficha aparece, o desenho se monta: as peças sobem, os fios se traçam
-   e as barras crescem, uma depois da outra */
+/* Quando a ficha aparece, o desenho se monta: as peças sobem e os fios se
+   traçam, uma depois da outra */
 .d-entra,
-.d-traca,
-.d-cresce { --quando: calc(0.12s + var(--vez, 0) * 0.12s + var(--k, 0) * 0.1s); }
+.d-traca { --quando: calc(0.12s + var(--vez, 0) * 0.12s + var(--k, 0) * 0.1s); }
 .d-entra { transition: opacity 0.7s var(--ease-saida) var(--quando), translate 0.9s var(--ease-saida) var(--quando); }
 .d-traca { stroke-dasharray: 1; transition: stroke-dashoffset 1.1s var(--ease-suave) var(--quando), opacity 0.2s ease var(--quando); }
-.d-cresce { transform-box: fill-box; transform-origin: 50% 100%; transition: scale 0.9s var(--ease-saida) var(--quando); }
 .js :is(.ficha:not(.vista), .dif:not(.visivel)) .d-entra { opacity: 0; translate: 0 12px; }
 .js .ficha:not(.vista) .d-traca { stroke-dashoffset: 1; opacity: 0; }
-.js .ficha:not(.vista) .d-cresce { scale: 1 0; }
 
 /* Sem JavaScript fica a barra de rolagem do navegador */
 html:not(.js) .fichas-janela { padding-bottom: 20px; }
@@ -1687,17 +1737,26 @@ html:not(.js) .fichas-janela { padding-bottom: 20px; }
 .pergunta__resposta p { margin: 0; font-size: 1.0625rem; font-weight: 500; line-height: 1.65; color: var(--texto-medio); }
 
 /* ─── Agendar ───
-   Cartão escuro, no modelo da chamada do fim da home da Homio: brilho roxo à
-   esquerda, a frase, os dois botões e, no pé, três entregas numeradas. */
+   Cartão escuro, no modelo da chamada do fim da home da Homio. Tudo no meio
+   (pedidos de 18/12/2026): o brilho roxo, a frase e o botão de agendar, sozinho
+   e em destaque. Embaixo, três entregas numeradas e, no canto de baixo, à
+   direita, a dúvida pelo WhatsApp, discreta. */
 .agende {
   padding: clamp(40px, 4vw + 24px, 96px) 0 clamp(56px, 4vw + 40px, 112px);
   scroll-margin-top: var(--cabecalho);
 }
 .agende__cartao {
+  /* O respiro do cartão tem nome: a dúvida, no canto, se mede por ele */
+  --agende-respiro-v: clamp(40px, 4.4vw + 22px, 76px);
+  --agende-respiro-h: clamp(22px, 6.4vw - 4px, 80px);
   position: relative;
   isolation: isolate;
+  /* "clip", e não só "hidden": o brilho de fundo é maior que o cartão, e com
+     "hidden" o cartão rola por dentro quando o navegador leva um trecho dele
+     para o meio da tela (a busca na página faz isso), e o conteúdo sobe */
   overflow: hidden;
-  padding: clamp(40px, 4.4vw + 22px, 76px) clamp(22px, 6.4vw - 4px, 80px);
+  overflow: clip;
+  padding: var(--agende-respiro-v) var(--agende-respiro-h);
   border-radius: clamp(28px, 2.4vw + 18px, 40px);
   background: var(--cena-agende);
   color: var(--texto);
@@ -1707,7 +1766,7 @@ html:not(.js) .fichas-janela { padding-bottom: 20px; }
   content: '';
   position: absolute;
   z-index: -1;
-  left: -34%;
+  left: -9%;
   top: -60%;
   width: 118%;
   height: 200%;
@@ -1721,12 +1780,13 @@ html:not(.js) .fichas-janela { padding-bottom: 20px; }
   margin: 0;
   font-size: clamp(1.75rem, 2.4vw + 1.15rem, 3rem);
   letter-spacing: -0.025em;
+  text-align: center;
 }
 /* O fim do título vai do roxo claro ao branco, como na home da Homio. É um
    bloco: a linha quebra entre as duas partes, e não no meio da parte roxa.
    A cor é um fundo recortado na forma da letra, e o fundo acaba na linha: sem a
    folga de baixo, a curva do "ç" some. A margem negativa devolve o lugar */
-.agende__destaque { display: block; width: fit-content; color: var(--titulo-a); }
+.agende__destaque { display: block; width: fit-content; margin-inline: auto; color: var(--titulo-a); }
 @supports ((-webkit-background-clip: text) or (background-clip: text)) {
   .agende__destaque {
     background: linear-gradient(90deg, var(--titulo-a), var(--titulo-b));
@@ -1741,7 +1801,7 @@ html:not(.js) .fichas-janela { padding-bottom: 20px; }
 .agende__como {
   display: block;
   max-width: 40ch;
-  margin-top: clamp(14px, 1vw + 8px, 22px);
+  margin: clamp(14px, 1vw + 8px, 22px) auto 0;
   font-size: clamp(1.125rem, 0.6vw + 0.98rem, 1.5rem);
   font-weight: 500;
   line-height: 1.45;
@@ -1775,15 +1835,61 @@ html:not(.js) .fichas-janela { padding-bottom: 20px; }
   transition: scale 1.1s var(--ease-saida) calc(var(--atraso, 0ms) + 0.2s);
 }
 .js .agende__passos li:not(.visivel)::before { scale: 0 1; }
-/* Os botões lado a lado e a nota embaixo do primeiro, que é de quem ela fala.
-   Empilhados (até 860 px), a nota fica entre os dois */
+/* O caminho principal, sozinho no meio: o botão de agendar, o maior da página.
+   A letra e o respiro crescem com a janela, sem degrau (de 19 a 22 px de letra);
+   no celular ele ocupa a largura toda */
 .agende__acao {
+  position: relative;
+  isolation: isolate;
   display: grid;
-  grid-template-columns: max-content max-content;
-  gap: 14px 16px;
-  margin-top: clamp(28px, 2vw + 18px, 44px);
+  grid-template-columns: minmax(0, max-content);
+  justify-content: center;
+  margin-top: clamp(30px, 2vw + 20px, 48px);
 }
-.agende__nota { grid-row: 2; grid-column: 1 / -1; margin: 0; font-size: 0.9375rem; line-height: 1.6; }
+.agende__acao .btn--primary {
+  grid-area: 1 / 1;
+  padding: clamp(21px, 0.6vw + 17.4px, 26px) clamp(52px, 2.3vw + 31px, 64px);
+  font-size: clamp(1.1875rem, 0.5vw + 0.9375rem, 1.375rem);
+}
+/* O destaque do botão de agendar: uma luz roxa atrás dele, do tamanho dele, que
+   respira devagar. Só muda de tamanho e de força, que a placa de vídeo resolve */
+.agende__acao::before {
+  content: '';
+  grid-area: 1 / 1;
+  z-index: -1;
+  border-radius: var(--raio-lg);
+  background: var(--homio-roxo4);
+  filter: blur(26px);
+  opacity: 0.34;
+  animation: halo 3.8s var(--ease-suave) infinite alternate;
+  pointer-events: none;
+}
+@keyframes halo {
+  from { opacity: 0.34; scale: 0.92 0.8; }
+  to   { opacity: 0.62; scale: 1.03 1.12; }
+}
+/* Quando o cartão aparece, o reflexo atravessa o botão uma vez, e para */
+.js .agende__acao.visivel .btn--primary::before { animation: botao-reflexo 1.4s var(--ease-saida) 1.1s backwards; }
+@keyframes botao-reflexo {
+  from { transform: translateX(-130%) skewX(-15deg); }
+  to   { transform: translateX(230%) skewX(-15deg); }
+}
+/* O outro caminho, no canto de baixo, à direita do cartão (pedido de 18/12/2026):
+   a dúvida pelo WhatsApp, discreta. Entra no respiro do cartão até ficar a 30 px
+   da borda da direita e a 26 px da de baixo; onde o respiro é menor que isso,
+   fica na beira do conteúdo. O respiro dos lados e a letra dela encolhem com a
+   tela, sem degrau: a frase cabe numa linha em 320 px e, abaixo disso, quebra */
+.agende__duvida {
+  display: flex;
+  justify-content: flex-end;
+  margin: clamp(18px, 1.4vw + 12px, 32px) min(0px, 30px - var(--agende-respiro-h)) min(0px, 26px - var(--agende-respiro-v)) 0;
+}
+.agende__duvida .btn--discreto {
+  padding-inline: clamp(0px, 4.4vw - 13px, 14px);
+  font-size: clamp(0.875rem, 4.4vw, 0.9375rem);
+  white-space: normal;
+  text-wrap: balance;
+}
 
 /* ─── Rodapé: de quem é o produto e o caminho de volta ───
    Alinhado à esquerda, com folga à direita: o botão de voltar ao topo flutua
@@ -1929,8 +2035,6 @@ html:not(.js) .fichas-janela { padding-bottom: 20px; }
   .duvidas .secao__topo { position: static; }
   .duvidas .secao__topo h2 { font-size: clamp(2.25rem, 7.4vw, 3.5rem); }
   .agende__passos { grid-template-columns: minmax(0, 1fr); }
-  .agende__acao { grid-template-columns: minmax(0, 340px); }
-  .agende__nota { margin-bottom: 10px; }
 }
 
 /* Celular grande para baixo */
@@ -1950,7 +2054,6 @@ html:not(.js) .fichas-janela { padding-bottom: 20px; }
   .pedras li:nth-child(3),
   .arte--catalogo .arte__estado { display: none; }
   .espelho { grid-template-columns: minmax(0, 1fr) 10% minmax(0, 1fr); }
-  .agende__acao .btn { font-size: 0.9375rem; }
   .btn__whats { width: 18px; height: 18px; margin-right: 8px; }
 }
 
@@ -1962,7 +2065,8 @@ html:not(.js) .fichas-janela { padding-bottom: 20px; }
   .hero__acoes .btn,
   .agende__acao .btn { width: 100%; padding-inline: 8px; white-space: normal; text-align: center; }
   .agende__acao { grid-template-columns: minmax(0, 1fr); }
-  .agende__acao .btn { text-wrap: balance; }
+  /* A letra do botão de agendar acompanha a tela: de 15 px, em 320, a 19 px */
+  .agende__acao .btn { font-size: clamp(0.9375rem, 4.7vw, 1.1875rem); text-wrap: balance; }
   .jornada { gap: 10px; font-size: 0.6875rem; letter-spacing: 0.1em; }
   .jornada span { gap: 8px; }
   .frente { grid-template-columns: 34px minmax(0, 1fr); column-gap: 14px; }
@@ -2030,7 +2134,8 @@ html:not(.js) .fichas-janela { padding-bottom: 20px; }
   }
   .bundle__estado::before { forced-color-adjust: none; background: CanvasText; }
   .bundle__estado::after { display: none; }
-  .hero__fundo { display: none; }
+  .hero__fundo,
+  .agende__acao::before { display: none; }
   /* O fio e a linha da jornada também são fundo; os desenhos ficam com as cores deles */
   .frente::before,
   .jornada i { forced-color-adjust: none; background: CanvasText; opacity: 1; }
@@ -2048,6 +2153,7 @@ html:not(.js) .fichas-janela { padding-bottom: 20px; }
   .bundle,
   .diferenciais::before,
   .agende__cartao::before,
+  .agende__acao::before,
   .setas,
   .topo { display: none; }
   .hero { padding-top: 24px; padding-bottom: 40px; background: none; }
@@ -2057,9 +2163,7 @@ html:not(.js) .fichas-janela { padding-bottom: 20px; }
   .agende__cartao { border: 1px solid var(--borda-forte); }
   /* A folha tem a largura de um tablet, mas o cartão fica deitado: em pé, o
      rodapé ia sozinho para uma folha a mais */
-  .agende__acao { grid-template-columns: max-content max-content; }
   .agende__acao .btn { padding-inline: 20px; }
-  .agende__nota { margin-bottom: 0; }
   .agende__passos { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   /* Quem imprime sem mexer em nada imprime sem os fundos. O botão roxo
      tem cor de fundo que precisa ir junto para o papel, senão

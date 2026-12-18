@@ -114,6 +114,22 @@
   --desenho-cor: #5417b2;
   --desenho-suave: #e6dcf6;
   --desenho-sombra: rgba(30, 22, 48, 0.16);
+  /* As fichas de Resultados (18/12/2026): telas de produto em miniatura, com
+     rótulo, etiqueta e ícone. O verde diz "disponível" e "feito" */
+  --desenho-sombra-alta: rgba(30, 22, 48, 0.24);  /* o que flutua por cima do resto */
+  --desenho-borda: rgba(53, 49, 61, 0.1);         /* fio em volta da folha: ela se solta do fundo até sem sombra */
+  --desenho-texto: #625d70;      /* rótulo apagado: 6,3:1 na folha e 5,2:1 na etiqueta cinza */
+  --desenho-apagado: #bdb9c8;    /* pontos e figuras sem destaque */
+  --desenho-ok: #12996a;
+  --desenho-ok-suave: #dcf3e9;
+  --desenho-ok-tinta: #0a704c;   /* a letra sobre o verde claro: 5,2:1 */
+  --desenho-malha: rgba(53, 49, 61, 0.07);        /* os pontos do fundo */
+  --desenho-luz: rgba(255, 255, 255, 0.72);       /* a luz do canto de cima */
+  /* A mesma foto de pedra faz de outras: uma cor por cima */
+  --pedra-tom-escura: rgba(16, 14, 20, 0.66);
+  --pedra-tom-clara: rgba(255, 255, 255, 0.44);
+  --pedra-tom-verde: rgba(22, 74, 56, 0.5);
+  --pedra-tom-rosa: rgba(150, 70, 50, 0.3);
 }
 
 /* ─── Cenas escuras. Base igual à do topo do produto no site ───

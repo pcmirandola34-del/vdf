@@ -13,6 +13,11 @@
 // "Homio Stones" não se parte no fim da linha
 const NB = ' ';
 
+// Os rótulos de dentro dos desenhos das fichas (nomes de pedra, códigos, preços e
+// horas de exemplo). Eles são escritos em scripts/desenhos/fichas.cjs, cada um
+// como 'texto' ou ['português', 'inglês']: mudar lá, não aqui
+const ROTULOS_DOS_DESENHOS = require('../desenhos/fichas.cjs').rotulos();
+
 module.exports = {
   Topo: {
     secao: 'topo',
@@ -268,9 +273,6 @@ module.exports = {
       ['fichas.2.titulo', 'Maior flexibilidade comercial', 'More commercial flexibility'],
       ['fichas.2.texto', 'Estabeleça preços diferentes para um mesmo material, conforme o perfil de cada comprador.', 'Set different prices for the same material, according to each buyer’s profile.'],
       ['fichas.2.nome', 'Tabelas de preços personalizadas', 'Custom price lists'],
-      ['fichas.2.moedas.0', 'US$', 'US$'],
-      ['fichas.2.moedas.1', '€', '€'],
-      ['fichas.2.moedas.2', 'R$', 'R$'],
 
       ['fichas.3.titulo', 'Mais oportunidades para os materiais em estoque', 'More opportunities for the materials in stock'],
       ['fichas.3.texto', 'Crie ofertas de materiais e divulgue-as automaticamente à sua base de clientes.', 'Create material offers and send them to your customer base automatically.'],
@@ -319,6 +321,9 @@ module.exports = {
       ['fichas.14.titulo', 'Maior presença comercial nos canais digitais', 'A stronger presence on digital channels'],
       ['fichas.14.texto', 'Planeje publicações, acompanhe interações e automatize respostas nas redes sociais.', 'Plan posts, follow interactions and automate replies on social media.'],
       ['fichas.14.nome', 'Gestão de mídias sociais', 'Social media management'],
+
+      // desenhos.0, desenhos.1...: na ordem em que aparecem, da primeira ficha à última
+      ...ROTULOS_DOS_DESENHOS.map(([pt, en], i) => [`desenhos.${i}`, pt, en]),
     ],
   },
 
@@ -364,7 +369,6 @@ module.exports = {
       ['titulo2', 'para sua operação comercial', 'for your sales operation'],
       ['titulo3', 'em uma demonstração personalizada com um de nossos especialistas.', 'in a personalized demo with one of our specialists.'],
       ['botao', 'Agende sua demonstração', 'Book your demo'],
-      ['nota', '45 minutos por Google Meet, sem compromisso e sem cartão.', '45 minutes on Google Meet, no commitment and no card.'],
       ['whatsapp.endereco',
         'https://wa.me/?text=Ol%C3%A1!%20Vim%20pela%20p%C3%A1gina%20da%20Homio%20Stones%20e%20gostaria%20de%20tirar%20uma%20d%C3%BAvida.',
         'https://wa.me/?text=Hello!%20I%20came%20from%20the%20Homio%20Stones%20page%20and%20I%20have%20a%20question.'],

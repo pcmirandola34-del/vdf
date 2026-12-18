@@ -8,7 +8,8 @@
 // O que procura:
 //   erro        erro de JavaScript ou arquivo que não carregou
 //   transbordo  a página rola para o lado, ou algo passa da borda da janela
-//   cortado     texto maior que a própria caixa
+//   cortado     texto maior que a própria caixa (enfeite que passa por dentro e
+//               sai pela borda, como o brilho de um botão, não conta)
 //   escondido   elemento com data-revelar que não apareceu depois da rolagem
 //   contraste   texto com pouco contraste (WCAG AA: 4,5, ou 3 para texto grande).
 //               Lê degradê (de fundo e de texto pintado) pela cor mais
@@ -236,7 +237,17 @@
       // quando um deles está girado ou inclinado
       if (el.querySelector('div, p, h3, ul, ol')) continue;
       if (el.scrollWidth > el.clientWidth + 1 && el.clientWidth > 0 && getComputedStyle(el).display !== 'inline') {
-        achar('cortado', nome(el), `conteúdo de ${el.scrollWidth} px numa caixa de ${el.clientWidth} px`);
+        // Enfeite que atravessa a caixa por dentro e sai pela borda (o brilho do
+        // botão roxo é um ::before que passa de um lado ao outro) também aumenta a
+        // largura de rolagem enquanto passa, e não é texto: só conta se o que está
+        // escrito na caixa (o texto e os filhos dela) sai mesmo para um dos lados
+        const escrito = document.createRange();
+        escrito.selectNodeContents(el);
+        const c = escrito.getBoundingClientRect();
+        const r = el.getBoundingClientRect();
+        const s = getComputedStyle(el);
+        const sai = c.width > 0 && (c.right > r.right - parseFloat(s.borderRightWidth) + 1 || c.left < r.left + parseFloat(s.borderLeftWidth) - 1);
+        if (sai) achar('cortado', nome(el), `conteúdo de ${el.scrollWidth} px numa caixa de ${el.clientWidth} px`);
       }
     }
 

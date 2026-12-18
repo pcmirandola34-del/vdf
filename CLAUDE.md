@@ -31,7 +31,10 @@ contexto estão em `decisoes/`.
     (83 larguras: acha o que cai entre uma e outra);
   - mexeu em teclado, menu ou impressão: `node scripts/varrer/casos.cjs`;
   - mexeu em estilo ou movimento: `node scripts/navegadores/navegadores.cjs`
-    (Firefox e o motor do Safari).
+    (Firefox e o motor do Safari);
+  - desenho de uma ficha de Resultados: mudar em `scripts/desenhos/fichas.cjs` e
+    rodar `node scripts/desenhos/desenhos.cjs`, que grava no `index.html` (o SVG
+    de lá não se edita à mão).
 
   As de `conferir/` e `varrer/` têm uma gêmea em `.ps1`, para computador com
   PowerShell 7: mudou um teste numa, mude na outra. Rodada longa vai em segundo

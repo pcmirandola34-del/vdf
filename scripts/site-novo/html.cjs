@@ -16,7 +16,8 @@ const AGENDA_LA = '/agendar-demo';
 const LITERAIS = new Set(['01', '02', '03', '04']);
 // Onde uma quebra de linha do HTML vale um espaço entre palavras
 const CORRIDOS = new Set(['p', 'h1', 'h2', 'h3', 'h4', 'dt', 'dd', 'summary']);
-const ATRIBUTOS = { class: 'className', tabindex: 'tabIndex' };
+// Como cada atributo se escreve no React. Atributo de SVG com hífen só passa se estiver aqui
+const ATRIBUTOS = { class: 'className', tabindex: 'tabIndex', 'clip-path': 'clipPath' };
 const BRANCO = /[ \t\r\n]/;
 
 const ehTexto = (no) => no.nodeName === '#text';
@@ -88,7 +89,7 @@ function converter(no, { nome, textos }) {
         if (!value.startsWith('#')) throw new Error(`${nome}: link para ${value}: dizer em html.cjs o que ele vira no site.`);
       }
       // O React escreve stroke-width como strokeWidth, e o TypeScript não acusa a troca
-      if (name.includes('-') && !/^(aria|data)-/.test(name)) throw new Error(`${nome}: atributo ${name}: dizer em html.cjs como ele se escreve no React.`);
+      if (name.includes('-') && !/^(aria|data)-/.test(name) && !ATRIBUTOS[name]) throw new Error(`${nome}: atributo ${name}: dizer em html.cjs como ele se escreve no React.`);
       if (/[{}"]/.test(value)) throw new Error(`${nome}: atributo ${name} com aspas ou chaves.`);
       return `${ATRIBUTOS[name] || name}="${value}"`;
     }).map((a) => ` ${a}`).join('');

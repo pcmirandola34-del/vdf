@@ -3,13 +3,13 @@
 Guia para continuar o projeto: o que existe, as regras, o que mudou por último,
 como testar e as armadilhas. O que falta está no [TAREFAS.md](TAREFAS.md).
 
-Última atualização: 17/12/2026, no computador `opera`.
+Última atualização: 18/12/2026, no computador `opera`.
 
 ## Para retomar
 
 1. Leia o `CLAUDE.md`, este arquivo e o `TAREFAS.md` (começa em "Por onde continuar").
 2. Abra o `index.html` pelo Live Server e role a página inteira.
-3. O contexto da landing está em [decisoes/landing-homio-stones.md](decisoes/landing-homio-stones.md), e o da ordem de hoje em [decisoes/pagina-sem-case.md](decisoes/pagina-sem-case.md). O plano de redesenho dos textos e tópicos (proposta de 16/12, ainda sem aplicar) está em [decisoes/plano-redesign-topicos.md](decisoes/plano-redesign-topicos.md).
+3. O contexto da landing está em [decisoes/landing-homio-stones.md](decisoes/landing-homio-stones.md), o da ordem das seções em [decisoes/pagina-sem-case.md](decisoes/pagina-sem-case.md) e o dos desenhos das fichas e do cartão de agendar em [decisoes/desenhos-das-fichas.md](decisoes/desenhos-das-fichas.md). O plano de redesenho dos textos e tópicos (proposta de 16/12, ainda sem aplicar) está em [decisoes/plano-redesign-topicos.md](decisoes/plano-redesign-topicos.md).
 4. Voltar para a página de antes: `git switch site-antes-da-limpa` (branch local, commit `9cb1769`).
 
 ---
@@ -57,6 +57,7 @@ do topo (TAREFAS 2.1).
 | `cabecalho-homio/` | réplica do menu do site da Homio, o único da página. Serve para ver como ela fica lá e não vai no pacote |
 | `site-novo/` | o pacote da landing para o site da Homio: `LEIA-ME.md`, `instalar.cjs` e `arquivos/`, que é gerada: não editar à mão |
 | `scripts/site-novo/` | o gerador do pacote (`gerar.cjs`), os textos em inglês (`textos.cjs`) e a prova no navegador (`provar.cjs`) |
+| `scripts/desenhos/` | os desenhos das quinze fichas de Resultados: as cenas (`fichas.cjs`), as peças (`pecas.cjs`), as medidas da letra (`medidas.json`) e o `desenhos.cjs`, que grava no `index.html` e fotografa |
 | `assets/pedra/` | a foto de pedra das chapas e dos desenhos, em 900 px (`scripts/marca/reduzir-foto.cjs`) |
 | `assets/marca/` | o logo da Homio, os ícones da aba e do celular e a imagem que aparece ao compartilhar o link (`scripts/marca/previa-do-link.cjs`) |
 | `vercel.json`, `.vercelignore` | fora da busca, com três cabeçalhos de segurança; só a página sobe |
@@ -86,6 +87,7 @@ quando o layout muda) e `data-contar` (conta do zero, número no formato brasile
 | Nada inventado: cada promessa e número tem fonte | Textos do site da Homio e os que o usuário manda prontos |
 | A página tem um tema só, o claro, também para quem usa o navegador no escuro: sem botão de tema. Topo, Diferenciais e cartão de agendar são escuros, como no site da Homio | Desenho do site da Homio; pedido do usuário em 14/12, esclarecido em 15/12 |
 | Toda cor nova ganha variável em `tema/tema.css` | Um lugar só para mudar a cor da página |
+| Os desenhos das fichas de Resultados são escritos em `scripts/desenhos/fichas.cjs` e gravados no `index.html` pelo `desenhos.cjs`: o SVG de lá não se edita à mão. Os rótulos são exemplos (nome de pedra, código, preço, hora), nos dois idiomas ([decisão](decisoes/desenhos-das-fichas.md)) | Pedido do usuário em 18/12: arte profissional em cada ficha. A ferramenta mede as letras e confere os recortes da foto |
 | Um menu só, o do site da Homio. A landing não tem menu nem índice próprio | Pedido do usuário em 17/12 ([decisão](decisoes/site-da-homio.md)) |
 | Muito movimento, sempre suave; "reduzir movimento" respeitado | [decisão](decisoes/movimento.md) |
 | Sem JavaScript e no papel a página se lê inteira | Acessibilidade e impressão |
@@ -98,6 +100,50 @@ quando o layout muda) e `data-contar` (conta do zero, número no formato brasile
 ---
 
 ## 4. O que mudou por último
+
+**18/12/2026, no computador `opera`: o cartão de agendar no meio, com o botão maior e a
+dúvida no canto, e um desenho novo em cada ficha de Resultados.** Pedidos do usuário; o
+porquê de cada escolha está em
+[decisoes/desenhos-das-fichas.md](decisoes/desenhos-das-fichas.md).
+
+- **Cartão de agendar:** título e frase no meio; a linha dos 45 minutos saiu; o botão
+  "Agende sua demonstração" ficou sozinho, no meio, e é o maior da página (440 por
+  89 px em tela grande, com letra de 22 px; eram 60 px de altura e letra de 16 px);
+  "Gostaria de tirar uma dúvida" virou um link discreto no canto de baixo, à direita do
+  cartão, depois dos três passos, e segue abrindo o WhatsApp em outra aba.
+- **Os quinze desenhos das fichas** viraram telas do produto em miniatura, com rótulos
+  de exemplo em português e inglês. São escritos em `scripts/desenhos/fichas.cjs` e
+  gravados no `index.html` pelo `desenhos.cjs`; as cores são variáveis novas do
+  `tema/tema.css`.
+- **Dois defeitos escondidos, achados ao medir:** o cartão rolava por dentro quando o
+  navegador levava um trecho dele para o meio da tela (o conteúdo subia 266 px), e
+  agora corta com `overflow: clip`; e o teste "cortado" da varredura tomava o brilho do
+  botão roxo por texto cortado, e agora confere se o que está escrito sai mesmo da
+  caixa (`scripts/sonda/prova-do-cortado.cjs` prova o teste).
+- **Pacote do site:** os rótulos dos desenhos vão nos dois idiomas (99 pares) e o
+  gerador passou a levar o atributo `clip-path`; a `provar.cjs` procura o WhatsApp no
+  lugar novo.
+
+Conferido, com a página final: a conferência inteira (27 de 27), e a mesma no Firefox e
+no motor do Safari (62 de 62); contraste, toque e foco em nove larguras, sem achado; 83
+larguras sem transbordo nem texto cortado; 23 medidas de uso sem defeito, com o papel
+(11 folhas); o carrossel em dez situações (178 itens); 60 quadros por segundo em todas
+as seções; o cartão em dezessete larguras, de 280 a 2400 px (título, frase e botão no
+meio; a dúvida a 30 px da direita e a 26 px de baixo do cartão, 22 px no celular; no
+fim da página, o botão de voltar ao topo fica 113 px ou mais abaixo dela); e os quinze
+desenhos em inglês, de perto. Não conferido: Opera, celular de verdade e as gêmeas em
+`.ps1`.
+
+Enviado no mesmo dia, a pedido do usuário: ao vdf, que publica na Vercel, e ao ramo
+`pagina-homio-stones` do site da Homio. Lá, a montagem (48 páginas), os testes e a
+acessibilidade passaram, e o contraste não acusou nenhum par de cores vindo da landing.
+A prova no navegador passou inteira (138 de 138) numa cópia do site em que a landing
+montada saiu igual à do ramo, byte a byte: a página ficou igual a esta, elemento por
+elemento (1.465), de 320 a 1440 px, e o inglês não tem texto cortado.
+
+Para voltar ao que era: ramo local `antes-do-agende-e-das-artes` (commit `ab58fb4`), de
+antes do dia; ramo local `antes-da-duvida-no-canto` (commit `ba4817a`), com a dúvida
+ainda ao lado do botão.
 
 **17/12/2026, à tarde, no computador `opera`: o case sai; entram os Diferenciais, o
 problema e a solução e as setas do carrossel.** Pedidos do usuário; o porquê de cada
@@ -501,7 +547,7 @@ No Opera, pelo Live Server:
 - Botão final: fica parado quando o mouse passa.
 - Navegador no modo escuro: a página não muda, e não há botão de tema.
 - Dúvidas: abrem e fecham com mola, com o mouse e com Enter ou espaço; outro clique no meio do caminho inverte sem salto.
-- Botões "Agendar demonstração": rolam até o cartão, com os dois botões dele à vista. "Agende sua demonstração" sai para a agenda; "Gostaria de tirar uma dúvida" abre o WhatsApp em outra aba, com a mensagem pronta.
+- Botões "Agendar demonstração": rolam até o cartão, com o botão de agendar à vista (a dúvida fica no canto de baixo, à direita do cartão). "Agende sua demonstração" sai para a agenda; "Gostaria de tirar uma dúvida" abre o WhatsApp em outra aba, com a mensagem pronta.
 - Janela cruzando 960, 860, 640 e 520 px: sem tranco.
 - Ctrl+P: sai no claro, com todos os números no valor final, mesmo no meio da contagem, e sem controles de tela. Vale também com a página rolada.
 - JavaScript desligado e "reduzir movimento": tudo à vista.
@@ -531,13 +577,23 @@ Sondas, com o mesmo `npm install`:
 | `comparar-arte.cjs [pasta de antes] [larguras]` | compara a arte de duas cópias da página, pixel a pixel, com as animações congeladas |
 | `fluidez.cjs [largura] [lentidão]` | quadros por segundo do carrossel andando, com e sem o que pode pesar (sombra, degradê das bordas) |
 | `duvidas-conta.js` (com `medir.cjs`) | abre, fecha e inverte uma dúvida no meio, quadro a quadro, e procura saltos |
-| `agendar-conta.js` (com `medir.cjs`) | o cartão de agendar: a frase inteira, os dois botões à vista ao chegar, a nota junto do botão certo e se o número do WhatsApp já entrou |
+| `agendar-conta.js` (com `medir.cjs`) | o cartão de agendar: a frase inteira e no meio, o botão de agendar no meio, sozinho e maior, a dúvida no canto de baixo, à direita, o botão de voltar ao topo livre dela no fim da página, e se o número do WhatsApp já entrou |
+| `prova-do-cortado.cjs` | prova o teste "cortado" da varredura: tem de deixar passar o brilho do botão roxo e pegar dois defeitos plantados. Rodar quando esse teste mudar |
 | `sonda-impressao.cjs` | abre do disco e imprime sem fundo |
 | `medir.cjs`, `recorte.cjs` | uma medida ou um detalhe ampliado |
 | `pdf-foto.cjs` | uma foto de cada folha de um PDF |
 | `video.cjs <vídeo>` | abre um vídeo (do OBS, por exemplo) e monta uma folha de quadros, para ver o movimento |
 | `cabecalho.cjs [casos]` | o alto da tela: a prévia do menu da Homio, o pé do topo, os links que levam às seções e o foco |
 | `referencia.cjs` | fotografa o site de referência |
+
+Os desenhos das fichas de Resultados (precisam de `npm install` em `scripts/sonda/`):
+
+| Ferramenta | Para quê |
+|---|---|
+| `scripts/desenhos/desenhos.cjs` | grava no `index.html` os quinze desenhos escritos em `fichas.cjs` |
+| `scripts/desenhos/desenhos.cjs --conferir` | diz se o `index.html` está em dia com `fichas.cjs` |
+| `scripts/desenhos/desenhos.cjs --tira 1-3 3` | fotografa de perto os desenhos 1 a 3, ampliados três vezes (`--galeria` fotografa as quinze fichas; `--foto 9`, uma só). Com `--ingles` no fim, os rótulos saem em inglês |
+| `scripts/desenhos/desenhos.cjs --medir` | mede de novo a letra (`medidas.json`), se a fonte da página mudar |
 
 Para o site da Homio:
 
@@ -579,6 +635,12 @@ compartilhar o link: rodar quando o topo mudar), `scripts/contar-palavras.ps1` e
 - **PDF com texto não é folha desenhada.** O `pdftotext` acha o texto de uma folha que sai em branco: só a foto mostra o papel. E imprimir do alto da página não é imprimir com ela rolada (TAREFAS 0.36).
 - **O "+40" dos Diferenciais conta uma vez por carga.** Medida que precisa ver a contagem vem antes de qualquer outra que role até ele: no `roteiro.js`, a ordem dos itens importa.
 - **Sem JavaScript a página rola macio** (`scroll-behavior: smooth`): medida que rola e lê a posição em seguida lê o lugar antigo. Pedir `behavior: 'instant'`.
-- **Peso de letra não usado não carrega.** O endereço do Google Fonts pede o 600, que nenhum texto usa: perguntar se ele carregou dá alarme falso. Vale o peso do texto à vista.
+- **Peso de letra não usado não carrega.** Perguntar se um peso carregou antes de algum texto com ele aparecer dá alarme falso. Vale o peso do texto à vista.
+- **Dois `@keyframes` com o mesmo nome:** o segundo vale por cima do primeiro, na página inteira, sem aviso. Em 18/12 um "reflexo" novo, do botão de agendar, trocou sem querer o reflexo da chapa do topo. Antes de criar um, procurar o nome no `css/style.css`.
+- **Desenhos das fichas.** A foto de pedra só é nítida da metade para a direita (de x = 350 em diante, dos 900 px): recorte mais à esquerda sai borrado, e o `pecas.cjs` recusa recorte que sai da foto. A largura de cada etiqueta vem da medida da letra (`medidas.json`), pelo idioma mais comprido; rótulo que não cabe para a ferramenta, com o nome dele. Os `id` dos recortes (`rec-7-2`) levam o número da ficha: não se repetem na página.
+- **Brilho que atravessa um botão** (o `::before` do botão roxo) dobra a largura de rolagem do botão enquanto passa, mesmo cortado: nem `overflow: clip` nem `contain: paint` mudam isso no Chrome (medido em 18/12). Por isso o teste "cortado" da varredura confere se o que está escrito sai mesmo da caixa, e não só a largura de rolagem. A prova dele: `node scripts/sonda/prova-do-cortado.cjs`.
+- **`overflow: hidden` deixa a caixa rolar por dentro.** O navegador rola a caixa quando leva um trecho dela para o meio da tela (busca na página, `scrollIntoView`), se houver algo maior que ela lá dentro, como um brilho de fundo. No cartão de agendar o conteúdo subia 266 px. Cena com brilho corta com `overflow: hidden; overflow: clip`: o topo, os Diferenciais e, desde 18/12, o cartão.
+- **Nada entra nos 6% de baixo da janela** (`interface/revelar.js`). Um `data-revelar` no pé de um bloco que cabe inteiro na tela pode ficar à vista e apagado até a pessoa rolar. Foi assim com a dúvida no canto do cartão de agendar, que por isso aparece junto com o cartão.
+- **Fim de linha misturado.** Parte dos arquivos é CRLF na pasta (`index.html`, `css/style.css`, `scripts/varrer/varredura.js`, as `.ps1`) e parte é LF. `sed -i` no Git Bash regrava o arquivo inteiro em LF: o `git diff` fica limpo, porque o git guarda LF, mas a pasta muda. Trocar texto com a ferramenta de edição ou com um script de Node que respeite o fim de linha do arquivo.
 - **Na Vercel** maiúscula conta, e só sobe o que está no git. Uma pasta `public/` mudaria o que ela serve.
 - **Identidade visual fora do git:** `assets/Homio - Nova Id Visual/` fica no `.gitignore` (arquivo acima de 100 MB).

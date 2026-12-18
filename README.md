@@ -28,7 +28,7 @@ site ([por quê](decisoes/site-da-homio.md)).
 | `cabecalho-homio/` | réplica do menu do site da Homio, só para ver a página como ela fica lá |
 | `site-novo/` | o pacote da landing para o site da Homio. É gerado: não editar à mão ([LEIA-ME](site-novo/LEIA-ME.md)) |
 | `assets/` | a foto de pedra, as imagens da marca e a letra do PDF do resumo do dia |
-| `scripts/` | ferramentas: conferência, varredura de defeitos, sondas, fotos, imagens, gerador do pacote e PDF do resumo do dia |
+| `scripts/` | ferramentas: conferência, varredura de defeitos, sondas, fotos, imagens, desenhos das fichas, gerador do pacote e PDF do resumo do dia |
 | `vercel.json` e `.vercelignore` | a página na Vercel: fora da busca, e só ela sobe ([decisão](decisoes/vercel.md)) |
 | `decisoes/` | as decisões do projeto, uma por arquivo, com data e motivo |
 | `resumos/` | o resumo de cada dia de trabalho, em PDF |

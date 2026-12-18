@@ -71,6 +71,10 @@ dentro. É o `pagina-homio-stones`, no padrão de nome da casa (`pagina-granito`
 - **Na tarde do mesmo dia** a página mudou aqui: saíram o índice e o case, e entraram
   seções novas ([decisão](pagina-sem-case.md)). Com o ok do usuário, a versão nova foi
   instalada, provada e enviada ao ramo, que ainda não tinha edição própria.
+- **Em 18/12** o cartão de agendar e os desenhos das fichas mudaram aqui
+  ([decisão](desenhos-das-fichas.md)) e, a pedido, foram ao ramo pelo mesmo caminho:
+  instalador, prova e envio. Mudaram quatro arquivos, todos da landing, e o ramo
+  seguia sem edição própria.
 - **Só o ramo subiu.** A `main` do site não foi tocada e nenhum pull request foi
   aberto.
 
